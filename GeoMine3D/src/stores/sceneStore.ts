@@ -41,10 +41,14 @@ export interface SceneSnapshot {
     verticalScale?: number
     clip?: { enabled: boolean; axis: 'x' | 'y' | 'z'; height: number; keepLower: boolean }
     explode?: { gap: number; active: boolean }
+    sceneBackground?: string
 }
 
 /** 柱状图等面板请求三维场景聚焦某个地层（SceneCanvas 监听消费） */
 export type FocusRequest = { layerName: string; requestId: number }
+
+/** 场景背景默认色,与 three/constants 的 SCENE_BACKGROUND_COLOR 保持一致 */
+export const SCENE_BACKGROUND_DEFAULT = '#101512'
 
 /** 剖面工具状态：两点定义剖面线（投影坐标，米） */
 export interface SectionState {
@@ -119,6 +123,25 @@ export const useSceneStore = defineStore('scene', () => {
      * 沉陷位移作用在几何空间,会被同一倍率一起放大。
      */
     const verticalScale = ref(20)
+
+    /** 三维场景背景色(#rrggbb);默认与 SceneManager 的深墨绿一致,跨会话记忆在 localStorage */
+    const sceneBackground = ref(readStoredBackground())
+
+    function readStoredBackground(): string {
+        try {
+            const stored = localStorage.getItem('geomine.sceneBackground')
+            if (stored && /^#[0-9a-fA-F]{6}$/.test(stored)) return stored
+        } catch { /* 隐私模式等 localStorage 不可用时走默认色 */ }
+        return SCENE_BACKGROUND_DEFAULT
+    }
+
+    /** 设置场景背景色;非法输入回退默认色并同步 localStorage */
+    function setSceneBackground(hex: string) {
+        sceneBackground.value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : SCENE_BACKGROUND_DEFAULT
+        try {
+            localStorage.setItem('geomine.sceneBackground', sceneBackground.value)
+        } catch { /* 写失败不影响本次会话 */ }
+    }
 
     function selectObject(obj: SceneObject | null) {
         selectedObject.value = obj
@@ -337,6 +360,8 @@ export const useSceneStore = defineStore('scene', () => {
         stratumLayers,
         coordinateOrigin,
         verticalScale,
+        sceneBackground,
+        setSceneBackground,
         setVerticalScale,
         resetVerticalScale,
         selectObject,

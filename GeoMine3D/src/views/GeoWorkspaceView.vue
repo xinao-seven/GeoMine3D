@@ -171,7 +171,11 @@ function buildScenePayload(name: string) {
         layers_json: state?.layers ?? [],
         clipping_json: state?.clip ?? {},
         explode_json: state?.explode ?? {},
-        render_settings_json: { verticalScale: state?.verticalScale, showEdges: state?.showEdges },
+        render_settings_json: {
+            verticalScale: state?.verticalScale,
+            showEdges: state?.showEdges,
+            sceneBackground: state?.sceneBackground,
+        },
     }
 }
 
@@ -209,6 +213,7 @@ function sceneToSnapshot(record: SceneRecord): SceneSnapshot {
         layers: (record.layers_json || []) as SceneSnapshot['layers'],
         showEdges: record.render_settings_json?.showEdges,
         verticalScale: record.render_settings_json?.verticalScale,
+        sceneBackground: record.render_settings_json?.sceneBackground,
         clip: (record.clipping_json || {}) as SceneSnapshot['clip'],
         explode: (record.explode_json || {}) as SceneSnapshot['explode'],
     }
@@ -758,29 +763,6 @@ onUnmounted(() => {
     inset: 0;
     pointer-events: none;
     box-shadow: inset 0 0 80px rgba(0, 0, 0, .35)
-}
-
-.viewport-shell :deep(.tools-bar) {
-    top: 14px !important;
-    bottom: auto !important;
-    right: 16px;
-    max-width: calc(100% - 32px);
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-radius: 2px;
-    background: rgba(16, 21, 17, .9);
-    border-color: #3b443c;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .35)
-}
-
-.viewport-shell :deep(.tools-group) {
-    flex-shrink: 0
-}
-
-.viewport-shell :deep(.tool-btn) {
-    border-radius: 1px;
-    background: #1a211b;
-    border-color: #374038
 }
 
 .viewport-ruler {

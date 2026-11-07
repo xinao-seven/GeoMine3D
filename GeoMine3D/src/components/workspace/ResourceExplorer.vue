@@ -113,29 +113,36 @@
                                 'is-shell-loaded': variantStatus(model, 'shell').loaded,
                             }">
                             <button class="resource-main"
-                                :disabled="variantStatus(model, 'render').loading || variantStatus(model, 'render').loaded"
+                                :disabled="variantStatus(model, 'render').loaded || variantBusy(model)"
                                 :title="hasShell(model) ? '加载含内部棱柱壁版本(剖切后内部可见)' : undefined"
                                 @click="toggleVariant(model, 'render')">
                                 <span class="resource-symbol" :class="group.key" :style="symbolStyle(model)">{{
                                     group.symbol }}</span>
                                 <span class="resource-name"><strong>{{ model.name }}</strong><small>{{ subtitle(model)
                                         }}</small></span>
-                                <span class="load-state">{{ variantStatus(model, 'render').loaded ? '已加载' :
-                                    variantStatus(model, 'render').loading ? '加载中' : '加载' }}</span>
+                                <span v-if="!hasShell(model)" class="load-state">{{ variantStatus(model, 'render').loaded
+                                    ? '已加载' : variantStatus(model, 'render').loading ? '加载中' : '加载' }}</span>
                             </button>
-                            <!-- 双轨几何:同一模型可选加载含壁渲染版或闭合壳（空心）版，二者互斥 -->
-                            <button v-if="hasShell(model)" class="variant-state"
-                                :class="{ active: variantStatus(model, 'shell').loaded }"
-                                :title="variantStatus(model, 'shell').loaded
-                                    ? '移除空心版本(闭合壳)'
-                                    : '加载空心版本(闭合壳):剖切后内部为空，用于对照/分析'"
-                                :disabled="variantStatus(model, 'shell').loading"
-                                @click="toggleVariant(model, 'shell')">
-                                {{ variantStatus(model, 'shell').loaded ? '空心壳 ✕' :
-                                    variantStatus(model, 'shell').loading ? '加载中' : '空心壳' }}
-                            </button>
-                            <button v-if="variantStatus(model, 'render').loaded" class="remove-state" title="从场景移除"
-                                @click="toggleVariant(model, 'render')">移除</button>
+                            <!-- 双轨几何:同一模型可选加载含壁渲染版或闭合壳（空心）版，二者互斥;
+                                 点未生效段=加载该版(自动卸载另一版),点已生效段=移除 -->
+                            <div v-if="hasShell(model)" class="variant-seg">
+                                <button
+                                    :class="{ on: variantStatus(model, 'render').loaded, loading: variantStatus(model, 'render').loading }"
+                                    :disabled="variantBusy(model)" title="含内部棱柱壁版本：剖切后内部呈柱状实体"
+                                    @click="toggleVariant(model, 'render')">
+                                    {{ variantStatus(model, 'render').loading ? '加载中' : '含壁' }}
+                                </button>
+                                <button
+                                    :class="{ on: variantStatus(model, 'shell').loaded, loading: variantStatus(model, 'shell').loading }"
+                                    :disabled="variantBusy(model)" :title="variantStatus(model, 'shell').loaded
+                                        ? '移除空心版本(闭合壳)'
+                                        : '加载空心版本(闭合壳)：剖切后内部为空，用于对照/分析'"
+                                    @click="toggleVariant(model, 'shell')">
+                                    {{ variantStatus(model, 'shell').loading ? '加载中' : '空心壳' }}
+                                </button>
+                            </div>
+                            <button v-if="!hasShell(model) && variantStatus(model, 'render').loaded" class="remove-state"
+                                title="从场景移除" @click="toggleVariant(model, 'render')">移除</button>
                         </div>
                         <p v-if="!group.items.length" class="empty-copy">当前项目暂无{{ group.label }}</p>
                     </div>
@@ -284,10 +291,10 @@ function onOpacityInput(type: SceneType, value: number | number[]) {
 function subtitle(asset: ModelAssetRecord) {
     const meta = asset.metadata_json || {}
     const file = String(meta.source_file || '').split('/').pop()
-    const suffix = hasShell(asset) ? ' · 含壁/空心壳双版本' : ''
-    if (meta.combined) return `全层位合并${file ? ` · ${file}` : ''}${suffix}`
-    if (meta.layer_index != null) return `层序 ${meta.layer_index}${file ? ` · ${file}` : ''}${suffix}`
-    return `${file || asset.model_type}${suffix}`
+    // 双轨说明由行内的「含壁/空心壳」分段控件承载,副标题不再重复
+    if (meta.combined) return `全层位合并${file ? ` · ${file}` : ''}`
+    if (meta.layer_index != null) return `层序 ${meta.layer_index}${file ? ` · ${file}` : ''}`
+    return `${file || asset.model_type}`
 }
 
 /** 分层模型用 catalog 配色作为符号色,便于与三维地层对应 */
@@ -327,6 +334,11 @@ function hasShell(asset: ModelAssetRecord) {
 
 function variantStatus(asset: ModelAssetRecord, variant: GeometryVariant) {
     return sceneStore.getModelLoadStatus(renderType(asset), variantIdOf(asset, variant))
+}
+
+/** 任一几何轨在加载中 → 分段两格与主按钮都禁用,避免加载途中来回切换 */
+function variantBusy(asset: ModelAssetRecord) {
+    return variantStatus(asset, 'render').loading || variantStatus(asset, 'shell').loading
 }
 
 function loadModelVariant(asset: ModelAssetRecord, variant: GeometryVariant) {
@@ -1065,34 +1077,66 @@ onMounted(loadResources)
     color: #ff8a5c;
 }
 
-/* 双轨几何切换按钮(“含壁”为主按钮，“空心壳”为次按钮) */
-.variant-state {
+/* 双轨几何分段切换(“含壁”为主轨,“空心壳”为闭合壳版;点生效段=移除,点另一段=切换) */
+.variant-seg {
     flex: none;
+    display: flex;
     margin-right: 4px;
-    padding: 7px 8px;
-    border: 1px solid #4a3a24;
+    border: 1px solid #333c34;
     border-radius: 4px;
-    background: transparent;
-    color: #a9803f;
+    overflow: hidden;
+}
+
+.variant-seg button {
+    padding: 5px 8px;
+    border: 0;
+    background: #151a16;
+    color: #8a938b;
     font: 10px Bahnschrift, sans-serif;
     white-space: nowrap;
     cursor: pointer;
 }
 
-.variant-state:hover:not(:disabled) {
-    border-color: #c49154;
-    color: #e0b06a;
+.variant-seg button+button {
+    border-left: 1px solid #333c34;
 }
 
-.variant-state.active {
-    border-color: #6f8fa8;
-    background: rgba(110, 150, 180, .14);
-    color: #9ec7e0;
+.variant-seg button:hover:not(:disabled):not(.on) {
+    color: #dfd9ca;
 }
 
-.variant-state:disabled {
+.variant-seg button.on {
+    background: #1d1a13;
+    color: #d5a468;
+}
+
+.variant-seg button:disabled {
     opacity: .55;
     cursor: default;
+}
+
+.variant-seg button.loading:disabled {
+    opacity: 1;
+    color: #c49154;
+    animation: variant-loading 1.1s ease-in-out infinite;
+}
+
+@keyframes variant-loading {
+
+    0%,
+    100% {
+        opacity: .55
+    }
+
+    50% {
+        opacity: 1
+    }
+}
+
+/* 空心壳生效时的行级标识 */
+.resource-row.is-shell-loaded {
+    box-shadow: inset 2px 0 0 var(--studio-copper, #b57d3d);
+    background: rgba(181, 125, 61, .05);
 }
 
 .resource-symbol {

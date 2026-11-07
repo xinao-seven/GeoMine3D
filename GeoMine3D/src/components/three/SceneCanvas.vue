@@ -133,7 +133,7 @@ import { AxisGizmoTool } from '@/three/tools/AxisGizmoTool'
 import { BoundingBoxTool } from '@/three/tools/BoundingBoxTool'
 import { workspaceApi, fetchBasemapMeta, type BasemapMeta, type BoundariesPayload, type VirtualBoreholeResult, type ContoursResponse } from '@/api/workspace'
 import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
-import type { SceneSnapshot } from '@/stores/sceneStore'
+import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import type { ModelItem, BoreholeItem, StratumLayerControl } from '@/types'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -1168,6 +1168,7 @@ function getSceneState(): SceneSnapshot {
             keepLower: toolState.value.clipKeepLower,
         },
         explode: { gap: toolState.value.explodeGap, active: stratumExploded.value },
+        sceneBackground: sceneStore.sceneBackground,
     }
 }
 
@@ -1182,6 +1183,9 @@ function applySceneState(state: SceneSnapshot) {
     if (typeof state.showEdges === 'boolean') sceneStore.setShowEdges(state.showEdges)
     if (typeof state.verticalScale === 'number' && state.verticalScale >= 1) {
         sceneStore.setVerticalScale(state.verticalScale)
+    }
+    if (typeof state.sceneBackground === 'string' && state.sceneBackground) {
+        sceneStore.setSceneBackground(state.sceneBackground)
     }
     if (state.clip) {
         sceneStore.setClipAxis(state.clip.axis ?? 'y')
@@ -1536,8 +1540,8 @@ function onClipHeightChange(value: number | undefined) {
 
 // ==================== 工具箱 ====================
 
-/** 默认展开的工具分组;可用 ?toolbox=settlement 直接打开某组(便于演示/截图) */
-const initialToolGroup = new URLSearchParams(location.search).get('toolbox') || 'strata'
+/** 默认展开的工具分组;默认收起(减少对三维视野的占用),可用 ?toolbox=settlement 直接打开某组(便于演示/截图) */
+const initialToolGroup = new URLSearchParams(location.search).get('toolbox') || ''
 
 /** 项目/catalog 建议的竖向夸张基准(通常 20),作为滑块“默认”与倍率分母 */
 const baseVerticalScale = computed(
@@ -1648,6 +1652,18 @@ const toolGroups = computed<ToolGroup[]>(() => [
                     ? `LOD 优化（远处低模 ${lodController?.lowActiveCount ?? 0}/${lodController?.availableCount ?? 0}）`
                     : 'LOD 优化（远处自动低模）',
                 value: lodEnabled.value, event: 'lod',
+            },
+            {
+                kind: 'color', label: '背景颜色', value: sceneStore.sceneBackground,
+                presets: [
+                    { value: '#101512', label: '默认（深墨绿）' },
+                    { value: '#0d1b2a', label: '深海蓝' },
+                    { value: '#1f2328', label: '石墨' },
+                    { value: '#2a231c', label: '暖褐' },
+                    { value: '#dfe3e0', label: '浅灰（出图）' },
+                    { value: '#f7f7f5', label: '纯白（出图）' },
+                ],
+                event: 'scene-background',
             },
             ...(boundaryEnabled.value && !boundariesData.value
                 ? [{ kind: 'note' as const, text: '矿区边界数据尚未加载（仅项目模式可用）。', warn: true }]
@@ -1877,6 +1893,7 @@ function onToolEvent(event: string, payload?: any) {
         case 'settlement-after': settlementStore.time = 1; break
         case 'vertical-scale': sceneStore.setVerticalScale(Number(payload)); break
         case 'vertical-scale-preset': sceneStore.setVerticalScale(Number(payload)); break
+        case 'scene-background': sceneStore.setSceneBackground(String(payload || SCENE_BACKGROUND_DEFAULT)); break
     }
 }
 
@@ -1986,6 +2003,8 @@ async function initScene() {
     const { width, height } = containerRef.value.getBoundingClientRect()
 
     sceneManager = new SceneManager()
+    // 应用用户自定义背景色(localStorage 记忆),后续变更由 watcher 同步
+    sceneManager.setBackground(sceneStore.sceneBackground)
     cameraManager = new CameraManager(width / height)
     rendererManager = new RendererManager(canvasRef.value)
     rendererManager.setOutlineEnabled(outlineEnabled.value)
@@ -2127,6 +2146,11 @@ watch(layerVisible, (val) => {
 
 watch(showEdges, (visible) => {
     layerManager.setLayerEdgesVisible('stratum', visible)
+})
+
+// 用户自定义背景色(工具箱"显示"分组/场景快照)同步到引擎
+watch(() => sceneStore.sceneBackground, (hex) => {
+    sceneManager?.setBackground(hex)
 })
 
 watch(stratumLayers, (layers) => {
@@ -2351,7 +2375,8 @@ defineExpose({
 .measure-chip {
     position: absolute;
     top: 64px;
-    right: 12px;
+    /* 避开右上角工具箱导轨(约 46px 宽) */
+    right: 64px;
     padding: 6px 10px;
     border: 1px solid rgba(0, 200, 255, 0.35);
     border-radius: 10px;
@@ -2428,7 +2453,8 @@ defineExpose({
 /* ── 虚拟钻孔结果卡 ── */
 .virtual-card {
     position: absolute;
-    right: 12px;
+    /* 避开右上角工具箱导轨(约 46px 宽) */
+    right: 64px;
     top: 64px;
     z-index: 9;
     width: 230px;

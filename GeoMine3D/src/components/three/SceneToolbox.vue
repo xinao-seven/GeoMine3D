@@ -1,5 +1,5 @@
 <template>
-    <div class="toolbox" :class="{ 'is-collapsed': collapsed }">
+    <div class="toolbox" :class="{ 'is-collapsed': collapsed, 'is-dim': dimmed }">
         <!-- 竖排导轨 -->
         <nav class="tb-rail">
             <button class="tb-rail-toggle" :title="collapsed ? '展开工具箱' : '收起工具箱'" @click="collapsed = !collapsed">
@@ -66,6 +66,18 @@
                         </div>
                     </div>
 
+                    <!-- 颜色选择(预设色块 + 自定义拾色) -->
+                    <div v-else-if="c.kind === 'color'" class="tb-color" :class="{ disabled: c.disabled }">
+                        <div class="tb-row"><span>{{ c.label }}</span></div>
+                        <div class="tb-color-row">
+                            <button v-for="p in c.presets" :key="p.value" class="tb-swatch"
+                                :class="{ on: c.value === p.value }" :style="{ background: p.value }" :title="p.label"
+                                :disabled="c.disabled" @click="emitTool(c.event, p.value)"></button>
+                            <el-color-picker class="tb-color-picker" :model-value="c.value" size="small"
+                                :disabled="c.disabled" @update:model-value="(v: string | null) => emitTool(c.event, v)" />
+                        </div>
+                    </div>
+
                     <!-- 读数网格 -->
                     <div v-else-if="c.kind === 'stats'" class="tb-stats">
                         <div v-for="it in c.items" :key="it.label">
@@ -87,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 /** 控件描述:工具箱是纯展示组件,所有状态与动作都由宿主(SceneCanvas)提供 */
 export type ToolControl =
@@ -95,6 +107,7 @@ export type ToolControl =
     | { kind: 'switch'; label: string; value: boolean; event: string; disabled?: boolean }
     | { kind: 'slider'; label: string; value: number; display: string; min: number; max: number; step: number; event: string; disabled?: boolean }
     | { kind: 'segment'; label: string; value: string; options: Array<{ value: string; label: string }>; event: string; disabled?: boolean }
+    | { kind: 'color'; label: string; value: string; presets: Array<{ value: string; label: string }>; event: string; disabled?: boolean }
     | { kind: 'stats'; items: Array<{ label: string; value: string }> }
     | { kind: 'readout'; label: string; value: string }
     | { kind: 'note'; text: string; warn?: boolean }
@@ -119,10 +132,36 @@ const emit = defineEmits<{ (e: 'tool', event: string, payload?: any): void }>()
 const collapsed = ref(false)
 const openKey = ref(props.initial ?? '')
 const current = computed(() => props.groups.find(g => g.key === openKey.value))
+/** 功能页未打开 → 整个工具箱淡化到半透明,减少对三维视野的干扰;悬停恢复 */
+const dimmed = computed(() => collapsed.value || !current.value)
 
 // 分组是宿主算出来的;若当前分组消失(例如面板被裁掉)则自动收起
 watch(() => props.groups, (list) => {
     if (openKey.value && !list.some(g => g.key === openKey.value)) openKey.value = ''
+})
+
+// 功能页打开时,点击工具箱与 Element Plus 弹层(el-color-picker 等)以外的地方自动收起,
+// 把视野还给三维场景;已激活的工具不受影响(激活态由宿主持有)。
+function onDocPointerDown(e: PointerEvent) {
+    if (collapsed.value || !current.value) return
+    const target = e.target as Element | null
+    if (!target) return
+    if (target.closest('.toolbox') || target.closest('.el-popper') || target.closest('.el-color-picker')) return
+    openKey.value = ''
+}
+
+function onDocKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && !collapsed.value && current.value) openKey.value = ''
+}
+
+onMounted(() => {
+    document.addEventListener('pointerdown', onDocPointerDown, true)
+    document.addEventListener('keydown', onDocKeyDown, true)
+})
+
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', onDocPointerDown, true)
+    document.removeEventListener('keydown', onDocKeyDown, true)
 })
 
 function toggleGroup(key: string) {
@@ -155,7 +194,17 @@ function groupKey(c: ToolControl, i: number) {
     align-items: flex-start;
     gap: 0;
     z-index: 8;
-    pointer-events: none
+    pointer-events: none;
+    transition: opacity .25s ease
+}
+
+/* 闲置(功能页未打开)时淡化,悬停恢复;页面打开时保持不透明 */
+.toolbox.is-dim {
+    opacity: .55
+}
+
+.toolbox.is-dim:hover {
+    opacity: 1
 }
 
 .toolbox>* {
@@ -164,7 +213,7 @@ function groupKey(c: ToolControl, i: number) {
 
 /* ---------------- 导轨 ---------------- */
 .tb-rail {
-    width: 40px;
+    width: 34px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -178,8 +227,8 @@ function groupKey(c: ToolControl, i: number) {
 }
 
 .tb-rail-toggle {
-    width: 30px;
-    height: 26px;
+    width: 28px;
+    height: 24px;
     margin-bottom: 3px;
     border: 0;
     border-bottom: 1px solid #2b322c;
@@ -196,8 +245,8 @@ function groupKey(c: ToolControl, i: number) {
 
 .tb-rail-btn {
     position: relative;
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border: 0;
     border-left: 2px solid transparent;
     background: transparent;
@@ -225,8 +274,8 @@ function groupKey(c: ToolControl, i: number) {
 
 .tb-dot {
     position: absolute;
-    right: 4px;
-    top: 5px;
+    right: 3px;
+    top: 4px;
     width: 4px;
     height: 4px;
     border-radius: 50%;
@@ -407,6 +456,49 @@ function groupKey(c: ToolControl, i: number) {
 .tb-seg-buttons button:disabled {
     opacity: .45;
     cursor: default
+}
+
+/* 颜色选择 */
+.tb-color {
+    margin: 9px 0 4px
+}
+
+.tb-color.disabled {
+    opacity: .45
+}
+
+.tb-color-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px
+}
+
+.tb-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid #333c34;
+    border-radius: 2px;
+    cursor: pointer
+}
+
+.tb-swatch:hover:not(:disabled) {
+    border-color: #dfd9ca
+}
+
+.tb-swatch.on {
+    border-color: var(--studio-copper);
+    box-shadow: 0 0 0 1px var(--studio-copper)
+}
+
+.tb-swatch:disabled {
+    cursor: default
+}
+
+.tb-color-picker {
+    flex: none;
+    margin-left: auto
 }
 
 /* 读数 */
