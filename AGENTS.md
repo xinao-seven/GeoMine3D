@@ -116,6 +116,19 @@ server/                     # 业务数据与模型文件的唯一存放处（�
   rename 非原子），随后回收旧内容目录。资产 identity 是 `(project_id, catalog_code)` 而非文件路径，
   重试/重建都不会多出资产行；`metadata` 新增 `package_hash / package_dir`，公开 URL 带
   `?v=<hash8>`（静态缓存见下）。
+- **交付包文件夹导入建项目**：`POST /api/v1/projects/from-package`（multipart，`files` 的
+  filename 为剥掉所选文件夹名后的包内相对路径）。前端项目中心「导入交付包」用原生
+  `webkitdirectory` 选文件夹，自动定位最浅层 `catalog.json` 为包根、剥离 `vtu/`、`z20/`、
+  `active.json`，本地校验逐层 `<code>.glb` 齐全后整包上传（axios `timeout:0` +
+  `onUploadProgress` 进度条）。后端 `PackageImportService`（`app/services/package_import_service.py`）
+  复用建模链路：暂存 `projects/<pid>/.tmp-import-*/` → `publish_package` → `origin_restore`
+  写回 → `register_models_from_catalog` → ImportRun 同事务 commit → 切指针/回收。失败回滚并
+  清掉整个 `projects/<pid>/`（新项目必为孤儿）。总量上限 `max_package_upload_mb`（默认 4GB）、
+  单文件 `max_upload_size_mb`、文件数 2000；不注册锦界专属 `workings_glb`。catalog 分层编码
+  兼容 `layer` 字段方言（model-thesis-private 算法包）并统一归一化为 `code`、`index` 按位置
+  补齐后**回写服务端包副本**（标准见 model-thesis-private/DELIVERY_PACKAGE_SPEC.md）；
+  `variant_metadata` 对 LOD 路径要求「存在且在模型根内」，否则回退 `<pkg>/lods/<基名>`
+  （外部包 catalog 里的生成机绝对路径不再越界 500）。
 - **分析结果共享缓存**：`backend/app/services/analysis_cache.py` 以「真实输入 JSON 的 sha256」为键
   （输入变则键变，缓存自然失效），未命中时 `SET NX PX` 单飞、其余短暂等锁后自己算；接入
   `contours / section / virtual-borehole` 三个分析接口，CPU 重活统一 `asyncio.to_thread`。

@@ -29,6 +29,7 @@ from app.services.model_paths import (
     project_staging_dir,
     prune_packages,
     publish_package,
+    variant_metadata,
 )
 from app.services.modeling_service import _register_models  # noqa: PLC2701 - 单测验证内部实现
 
@@ -165,6 +166,40 @@ class TestActivateAndResolve:
 
         assert sorted(removed) == [".tmp-job-1", ".tmp-job-2"]
         assert cleanup_staging(PROJECT_ID) == []
+
+
+class TestVariantMetadata:
+    def test_lod_path_inside_model_root_is_used_directly(self) -> None:
+        staging = _make_staging(PROJECT_ID, "job-1")
+        catalog = json.loads((staging / "catalog.json").read_text(encoding="utf-8"))
+        meta = variant_metadata(staging, "L01", catalog["layers"][0])
+        assert meta["lod_files"]["lod50"].endswith("lods/L01_lod50.glb")
+
+    def test_lod_path_outside_model_root_falls_back_to_package_lods(self, tmp_path: Path) -> None:
+        """回归:外部交付包的 catalog 里 LOD path 是**真实存在**的绝对路径但在模型根
+        之外(如生成机目录),不能直接采用(注册必越界),回退 <pkg>/lods/<基名>。"""
+        staging = _make_staging(PROJECT_ID, "job-1")
+        # 与真实外部包同构:生成机绝对路径的基名与 <pkg>/lods/ 下文件一致
+        outside = tmp_path / "L01_lod50.glb"
+        outside.write_bytes(b"lod-outside-root")
+        catalog = json.loads((staging / "catalog.json").read_text(encoding="utf-8"))
+        layer = catalog["layers"][0]
+        layer["lods"] = [{"name": "lod50", "path": str(outside)}]
+
+        meta = variant_metadata(staging, "L01", layer)
+
+        assert meta["lod_files"]["lod50"].endswith("lods/L01_lod50.glb")
+        assert (staging / "lods" / "L01_lod50.glb").is_file()
+
+    def test_lod_path_missing_everywhere_is_skipped(self, tmp_path: Path) -> None:
+        staging = _make_staging(PROJECT_ID, "job-1")
+        catalog = json.loads((staging / "catalog.json").read_text(encoding="utf-8"))
+        layer = catalog["layers"][0]
+        layer["lods"] = [{"name": "lod50", "path": str(tmp_path / "nowhere.glb")}]
+
+        meta = variant_metadata(staging, "L01", layer)
+
+        assert meta["lod_files"] == {} and meta["lod_urls"] == {}
 
 
 # ---------------------------------------------------------------- 数据库幂等注册

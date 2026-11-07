@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     source_model_dir: Path = Path("../server/static/models")
     source_model_catalog: Path = Path("../server/static/models/web_package/catalog.json")
     max_upload_size_mb: int = 1024
+    # 从交付包文件夹导入项目(POST /projects/from-package)时,整个请求里所有文件
+    # 的总大小上限;单文件仍受 max_upload_size_mb 约束。
+    max_package_upload_mb: int = 4096
     source_data_dir: Path = Path("../server/data")
     # 钻孔数据源(相对 source_data_dir)。分层表换版本时只需改这里。
     borehole_location_file: str = "location/钻孔位置.xlsx"

@@ -253,6 +253,25 @@ export const workspaceApi = {
             timeout: 120000,
         })).data.data
     },
+    /**
+     * 上传一个交付包文件夹的全部文件并建成新项目。
+     * form 字段：name / description / files（filename 为包内相对路径）。
+     * 交付包可达数百 MB，超出实例默认 timeout，这里按请求关闭超时，
+     * 上传字节进度经 onProgress（0-100）回传。
+     */
+    async importProjectFromPackage(form: FormData, onProgress?: (percent: number) => void) {
+        return (await workspaceClient.post<DataResponse<ProjectRecord>>(
+            '/projects/from-package', form,
+            {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                timeout: 0,
+                onUploadProgress: event => {
+                    if (!onProgress || !event.total) return
+                    onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)))
+                },
+            },
+        )).data.data
+    },
     async getModelingJob(jobId: string) {
         return (await workspaceClient.get<DataResponse<ModelingJobRecord>>(`/modeling-jobs/${jobId}`)).data.data
     },

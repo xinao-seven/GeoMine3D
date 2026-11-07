@@ -341,6 +341,17 @@ def combined_variant_metadata(
     }
 
 
+def _usable_lod_path(path: Path) -> bool:
+    """LOD 路径可用 = 文件存在**且**位于模型根之内(否则注册/URL 解析必越界)。"""
+    if not path.is_file():
+        return False
+    try:
+        relative_to_root(path)
+    except AppError:
+        return False
+    return True
+
+
 def variant_metadata(
     package_dir: Path,
     code: str,
@@ -363,10 +374,11 @@ def variant_metadata(
         if not name or not raw:
             continue
         lod_path = Path(raw)
-        if not lod_path.is_file():
-            # 旧 catalog 里可能是生成机的绝对路径,按同目录约定回退定位
+        if not _usable_lod_path(lod_path):
+            # catalog 里的 path 可能是生成机的绝对路径:不存在、或存在但在模型根之外
+            # (导入外部交付包时),一律按同目录约定回退到 <pkg>/lods/<基名>
             lod_path = package_dir / "lods" / lod_path.name
-        if not lod_path.is_file():
+        if not _usable_lod_path(lod_path):
             continue
         rel = relative_to_root(lod_path)
         lod_files[name] = rel
