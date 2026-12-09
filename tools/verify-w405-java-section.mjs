@@ -7,7 +7,8 @@
  *   - `npm run dev:java -- --port 5178`（.env.java.local 指向 project/version）。
  *
  * 运行：node tools/verify-w405-java-section.mjs
- * 产物：docs/java-backend/captures/*.png 与 .w405/browser-evidence.json。
+ * 产物：docs/java-backend/captures/*.png 与 w405-browser-evidence.json；
+ *       完整响应体另存 .w405/browser-section-response.json（临时目录）。
  */
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -335,7 +336,7 @@ try {
         checks,
         failures: failures.map(item => item.name),
     }
-    writeFileSync(path.join(SCRATCH, 'browser-evidence.json'), JSON.stringify(evidence, null, 2))
+    writeFileSync(path.join(OUT_DIR, 'w405-browser-evidence.json'), JSON.stringify(evidence, null, 2))
     console.log(`\n结果：${checks.length - failures.length}/${checks.length} 通过`)
     if (failures.length) {
         console.error('失败项：', failures.map(item => item.name).join(' | '))

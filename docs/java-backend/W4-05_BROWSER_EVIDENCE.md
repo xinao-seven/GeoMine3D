@@ -96,8 +96,8 @@ VITE_JAVA_PASSWORD=******        # 仅本机 .env.java.local
 |---|---|---|
 | Compose 依赖 | MySQL 8.0、Redis 7-alpine（7.4.12）、MinIO（elestio RELEASE.2025-09-07）均 `healthy` | `docker compose ps` |
 | 应用 | `java -jar target/geomine3d-backend-0.1.0-W1.jar`，端口 **18080** | 进程/端口 |
-| 存活探针 | `GET /actuator/health/liveness` → `200 {"status":"UP"}` | `.w405/health-liveness.json` |
-| 就绪探针 | `GET /actuator/health/readiness` → `200`，db/redis/objectStore/schema 全 UP，Flyway `schema v2` | `.w405/health-readiness.json` |
+| 存活探针 | `GET /actuator/health/liveness` → `200 {"status":"UP"}` | curl 实测 |
+| 就绪探针 | `GET /actuator/health/readiness` → `200`，db/redis/objectStore/schema 全 UP，Flyway `schema v2` | curl 实测 |
 | 登录主链 | `POST /api/v1/auth/login`（admin）→ `200`，JWT 24h | 实测 |
 
 说明：运行中的 jar 其 `GET /v3/api-docs` 的 `info.version` 仍显示 `W1`，而源码
