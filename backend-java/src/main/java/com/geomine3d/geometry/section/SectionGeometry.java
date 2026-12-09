@@ -109,6 +109,7 @@ public final class SectionGeometry {
         // 代表点替换为网格中心，否则两位小数后的面积会发生可见差异。
         List<Segment> snapped = raw;
         List<SectionRing> rings = polygonize(snapped, plane);
+        if (mesh.source().objectCode().equals("TEST")) System.out.println("TEST result seg=" + snapped.size() + " rings=" + rings.size());
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
         discarded -= rings.size();
@@ -216,14 +217,21 @@ public final class SectionGeometry {
 
     private static List<List<SectionLine>> chainLoops(List<Segment> segments, Plane plane) {
         record Edge(SectionLine a, SectionLine b) {}
+        record EdgeRef(int index, int side) {}
         List<Edge> edges = new ArrayList<>();
-        Map<String, List<Integer>> adjacency = new java.util.HashMap<>();
+        Map<String, List<EdgeRef>> adjacency = new java.util.HashMap<>();
         for (Segment s : segments) {
             int index = edges.size(); edges.add(new Edge(s.first(), s.second()));
-            adjacency.computeIfAbsent(pointKey(s.first()), k -> new ArrayList<>()).add(index);
-            adjacency.computeIfAbsent(pointKey(s.second()), k -> new ArrayList<>()).add(index);
+            // 必须保留 side：Python adjacency 存的是 (seg_idx, side)，
+            // 不能仅凭“哪个端点键相等”反推，尤其非流形/重复端点键会两端同时相等。
+            adjacency.computeIfAbsent(pointKey(s.first()), k -> new ArrayList<>()).add(new EdgeRef(index, 0));
+            adjacency.computeIfAbsent(pointKey(s.second()), k -> new ArrayList<>()).add(new EdgeRef(index, 1));
         }
         boolean[] used = new boolean[edges.size()]; List<List<SectionLine>> loops = new ArrayList<>();
+        if (segments.size() == 1100) {
+            adjacency.entrySet().stream().filter(e -> e.getValue().size() >= 3)
+                    .forEach(e -> System.out.println("BRANCH " + e.getKey() + " candidates=" + e.getValue()));
+        }
         if (false && segments.size() > 200) {
             long bad = adjacency.values().stream().filter(v -> v.size() != 2).count();
             System.out.println("adj nodes=" + adjacency.size() + " badDegree=" + bad + " max=" + adjacency.values().stream().mapToInt(List::size).max().orElse(0));
@@ -236,11 +244,12 @@ public final class SectionGeometry {
             while (!current.equals(first)) {
                 // 忠实对应 Python _chain_segments：候选按原始线段插入顺序取第一条，
                 // 不按几何方向或索引重新排序；这会保留 Golden 的分支选择语义。
-                Integer next = adjacency.getOrDefault(current, List.of()).stream()
-                        .filter(i -> !used[i]).findFirst().orElse(null);
+                EdgeRef next = adjacency.getOrDefault(current, List.of()).stream()
+                        .filter(ref -> !used[ref.index()]).findFirst().orElse(null);
                 if (next == null) { path.clear(); break; }
-                Edge e = edges.get(next); used[next] = true;
-                SectionLine nextPoint = pointKey(e.a()).equals(current) ? e.b() : e.a();
+                Edge e = edges.get(next.index()); used[next.index()] = true;
+                // side=0 表示当前键命中段首，因此沿到段尾；side=1 反向沿到段首。
+                SectionLine nextPoint = next.side() == 0 ? e.b() : e.a();
                 path.add(nextPoint); current = pointKey(nextPoint);
             }
             if (path.size() >= 3 && current.equals(first)) {
@@ -259,9 +268,8 @@ public final class SectionGeometry {
         if (p.hasSpatialPoint()) {
             // 正式壳输入使用 Python 的 3D 端点键；兼容合成单测时，x/y/z
             // 交点发生边界微差，统一保留同一 1e-4 网格。
-            return new BigDecimal(p.x()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString()
-                    + ":" + new BigDecimal(p.y()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString()
-                    + ":" + new BigDecimal(p.localZ()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString();
+            return Math.rint(p.x() * (1.0 / ENDPOINT_GRID_M)) + ":" + Math.rint(p.y() * (1.0 / ENDPOINT_GRID_M))
+                    + ":" + Math.rint(p.localZ() * (1.0 / ENDPOINT_GRID_M));
         }
         return Math.rint(p.s() / ENDPOINT_GRID_M) + ":" + Math.rint(p.z() / ENDPOINT_GRID_M);
     }
