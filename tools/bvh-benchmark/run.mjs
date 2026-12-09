@@ -7,7 +7,7 @@
  *   3. 等页面把 window.__benchResult 算完，存到 docs/bvh-benchmark/raw/ 并打印摘要。
  *
  * 用法：
- *   node tools/bvh-benchmark/run.mjs                 # 完整样本（272 点 × 3 轮）
+ *   node tools/bvh-benchmark/run.mjs                 # 完整样本（282 点 × 3 轮）
  *   node tools/bvh-benchmark/run.mjs --quick         # 冒烟测试
  *   node tools/bvh-benchmark/run.mjs --headed        # 打开可见窗口（调试用）
  *   node tools/bvh-benchmark/run.mjs --capped        # 保留浏览器默认 rAF 节奏（headless 约 100Hz）
