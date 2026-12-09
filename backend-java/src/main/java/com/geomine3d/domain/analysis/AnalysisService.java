@@ -6,6 +6,7 @@ import com.geomine3d.domain.borehole.BoreholeSegment;
 import com.geomine3d.domain.common.DomainException;
 import com.geomine3d.domain.common.ErrorCode;
 import com.geomine3d.domain.model.ModelAsset;
+import com.geomine3d.domain.port.AnalysisResultStore;
 import com.geomine3d.domain.port.AssetRepository;
 import com.geomine3d.domain.port.BoreholeRepository;
 import com.geomine3d.domain.port.FileBlobRepository;
@@ -26,6 +27,8 @@ import org.springframework.stereotype.Service;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -36,6 +39,10 @@ import java.util.Map;
 /**
  * W4 剖面、走廊钻孔、虚拟孔用例。版本先校验项目归属和 READY 状态，
  * 然后只读资产/钻孔快照；真实工程坐标进入接口，20 倍显示倍率从不进入运算。
+ *
+ * <p>W4-04 起三个查询都经过 {@link AnalysisCacheService}：同版本、同端点、
+ * 同走廊宽、同算法版本的结果直接复用；版本发布不清缓存，旧版本结果按指纹
+ * 天然隔离。缓存不可用时本类行为与引入缓存前完全一致（直接计算）。</p>
  */
 @Service
 public class AnalysisService {
@@ -48,23 +55,38 @@ public class AnalysisService {
     private final BoreholeRepository boreholeRepository;
     private final FileBlobRepository fileBlobRepository;
     private final ObjectStore objectStore;
+    private final AnalysisCacheService analysisCache;
+    private final Clock clock;
 
     public AnalysisService(ProjectService projectService, VersionService versionService,
                            AssetRepository assetRepository, BoreholeRepository boreholeRepository,
-                           FileBlobRepository fileBlobRepository, ObjectStore objectStore) {
+                           FileBlobRepository fileBlobRepository, ObjectStore objectStore,
+                           AnalysisCacheService analysisCache, Clock clock) {
         this.projectService = projectService;
         this.versionService = versionService;
         this.assetRepository = assetRepository;
         this.boreholeRepository = boreholeRepository;
         this.fileBlobRepository = fileBlobRepository;
         this.objectStore = objectStore;
+        this.analysisCache = analysisCache;
+        this.clock = clock;
     }
 
     public SectionResult section(long projectId, SectionRequest request) {
         Project project = projectService.get(projectId);
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         Input input = input(request.a(), request.b(), request.corridorHalfWidthM());
-        CorridorResult corridor = corridor(project, version, input);
+        AnalysisCacheKey.Key key = AnalysisCacheKey.section(version.id(), input.a, input.b,
+                input.width, SECTION_ALGORITHM);
+        return analysisCache.getOrCompute(key, SectionResult.class,
+                dbEntry(key, version, input, SECTION_ALGORITHM),
+                () -> computeSection(project, version, request, input));
+    }
+
+    /** 剖面的真实计算；闭环之外只由缓存加载器调用。 */
+    private SectionResult computeSection(Project project, ModelVersion version,
+                                         SectionRequest request, Input input) {
+        CorridorResult corridor = cachedCorridor(project, version, request, input);
         List<ObjectResult> objects = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         for (ModelAsset asset : assetRepository.findByVersionId(version.id())) {
@@ -122,13 +144,36 @@ public class AnalysisService {
     public CorridorResult corridor(long projectId, SectionRequest request) {
         Project project = projectService.get(projectId);
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
-        return corridor(project, version, input(request.a(), request.b(), request.corridorHalfWidthM()));
+        Input input = input(request.a(), request.b(), request.corridorHalfWidthM());
+        return cachedCorridor(project, version, request, input);
+    }
+
+    /**
+     * 走廊结果的缓存包装：剖面结果内嵌同一份走廊，因此剖面计算也走这里，
+     * 两者共用 {@code corridor-projection-v1} 指纹，先算走廊再算剖面可直接复用。
+     */
+    private CorridorResult cachedCorridor(Project project, ModelVersion version,
+                                          SectionRequest request, Input input) {
+        AnalysisCacheKey.Key key = AnalysisCacheKey.corridor(version.id(), input.a, input.b,
+                input.width, CORRIDOR_ALGORITHM);
+        return analysisCache.getOrCompute(key, CorridorResult.class,
+                dbEntry(key, version, input, CORRIDOR_ALGORITHM),
+                () -> corridor(project, version, input));
     }
 
     public VirtualResult virtualBorehole(long projectId, VirtualRequest request) {
         Project project = projectService.get(projectId);
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         validatePoint(request.point());
+        AnalysisCacheKey.Key key = AnalysisCacheKey.virtualBorehole(version.id(), request.point(),
+                VIRTUAL_ALGORITHM);
+        // 虚拟孔输入是单点，没有 section_results 对应列，只使用 Redis 热层。
+        return analysisCache.getOrCompute(key, VirtualResult.class, null,
+                () -> computeVirtualBorehole(project, version, request));
+    }
+
+    private VirtualResult computeVirtualBorehole(Project project, ModelVersion version,
+                                                 VirtualRequest request) {
         List<Borehole> holes = boreholeRepository.findByVersionId(version.id());
         List<BoreholeDistance> nearest = holes.stream().map(h -> new BoreholeDistance(h,
                         Math.hypot(h.xM() - request.point().x(), h.yM() - request.point().y())))
@@ -204,6 +249,14 @@ public class AnalysisService {
         ModelVersion version = versionService.get(projectId, versionId);
         if (version.draft()) throw new DomainException(ErrorCode.VERSION_NOT_READY, "分析只允许 READY/已发布版本");
         return version;
+    }
+
+    /** 冷层元数据：payload 由 {@link AnalysisCacheService} 在计算完成后填入。 */
+    private AnalysisResultStore.Entry dbEntry(AnalysisCacheKey.Key key, ModelVersion version,
+                                              Input input, String algorithmVersion) {
+        return new AnalysisResultStore.Entry(key.fingerprint(), version.id(), algorithmVersion,
+                input.a.x(), input.a.y(), input.b.x(), input.b.y(), input.width, null,
+                Instant.now(clock));
     }
 
     private static Input input(Point2 a, Point2 b, Double width) {

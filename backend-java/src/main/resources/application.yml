@@ -88,6 +88,23 @@ app:
     # BREAKDOWN §2.4：导入包总上限 10 GB、文件数上限 500
     max-bytes: ${PACKAGE_MAX_BYTES:10737418240}
     max-files: ${PACKAGE_MAX_FILES:500}
+  analysis-cache:
+    # W4-04：Redis 热层 + section_results 冷层；关闭后直接计算。
+    # Redis 由 spring.data.redis 配置；这里只控制缓存行为。
+    enabled: ${ANALYSIS_CACHE_ENABLED:true}
+    db-enabled: ${ANALYSIS_CACHE_DB_ENABLED:true}
+    ttl: ${ANALYSIS_CACHE_TTL:1h}
+    # Redis 故障后暂停访问的时间窗，避免每个请求都等连接超时。
+    failure-backoff: ${ANALYSIS_CACHE_FAILURE_BACKOFF:10s}
+    key-prefix: ${ANALYSIS_CACHE_KEY_PREFIX:geomine3d}
+  jobs:
+    # W7-02 异步导入：执行线程数、等待队列、SSE 轮询与重启补偿阈值。
+    executor-threads: ${IMPORT_JOB_THREADS:2}
+    queue-capacity: ${IMPORT_JOB_QUEUE:16}
+    sse-timeout: ${IMPORT_SSE_TIMEOUT:3m}
+    sse-poll-interval: ${IMPORT_SSE_POLL:300ms}
+    # 超过该时长仍为 PENDING/RUNNING 的任务在启动时标记 FAILED（可重新上传重试）。
+    stale-timeout: ${IMPORT_JOB_STALE_TIMEOUT:10m}
 
 logging:
   pattern:
