@@ -1,0 +1,37 @@
+# Testcontainers MySQL 提供连接信息（见 MySqlTestContainer），此处只覆盖与测试相关的行为。
+spring:
+  flyway:
+    clean-disabled: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+management:
+  health:
+    redis:
+      # W1 测试只要求 MySQL Testcontainers；Redis 健康探针在测试环境关闭
+      enabled: false
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db,objectStore,schema
+
+app:
+  object-store:
+    type: memory
+  bootstrap:
+    admin:
+      enabled: true
+      username: admin
+      password: Admin@12345
+  security:
+    jwt:
+      secret: test-only-secret-change-me-0123456789abcdef
+      ttl: 24h
+
+logging:
+  level:
+    root: WARN
+    com.geomine3d: INFO
