@@ -686,6 +686,8 @@ function resolveSectionOrigin(): SectionFillOrigin | null {
 
 async function enableSectionFill() {
     const ok = await sectionStore.ensureLoaded()
+    // 等待数据期间用户可能已关掉开关：此时不能再把填充面建出来
+    if (!sectionStore.enabled) return
     const result = sectionStore.result
     if (!ok || !result || !sceneManager) return
 

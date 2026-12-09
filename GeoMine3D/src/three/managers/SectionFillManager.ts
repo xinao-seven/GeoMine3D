@@ -258,7 +258,8 @@ export class SectionFillManager {
         entry.group.visible = visible
         entry.material.opacity = entry.opacity
         entry.material.transparent = entry.opacity < 1
-        entry.edgeMaterial.opacity = 0.55 * entry.opacity
+        // 高亮对象的边界保持满亮度，避免调低透明度后高亮看不见
+        entry.edgeMaterial.opacity = this.highlighted === objectCode ? 1 : 0.55 * entry.opacity
         entry.material.needsUpdate = true
     }
 
