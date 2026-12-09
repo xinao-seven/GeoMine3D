@@ -19,12 +19,13 @@
 | G2 剖面 | **通过（附顶点精度偏差）** | 12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m / `skipped=[]`；逐对象面积相对差 ≤ 1.72e-8；但 Java `vertices` 是 0.01 m 口径（见 §9.1） |
 | G3 走廊 | **通过** | ±300 m 内 12 孔 / 268 段；绝对偏距 113.96–293.57 m |
 | G4 虚拟孔 | **通过** | 中点最近 8 孔；J707 186.95 m；煤3-1 顶/底/厚 104.80 / 108.04 / 3.23 m |
-| G5 独立几何证据 | **证据留存，Java 重算未闭环** | 离线 QA 合计 2 262 880.18 / 2 262 887.35 m²，相对差 −3.17×10⁻⁶；Java 侧 VTU 独立重算（W3-04）未实现，按 Q09 待裁决 |
-| G6 浏览器同线 | **通过** | 浏览器实际发出 POST，端点为 B—B′ 精确值；响应与 curl 逐字节一致；三维与二维共用同一份 27 环；4 张截图 |
+| G5 独立几何证据 | **通过（引用 W3 报告）** | Java 独立 VTU 切片八对象与 QA JSON 逐行一致；合计 VTU 2 262 887.347 / 壳 2 262 880.188 m²，相对差 −3.167×10⁻⁶；见 `docs/java-backend/W3_ACCEPTANCE_REPORT.md` 与 `VtuSliceGoldenTest`（`xinao-seven/java-backend-w3-geometry`，087b02f） |
+| G6 浏览器同线 | **通过** | 浏览器实际发出 POST，端点为 B—B′ 精确值；响应与 curl 在 JSON 归一后完全相等；三维与二维共用同一份 27 环；4 张截图 |
 
-**总体判断**：浏览器接入与 G0–G4/G6 的取证已完成，满足“同一版本、同一端点、同一响应”
-的同线要求。是否据此把论文切换到 Java 口径，仍需业主就 §9 的 Q04（顶点精度契约）、
-Q09（G5 重算范围）、Q01（W4 最小交互是否含书签恢复）作出裁决；本文件不代替签收。
+**总体判断**：浏览器接入与 G0–G6 的取证已完成，满足“同一版本、同一端点、同一响应”
+的同线要求。G5 的 Java 独立重算已在 `xinao-seven/java-backend-w3-geometry` 交付
+（本文件引用其验收报告）；Q01 已由业主确认 W4 闸门不要求书签恢复与填充面前置，
+两项均不阻塞。剩余需裁决的是 §9.1 的顶点精度契约（Q04 类）；本文件不代替签收。
 
 ---
 
@@ -149,6 +150,33 @@ VITE_JAVA_PASSWORD=******        # 仅本机 .env.java.local
 `PACKAGE_INVALID`**（`MISSING_FILE`，`traceId=15b1a229d66d45438ff21dfc28b95334`），
 生成 FAILED 导入记录 8，不产生版本。审计共 3 条（导入成功、发布、导入失败）。
 
+### 3.3 Java 项目/版本 ↔ 12-04 包与冻结快照的身份映射
+
+本次浏览器访问的 project 7 / version 7 不是另造数据，而是 12-04 正式融合包
+（`label=hybrid_five_unit_gpr_engineering_20261204`，`versionNo=1`）在 Java 侧的
+一个新身份。逐项哈希对照如下（Java 版本记录 vs W2-ACCEPTANCE §4.1 导入记录 /
+W3 Golden `input-manifest.json`）：
+
+| 维度 | Java version 7 记录 | 冻结输入 / 参照 | 结论 |
+|---|---|---|---|
+| 包目录 | 导入自 `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid` | W2-ACCEPTANCE §4.1 与 `input-manifest.json → package.root` 为同一目录 | 同一包 |
+| catalog SHA-256 | `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` | `input-manifest.package.catalogSha256`、W2-ACCEPTANCE §4.1 | 一致 |
+| 包清单 | `ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53`（35 文件） | `input-manifest.package`：35 文件 / 104 316 645 字节 | 一致 |
+| 原点 / 显示倍率 | `originM=(37428072.48500001, 4300144.084999999, 1149.6585127075148)`，`displayZScale=20` | `input-manifest.package.originRestore` 同值 | 一致 |
+| 钻孔快照 | `6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69`，12 孔 / 268 段，`sourceRef=sqlite:geomine3d_capture.sqlite` | `input-manifest.boreholeSnapshot`：QA SQLite `5f8649f9a594f31ab28c12f8f7f0bcfd0f0f3c73e1551200cc19e8c1af27aabf`，12 孔 / 268 段 | 同一快照的只读导出 |
+| 分析 Golden | 响应逐项对齐 | `section-bb-prime.json`（`c68a460a…2d07`）、`boreholes-corridor.json`（`0aa843f7…3380`）、`virtual-borehole-midpoint.json`（`2f0b564e…fadb`） | 同一基准 |
+
+说明：
+
+- `version.boreholeSnapshotSha256=6dbdabd6…` 是**导入的 JSON 快照文件**哈希；该文件由
+  QA SQLite（`5f8649…`）只读导出，`sourceRef` 保留 `sqlite:geomine3d_capture.sqlite`，
+  孔数/层段数 12/268 与 `input-manifest` 完全相同。
+- W2-ACCEPTANCE §4.1 另记过一个快照哈希 `dafb5334…`，与本次版本记录的 `6dbdabd6…`
+  不同；两者都对应同一 QA SQLite 的 12 孔 / 268 段口径。本文以**版本记录与本次实际
+  导入文件**为准，跨文档引用请使用哈希而非数据库自增 ID。
+- 因此可以把 project 7 / version 7 理解为“12-04 包 + 冻结钻孔快照”在 Java 侧的
+  不可变版本；重新导入同一包会得到新的 Java ID，但上述哈希、原点与快照计数不变。
+
 ---
 
 ## 4. G2 剖面
@@ -261,29 +289,40 @@ J807 最小、J1307 最大，与 G3 硬指标一致。每孔 `sourceRef`、顶�
 
 ## 7. G5 独立几何证据
 
-W4-05 不重做 W3-04。当前可留存的 G5 证据来自论文 QA 目录的冻结离线结果
-`E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/section_geometry_check/section_geometry_check.json`
-（SHA-256 `3756b6a4c15ffaa9d6438a1fcfbe68e65a670f2bdf4ed603ff62e0d515a828bd`）：
+G5 的 **Java 独立重算已完成**，交付在分支 `xinao-seven/java-backend-w3-geometry`
+（commit `087b02f`）。本节引用其验收报告 `docs/java-backend/W3_ACCEPTANCE_REPORT.md`
+与测试 `backend-java/src/test/java/com/geomine3d/geometry/vtu/VtuSliceGoldenTest.java`；
+W4-05 不重复实现，也不修改该分支代码。
 
-| 对象 | 环数 | 壳面积 m² | VTU 面积 m² | 相对差 |
-|---|---:|---:|---:|---:|
-| L01 | 1 | 326 773.00 | 326 779.21 | −1.901e-05 |
-| L02 | 2 | 219 799.00 | 219 782.81 | +7.367e-05 |
-| U04F1 | 8 | 391 213.80 | 391 213.88 | −1.9e-07 |
-| U04F2 | 7 | 170 961.48 | 170 959.91 | +9.19e-06 |
-| U04F3 | 5 | 182 877.90 | 182 882.05 | −2.266e-05 |
-| C22 | 2 | 8 109.00 | 8 119.67 | −1.31427e-03（历史已知） |
-| L06 | 1 | 42 698.00 | 42 691.47 | +1.5302e-04 |
-| L07 | 1 | 920 448.00 | 920 458.35 | −1.125e-05 |
-| **合计** | **27** | **2 262 880.18** | **2 262 887.35** | **−3.17e-06** |
+Java `VtuReader` / `VtuSliceArea` 与壳求交是两条独立计算路径：
 
-- 论文一致性指标 `(shell−vtu)/vtu = −3.17×10⁻⁶` 已留存；C22 的 −1.31427e-3
-  为历史已知偏差，故 BREAKDOWN §3.5 把壳/VTU 与 Java/Python 同源壳的容差分开。
-- 煤3-1 顶板西 `1078.70 m` → 东 `1171.06 m`（增幅 92.36 m）的论文读数**未**纳入
-  Golden，精确取点/取样方法仍待 Q09，本次不使用替代插值。
-- **未闭环项**：Java 侧 VTU 读取与逐对象重算（W3-04）尚未交付；W3 文档明确
-  “VTU 独立原型尚未纳入本次提交”。因此 G5 目前是“离线 Python QA 证据留存”，
-  不是“Java 独立重算已签收”。是否把 Java 重算作为 W4 闸门硬要求，由 Q09 决定。
+- VTU 与壳使用同一局部坐标，切片平面为局部 `Y=0`（VTU 侧不沿法向做 1 mm 偏移）；
+- 按 VTK 隐函数约定 `f≥0` 为内，只保留跨平面单元贡献截面；
+- 八对象按目录同名 `vtu/<code>.vtu` 直接对应；不使用
+  `server/static/models/web_package/vtu/` 的十四层体系（与论文八对象不是 1:1）。
+
+| 对象 | 环数 | Java VTU 切片 m² | QA VTU m² | Java 壳 m² | (壳−VTU)/VTU |
+|---|---:|---:|---:|---:|---:|
+| L01 | 1 | 326 779.2113 | 326 779.21 | 326 773.00 | −1.901e-05 |
+| L02 | 2 | 219 782.8080 | 219 782.81 | 219 799.00 | +7.367e-05 |
+| U04F1 | 8 | 391 213.8784 | 391 213.88 | 391 213.80485 | −2.004e-07 |
+| U04F2 | 7 | 170 959.9091 | 170 959.91 | 170 961.47975 | +9.189e-06 |
+| U04F3 | 5 | 182 882.0466 | 182 882.05 | 182 877.90315 | −2.267e-05 |
+| C22 | 2 | 8 119.6714 | 8 119.67 | 8 109.00 | −1.3143e-03（跨轨差，已签收） |
+| L06 | 1 | 42 691.4672 | 42 691.47 | 42 698.00 | +1.530e-04（跨轨差，已签收） |
+| L07 | 1 | 920 458.3550 | 920 458.35 | 920 448.00 | −1.125e-05 |
+| **合计** | **27** | **2 262 887.3470** | **2 262 887.35** | **2 262 880.1880** | **−3.167e-06** |
+
+- Java 八对象切片面积与冻结 QA `section_geometry_check.json`（SHA-256
+  `3756b6a4c15ffaa9d6438a1fcfbe68e65a670f2bdf4ed603ff62e0d515a828bd`）**逐行一致**：
+  上表 Java VTU 列与 QA 列在两位小数内相同。
+- 总量 `(壳−VTU)/VTU = −3.167×10⁻⁶`，与论文 `−3.17×10⁻⁶` 同量级同方向；
+  `VtuSliceGoldenTest` 以 `assertEquals(2262887.35, vtuTotal, 1.0)` 和
+  `assertEquals(-3.17e-6, (shellTotal - vtuTotal) / vtuTotal, 2e-8)` 固化该结论。
+- C22（−1.3143e-3）与 L06（1.530e-4）超 1e-4，属壳/体网格跨轨离散差异，非实现错误；
+  W3 报告按业主签收口径如实保留，不影响 Java/Python 同源壳 ≤1e-6 的指标。
+- 煤3-1 顶板西 `1078.70 m` → 东 `1171.06 m`（增幅 92.36 m）的论文读数仍未纳入 Golden，
+  精确取点/取样方法按 Q09 保留；本节不使用替代插值。
 
 ---
 
@@ -354,6 +393,8 @@ node tools/verify-w405-java-section.mjs
   当前响应不满足。
 - 待决：由 Java 侧修正（`SectionGeometry` 保留全精度顶点，另出 `verticesRounded`），
   还是修改契约接受 0.01 m 单一顶点？本任务不能改 Java 代码，故记录待办。
+- **状态（2026-12-10）**：Java 后端正在 `java-backend-w4-interfaces` 修复该缺陷；
+  修复版本可用后，W4-05 将复跑浏览器端到端，确认全精度 `vertices` 到达后更新 §4/G2 证据。
 
 ### 9.2 Q-W405-2 分析路由形态
 
@@ -370,26 +411,30 @@ JWT 在前端内存中。生产/论文演示是否需要正式的登录页、会
 ### 9.4 Q-W405-4 Python 项目与 Java 项目/版本的身份映射
 
 现有工作台的项目 ID 是 Python 后端的 UUID，Java 项目/版本是数值 ID，两套库独立。
-本次用 `/workspace/local` + 环境变量固定 project 7 / version 7 完成取证。
-真实项目页要“打开项目即消费 Java 分析”，需要明确：
-项目中心是否切换到 Java 项目？还是保留 Python 项目并维护 `projectId → Java project/version`
-映射？这决定 W5/W6 的工作台数据源改造范围。
+本次取证所用 project 7 / version 7 与 12-04 包、冻结快照的逐哈希映射已补在 **§3.3**，
+可据此跨文档引用。但产品层面仍需明确：项目中心是否切换到 Java 项目？还是保留
+Python 项目并维护 `projectId → Java project/version` 映射？这决定 W5/W6 的工作台
+数据源改造范围。
 
 ### 9.5 Q-W405-5 运行 jar 的 OpenAPI 版本标签
 
 运行中的 jar `/v3/api-docs` 返回 `info.version=W1`，源码 `OpenApiConfig` 已为 `W4`；
 分析路由与数值行为已是 W4。发布前请重新打包并确认标签，避免验收材料与运行物不一致。
 
-### 9.6 Q-W405-6 G5 的 Java 独立重算范围（承接 Q09）
+### 9.6 Q-W405-6 G5 的 Java 独立重算范围（已交付，关闭）
 
-W3-04 VTU 原型未交付；本次只能引用离线 Python QA 的 −3.17×10⁻⁶ 证据。
-若 G5 要求 Java 从同哈希 VTU 独立切片重算并签收，需要单列 W3-04/W4 补做；
-若允许引用冻结 QA，则 G5 证据已齐。
+**已解决，不阻塞。** Java 独立 VTU 切片已在 `xinao-seven/java-backend-w3-geometry`
+交付（commit `087b02f`）：`VtuReader` / `VtuSliceArea` 使用与壳同局部坐标、局部
+`Y=0` 切片、`f≥0` 为内、只保留跨平面单元，八对象面积与 QA JSON 逐行一致，
+总量 2 262 887.347 vs 壳 2 262 880.188 → −3.167×10⁻⁶。详见
+`docs/java-backend/W3_ACCEPTANCE_REPORT.md` 与 `VtuSliceGoldenTest`；
+C22/L06 跨轨差已在该报告按业主签收口径如实保留。W4-05 只需引用，无需补做。
 
-### 9.7 Q-W405-7 W4 最小交互范围（承接 Q01）
+### 9.7 Q-W405-7 W4 最小交互范围（承接 Q01，已确认）
 
-本次已具备 P0-7 填充面（三维 + 二维同源）；书签保存/恢复（P0-6）未实现。
-W4 浏览器签收是否要求书签恢复，请按 Q01 裁决。
+**业主已确认，不阻塞。** Q01 的裁决是：W4 闸门**不要求**书签恢复与填充面前置，
+维持原排期（填充面 W5-01、书签与联动 W6-01）。本次已提前具备 P0-7 填充面
+（三维 + 二维同源）；书签保存/恢复（P0-6）按原计划留到 W6-01，不作为 W4 签收条件。
 
 ### 9.8 其他次要偏差
 
