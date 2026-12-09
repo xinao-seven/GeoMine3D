@@ -1,0 +1,281 @@
+{
+  "manifestVersion": "W3-01-inputs-v1",
+  "generatedUtc": "2026-12-09T13:38:43Z",
+  "package": {
+    "root": "E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid",
+    "variant": "hybrid_five_unit_gpr_engineering_20261204",
+    "schemaVersion": "1.0",
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "originRestore": {
+      "xOriginM": 37428072.48500001,
+      "yOriginM": 4300144.084999999,
+      "zOriginM": 1149.6585127075148,
+      "displayZScale": 20
+    },
+    "fileCount": 35,
+    "totalBytes": 104316645,
+    "files": [
+      {
+        "path": "C22.glb",
+        "sizeBytes": 176592,
+        "sha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836"
+      },
+      {
+        "path": "catalog.json",
+        "sizeBytes": 10628,
+        "sha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa"
+      },
+      {
+        "path": "L01.glb",
+        "sizeBytes": 337340,
+        "sha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583"
+      },
+      {
+        "path": "L02.glb",
+        "sizeBytes": 325896,
+        "sha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a"
+      },
+      {
+        "path": "L06.glb",
+        "sizeBytes": 318700,
+        "sha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924"
+      },
+      {
+        "path": "L07.glb",
+        "sizeBytes": 338908,
+        "sha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6"
+      },
+      {
+        "path": "model_combined.glb",
+        "sizeBytes": 13818940,
+        "sha256": "4b55592b745bb4a54be13d849fef186f48b0e59373f222f450e18b4d28229d75"
+      },
+      {
+        "path": "shells/C22_shell.glb",
+        "sizeBytes": 176592,
+        "sha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836"
+      },
+      {
+        "path": "shells/L01_shell.glb",
+        "sizeBytes": 337340,
+        "sha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583"
+      },
+      {
+        "path": "shells/L02_shell.glb",
+        "sizeBytes": 325896,
+        "sha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a"
+      },
+      {
+        "path": "shells/L06_shell.glb",
+        "sizeBytes": 318700,
+        "sha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924"
+      },
+      {
+        "path": "shells/L07_shell.glb",
+        "sizeBytes": 338908,
+        "sha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6"
+      },
+      {
+        "path": "shells/U04F1_shell.glb",
+        "sizeBytes": 4880356,
+        "sha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70"
+      },
+      {
+        "path": "shells/U04F2_shell.glb",
+        "sizeBytes": 4245108,
+        "sha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799"
+      },
+      {
+        "path": "shells/U04F3_shell.glb",
+        "sizeBytes": 3197848,
+        "sha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83"
+      },
+      {
+        "path": "U04F1.glb",
+        "sizeBytes": 4880356,
+        "sha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70"
+      },
+      {
+        "path": "U04F2.glb",
+        "sizeBytes": 4245108,
+        "sha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799"
+      },
+      {
+        "path": "U04F3.glb",
+        "sizeBytes": 3197848,
+        "sha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83"
+      },
+      {
+        "path": "vtu/C22.vtu",
+        "sizeBytes": 200964,
+        "sha256": "d906dfcf3f5024ea8dea919dff56030263b2551dfcd4ba23f83e311102c978e6"
+      },
+      {
+        "path": "vtu/L01.vtu",
+        "sizeBytes": 384661,
+        "sha256": "133abe083c3729235e27989ea443d87c74f5e64168c5c8e7cf26d74f57e30bba"
+      },
+      {
+        "path": "vtu/L02.vtu",
+        "sizeBytes": 369825,
+        "sha256": "4b60a1b82bc861c48616dec492a6155b66db510474905c44168f296555dd8aa9"
+      },
+      {
+        "path": "vtu/L06.vtu",
+        "sizeBytes": 359937,
+        "sha256": "26ba1c03ed9302b13d3decbe102795ab86754a0a2cd8cabdf068c79f23df747a"
+      },
+      {
+        "path": "vtu/L07.vtu",
+        "sizeBytes": 344219,
+        "sha256": "eb7c28e8a080b345b503ec673092d6bf43a1aa21b8a3f0d5048930190fcc8813"
+      },
+      {
+        "path": "vtu/U04F1.vtu",
+        "sizeBytes": 15160346,
+        "sha256": "39b5ebed699d319f5511145d6461867932a679d5f7339093776e754d1419020a"
+      },
+      {
+        "path": "vtu/U04F2.vtu",
+        "sizeBytes": 9989754,
+        "sha256": "a317f554093e1c85b1a4c43ec31adb098f84cdb4e831a15578a0c132a229e7dd"
+      },
+      {
+        "path": "vtu/U04F3.vtu",
+        "sizeBytes": 8396207,
+        "sha256": "7816f53218ce68a3431eff01d8c246130c5fb05e88c2fe1e7ce1ce86fe6f107c"
+      },
+      {
+        "path": "z20/C22_z20.glb",
+        "sizeBytes": 176592,
+        "sha256": "99bc522fc51e0c1d18522c95553e403fbbdf191c049183a5fc1b418efc0f92d2"
+      },
+      {
+        "path": "z20/L01_z20.glb",
+        "sizeBytes": 337336,
+        "sha256": "be404c608fa029fadf0d7585e656784be05cb51b06d1e4df1064bef2e31a5f20"
+      },
+      {
+        "path": "z20/L02_z20.glb",
+        "sizeBytes": 325896,
+        "sha256": "e66c6007b69a8a77638ef5b9d47cb786d83d1387ef8897aacda2be13220d935b"
+      },
+      {
+        "path": "z20/L06_z20.glb",
+        "sizeBytes": 318696,
+        "sha256": "47ea5a16dc4cff25dc47bc4dd216e7c2ac32bf54664690b4903d913866f8c975"
+      },
+      {
+        "path": "z20/L07_z20.glb",
+        "sizeBytes": 338904,
+        "sha256": "f54523458bf080ff3d001f4583e76e8d55e37adc8457f46fbc16056e8f7431b5"
+      },
+      {
+        "path": "z20/model_combined_z20.glb",
+        "sizeBytes": 13818932,
+        "sha256": "38ce60240d686c66208b4ae64daf1910f44bc76057dad9706dd202fa04b55720"
+      },
+      {
+        "path": "z20/U04F1_z20.glb",
+        "sizeBytes": 4880356,
+        "sha256": "8db553c4977fd967baa6d4734ca210587a8da51c9f3d2467a4fa3a360a2bdb92"
+      },
+      {
+        "path": "z20/U04F2_z20.glb",
+        "sizeBytes": 4245108,
+        "sha256": "63a861d28bf9a58a5384b59602bbd16cc5ff60b2f5359962b0073203743bd6ad"
+      },
+      {
+        "path": "z20/U04F3_z20.glb",
+        "sizeBytes": 3197848,
+        "sha256": "2cfca1f038e3cb1264715af55e1fcf010460076b5a479175090d09ed618ec4b1"
+      }
+    ]
+  },
+  "boreholeSnapshot": {
+    "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/geomine3d_capture.sqlite",
+    "sha256": "5f8649f9a594f31ab28c12f8f7f0bcfd0f0f3c73e1551200cc19e8c1af27aabf",
+    "holeCount": 12,
+    "segmentCount": 268,
+    "drillSourcesPath": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/drill_sources.json",
+    "drillSourcesSha256": "10a4f1c6a4699992c45f7d47c7c35564597ef2d0673854a2fa40ef888a38ba9e"
+  },
+  "qaReferences": [
+    {
+      "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/section_geometry_check/section_geometry_check.json",
+      "sha256": "3756b6a4c15ffaa9d6438a1fcfbe68e65a670f2bdf4ed603ff62e0d515a828bd"
+    },
+    {
+      "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/section_geometry_check/coal31_section_vs_borehole.json",
+      "sha256": "6eaa208b312bac7a957a8cd633f3a7dc2596cf6d00e03047df417a438455bfee"
+    },
+    {
+      "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/section_geometry_check/coal31_section_vs_borehole_summary.json",
+      "sha256": "fcd3bb681894e9e237d1a402dd406a8bc352c421b146f644f80cd08d28c81970"
+    },
+    {
+      "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/virtual_borehole_check.json",
+      "sha256": "ce65c1f018367e69f8bb6d6c8d38afc42546a472e5395c1b4f51927e854306d1"
+    },
+    {
+      "path": "E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/drill_sources.json",
+      "sha256": "10a4f1c6a4699992c45f7d47c7c35564597ef2d0673854a2fa40ef888a38ba9e"
+    }
+  ],
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.11",
+    "packages": {
+      "numpy": "2.3.3",
+      "trimesh": "4.11.0",
+      "pyvista": "0.46.3"
+    },
+    "algorithmSources": [
+      {
+        "path": "backend/app/services/section_service.py",
+        "sha256": "24d04c040b2826edfe487368762186e08db91742b184e244b6a99b19f44dd91b"
+      },
+      {
+        "path": "backend/app/services/analysis_service.py",
+        "sha256": "9bbdca6d744bae46021f2565806c493e5779a0d78001053eebd56bca902bd7f8"
+      }
+    ]
+  },
+  "git": {
+    "geomine3d": {
+      "root": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\java-backend-w3-golden-2",
+      "head": "e0fe5991565268e49e6285d73a2f0de81cbeba60",
+      "branch": "xinao-seven/java-backend-w3-golden-2"
+    },
+    "thesis": {
+      "root": "E:\\thesis",
+      "head": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "branch": "main"
+    }
+  },
+  "goldenFiles": [
+    {
+      "path": "section-bb-prime.json",
+      "sha256": "c68a460a596225dc0d4237933930b89808969a692af555a17f9d33d8f7102d07",
+      "sizeBytes": 985964
+    },
+    {
+      "path": "boreholes-corridor.json",
+      "sha256": "0aa843f710898da1c364a5cefd0ae4964f2d367db9fab032274b2623c9c13380",
+      "sizeBytes": 122744
+    },
+    {
+      "path": "virtual-borehole-midpoint.json",
+      "sha256": "2f0b564e81a5c7d41ee84c7f520ff42a682fd2de257269608d27e9880714fadb",
+      "sizeBytes": 60833
+    }
+  ],
+  "reproduce": {
+    "command": "D:/anaconda/envs/model_env/python.exe backend-java/tools/golden/generate_golden.py",
+    "verifyCommand": "D:/anaconda/envs/model_env/python.exe backend-java/tools/golden/verify_golden.py",
+    "references": {
+      "sectionService": "backend/app/services/section_service.py",
+      "virtualBorehole": "backend/app/services/analysis_service.py::virtual_borehole"
+    }
+  }
+}
