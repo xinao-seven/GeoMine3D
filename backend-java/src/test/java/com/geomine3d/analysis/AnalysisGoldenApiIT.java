@@ -74,16 +74,59 @@ class AnalysisGoldenApiIT extends AbstractApiTest {
         Map<String, JsonNode> expectedObjects = byCode(goldenSection.path("objects"));
         Map<String, JsonNode> actualObjects = byCode(sectionData.path("objects"));
         assertThat(actualObjects.keySet()).containsExactlyInAnyOrderElementsOf(expectedObjects.keySet());
+        int roundedDifferingPoints = 0;
         for (String code : expectedObjects.keySet()) {
             double expectedArea = expectedObjects.get(code).path("netAreaM2").asDouble();
             double actualArea = actualObjects.get(code).path("netAreaM2").asDouble();
             double relative = Math.abs(actualArea - expectedArea) / Math.abs(expectedArea);
             assertThat(relative).as("section object %s relative area diff", code)
                     .isLessThanOrEqualTo(1e-6);
-            assertThat(actualObjects.get(code).path("rings").size())
+            JsonNode expectedRings = expectedObjects.get(code).path("rings");
+            JsonNode actualRings = actualObjects.get(code).path("rings");
+            assertThat(actualRings.size())
                     .as("section object %s rings", code)
-                    .isEqualTo(expectedObjects.get(code).path("ringCount").asInt());
+                    .isEqualTo(expectedObjects.get(code).path("ringCount").asInt())
+                    .isEqualTo(expectedRings.size());
+            // Q04 双精度契约：vertices 必须与 Golden 全精度点逐点一致；
+            // verticesRounded 才允许是两位小数，且必须是同一批点的 round(.,2)。
+            for (int ringIndex = 0; ringIndex < expectedRings.size(); ringIndex++) {
+                JsonNode expectedVertices = expectedRings.get(ringIndex).path("vertices");
+                JsonNode fullVertices = actualRings.get(ringIndex).path("vertices");
+                JsonNode roundedVertices = actualRings.get(ringIndex).path("verticesRounded");
+                assertThat(fullVertices.size())
+                        .as("%s ring %d full vertex count", code, ringIndex)
+                        .isEqualTo(expectedVertices.size());
+                assertThat(roundedVertices.size())
+                        .as("%s ring %d rounded vertex count", code, ringIndex)
+                        .isEqualTo(expectedVertices.size());
+                for (int pointIndex = 0; pointIndex < expectedVertices.size(); pointIndex++) {
+                    double expectedS = expectedVertices.get(pointIndex).get(0).asDouble();
+                    double expectedZ = expectedVertices.get(pointIndex).get(1).asDouble();
+                    double actualS = fullVertices.get(pointIndex).get(0).asDouble();
+                    double actualZ = fullVertices.get(pointIndex).get(1).asDouble();
+                    assertThat(relativeDiff(actualS, expectedS))
+                            .as("%s ring %d point %d s full precision", code, ringIndex, pointIndex)
+                            .isLessThanOrEqualTo(1e-9);
+                    assertThat(relativeDiff(actualZ, expectedZ))
+                            .as("%s ring %d point %d z full precision", code, ringIndex, pointIndex)
+                            .isLessThanOrEqualTo(1e-9);
+                    // 两位小数副本必须由全精度点 ties-to-even 舍入得到。
+                    assertThat(roundedVertices.get(pointIndex).get(0).asDouble())
+                            .isEqualTo(Math.rint(actualS * 100.0) / 100.0);
+                    assertThat(roundedVertices.get(pointIndex).get(1).asDouble())
+                            .isEqualTo(Math.rint(actualZ * 100.0) / 100.0);
+                    if (roundedVertices.get(pointIndex).get(0).asDouble() != actualS
+                            || roundedVertices.get(pointIndex).get(1).asDouble() != actualZ) {
+                        roundedDifferingPoints++;
+                    }
+                }
+            }
         }
+        // 若 vertices 又被舍入成 0.01 m，几乎所有点都会与 verticesRounded 相同；
+        // 这里要求存在大量“全精度与两位小数不同”的实际证据。
+        assertThat(roundedDifferingPoints)
+                .as("full-precision vertices distinct from rounded vertices")
+                .isGreaterThan(1000);
 
         JsonNode goldenCorridor = golden("golden/boreholes-corridor.json");
         JsonNode corridor = analysis("/section-boreholes", projectId, admin, Map.of(
@@ -132,6 +175,12 @@ class AnalysisGoldenApiIT extends AbstractApiTest {
                 goldenCoal.path("thicknessM").asDouble(), org.assertj.core.data.Offset.offset(1e-6))
                 .isCloseTo(3.23, org.assertj.core.data.Offset.offset(1e-6));
         assertThat(coal.path("sampleCount").asInt()).isEqualTo(goldenCoal.path("sampleCount").asInt());
+    }
+
+    /** 相对差；附近零时退化为绝对差，避免 s≈0 端点被除零放大。 */
+    private static double relativeDiff(double actual, double expected) {
+        double denominator = Math.max(Math.abs(expected), 1e-12);
+        return Math.abs(actual - expected) / denominator;
     }
 
     private JsonNode goldenLayer(JsonNode result, String layerName) {

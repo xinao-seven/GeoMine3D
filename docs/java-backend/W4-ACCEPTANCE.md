@@ -94,8 +94,9 @@ curl -s -X POST http://localhost:18080/api/v1/projects/6/analysis/section \
 | L06 | 1 | 42697.999999999534 | 0–12800.0 | 1073.18–1172.77 |
 | L07 | 1 | 920448.0 | 0–12800.0 | 1041.0–1170.84 |
 
-环内含全精度 `[sM,zM]` 顶点；两位小数口径由同一批顶点按 ties-to-even 舍入后计算，
-与 Golden 的 `round(.,2)` 面积口径一致（见 §5）。
+每个环同时返回两个口径（见 §8）：`vertices` 为求交得到的全精度 `[sM,zM]`，供计算与绘制；
+`verticesRounded` 为同一批点按 ties-to-even 逐点舍入到两位小数的论文核验副本。
+面积按 `verticesRounded` 计算，与 Golden 的 `round(.,2)` 口径一致（见 §5）。
 
 ### 3.2 走廊 `POST /api/v1/projects/6/analysis/section-boreholes`
 
@@ -238,3 +239,52 @@ OpenAPI 版本标记已更新为 `W4`，描述明确“分析要求显式 modelV
    若前端只消费绝对值需另行约定。
 5. **SectionGoldenTest** 仍要求显式 `-Dgeomine3d.package`，未加默认路径；不影响 `mvn test` 全绿。
 6. **P1 范围**：剖面书签（W6-01）、剖面任务/SSE（W7-02）未在本次实现。
+
+## 8. 顶点精度口径修复（W4-05 浏览器取证反馈）
+
+### 8.1 根因
+
+剖面 DTO 的 `ring.vertices` 直接复用了 `SectionGeometry` 内部用于论文核验的
+**两位小数序列**：`ringsFromLoops` 在面积过滤前把每个 `(s,z)` 先 `round(.,2)`，
+随后 `AnalysisService` 又把这条舍入序列原样映射进 DTO。结果 HTTP 响应里
+`vertices` 逐点等于两位小数，违反 Q04“全精度 vertices 用于计算与绘制，
+两位小数仅供论文核验展示”的契约；浏览器端到端因此只看到 0.01 m 精度。
+
+### 8.2 修复点
+
+| 文件 | 改动 |
+|---|---|
+| `geometry/section/SectionRing.java` | 记录同时携带 `vertices`（全精度）与 `roundedVertices`（两位小数）两条同序列表 |
+| `geometry/section/SectionGeometry.java` | 拼链结果原样保留全精度点，另生成 `round(.,2)` 副本；面积/碎环过滤仍按舍入副本；绕向归一化同时反转两条列表；JTS `contains` 使用临时闭合副本；鞋带面积改为按 count 取模闭合（与 Python 一致，不再强制追加首点） |
+| `domain/analysis/AnalysisModels.java` | `Ring` 增加 `verticesRounded` 字段并注明双精度语义 |
+| `domain/analysis/AnalysisService.java` | DTO 映射 `vertices=全精度`、`verticesRounded=两位小数`；`bounds` 与 `zRangeM` 仍按两位小数口径统计，保持与 Golden 一致 |
+
+### 8.3 测试补强
+
+`AnalysisGoldenApiIT` 在原有 8 对象 / 27 环 / 面积相对差断言之外新增：
+
+- 逐环逐点比对响应 `vertices` 与 Golden `vertices`（s、z 相对差 ≤1e-9，实测逐位一致）；
+- 断言 `verticesRounded` 等于全精度点的 ties-to-even 两位小数；
+- 断言存在大量“全精度 ≠ 两位小数”的点（实测 L01 单环 261/261 点均不同），
+  防止 `vertices` 再次被悄悄舍入。
+
+### 8.4 实机证据
+
+对 project=6/version=6 重新 curl 剖面，L01 首环前四点：
+
+```json
+"vertices":[[7.450580596923828e-09,1182.6389491257985],
+            [7.450580596923828e-09,1133.7906158695237],
+            [7.450580596923828e-09,1133.7903751658218],
+            [199.99900000651905,1126.27825147178]],
+"verticesRounded":[[0.0,1182.64],[0.0,1133.79],[0.0,1133.79],[200.0,1126.28]]
+```
+
+### 8.5 回归
+
+```
+mvn test: tests=84  failures=0  errors=0  skipped=1
+AnalysisGoldenApiIT: 1/1 passed（真实 12-04 包，18.67 s）
+```
+
+唯一 skip 仍为未传 `-Dgeomine3d.package` 的 `SectionGoldenTest`。

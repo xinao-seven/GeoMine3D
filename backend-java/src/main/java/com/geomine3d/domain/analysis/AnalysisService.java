@@ -84,11 +84,16 @@ public class AnalysisService {
                 List<Ring> rings = new ArrayList<>();
                 for (int i = 0; i < result.rings().size(); i++) {
                     SectionRing ring = result.rings().get(i);
+                    // Q04 双精度口径：vertices 必须是求交得到的全精度 (s,z)，供前端
+                    // 绘制与后续计算；verticesRounded 才是两位小数的论文核验副本。
+                    // 此前 DTO 直接取了几何核心的舍入序列，浏览器端到端因此只拿到 0.01 m。
                     List<List<Double>> vertices = ring.vertices().stream()
+                            .map(p -> List.of(p.s(), p.z())).toList();
+                    List<List<Double>> verticesRounded = ring.roundedVertices().stream()
                             .map(p -> List.of(p.s(), p.z())).toList();
                     String parent = ring.parentIndex() == null ? null : asset.code() + "-r" + ring.parentIndex();
                     rings.add(new Ring(asset.code() + "-r" + i, parent, ring.depth(),
-                            ring.hole() ? "HOLE" : "EXTERIOR", vertices,
+                            ring.hole() ? "HOLE" : "EXTERIOR", vertices, verticesRounded,
                             ring.hole() ? -1 : 1, ring.areaM2()));
                 }
                 Bounds bounds = bounds(result.rings());
@@ -102,9 +107,11 @@ public class AnalysisService {
         objects.sort(Comparator.comparingInt(ObjectResult::layerIndex));
         int ringCount = objects.stream().mapToInt(o -> o.rings().size()).sum();
         double netArea = objects.stream().mapToDouble(ObjectResult::netAreaM2).sum();
-        double zMin = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.vertices().stream())
+        // 包围盒与 zRangeM 按两位小数口径统计（与 Golden bounds/zRangeM 一致）；
+        // 环顶点本身仍返回全精度，二者用途不同，不可互相替代。
+        double zMin = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.verticesRounded().stream())
                 .mapToDouble(v -> v.get(1)).min().orElse(Double.NaN);
-        double zMax = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.vertices().stream())
+        double zMax = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.verticesRounded().stream())
                 .mapToDouble(v -> v.get(1)).max().orElse(Double.NaN);
         Plane responsePlane = new Plane(input.a, new AnalysisModels.Point3(-0.0, 1.0, 0.0), SectionGeometry.INTERSECTION_OFFSET_M);
         return new SectionResult(Long.toString(version.id()), project.crsKey(), SECTION_ALGORITHM,
@@ -213,10 +220,11 @@ public class AnalysisService {
     }
     private static Bounds bounds(List<SectionRing> rings) {
         if (rings.isEmpty()) return null;
-        return new Bounds(rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::s).min().orElse(0),
-                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::s).max().orElse(0),
-                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::z).min().orElse(0),
-                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::z).max().orElse(0));
+        // 包围盒沿用两位小数口径，与 Golden 的 bounds 逐值一致。
+        return new Bounds(rings.stream().flatMap(r -> r.roundedVertices().stream()).mapToDouble(SectionLine::s).min().orElse(0),
+                rings.stream().flatMap(r -> r.roundedVertices().stream()).mapToDouble(SectionLine::s).max().orElse(0),
+                rings.stream().flatMap(r -> r.roundedVertices().stream()).mapToDouble(SectionLine::z).min().orElse(0),
+                rings.stream().flatMap(r -> r.roundedVertices().stream()).mapToDouble(SectionLine::z).max().orElse(0));
     }
     private Path materialize(byte[] hash) {
         if (hash == null || fileBlobRepository.find(hash).isEmpty()) throw DomainException.notFound("资产文件元数据不存在");

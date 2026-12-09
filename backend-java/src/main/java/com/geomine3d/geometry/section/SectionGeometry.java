@@ -241,23 +241,19 @@ public final class SectionGeometry {
     private static List<SectionRing> ringsFromLoops(List<List<SectionLine>> loops) {
         List<SectionRing> result = new ArrayList<>();
         for (List<SectionLine> vertices : loops) {
-            // Python 参照在 (s,z) 各自 round(., 2) 后才做面积过滤；此处也必须
-            // 保留闭环原始顺序，不提前做 JTS 的方向/顶点规范化。
+            // Python 参照在 (s,z) 各自 round(., 2) 后才做面积过滤；全精度点
+            // 原样保留给绘制与计算，两位小数副本只用于论文核验/面积口径。
+            // 两条列表保持同序同长，不强制追加闭合首点（Golden 亦不追加）。
+            List<SectionLine> fullVertices = new ArrayList<>(vertices);
             List<SectionLine> rounded = vertices.stream()
                     // Python round(x, 2) 为 binary float ties-to-even，Java 用 rint 对齐，
                     // 不能用 Math.round（其为 half-up，会使 L02 面积偏离 Golden）。
                     .map(p -> new SectionLine(Math.rint(p.s() * 100.0) / 100.0,
-                            Math.rint(p.z() * 100.0) / 100.0)).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-            // 拼链在“尾点键回到首点键”时结束，但两点的 1e-4 坐标未必逐位相同；
-            // JTS 的 LinearRing 与 DTO 的闭合环都需要显式重复首点，这里补上
-            // 首点本身（而不是键相同但值不同的尾点），环面积与 Golden 口径不变。
-            SectionLine firstVertex = rounded.get(0);
-            SectionLine lastVertex = rounded.get(rounded.size() - 1);
-            if (firstVertex.s() != lastVertex.s() || firstVertex.z() != lastVertex.z()) {
-                rounded.add(firstVertex);
-            }
+                            Math.rint(p.z() * 100.0) / 100.0)).toList();
             double signed = signedArea(rounded);
-            if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(rounded, Math.abs(signed), 0, null, false));
+            if (Math.abs(signed) >= AREA_FILTER_M2) {
+                result.add(new SectionRing(fullVertices, rounded, Math.abs(signed), 0, null, false));
+            }
         }
         return classifyNested(result);
     }
@@ -322,7 +318,7 @@ public final class SectionGeometry {
     private static List<SectionRing> classifyNested(List<SectionRing> rings) {
         List<SectionRing> out = new ArrayList<>();
         for (int i = 0; i < rings.size(); i++) {
-            SectionRing r = rings.get(i); SectionLine probe = r.vertices().get(0);
+            SectionRing r = rings.get(i); SectionLine probe = r.roundedVertices().get(0);
             // Polygonizer 已明确给出的 interior ring 是可靠孔洞，不能让其首点（常在
             // 外环边界上）再次参加 contains 判定，否则会被误分类为独立外轮廓。
             int depth = r.parentIndex() == null ? 0 : 1;
@@ -332,21 +328,39 @@ public final class SectionGeometry {
                 depth++; if (rings.get(j).areaM2() < parentArea) { parentArea = rings.get(j).areaM2(); parent = j; }
             }
             boolean hole = (depth & 1) == 1;
+            // 绕向归一化同时作用于全精度与两位小数两条序列，保证 DTO 两个口径逐点同序。
             List<SectionLine> vertices = new ArrayList<>(r.vertices());
-            double signed = signedArea(vertices);
-            if ((!hole && signed < 0) || (hole && signed > 0)) java.util.Collections.reverse(vertices);
-            out.add(new SectionRing(vertices, Math.abs(signed), depth, parent, hole));
+            List<SectionLine> rounded = new ArrayList<>(r.roundedVertices());
+            double signed = signedArea(rounded);
+            if ((!hole && signed < 0) || (hole && signed > 0)) {
+                java.util.Collections.reverse(vertices);
+                java.util.Collections.reverse(rounded);
+            }
+            out.add(new SectionRing(vertices, rounded, Math.abs(signed), depth, parent, hole));
         }
         return out;
     }
 
     private static boolean contains(SectionRing ring, SectionLine point) {
         org.locationtech.jts.geom.Point p = FACTORY.createPoint(c(point));
-        org.locationtech.jts.geom.LinearRing shell = FACTORY.createLinearRing(ring.vertices().stream().map(SectionGeometry::c).toArray(Coordinate[]::new));
+        // JTS 的 LinearRing 要求首尾逐位相同；Python 参照的链尾只保证 1e-4 键回到
+        // 首点，因此这里临时补首点，不改动对外返回的全精度/两位小数序列。
+        List<Coordinate> coordinates = new ArrayList<>();
+        for (SectionLine vertex : ring.roundedVertices()) coordinates.add(c(vertex));
+        if (!coordinates.get(0).equals2D(coordinates.get(coordinates.size() - 1))) {
+            coordinates.add(coordinates.get(0));
+        }
+        org.locationtech.jts.geom.LinearRing shell = FACTORY
+                .createLinearRing(coordinates.toArray(Coordinate[]::new));
         return FACTORY.createPolygon(shell).contains(p);
     }
     private static double signedArea(List<SectionLine> v) {
-        double area = 0; for (int i = 0; i + 1 < v.size(); i++) area += v.get(i).s() * v.get(i + 1).z() - v.get(i + 1).s() * v.get(i).z();
+        // 与 Python shoelace 一致：按 count 取模闭合，不要求列表里显式重复首点。
+        double area = 0;
+        for (int i = 0; i < v.size(); i++) {
+            SectionLine a = v.get(i), b = v.get((i + 1) % v.size());
+            area += a.s() * b.z() - b.s() * a.z();
+        }
         return area / 2;
     }
 }

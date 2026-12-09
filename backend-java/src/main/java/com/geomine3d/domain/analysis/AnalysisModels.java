@@ -11,8 +11,15 @@ public final class AnalysisModels {
     public record VirtualRequest(Long modelVersionId, Point2 point) {}
     public record Plane(Point2 anchor, Point3 normal, double intersectionOffsetM) {}
     public record Bounds(double sMinM, double sMaxM, double zMinM, double zMaxM) {}
+    /**
+     * 剖面环。{@code vertices} 为全精度 (s,z)，用于计算与三维/二维绘制；
+     * {@code verticesRounded} 为同一批点逐点两位小数后的论文核验口径，仅供展示对照。
+     * 两者同序同长，均可能未显式重复闭合首点（与冻结 Golden 一致）。
+     */
     public record Ring(String ringId, String parentRingId, int depth, String role,
-                       List<List<Double>> vertices, int netSign, double areaM2) {}
+                       List<List<Double>> vertices, List<List<Double>> verticesRounded,
+                       int netSign, double areaM2) {}
+
     public record ObjectResult(String objectCode, int layerIndex, String name, String colorHex,
                                double netAreaM2, Bounds bounds, List<Ring> rings) {}
     public record SectionResult(String modelVersionId, String crsKey, String algorithmVersion,
