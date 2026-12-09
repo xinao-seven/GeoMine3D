@@ -15,6 +15,9 @@ import java.util.List;
  * <p>{@code version} 只在成功时出现；{@code reused=true} 表示同包清单+钻孔快照
  * 已经登记过，本次返回既有版本而不新建。失败记录通过 {@code GET} 查询时
  * {@code errors} 给出可定位诊断。</p>
+ *
+ * <p>W7-02 异步任务额外返回 {@code progress}（0–100）与 {@code stage}
+ * （QUEUED/RUNNING/…/SUCCESS/FAILED）；同步导入的成功记录固定为 100/SUCCESS。</p>
  */
 public record ImportRunView(
         String id,
@@ -24,6 +27,8 @@ public record ImportRunView(
         boolean reused,
         List<String> warnings,
         List<ErrorDetail> errors,
+        Integer progress,
+        String stage,
         Instant createdAt,
         Instant completedAt,
         String traceId
@@ -42,6 +47,8 @@ public record ImportRunView(
                 reused,
                 run.warnings(),
                 errorDetails,
+                run.progress(),
+                run.stage(),
                 run.createdAt(),
                 run.updatedAt(),
                 run.traceId());

@@ -11,10 +11,12 @@ import com.geomine3d.domain.packageimport.ImportRun;
 import com.geomine3d.domain.packageimport.PackageImportResult;
 import com.geomine3d.domain.packageimport.PackageImportService;
 import com.geomine3d.domain.port.PackageUpload;
+import com.geomine3d.domain.port.PendingUpload;
 import com.geomine3d.domain.project.ModelVersion;
 import com.geomine3d.domain.project.Project;
 import com.geomine3d.domain.project.ProjectService;
 import com.geomine3d.domain.project.VersionService;
+import com.geomine3d.domain.task.ImportJobService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,13 +29,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 交付包同步导入（W2-01/W2-03）。
+ * 交付包导入（W2-01/W2-03 同步 + W7-02 异步任务与 SSE）。
  *
  * <p>两种传输形式：</p>
  * <ul>
@@ -53,13 +56,19 @@ public class PackageImportController {
     private final PackageImportService packageImportService;
     private final ProjectService projectService;
     private final VersionService versionService;
+    private final ImportJobService importJobService;
+    private final ImportJobEventStreamer importJobEventStreamer;
 
     public PackageImportController(PackageImportService packageImportService,
                                    ProjectService projectService,
-                                   VersionService versionService) {
+                                   VersionService versionService,
+                                   ImportJobService importJobService,
+                                   ImportJobEventStreamer importJobEventStreamer) {
         this.packageImportService = packageImportService;
         this.projectService = projectService;
         this.versionService = versionService;
+        this.importJobService = importJobService;
+        this.importJobEventStreamer = importJobEventStreamer;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -71,34 +80,10 @@ public class PackageImportController {
             @RequestPart(value = "archive", required = false) MultipartFile archive,
             @RequestPart(value = "boreholeSnapshot", required = false) MultipartFile boreholeSnapshot) {
 
-        boolean hasFiles = files != null && files.stream()
-                .anyMatch(file -> file != null && !file.isEmpty());
-        boolean hasArchive = archive != null && !archive.isEmpty();
-        if (hasFiles && hasArchive) {
-            throw DomainException.invalid("files 与 archive 只能二选一",
-                    List.of(FieldIssue.of("files/archive", "二选一", "both", "AMBIGUOUS_TRANSPORT")));
-        }
-        if (!hasFiles && !hasArchive) {
-            throw DomainException.invalid("必须提供 files（文件夹）或 archive（ZIP）",
-                    List.of(FieldIssue.of("files/archive", "至少一个", null, "TRANSPORT_MISSING")));
-        }
-
-        List<PackageUpload> uploads = new ArrayList<>();
-        if (hasFiles) {
-            for (MultipartFile file : files) {
-                if (file == null || file.isEmpty()) {
-                    continue;
-                }
-                uploads.add(new PackageUpload(file.getOriginalFilename(),
-                        new MultipartPendingUpload(file)));
-            }
-        }
-
+        UploadParts parts = parseTransport(files, archive);
         byte[] snapshotBytes = readSnapshot(boreholeSnapshot);
         PackageImportResult result = packageImportService.importPackage(projectId, label,
-                uploads,
-                hasArchive ? new MultipartPendingUpload(archive) : null,
-                snapshotBytes,
+                parts.folderUploads(), parts.archive(), snapshotBytes,
                 SecurityContextUsers.currentUserId());
 
         Project project = projectService.get(projectId);
@@ -106,6 +91,40 @@ public class PackageImportController {
                 project.crsKey(), result.reused());
         HttpStatus status = result.reused() ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status).body(ApiResponse.of(view));
+    }
+
+    /**
+     * W7-02 异步导入：请求线程只做暂存并创建 PENDING 任务，立即返回 202。
+     * 进度与终态通过 {@code GET .../{id}} 或 {@code GET .../{id}/events}（SSE）获取。
+     */
+    @PostMapping(value = "/async", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("@authz.has('VERSION_WRITE')")
+    public ResponseEntity<ApiResponse<ImportRunView>> importPackageAsync(
+            @PathVariable long projectId,
+            @RequestParam(value = "label", required = false) String label,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
+            @RequestPart(value = "archive", required = false) MultipartFile archive,
+            @RequestPart(value = "boreholeSnapshot", required = false) MultipartFile boreholeSnapshot) {
+
+        UploadParts parts = parseTransport(files, archive);
+        byte[] snapshotBytes = readSnapshot(boreholeSnapshot);
+        ImportRun job = importJobService.submit(projectId, label, parts.folderUploads(),
+                parts.archive(), snapshotBytes, SecurityContextUsers.currentUserId());
+        Project project = projectService.get(projectId);
+        ImportRunView view = ImportRunView.from(job, null, project.crsKey(), false);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.of(view));
+    }
+
+    /**
+     * 简单 SSE：先推送当前快照，状态变化时继续推送，终态发送 {@code done}/{@code failed}
+     * 后关闭。断线重连再次调用本接口即可，服务端不需要持久事件流。
+     */
+    @GetMapping(value = "/{importRunId}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PreAuthorize("@authz.has('PROJECT_READ')")
+    public SseEmitter events(@PathVariable long projectId, @PathVariable long importRunId) {
+        // 复用详情用例做存在性与项目归属校验；404 仍走统一错误信封。
+        packageImportService.getImportRun(projectId, importRunId);
+        return importJobEventStreamer.stream(projectId, importRunId);
     }
 
     @GetMapping("/{importRunId}")
@@ -119,6 +138,39 @@ public class PackageImportController {
                 : versionService.get(projectId, run.modelVersionId());
         // reused 不是持久化字段：列表/详情按“本次是否新建”无法回溯，固定返回 false
         return ApiResponse.of(ImportRunView.from(run, version, project.crsKey(), false));
+    }
+
+    /**
+     * 解析两种传输形式：重复的 {@code files} 部分（filename 带包内相对路径），
+     * 或单独的 {@code archive} ZIP。二选一与至少一个的校验在任何暂存之前完成。
+     */
+    private static UploadParts parseTransport(List<MultipartFile> files,
+                                              MultipartFile archive) {
+        boolean hasFiles = files != null && files.stream()
+                .anyMatch(file -> file != null && !file.isEmpty());
+        boolean hasArchive = archive != null && !archive.isEmpty();
+        if (hasFiles && hasArchive) {
+            throw DomainException.invalid("files 与 archive 只能二选一",
+                    List.of(FieldIssue.of("files/archive", "二选一", "both", "AMBIGUOUS_TRANSPORT")));
+        }
+        if (!hasFiles && !hasArchive) {
+            throw DomainException.invalid("必须提供 files（文件夹）或 archive（ZIP）",
+                    List.of(FieldIssue.of("files/archive", "至少一个", null, "TRANSPORT_MISSING")));
+        }
+        List<PackageUpload> uploads = new ArrayList<>();
+        if (hasFiles) {
+            for (MultipartFile file : files) {
+                if (file == null || file.isEmpty()) {
+                    continue;
+                }
+                uploads.add(new PackageUpload(file.getOriginalFilename(),
+                        new MultipartPendingUpload(file)));
+            }
+        }
+        return new UploadParts(uploads, hasArchive ? new MultipartPendingUpload(archive) : null);
+    }
+
+    private record UploadParts(List<PackageUpload> folderUploads, PendingUpload archive) {
     }
 
     private static byte[] readSnapshot(MultipartFile snapshot) {
