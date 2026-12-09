@@ -11,6 +11,8 @@ import org.locationtech.jts.noding.SegmentString;
 import org.locationtech.jts.noding.snapround.MCIndexSnapRounder;
 
 import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.Collection;
 import java.util.List;
@@ -242,8 +244,9 @@ public final class SectionGeometry {
                 path.add(nextPoint); current = pointKey(nextPoint);
             }
             if (path.size() >= 3 && current.equals(first)) {
-                // Python 先把链加入 loops，再通过鞋带面积过滤；但重复端点
-                // 组成的三点退化链面积 0，不应被当作业务环。
+                // Python 参照 np.round(point * 1e4) 的键使用 bankers rounding。
+                // 对 Java double 先乘法再 rint 在 0.00005 临界值可能与 NumPy
+                // 的 float64 路径不同；BigDecimal 仅用于键值稳定化，不改原始点。
                 loops.add(path);
             }
         }
@@ -256,8 +259,9 @@ public final class SectionGeometry {
         if (p.hasSpatialPoint()) {
             // 正式壳输入使用 Python 的 3D 端点键；兼容合成单测时，x/y/z
             // 交点发生边界微差，统一保留同一 1e-4 网格。
-            return Math.rint(p.x() * (1.0 / ENDPOINT_GRID_M)) + ":" + Math.rint(p.y() * (1.0 / ENDPOINT_GRID_M))
-                    + ":" + Math.rint(p.localZ() * (1.0 / ENDPOINT_GRID_M));
+            return new BigDecimal(p.x()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString()
+                    + ":" + new BigDecimal(p.y()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString()
+                    + ":" + new BigDecimal(p.localZ()).movePointRight(4).setScale(0, RoundingMode.HALF_EVEN).toPlainString();
         }
         return Math.rint(p.s() / ENDPOINT_GRID_M) + ":" + Math.rint(p.z() / ENDPOINT_GRID_M);
     }
