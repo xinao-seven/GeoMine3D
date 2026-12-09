@@ -1,0 +1,70 @@
+[PASS] 远程控制桥就绪
+[PASS] 远程控制桥就绪
+[PASS] 工作区初始化（剖面 + 书签 store）
+[PASS] 数据源 = java（project 7 / version 7）  {"source":"java","label":"Java W4 分析接口","projectId":"7","versionId":"7","endpoint":"POST /java-api/v1/projects/7/analysis/section"}
+[PASS] 书签存储 = Java W6 接口（非本机 localStorage）  java / Java W6 书签接口
+[PASS] 打开「剖面填充」二维页签
+[PASS] B—B′ 剖面由 Java 接口加载（8 对象 / 27 环）  objectCount=8 ringCount=27
+[PASS] 响应 modelVersionId = 7  7
+[PASS] 响应算法版本为 Java 冻结实现  frozen-python-section-v1
+[PASS] B—B′ 长度 12800 m  12800
+[PASS] 剖面线管理器与 A/B 手柄就绪  handleCount=2
+[PASS] 端点 B 屏幕坐标可投影  918, 238
+[PASS] 拖动后最终 Java 响应已应用（结果长度 = 当前线长度）
+[PASS] 端点 B 已随拖动改变（> 1 m）  位移 2624.09 m
+[PASS] 拖拽期间请求被取消 / 无过期丢弃  {"issued":6,"applied":4,"aborted":2,"dropped":0,"lastReason":"drag-end","lastRequestedAt":1796840647048,"lastAppliedAt":1796840647232,"lastLatencyMs":184.20000000298023}
+[PASS] 最终响应端点 = 松手端点  respB=37431862.665,4300417.392
+[PASS] 拖动后仍为 8 对象（任意线由 Java 重算；环数随线变化属正常）  objectCount=8 ringCount=44
+[PASS] 书签面板名称输入可用  W6 E2E 书签 2026-12-09T18:24:01
+[PASS] 点击书签“保存”按钮  clicked
+[PASS] UI 保存书签成功（Java 201）
+[PASS] 书签列表包含新记录  id=6 count=1
+[PASS] 书签端点 = 保存时剖面线端点（拖动后的任意线，非 B—B′）  A=(37421672.485,4300144.085) B=(37431862.665,4300417.392)
+[PASS] 书签 modelVersionId = 7  7
+[PASS] 书签保留侧 = RIGHT  RIGHT
+[PASS] 书签倍率 = 40  40
+[PASS] 书签相机为工程坐标  {"x":37427119.963423386,"y":4287139.114510968,"z":1221.9878906756735}
+[PASS] 书签图层状态：L01 隐藏 / L02 0.4  states=8
+[PASS] 书签 ownerId = EDITOR 账户（id 3）  3
+[PASS] viewState 旁路保存了场景图层开关  {"layerVisible":{"stratum":true,"borehole":false,"workingface":true,"roadway":true},"groupOpacity":{"stratum":1,"borehole":1,"workingface":1,"roadway":1},"showEdges":true,"sectionEnabled":true}
+[PASS] “最后视图”指针 = 新书签  6
+[PASS] 服务端 EDITOR 登录 200  HTTP 200
+[PASS] 服务端书签列表包含该记录（真实落库）  HTTP 200 total=1
+[PASS] 服务端记录字段与浏览器一致（端点/保留侧/倍率/版本）  id=6 modelVersionId=7
+[PASS] 截图 w6-bookmark-saved-3d  docs/java-backend/captures/w6-bookmark-saved-3d.png
+[PASS] 整页截图 w6-bookmark-saved-page  docs/java-backend/captures/w6-bookmark-saved-page.png
+[PASS] 点击书签列表“恢复”  clicked
+[PASS] UI 恢复书签成功
+[PASS] 恢复后剖面会话可读
+[PASS] 恢复端点 = 书签端点  B=(37431862.665,4300417.392)
+[PASS] 恢复保留侧 = RIGHT  RIGHT
+[PASS] 恢复倍率 = 40  40
+[PASS] 恢复图层状态：L01 隐藏 / L02 0.4  {"visible":false,"opacity":1}
+[PASS] 恢复场景图层：钻孔隐藏 / 边缘线开启  borehole=false edges=true
+[PASS] 恢复时固定到书签版本 7  7
+[PASS] 恢复后填充面 8 对象  objectCount=8
+[PASS] 恢复相机位姿 = 保存时位姿  maxDiff=1.69e-9
+[PASS] 截图 w6-bookmark-restored-3d  docs/java-backend/captures/w6-bookmark-restored-3d.png
+[PASS] 整页截图 w6-bookmark-restored-page  docs/java-backend/captures/w6-bookmark-restored-page.png
+[PASS] 远程控制桥就绪
+[PASS] 重开项目自动恢复上次书签
+[PASS] 自动恢复：端点 = 书签端点（拖动后的任意线）  B=(37431862.665,4300417.392)
+[PASS] 自动恢复：保留侧 RIGHT / 倍率 40  RIGHT / 40
+[PASS] 自动恢复：图层状态 L01 隐藏 / L02 0.4
+[PASS] 自动恢复：钻孔隐藏 / 边缘线开启  borehole=false edges=true
+[PASS] 自动恢复：8 对象填充面已重建  objectCount=8
+[PASS] 自动恢复：相机位姿 = 保存时位姿  maxDiff=1.69e-9
+[PASS] 截图 w6-bookmark-auto-restore-3d  docs/java-backend/captures/w6-bookmark-auto-restore-3d.png
+[PASS] 整页截图 w6-bookmark-auto-restore-page  docs/java-backend/captures/w6-bookmark-auto-restore-page.png
+[PASS] 服务端 VIEWER 登录成功  HTTP 200
+[PASS] VIEWER 列表不包含 EDITOR 书签（跨用户隔离）  HTTP 200 count=0
+[PASS] VIEWER 读取他人书签返回 404（不泄露存在性）  HTTP 404 NOT_FOUND
+[PASS] VIEWER 新建书签返回 403 FORBIDDEN  HTTP 403 FORBIDDEN
+[PASS] 服务端第二 EDITOR 登录成功  HTTP 200
+[PASS] 第二 EDITOR 列表不包含他人书签（跨用户隔离）  HTTP 200 count=0
+[PASS] 第二 EDITOR 读取他人书签返回 404  HTTP 404 NOT_FOUND
+[PASS] 第二 EDITOR 修改他人书签返回 404  HTTP 404 NOT_FOUND
+[PASS] ADMIN 审计列表包含 EDITOR 书签  HTTP 200 count=1
+[PASS] 证据 JSON 已写入  docs/java-backend/captures/w6-browser-evidence.json
+
+全部验证通过。

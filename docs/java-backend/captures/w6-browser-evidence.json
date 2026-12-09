@@ -1,0 +1,756 @@
+{
+  "generatedAt": "2026-12-09T18:24:14.053Z",
+  "page": "http://localhost:5174/workspace/7",
+  "project": "7",
+  "bookmark": {
+    "id": "6",
+    "name": "W6 E2E 书签 2026-12-09T18:24:01",
+    "saved": {
+      "id": "6",
+      "modelVersionId": "7",
+      "name": "W6 E2E 书签 2026-12-09T18:24:01",
+      "a": {
+        "x": 37421672.485,
+        "y": 4300144.085
+      },
+      "b": {
+        "x": 37431862.66488696,
+        "y": 4300417.391813767
+      },
+      "corridorHalfWidthM": 300,
+      "retainedSide": "RIGHT",
+      "displayZScale": 40,
+      "camera": {
+        "positionM": {
+          "x": 37427119.963423386,
+          "y": 4287139.114510968,
+          "z": 1221.9878906756735
+        },
+        "targetM": {
+          "x": 37426767.57496583,
+          "y": 4300280.738412225,
+          "z": 1140.0440756042433
+        },
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "zoom": 1
+      },
+      "layerStates": [
+        {
+          "objectCode": "L01",
+          "visible": false,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L02",
+          "visible": true,
+          "opacity": 0.4
+        },
+        {
+          "objectCode": "U04F1",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F2",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F3",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "C22",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L06",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L07",
+          "visible": true,
+          "opacity": 1
+        }
+      ],
+      "ownerId": "3",
+      "updatedAt": "2026-12-09T18:24:08.843268Z"
+    },
+    "serverRecord": {
+      "id": "6",
+      "modelVersionId": "7",
+      "name": "W6 E2E 书签 2026-12-09T18:24:01",
+      "a": {
+        "x": 37421672.485,
+        "y": 4300144.085
+      },
+      "b": {
+        "x": 37431862.66488696,
+        "y": 4300417.391813767
+      },
+      "corridorHalfWidthM": 300,
+      "retainedSide": "RIGHT",
+      "displayZScale": 40,
+      "camera": {
+        "positionM": {
+          "x": 37427119.963423386,
+          "y": 4287139.114510968,
+          "z": 1221.9878906756735
+        },
+        "targetM": {
+          "x": 37426767.57496583,
+          "y": 4300280.738412225,
+          "z": 1140.0440756042433
+        },
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "zoom": 1
+      },
+      "layerStates": [
+        {
+          "objectCode": "L01",
+          "visible": false,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L02",
+          "visible": true,
+          "opacity": 0.4
+        },
+        {
+          "objectCode": "U04F1",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F2",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F3",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "C22",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L06",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L07",
+          "visible": true,
+          "opacity": 1
+        }
+      ],
+      "ownerId": "3",
+      "updatedAt": "2026-12-09T18:24:08.843268Z"
+    }
+  },
+  "viewAtSave": {
+    "position": [
+      -952.5215766189526,
+      2893.1751187263562,
+      13004.970489030817
+    ],
+    "target": [
+      -1304.9100341796875,
+      -384.5774841308594,
+      -136.65341222519064
+    ]
+  },
+  "lineAtSave": {
+    "active": true,
+    "dragging": null,
+    "handleCount": 2,
+    "planeVisible": true,
+    "retainedSide": "RIGHT",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37431862.66488696,
+      "y": 4300417.391813767
+    },
+    "lengthM": 10193.844355445366,
+    "zLocal": 2066.3377458497025,
+    "origin": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148,
+      "displayZScale": 20
+    },
+    "clipMaterialCount": 0,
+    "clipPlane": {
+      "normal": {
+        "x": 0.02681096593565158,
+        "y": -2.2196478465028175e-16,
+        "z": 0.9996405214403813
+      },
+      "constant": 171.59018198930085
+    }
+  },
+  "diagnostics": {
+    "initialSection": {
+      "modelVersionId": "7",
+      "algorithmVersion": "frozen-python-section-v1",
+      "lengthM": 12800,
+      "objectCount": 8,
+      "ringCount": 27
+    },
+    "afterDrag": {
+      "line": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37431862.66488696,
+          "y": 4300417.391813767
+        },
+        "corridorHalfWidthM": 300,
+        "retainedSide": "LEFT"
+      },
+      "lengthM": 10193.844355445366,
+      "objectCount": 8,
+      "ringCount": 44,
+      "requestInfo": {
+        "issued": 6,
+        "applied": 4,
+        "aborted": 2,
+        "dropped": 0,
+        "lastReason": "drag-end",
+        "lastRequestedAt": 1796840647048,
+        "lastAppliedAt": 1796840647232,
+        "lastLatencyMs": 184.20000000298023
+      }
+    },
+    "restoreState": {
+      "section": {
+        "enabled": true,
+        "highlighted": null,
+        "highlightSource": null,
+        "lineEditing": true,
+        "canEditLine": true,
+        "hasCustomProvider": false,
+        "line": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37431862.66488696,
+            "y": 4300417.391813767
+          },
+          "corridorHalfWidthM": 300,
+          "retainedSide": "RIGHT"
+        },
+        "pinnedModelVersionId": "7",
+        "requestInfo": {
+          "issued": 7,
+          "applied": 5,
+          "aborted": 2,
+          "dropped": 0,
+          "lastReason": "bookmark-restore",
+          "lastRequestedAt": 1796840650277,
+          "lastAppliedAt": 1796840650520,
+          "lastLatencyMs": 243.1000000089407
+        },
+        "loading": false,
+        "loadError": null,
+        "source": {
+          "source": "java",
+          "label": "Java W4 分析接口",
+          "projectId": "7",
+          "versionId": "7",
+          "endpoint": "POST /java-api/v1/projects/7/analysis/section"
+        },
+        "modelVersionId": "7",
+        "crsKey": "Gauss-Kruger",
+        "algorithmVersion": "frozen-python-section-v1",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37431862.66488696,
+          "y": 4300417.391813767
+        },
+        "objectCount": 8,
+        "ringCount": 44,
+        "netAreaM2": 964475.1535499971,
+        "zRangeM": [
+          1041,
+          1239.09
+        ],
+        "lengthM": 10193.844355445366,
+        "objectStates": {
+          "L01": {
+            "visible": false,
+            "opacity": 1
+          },
+          "L02": {
+            "visible": true,
+            "opacity": 0.4
+          },
+          "U04F1": {
+            "visible": true,
+            "opacity": 1
+          },
+          "U04F2": {
+            "visible": true,
+            "opacity": 1
+          },
+          "U04F3": {
+            "visible": true,
+            "opacity": 1
+          },
+          "C22": {
+            "visible": true,
+            "opacity": 1
+          },
+          "L06": {
+            "visible": true,
+            "opacity": 1
+          },
+          "L07": {
+            "visible": true,
+            "opacity": 1
+          }
+        },
+        "built": {
+          "objectCount": 8,
+          "ringCount": 44,
+          "triangleCount": 4569,
+          "rootVisible": true,
+          "originSource": "java",
+          "origin": {
+            "x": 37428072.48500001,
+            "y": 4300144.084999999,
+            "z": 1149.6585127075148,
+            "displayZScale": 20
+          },
+          "highlighted": null
+        }
+      },
+      "verticalScale": 40,
+      "view": {
+        "position": [
+          -952.5215766206384,
+          2893.1751187263494,
+          13004.9704890307
+        ],
+        "target": [
+          -1304.9100341796875,
+          -384.5774841308594,
+          -136.6534122256562
+        ]
+      },
+      "layers": {
+        "stratum": true,
+        "borehole": false,
+        "workingface": true,
+        "roadway": true
+      },
+      "showEdges": true,
+      "pinned": "7"
+    },
+    "autoRestoreState": {
+      "bookmark": {
+        "mode": "java",
+        "storage": "Java W6 书签接口",
+        "projectId": "7",
+        "count": 1,
+        "loading": false,
+        "saving": false,
+        "error": null,
+        "lastSavedId": null,
+        "lastRestoredId": "6",
+        "autoRestoredId": "6",
+        "autoRestoreError": null
+      },
+      "section": {
+        "enabled": true,
+        "highlighted": null,
+        "highlightSource": null,
+        "lineEditing": false,
+        "canEditLine": true,
+        "hasCustomProvider": false,
+        "line": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37431862.66488696,
+            "y": 4300417.391813767
+          },
+          "corridorHalfWidthM": 300,
+          "retainedSide": "RIGHT"
+        },
+        "pinnedModelVersionId": "7",
+        "requestInfo": {
+          "issued": 1,
+          "applied": 1,
+          "aborted": 0,
+          "dropped": 0,
+          "lastReason": "bookmark-restore",
+          "lastRequestedAt": 1796840651649,
+          "lastAppliedAt": 1796840651915,
+          "lastLatencyMs": 265.70000000298023
+        },
+        "loading": false,
+        "loadError": null,
+        "source": {
+          "source": "java",
+          "label": "Java W4 分析接口",
+          "projectId": "7",
+          "versionId": "7",
+          "endpoint": "POST /java-api/v1/projects/7/analysis/section"
+        },
+        "modelVersionId": "7",
+        "crsKey": "Gauss-Kruger",
+        "algorithmVersion": "frozen-python-section-v1",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37431862.66488696,
+          "y": 4300417.391813767
+        },
+        "objectCount": 8,
+        "ringCount": 44,
+        "netAreaM2": 964475.1535499971,
+        "zRangeM": [
+          1041,
+          1239.09
+        ],
+        "lengthM": 10193.844355445366,
+        "objectStates": {
+          "L01": {
+            "visible": false,
+            "opacity": 1
+          },
+          "L02": {
+            "visible": true,
+            "opacity": 0.4
+          },
+          "U04F1": {
+            "visible": true,
+            "opacity": 1
+          },
+          "U04F2": {
+            "visible": true,
+            "opacity": 1
+          },
+          "U04F3": {
+            "visible": true,
+            "opacity": 1
+          },
+          "C22": {
+            "visible": true,
+            "opacity": 1
+          },
+          "L06": {
+            "visible": true,
+            "opacity": 1
+          },
+          "L07": {
+            "visible": true,
+            "opacity": 1
+          }
+        },
+        "built": {
+          "objectCount": 8,
+          "ringCount": 44,
+          "triangleCount": 4569,
+          "rootVisible": true,
+          "originSource": "java",
+          "origin": {
+            "x": 37428072.48500001,
+            "y": 4300144.084999999,
+            "z": 1149.6585127075148,
+            "displayZScale": 20
+          },
+          "highlighted": null
+        }
+      },
+      "verticalScale": 40,
+      "view": {
+        "position": [
+          -952.5215766206385,
+          2893.175118726348,
+          13004.970489030697
+        ],
+        "target": [
+          -1304.9100341796875,
+          -384.5774841308594,
+          -136.6534122256562
+        ]
+      },
+      "layers": {
+        "stratum": true,
+        "borehole": false,
+        "workingface": true,
+        "roadway": true
+      },
+      "showEdges": true
+    }
+  },
+  "assertions": {
+    "failures": []
+  },
+  "network": [
+    {
+      "id": 1,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/auth/login",
+      "status": null,
+      "postData": "{\"username\":\"editor-e2e\",\"password\":\"***\"}",
+      "responseBody": null
+    },
+    {
+      "id": 2,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/auth/login",
+      "status": 200,
+      "postData": "{\"username\":\"editor-e2e\",\"password\":\"***\"}",
+      "responseBody": null
+    },
+    {
+      "id": 3,
+      "method": "GET",
+      "url": "http://localhost:5174/java-api/v1/projects/7/section-bookmarks",
+      "status": 200,
+      "postData": null,
+      "responseBody": "{\"data\":[],\"meta\":{\"page\":1,\"pageSize\":50,\"total\":0}}"
+    },
+    {
+      "id": 4,
+      "method": "GET",
+      "url": "http://localhost:5174/java-api/v1/projects/7/versions/7",
+      "status": 200,
+      "postData": null,
+      "responseBody": null
+    },
+    {
+      "id": 5,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 6,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": null,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37433805.83943233,\"y\":4299238.274176812},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 7,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37433185.73117118,\"y\":4298395.696913396},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 8,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": null,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37433097.77971486,\"y\":4302095.612214394},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 9,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37432460.70938131,\"y\":4301229.987516203},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 10,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37431862.66488696,\"y\":4300417.391813767},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 11,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/section-bookmarks",
+      "status": 201,
+      "postData": "{\"modelVersionId\":\"7\",\"name\":\"W6 E2E 书签 2026-12-09T18:24:01\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37431862.66488696,\"y\":4300417.391813767},\"corridorHalfWidthM\":300,\"retainedSide\":\"RIGHT\",\"displayZScale\":40,\"camera\":{\"positionM\":{\"x\":37427119.963423386,\"y\":4287139.114510968,\"z\":1221.9878906756737},\"targetM\":{\"x\":37426767.57496583,\"y\":4300280.738412225,\"z\":1140.0440756042433},\"up\":{\"x\":0,\"y\":0,\"z\":1},\"zoom\":1},\"layerStates\":[{\"objectCode\":\"L01\",\"visible\":false,\"opacity\":1},{\"objectCode\":\"L02\",\"visible\":true,\"opacity\":0.4},{\"objectCode\":\"U04F1\",\"visible\":true,\"opacity\":1},{\"objectCode\":\"U04F2\",\"visible\":true,\"opacity\":1},{\"objectCode\":\"U04F3\",\"visible\":true,\"opacity\":1},{\"objectCode\":\"C22\",\"visible\":true,\"opacity\":1},{\"objectCode\":\"L06\",\"visible\":true,\"opacity\":1},{\"objectCode\":\"L07\",\"visible\":true,\"opacity\":1}]}",
+      "responseBody": "{\"data\":{\"id\":\"6\",\"modelVersionId\":\"7\",\"name\":\"W6 E2E 书签 2026-12-09T18:24:01\",\"a\":{\"x\":3.7421672485E7,\"y\":4300144.085},\"b\":{\"x\":3.743186266488696E7,\"y\":4300417.391813767},\"corridorHalfWidthM\":300.0,\"retainedSide\":\"RIGHT\",\"displayZScale\":40.0,\"camera\":{\"positionM\":{\"x\":3.7427119963423386E7,\"y\":4287139.114510968,\"z\":1221.9878906756737},\"targetM\":{\"x\":3.742676757496583E7,\"y\":4300280.738412225,\"z\":1140.0440756042433},\"up\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"zoom\":1.0},\"layerStates\":[{\"objectCode\":\"L01\",\"visible\":false,\"opacity\":1.0},{\"objectCode\":\"L02\",\"visible\":true,\"opacity\":0.4},{\"objectCode\":\"U04F1\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F2\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F3\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"C22\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L06\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L07\",\"visible\":true,\"opacity\":1.0}],\"ownerId\":\"3\",\"updatedAt\":\"2026-12-09T18:24:08.843267600Z\"}}"
+    },
+    {
+      "id": 12,
+      "method": "GET",
+      "url": "http://localhost:5174/java-api/v1/projects/7/section-bookmarks",
+      "status": 200,
+      "postData": null,
+      "responseBody": "{\"data\":[{\"id\":\"6\",\"modelVersionId\":\"7\",\"name\":\"W6 E2E 书签 2026-12-09T18:24:01\",\"a\":{\"x\":3.7421672485E7,\"y\":4300144.085},\"b\":{\"x\":3.743186266488696E7,\"y\":4300417.391813767},\"corridorHalfWidthM\":300.0,\"retainedSide\":\"RIGHT\",\"displayZScale\":40.0,\"camera\":{\"positionM\":{\"x\":3.7427119963423386E7,\"y\":4287139.114510968,\"z\":1221.9878906756735},\"targetM\":{\"x\":3.742676757496583E7,\"y\":4300280.738412225,\"z\":1140.0440756042433},\"up\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"zoom\":1.0},\"layerStates\":[{\"objectCode\":\"L01\",\"visible\":false,\"opacity\":1.0},{\"objectCode\":\"L02\",\"visible\":true,\"opacity\":0.4},{\"objectCode\":\"U04F1\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F2\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F3\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"C22\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L06\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L07\",\"visible\":true,\"opacity\":1.0}],\"ownerId\":\"3\",\"updatedAt\":\"2026-12-09T18:24:08.843268Z\"}],\"meta\":{\"page\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "id": 13,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37431862.66488696,\"y\":4300417.391813767},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    },
+    {
+      "id": 14,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/auth/login",
+      "status": 200,
+      "postData": "{\"username\":\"editor-e2e\",\"password\":\"***\"}",
+      "responseBody": null
+    },
+    {
+      "id": 15,
+      "method": "GET",
+      "url": "http://localhost:5174/java-api/v1/projects/7/section-bookmarks",
+      "status": 200,
+      "postData": null,
+      "responseBody": "{\"data\":[{\"id\":\"6\",\"modelVersionId\":\"7\",\"name\":\"W6 E2E 书签 2026-12-09T18:24:01\",\"a\":{\"x\":3.7421672485E7,\"y\":4300144.085},\"b\":{\"x\":3.743186266488696E7,\"y\":4300417.391813767},\"corridorHalfWidthM\":300.0,\"retainedSide\":\"RIGHT\",\"displayZScale\":40.0,\"camera\":{\"positionM\":{\"x\":3.7427119963423386E7,\"y\":4287139.114510968,\"z\":1221.9878906756735},\"targetM\":{\"x\":3.742676757496583E7,\"y\":4300280.738412225,\"z\":1140.0440756042433},\"up\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"zoom\":1.0},\"layerStates\":[{\"objectCode\":\"L01\",\"visible\":false,\"opacity\":1.0},{\"objectCode\":\"L02\",\"visible\":true,\"opacity\":0.4},{\"objectCode\":\"U04F1\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F2\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"U04F3\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"C22\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L06\",\"visible\":true,\"opacity\":1.0},{\"objectCode\":\"L07\",\"visible\":true,\"opacity\":1.0}],\"ownerId\":\"3\",\"updatedAt\":\"2026-12-09T18:24:08.843268Z\"}],\"meta\":{\"page\":1,\"pageSize\":50,\"total\":1}}"
+    },
+    {
+      "id": 16,
+      "method": "GET",
+      "url": "http://localhost:5174/java-api/v1/projects/7/versions/7",
+      "status": 200,
+      "postData": null,
+      "responseBody": null
+    },
+    {
+      "id": 17,
+      "method": "POST",
+      "url": "http://localhost:5174/java-api/v1/projects/7/analysis/section",
+      "status": 200,
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37431862.66488696,\"y\":4300417.391813767},\"corridorHalfWidthM\":300}",
+      "responseBody": null
+    }
+  ],
+  "serverChecks": {
+    "editorList": {
+      "data": [
+        {
+          "id": "6",
+          "modelVersionId": "7",
+          "name": "W6 E2E 书签 2026-12-09T18:24:01",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37431862.66488696,
+            "y": 4300417.391813767
+          },
+          "corridorHalfWidthM": 300,
+          "retainedSide": "RIGHT",
+          "displayZScale": 40,
+          "camera": {
+            "positionM": {
+              "x": 37427119.963423386,
+              "y": 4287139.114510968,
+              "z": 1221.9878906756735
+            },
+            "targetM": {
+              "x": 37426767.57496583,
+              "y": 4300280.738412225,
+              "z": 1140.0440756042433
+            },
+            "up": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "zoom": 1
+          },
+          "layerStates": [
+            {
+              "objectCode": "L01",
+              "visible": false,
+              "opacity": 1
+            },
+            {
+              "objectCode": "L02",
+              "visible": true,
+              "opacity": 0.4
+            },
+            {
+              "objectCode": "U04F1",
+              "visible": true,
+              "opacity": 1
+            },
+            {
+              "objectCode": "U04F2",
+              "visible": true,
+              "opacity": 1
+            },
+            {
+              "objectCode": "U04F3",
+              "visible": true,
+              "opacity": 1
+            },
+            {
+              "objectCode": "C22",
+              "visible": true,
+              "opacity": 1
+            },
+            {
+              "objectCode": "L06",
+              "visible": true,
+              "opacity": 1
+            },
+            {
+              "objectCode": "L07",
+              "visible": true,
+              "opacity": 1
+            }
+          ],
+          "ownerId": "3",
+          "updatedAt": "2026-12-09T18:24:08.843268Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 50,
+        "total": 1
+      }
+    },
+    "viewerListStatus": 200,
+    "viewerGetStatus": 404,
+    "viewerCreateStatus": 403,
+    "viewerCreateBody": {
+      "code": "FORBIDDEN",
+      "message": "权限不足",
+      "details": [],
+      "traceId": "57859ad6a01f4e778e6ad9467d8c58f0"
+    }
+  }
+}

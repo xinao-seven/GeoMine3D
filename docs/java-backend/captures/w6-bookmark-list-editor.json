@@ -1,0 +1,87 @@
+{
+  "data": [
+    {
+      "id": "6",
+      "modelVersionId": "7",
+      "name": "W6 E2E 书签 2026-12-09T18:24:01",
+      "a": {
+        "x": 37421672.485,
+        "y": 4300144.085
+      },
+      "b": {
+        "x": 37431862.66488696,
+        "y": 4300417.391813767
+      },
+      "corridorHalfWidthM": 300,
+      "retainedSide": "RIGHT",
+      "displayZScale": 40,
+      "camera": {
+        "positionM": {
+          "x": 37427119.963423386,
+          "y": 4287139.114510968,
+          "z": 1221.9878906756735
+        },
+        "targetM": {
+          "x": 37426767.57496583,
+          "y": 4300280.738412225,
+          "z": 1140.0440756042433
+        },
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "zoom": 1
+      },
+      "layerStates": [
+        {
+          "objectCode": "L01",
+          "visible": false,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L02",
+          "visible": true,
+          "opacity": 0.4
+        },
+        {
+          "objectCode": "U04F1",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F2",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "U04F3",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "C22",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L06",
+          "visible": true,
+          "opacity": 1
+        },
+        {
+          "objectCode": "L07",
+          "visible": true,
+          "opacity": 1
+        }
+      ],
+      "ownerId": "3",
+      "updatedAt": "2026-12-09T18:24:08.843268Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "pageSize": 50,
+    "total": 1
+  }
+}
