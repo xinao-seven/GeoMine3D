@@ -37,7 +37,6 @@ class SectionGoldenTest {
         double xOrigin = origin.path("xOriginM").asDouble();
         double yOrigin = origin.path("yOriginM").asDouble();
         double zOrigin = origin.path("zOriginM").asDouble();
-        System.out.println("origin=" + xOrigin + "," + yOrigin + "," + zOrigin);
         // GLB 顶点为局部工程坐标，剖面端点先按同一原点平移；结果 z 再恢复真实标高。
         SectionGeometry.Plane plane = SectionGeometry.Plane.of(AX - xOrigin, AY - yOrigin,
                 BX - xOrigin, BY - yOrigin);
@@ -50,11 +49,10 @@ class SectionGoldenTest {
             GlbMesh mesh = GlbReader.read(shell, new GlbSource(code, "shells/" + code + "_shell.glb"));
             if (code.equals("L01")) {
                 var prim = mesh.primitives().get(0);
-                System.out.println("java verts=" + prim.vertexCount() + " faces=" + prim.triangleCount()
-                        + " p0=" + java.util.Arrays.toString(java.util.Arrays.copyOf(prim.positions(), 9))
-                        + " i0=" + java.util.Arrays.toString(java.util.Arrays.copyOf(prim.indices(), 15)));
+                // 顶点/索引逐位证据已记录于 W3_GEOMETRY_SEMANTICS.md。
             }
-            SectionGeometry.Result actual = SectionGeometry.intersect(mesh, plane, true, zOrigin);
+            // Python Golden 对整张剖切面不做 s 范围裁剪；端点范围仅由模型交线自然决定。
+            SectionGeometry.Result actual = SectionGeometry.intersect(mesh, plane, false, zOrigin);
             System.out.println(code + " tri=" + actual.triangleCount() + " seg=" + actual.segmentCount() + " rings=" + actual.rings().size());
             assertEquals(expected.path("ringCount").asInt(), actual.rings().size(), code + " 环数不一致");
             double expectedArea = expected.path("netAreaM2").asDouble();

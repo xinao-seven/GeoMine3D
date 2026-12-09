@@ -103,8 +103,9 @@ public final class SectionGeometry {
         }
         // Python 参照只在端点匹配时结点化，不做二维线段相交拆分；保持原始
         // face/edge 顺序是 Golden 拐点选择的关键，不能在这里改用 JTS noding。
-        List<Segment> snapped = raw.stream()
-                .map(s -> new Segment(snap(s.first()), snap(s.second()))).toList();
+        // Python 只用网格键匹配端点，chain 中保留原始交点坐标；不能把
+        // 代表点替换为网格中心，否则两位小数后的面积会发生可见差异。
+        List<Segment> snapped = raw;
         List<SectionRing> rings = polygonize(snapped);
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
@@ -124,7 +125,15 @@ public final class SectionGeometry {
             return (s0 >= 0 && s0 <= length) ? segment : null;
         }
         double lo = Math.max(0, min), hi = Math.min(length, max);
-        if (!(hi > lo)) return null;
+        // Python 参照不做端点裁剪；Q05 的闭区间语义要求 s=L 的竖向
+        // 末端段保留，即使 double 误差使交点落在 L 外约 1e-8 m。
+        if (!(hi > lo)) {
+            if (Math.abs(s0 - length) <= 1e-6 && Math.abs(s1 - length) <= 1e-6) {
+                return new Segment(new SectionLine(length, segment.first().z()),
+                        new SectionLine(length, segment.second().z()));
+            }
+            return null;
+        }
         double tLo = (lo - s0) / (s1 - s0);
         double tHi = (hi - s0) / (s1 - s0);
         SectionLine a = lerp(segment.first(), segment.second(), tLo);
@@ -193,8 +202,10 @@ public final class SectionGeometry {
             // Python 参照在 (s,z) 各自 round(., 2) 后才做面积过滤；此处也必须
             // 保留闭环原始顺序，不提前做 JTS 的方向/顶点规范化。
             List<SectionLine> rounded = vertices.stream()
-                    .map(p -> new SectionLine(Math.round(p.s() * 100.0) / 100.0,
-                            Math.round(p.z() * 100.0) / 100.0)).toList();
+                    // Python round(x, 2) 为 binary float ties-to-even，Java 用 rint 对齐，
+                    // 不能用 Math.round（其为 half-up，会使 L02 面积偏离 Golden）。
+                    .map(p -> new SectionLine(Math.rint(p.s() * 100.0) / 100.0,
+                            Math.rint(p.z() * 100.0) / 100.0)).toList();
             double signed = signedArea(rounded);
             if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(rounded, Math.abs(signed), 0, null, false));
         }
