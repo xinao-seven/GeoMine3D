@@ -288,3 +288,17 @@ AnalysisGoldenApiIT: 1/1 passed（真实 12-04 包，18.67 s）
 ```
 
 唯一 skip 仍为未传 `-Dgeomine3d.package` 的 `SectionGoldenTest`。
+
+## 9. 后续交付：W4-04 指纹缓存（缓存/异步分支）
+
+> 本节记录 W4 验收之后补入的 P1 工作，不改变上文 W4 主链结论。
+
+- 剖面/走廊/虚拟孔已接入指纹缓存：`模型版本 + 有序端点 + 走廊半宽 + 算法版本` →
+  Redis 热层 → `section_results` 冷层 → 直算；同键在单 JVM 内单飞。
+- Redis 不可用时静默降级直算；版本发布不清缓存（键含版本）。
+- 实测（同进程 MockMvc，n=30）：剖面 P50 234 ms → 20 ms，走廊 69 ms → 8 ms，
+  虚拟孔 53 ms → 5 ms。键规则、降级与完整数字见
+  [`W4-04_CACHE.md`](W4-04_CACHE.md)。
+- 上文 §7 第 1 条“W4-04 未实现”已被本节取代；§7 第 6 条中的剖面任务/SSE
+  由 W7-02 异步导入 + SSE 覆盖（导入任务，非剖面任务），见
+  [`W7-02_ASYNC_SSE.md`](W7-02_ASYNC_SSE.md)。
