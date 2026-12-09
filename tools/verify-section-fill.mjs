@@ -130,6 +130,17 @@ try {
         holeRings.length === 1 && holeRings[0].ringId === 'U04F3:0',
         `HOLE 环: ${holeRings.map(r => r.ringId).join(',')}`)
 
+    // local 演示没有项目上下文，定位基准应退回夹具 provenance 的 origin_restore
+    const fixtureOrigin = fixture.provenance.originRestore
+    check('local 演示定位基准 = 夹具 provenance',
+        sectionInfo.built.originSource === 'fixture',
+        `originSource=${sectionInfo.built.originSource}`)
+    check('local 演示原点数值 = 夹具 origin_restore',
+        sectionInfo.built.origin &&
+        ['x', 'y', 'z', 'displayZScale'].every(key =>
+            Math.abs(sectionInfo.built.origin[key] - fixtureOrigin[key]) < 1e-6),
+        JSON.stringify(sectionInfo.built.origin))
+
     // 几何面积核验：三角化直接在全精度 (s,z) 环坐标上做，逐对象三角形面积和
     // 必须等于夹具净面积。洞若被错误填平，U04F3 会多出约 2330 m²。
     const meshAreas = await evaluateJson(`(() => {
@@ -275,6 +286,40 @@ try {
     const geometriesFinal = await evaluate('__geomine.handles.rendererManager.renderer.info.memory.geometries')
     check('连续 3 轮开关后几何数稳定', geometriesFinal === geometriesEnabled,
         `${geometriesEnabled} → ${geometriesFinal}`)
+
+    // ---------- 7) 原点基准优先级：真实项目 > 夹具 provenance ----------
+    // 业主已确认：真实项目一律用项目 coordinateOrigin，夹具原点只服务 local 演示。
+    // 这里模拟一个项目原点后重建，断言实际采用的基准随之切换。
+    const projectOrigin = { x: 37428000, y: 4300100, z: 1100.5, verticalScale: 20 }
+    await evaluate(`__geomine.handles.store.setCoordinateOrigin(${JSON.stringify(projectOrigin)})`)
+    await evaluate('__geomine.section.enable(false)')
+    await evaluate('__geomine.section.enable(true)')
+    const projectBuiltJson = await poll(`(() => {
+        const i = __geomine.section.info()
+        return (i.enabled && i.built && i.built.objectCount === 8) ? JSON.stringify(i.built) : 0
+    })()`, { timeout: 30000 })
+    const projectBuilt = projectBuiltJson ? JSON.parse(projectBuiltJson) : null
+    check('真实项目优先使用 project coordinateOrigin',
+        projectBuilt?.originSource === 'project',
+        `originSource=${projectBuilt?.originSource ?? '未构建'}`)
+    // 注意：项目侧字段名是 verticalScale，填充面基准里叫 displayZScale
+    const expectedOrigin = {
+        x: projectOrigin.x, y: projectOrigin.y, z: projectOrigin.z,
+        displayZScale: projectOrigin.verticalScale,
+    }
+    check('项目原点数值进入填充面定位',
+        projectBuilt?.origin &&
+        ['x', 'y', 'z', 'displayZScale'].every(key =>
+            Math.abs(projectBuilt.origin[key] - expectedOrigin[key]) < 1e-6),
+        JSON.stringify(projectBuilt?.origin))
+
+    // 恢复 local 状态，确认关开后仍然回到基线（不残留几何）
+    await evaluate('__geomine.section.enable(false)')
+    await evaluate('__geomine.handles.store.setCoordinateOrigin(null)')
+    await sleep(400)
+    const geometriesRestored = await evaluate('__geomine.handles.rendererManager.renderer.info.memory.geometries')
+    check('原点用例结束后几何数回到基线', geometriesRestored === geometriesBefore,
+        `${geometriesRestored}（基线 ${geometriesBefore}）`)
 } catch (err) {
     failures.push(`脚本异常: ${err.message}`)
     console.error('ERROR:', err.message)
