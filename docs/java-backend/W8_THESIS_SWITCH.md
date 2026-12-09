@@ -1,7 +1,7 @@
 # W8-01 论文切换材料：第五章 Java 版改写清单与证据
 
 - 日期：2026-12-10（本机 UTC+8）
-- 后端基线：`xinao-seven/java-backend-integration` @ `53b9af2`（W1–W7 证据已收口）
+- 后端基线：`xinao-seven/java-backend-integration` @ `f9c02b8`（W1–W7 收口 + W4-04 缓存 + W7-02 异步/SSE）
 - 前端基线：`xinao-seven/gemine3d-integration`（F1 填充面、F2 BVH、F3 联动书签、W4-05、W6 资产绑定与 E2E）
 - 论文现稿：`E:/thesis/thesis_writing/pi_revision_20261208_ch1_4/chapter05.md`（与《方案》§6.2 的 5.2.1 / 5.2.3 / 5.4.1 / 5.5 / 图 5-3 编号一致）
 - 方案依据：`E:/code/简历/项目拆解/05_方案_第五章系统_Java后端与简历.md` §6.2、§6.4、§8、§9
@@ -22,7 +22,7 @@
 
 > 纪律说明
 > 1. 本文只写文档，不改代码；所有数字均来自仓库内证据文件，未新增实验。
-> 2. 任务书提到的“108 测试”与现有证据不一致：W7 收口证据为 **104 tests / 0 failures / 0 errors / 2 skipped**（`docs/java-backend/W7-ACCEPTANCE.md` §4、`captures/w7-final-test-summary.txt`、`backend-java/README.md` §2.3）。简历与论文统一写 **104**，后续若新增用例以最新 `mvn test` 输出为准。
+> 2. 测试口径：交付线最新 HEAD 实测 **143 tests / 0 failures / 0 errors / 3 skipped**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 143 tests / 0 failures；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 收口时的 104 为旧基线，简历与论文统一写 **143**；后续若新增用例以最新 `mvn test` 输出为准。
 > 3. 前端证据文档与截图位于前端分支；本工作区是 Java worktree，合并后路径才完整。文中路径按“合并后仓库路径”书写，并在 §6 标注归属。为简洁，`captures/...` 均指 `docs/java-backend/captures/...`；`W4-05_BROWSER_EVIDENCE.md`、`W6_*` 等均指 `docs/java-backend/` 下的同名文件。
 > 4. 无法从现有证据确认的读数标为 **待核**，并写出依据；不把规划项写成已实现。
 
@@ -49,11 +49,11 @@
 
 > 后端以FastAPI提供REST接口，SQLAlchemy完成关系数据访问，NumPy与trimesh承担网格求交、切片与面积统计，openpyxl解析钻孔分层表，pyproj与pyshp处理坐标与工作面边界。
 
-**改成什么**：把“接口服务层 / 数据资源层”拆成 Java 服务层、领域与几何层、数据资源层，前端与二维分析层保持不变；同时把“缓存/异步”写成 P1 预留，不写成已实现。
+**改成什么**：把“接口服务层 / 数据资源层”拆成 Java 服务层、领域与几何层、数据资源层，前端与二维分析层保持不变；缓存（W4-04）与异步导入/SSE（W7-02）按已交付状态写清，坐标服务（W6-02）仍为 P1 未做。
 
 替换段落（可直接粘入 5.2.1 第一段）：
 
-> GeoMine3D 采用浏览器/服务器架构，浏览器端、服务端和数据资源之间的关系见图 5-3，各组件的技术分工见表 5-2。前端以 Vue 3 组织页面，TypeScript 约束对象与分析结果的数据结构，Pinia 承载跨页面的选择、剖面与图层状态，Axios 完成接口通信。三维场景由 Three.js 驱动，负责 GLB 加载、剖面线、裁剪平面、BVH 拾取与相机控制；二维剖面与柱状图由 ECharts 绘制。后端以 Java 21 与 Spring Boot 3 提供 REST 接口，Spring Security + JJWT 完成 JWT 与 RBAC，MyBatis-Plus 完成关系数据访问，Flyway 管理 MySQL 8 库结构，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照。剖面几何由 Java 原生完成：自写最小 GLB 解析器读取逐层闭合壳，竖直平面求交后按 1e-4 m 端点键合拼环，按嵌套深度交替定向并扣除孔洞；走廊投影与虚拟钻孔 IDW 由分析用例实现。JTS 仅用于二维包含判定与备用结点化，不承担三维求交。Redis 在当前版本只用于 readiness 健康探针，剖面指纹缓存与异步任务属于 P1 设计项，尚未启用；VTU 切片只用于离线 QA，不进入生产导入。
+> GeoMine3D 采用浏览器/服务器架构，浏览器端、服务端和数据资源之间的关系见图 5-3，各组件的技术分工见表 5-2。前端以 Vue 3 组织页面，TypeScript 约束对象与分析结果的数据结构，Pinia 承载跨页面的选择、剖面与图层状态，Axios 完成接口通信。三维场景由 Three.js 驱动，负责 GLB 加载、剖面线、裁剪平面、BVH 拾取与相机控制；二维剖面与柱状图由 ECharts 绘制。后端以 Java 21 与 Spring Boot 3 提供 REST 接口，Spring Security + JJWT 完成 JWT 与 RBAC，MyBatis-Plus 完成关系数据访问，Flyway 管理 MySQL 8 库结构，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照。剖面几何由 Java 原生完成：自写最小 GLB 解析器读取逐层闭合壳，竖直平面求交后按 1e-4 m 端点键合拼环，按嵌套深度交替定向并扣除孔洞；走廊投影与虚拟钻孔 IDW 由分析用例实现。JTS 仅用于二维包含判定与备用结点化，不承担三维求交。Redis 用于 W4-04 分析结果指纹缓存与 readiness 健康探针；W7-02 任务状态由 `import_runs` 持久化，SSE 从数据库读快照。缓存键含模型版本、有序端点、走廊半宽与算法版本，版本发布不失效旧键，Redis 不可用时静默降级直算；异步导入与 SSE 已交付，剖面异步任务入口仍未提供。VTU 切片只用于离线 QA，不进入生产导入。
 
 替换表 5-2：
 
@@ -66,7 +66,7 @@
 | 接口与安全层 | Spring Boot 3.3.5（Java 21）、Spring Security + JJWT 0.12.6、springdoc OpenAPI | REST 接口、JWT/RBAC、统一错误信封、OpenAPI 文档 |
 | 领域服务层 | MyBatis-Plus 3.5.7 | 项目、版本、资产、导入、分析、书签用例与持久化 |
 | 几何计算层 | 自写 GLB 解析器、JTS | 平面求交、拼环、孔洞扣除、走廊投影、IDW、VTU 离线 QA |
-| 数据资源层 | MySQL 8、Flyway 10、MinIO（Java SDK 8.5.12）；Redis 7（仅健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；P1 缓存/任务预留 |
+| 数据资源层 | MySQL 8、Flyway 10、MinIO（Java SDK 8.5.12）；Redis 7（W4-04 缓存 / 健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；分析结果热缓存 |
 | 测试与交付 | JUnit 5、Testcontainers 1.21.4（MySQL 8）、Docker Compose | 单元/契约/集成回归；一键启动与健康检查 |
 
 **证据路径**：
@@ -74,10 +74,10 @@
 | 内容 | 证据 |
 |---|---|
 | 技术栈、目录、接口清单、已知限制 | `backend-java/README.md` §1、§4、§6、§10 |
-| Docker、Flyway、readiness、OpenAPI 23 paths | `docs/java-backend/W7-ACCEPTANCE.md` §1、§3 |
+| Docker、Flyway、readiness、OpenAPI 25 paths | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` |
 | 几何实现与 Golden 口径 | `docs/java-backend/W3_GEOMETRY_SEMANTICS.md`；`docs/java-backend/W4-ACCEPTANCE.md` §3.1、§5 |
 | JTS 实际角色 | `backend-java/src/main/java/com/geomine3d/geometry/section/SectionGeometry.java`（`contains` 使用 JTS；`snapAndNode`/`polygonize` 为备用实现） |
-| Redis 仅健康探针、缓存/异步未实现 | `backend-java/README.md` §10.2；`docs/java-backend/W7-ACCEPTANCE.md` §6 |
+| Redis 缓存/健康探针；任务状态在 MySQL；缓存与异步导入已交付 | `W4-04_CACHE.md` §1–§3；`W7-02_ASYNC_SSE.md` §1–§3；`backend-java/README.md` §10.2 |
 
 **复跑命令**：
 
@@ -92,7 +92,7 @@ cd backend-java && docker compose --profile app up -d --build --wait
 curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(len(json.load(sys.stdin)['paths']))"
 ```
 
-> 注意：若论文只改 5.2.1 而不改 5.2.3，5.2.3 仍会保留 FastAPI 与“缓存已实现”的表述，出现前后矛盾；请与 §1.2 一起替换。
+> 注意：若论文只改 5.2.1 而不改 5.2.3，5.2.3 仍会保留 FastAPI 的表述，出现前后矛盾；请与 §1.2 一起替换。
 
 ---
 
@@ -104,7 +104,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 > 勘探线剖面和虚拟钻孔查询调用后端分析接口。……分析结果以输入内容为缓存键，端点、钻孔记录或模型版本变化时键随之改变，避免旧结果被新数据误用。
 
-**改成什么**：数据流主体改为 Java 接口；保留“真实工程坐标”和“缓存键设计”两条约定，但明确当前版本**尚未启用缓存**，每次请求真实重算；把“分析结果以输入内容为缓存键”改成“缓存键已设计、P1 启用”。
+**改成什么**：数据流主体改为 Java 接口；保留“真实工程坐标”和“缓存键”两条约定，并按 W4-04 已交付状态描述命中、降级与版本隔离，不再写“尚未启用”。
 
 替换段落：
 
@@ -112,7 +112,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 >
 > 三维裁剪、两点测距与顶点位移显示由浏览器端完成。勘探线剖面、走廊钻孔与虚拟钻孔调用 Java 分析接口：前端提交工程坐标与 `modelVersionId`，服务端从 MinIO 读取该版本的逐层闭合壳或钻孔快照，返回剖面轮廓环、走廊投影或 IDW 层段。剖面响应同时给出 `vertices`（全精度 `[s,z]`，供计算与绘制）与 `verticesRounded`（两位小数，供论文核验），并内嵌同一平面的走廊结果；前端用同一份环数据绘制三维填充面与二维 ECharts 剖面。走廊与虚拟孔接口分别返回 `CorridorResult` 与 `VirtualBoreholeResult`，每口孔、每条层段都带 `sourceRef`，可以追溯到原钻孔记录。两条数据流共用同一坐标约定与同一份对象目录，剖面的里程零点、钻孔的投影位置与三维拾取点因此可以相互核对。
 >
-> 坐标约定保持不变：数据库与接口只使用项目 CRS 下的真实工程坐标，`displayZScale` 只是显示属性，不进入求交、面积、IDW 或缓存键。分析结果的缓存键设计为 `model_version_id + 有序(A,B) + corridorHalfWidthM + algorithmVersion`；任一输入或算法版本变化，键随之改变，版本发布不会误用旧结果。该缓存属于 P1（W4-04），当前 W7 版本尚未启用，剖面与走廊请求每次都重新读取 GLB 并真实计算；Redis 目前只用于 readiness 健康探针。正文如需描述缓存，应写成“已设计、待启用”，不能写成“已命中”。
+> 坐标约定保持不变：数据库与接口只使用项目 CRS 下的真实工程坐标，`displayZScale` 只是显示属性，不进入求交、面积、IDW 或缓存键。分析结果的缓存键为 `model_version_id + 有序(A,B) + corridorHalfWidthM + algorithmVersion`；任一输入或算法版本变化，键随之改变，版本发布/回滚不清缓存（键含版本，旧版本天然隔离）。W4-04 已交付：读取顺序为 Redis 热层 → `section_results` 冷层（仅剖面/走廊）→ 真实计算；Redis 不可用时静默降级直算；同键并发在单 JVM 内单飞；虚拟孔只走 Redis（无 `section_results` 对应列）。
 
 **证据路径**：
 
@@ -121,7 +121,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 | 资产清单与 GLB 下载、`GLTFLoader.parse`、20× | `docs/java-backend/W6_ASSETS_BINDING.md` §1–§3 |
 | 剖面/走廊/虚拟孔 DTO 与真实坐标 | `docs/java-backend/W4-ACCEPTANCE.md` §3；`backend-java/README.md` §6.9 |
 | 全精度 + 两位小数双口径 | `docs/java-backend/W4-ACCEPTANCE.md` §8；`W4-05_BROWSER_EVIDENCE.md` §4 |
-| 缓存键设计与未实现 | `docs/java-backend/BREAKDOWN.md` §1.3；`backend-java/README.md` §10.2；`W7-ACCEPTANCE.md` §6 |
+| 缓存键、命中/降级/版本隔离 | `docs/java-backend/W4-04_CACHE.md` §1–§3；`W7-02_ASYNC_SSE.md` §1–§3 |
 | 三维/二维共用同一份环 | `docs/java-backend/W4-05_BROWSER_EVIDENCE.md` §8.2；`W6_ASSETS_BINDING.md` §2 |
 
 **复跑命令**：
@@ -153,7 +153,7 @@ node tools/verify-java-assets.mjs
 
 替换开头段：
 
-> 本次核验在 Windows 桌面环境完成，前后端服务在本机启动；项目库使用 MySQL 8（Docker Compose，Flyway V1/V2 建库），模型文件写入 MinIO 内容寻址桶，Redis 仅用于健康探针。系统截图按 1920 × 1080 导出。正式交付包通过 Java 导入接口注册 8 个对象并发布为 READY 版本，工程对象按既有配准记录叠加，B—B′ 剖面由 Java 原生求交与钻孔投影生成。表 5-3 汇总各核验项的输入、方式与结果；标注“旧包证据”的行只对应 2026 年 10 月旧标签基线包，不随 Java 版切换。
+> 本次核验在 Windows 桌面环境完成，前后端服务在本机启动；项目库使用 MySQL 8（Docker Compose，Flyway V1/V2 建库），模型文件写入 MinIO 内容寻址桶，Redis 用于 W4-04 分析缓存与健康探针；W7-02 任务状态在 MySQL 的 `import_runs`。系统截图按 1920 × 1080 导出。正式交付包通过 Java 导入接口注册 8 个对象并发布为 READY 版本，工程对象按既有配准记录叠加，B—B′ 剖面由 Java 原生求交与钻孔投影生成。表 5-3 汇总各核验项的输入、方式与结果；标注“旧包证据”的行只对应 2026 年 10 月旧标签基线包，不随 Java 版切换。
 
 替换表 5-3：
 
@@ -170,7 +170,7 @@ node tools/verify-java-assets.mjs
 | 运行环境与持久化 | MySQL 8 + Flyway V1/V2 + MinIO + Redis | Docker 干净环境 | 24 s 起全栈，应用 5.226 s 启动，readiness 200，schema v2 | `W7-ACCEPTANCE.md` §1 |
 | 用户认证、权限与审计 | JWT 24 h；ADMIN/EDITOR/VIEWER | API 契约测试 + 浏览器 E2E | VIEWER 写书签 403、读他人 404；ADMIN 可审计读取；导入/发布/回滚有审计 | `W2-ACCEPTANCE.md` §3；`W6_E2E_EVIDENCE.md` §3.4；`backend-java/README.md` §7 |
 | 剖面书签 | Java 书签 CRUD，固定 `modelVersionId` | 浏览器保存/恢复/整页重载 | 相机最大差 1.69e-9；端点/保留侧/倍率/图层一致；跨用户隔离 | `W6_E2E_EVIDENCE.md` §2–§3；`captures/w6-*.png` |
-| OpenAPI 与交付 | 23 条业务路径 | `/v3/api-docs` + 文档测试 | 23 paths；每个操作声明 4xx/5xx、`ApiError`/`ErrorDetail`、`X-Trace-Id` | `W7-ACCEPTANCE.md` §3；`captures/w7-openapi-summary.json` |
+| OpenAPI 与交付 | 25 条业务路径 | `/v3/api-docs` + 文档测试 | 25 paths；每个操作声明 4xx/5xx、`ApiError`/`ErrorDetail`、`X-Trace-Id` | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` |
 
 **逐行改动说明**：
 
@@ -192,7 +192,7 @@ node tools/verify-java-assets.mjs
 **复跑命令**：
 
 ```bash
-# Java 全量测试（104 用例，2 个未传冻结输入的 Golden 诊断跳过）
+# Java 全量测试（143 用例，3 个需外部冻结输入的 Golden 用例按假设跳过）
 cd backend-java && mvn test
 
 # 实机主链：导入→发布→剖面→走廊→虚拟孔→书签
@@ -254,7 +254,7 @@ python backend-java/tools/e2e/main_chain.py --base-url http://localhost:8080 --b
 
 - 浏览器端复用 Three.js 引擎，新增剖面填充面、BVH 拾取、剖面线/书签；
 - 后端为 Spring Boot 3 / Java 21，分 `api / domain / geometry / infra` 四层；
-- MySQL 8 存元数据，MinIO 存内容寻址 GLB，Redis 仅健康探针（P1 缓存用虚线）；
+- MySQL 8 存元数据与任务状态，MinIO 存内容寻址 GLB，Redis 承担 W4-04 分析缓存与健康探针；
 - 分析接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用；
 - Python/FastAPI 不再出现在运行架构中，只在图外注“离线 Golden 参照”。
 
@@ -370,7 +370,7 @@ flowchart TB
 
   DB[("MySQL 8：项目 / 版本 / 资产 / 钻孔 / 书签 / 审计")]
   OBJ[("MinIO：sha256 内容寻址 GLB / 包清单 / 快照")]
-  REDIS[("Redis 7：当前仅健康探针；P1 缓存/任务预留")]
+  REDIS[("Redis 7：W4-04 分析缓存 / 健康探针")]
 
   B -->|"REST / JSON（JWT，X-Trace-Id）"| API
   API --> DOM
@@ -378,7 +378,7 @@ flowchart TB
   DOM --> INFRA
   INFRA --> DB
   INFRA --> OBJ
-  INFRA -.->|"P1 未启用"| REDIS
+  INFRA -->|"缓存 / 健康探针"| REDIS
   GEO -->|"SectionResult：8 对象 / 27 环 / 全精度 + 两位小数"| FILL
   GEO -->|"CorridorResult / VirtualBoreholeResult"| ECHARTS
   FILL --> ECHARTS
@@ -386,7 +386,7 @@ flowchart TB
 
 ### 2.2 文字说明（可作 5.2.1 图后说明）
 
-> 图 5-3 按“浏览器端—Java 服务端—数据资源”三层组织。浏览器端复用 GeoMine3D 既有 Three.js 引擎（场景、相机、渲染、GLTF 加载、图层与选择框架），新增剖面填充面、剖面线/裁剪、BVH 拾取与书签联动；二维剖面与柱状图由 ECharts 绘制。服务端为 Spring Boot 3（Java 21），按依赖方向分为 `api → domain → geometry` 与 `infra → domain`：`api` 只做鉴权、DTO 校验与响应映射；`domain` 编排项目、版本、资产、导入、分析与书签用例；`geometry` 自写最小 GLB 解析器并完成竖直平面求交、1e-4 m 端点键合、拼环、嵌套定向与孔洞扣除，走廊投影与 IDW 在分析用例中实现；`infra` 提供 MyBatis-Plus、MinIO、Flyway、JWT、traceId 与健康检查。MySQL 8 保存业务元数据与真实工程坐标，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照，Redis 当前只用于 readiness 健康探针。剖面接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用，保证两种视图看到的是同一组数字。Python/FastAPI 不在运行架构中，只作为离线 Golden 参照。
+> 图 5-3 按“浏览器端—Java 服务端—数据资源”三层组织。浏览器端复用 GeoMine3D 既有 Three.js 引擎（场景、相机、渲染、GLTF 加载、图层与选择框架），新增剖面填充面、剖面线/裁剪、BVH 拾取与书签联动；二维剖面与柱状图由 ECharts 绘制。服务端为 Spring Boot 3（Java 21），按依赖方向分为 `api → domain → geometry` 与 `infra → domain`：`api` 只做鉴权、DTO 校验与响应映射；`domain` 编排项目、版本、资产、导入、分析与书签用例；`geometry` 自写最小 GLB 解析器并完成竖直平面求交、1e-4 m 端点键合、拼环、嵌套定向与孔洞扣除，走廊投影与 IDW 在分析用例中实现；`infra` 提供 MyBatis-Plus、MinIO、Flyway、JWT、traceId 与健康检查。MySQL 8 保存业务元数据与真实工程坐标，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照，Redis 承担 W4-04 分析缓存与 readiness 健康探针；W7-02 任务状态由 MySQL 的 `import_runs` 持久化。剖面接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用，保证两种视图看到的是同一组数字。Python/FastAPI 不在运行架构中，只作为离线 Golden 参照。
 
 ### 2.3 与旧图 5-3 的差异
 
@@ -395,7 +395,7 @@ flowchart TB
 | 接口服务 | FastAPI + SQLAlchemy | Spring Boot 3 + Spring Security/JJWT + MyBatis-Plus |
 | 几何计算 | NumPy + trimesh（Python） | Java 原生 `geometry/section` + `domain/analysis`；JTS 只做二维包含判定 |
 | 存储 | 关系库 + 文件目录 | MySQL 8 + Flyway + MinIO 内容寻址 |
-| 缓存 | 未画/未实现 | Redis 仅健康探针，P1 缓存用虚线标注 |
+| 缓存 | 未画/未实现 | W4-04 已交付：Redis 热层 + `section_results` 冷层 |
 | 前端新增 | 无 | 剖面填充面、BVH、剖面线/书签、3D-2D 联动 |
 | 证据 | Python 运行记录 | Java 导入/分析/浏览器同线（W2/W4/W6/W7） |
 
@@ -449,8 +449,8 @@ flowchart TB
 | 18 | 走廊 P50 / P95 | 48.1 / 50.8 ms（P99 51.6；payload 79,905 B） | 同上 | 同上 | Java 实测 |
 | 19 | 虚拟孔 P50 / P95 | 48.1 / 51.7 ms（P99 51.9；payload 22,561 B） | 同上 | 同上 | Java 实测 |
 | 20 | 顺序吞吐 | 剖面 6.55 req/s；走廊 20.69；虚拟孔 21.01 | `W7-PERFORMANCE.md` §4 | 同上 | Java 实测 |
-| 21 | 测试总数 | 104 tests / 0 failures / 0 errors / 2 skipped | `W7-ACCEPTANCE.md` §4；`captures/w7-final-test-summary.txt`；`README.md` §2.3 | `cd backend-java && mvn test` | 证据为 104；任务书“108”**待核/不采用** |
-| 22 | OpenAPI | 23 条业务路径；统一错误信封 | `W7-ACCEPTANCE.md` §3；`captures/w7-openapi-summary.json` | `curl /v3/api-docs` | Java 已复现 |
+| 21 | 测试总数 | 143 tests / 0 failures / 0 errors / 3 skipped | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` | `cd backend-java && mvn test` | 交付线实测；3 个 Golden 用例按假设跳过 |
+| 22 | OpenAPI | 25 条业务路径；统一错误信封 | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` | `curl /v3/api-docs` | 交付线已复现 |
 | 23 | Docker 启动 | 干净环境 24 s；应用启动 5.226 s；readiness 200 | `W7-ACCEPTANCE.md` §1.2 | `docker compose --profile app up -d --build --wait` | Java 实测（镜像层已缓存） |
 | 24 | Flyway / 表 | V1/V2，13 张表，schema v2 | `W7-ACCEPTANCE.md` §1.2；`README.md` §5 | `mvn -Dtest=FlywayMigrationTest test` | Java 已复现 |
 | 25 | 显示倍率 | `displayZScale=20`；不进入计算 | `W2-ACCEPTANCE.md` §4.2；`W4-ACCEPTANCE.md` §3.1 | `GET /versions/{v}` | Java 已复现 |
@@ -474,13 +474,13 @@ flowchart TB
 # ---------- 后端 ----------
 cd backend-java
 
-# 1) 全量测试（Testcontainers 需要 Docker；104 用例）
+# 1) 全量测试（Testcontainers 需要 Docker；143 用例，3 个 Golden 按假设跳过）
 mvn test
 
 # 2) 干净环境一键起全栈（MySQL/Redis/MinIO/app，--wait 等 readiness）
 docker compose --profile app up -d --build --wait
 
-# 3) OpenAPI 23 路径
+# 3) OpenAPI 25 路径
 curl -fsS http://localhost:8080/v3/api-docs > /tmp/api-docs.json
 python -c "import json;d=json.load(open('/tmp/api-docs.json'));print(d['info']['version'],len(d['paths']))"
 
@@ -534,7 +534,7 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 
 | # | 缺口 / 待核项 | 影响 | 依据 | 建议 |
 |---:|---|---|---|---|
-| 1 | 任务书“108 测试”与证据 104 不一致 | 简历/论文数字口径 | `W7-ACCEPTANCE.md` §4；`captures/w7-final-test-summary.txt`；`README.md` §2.3；`W6_ASSETS_BINDING.md` 记 106（其基线 HEAD `814918c`） | 统一写 104（最终 HEAD `53b9af2`）；若后续新增用例，以最新 `mvn test` 输出为准 |
+| 1 | 测试口径曾出现 108/104/106 多个数 | 简历/论文数字口径 | 交付线实测 143（`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6）；W7 的 104、W6 的 106 均为旧基线 | 统一写 143；3 个需外部冻结输入的 Golden 用例按假设跳过；后续以最新 `mvn test` 为准 |
 | 2 | 图 5-5 测距截图缺失（**2026-12-10 已解决**） | 已补齐工程坐标读数 UI 与 BVH 后测距截图 | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-5-measure-engineering.png`；复跑 `node tools/verify-fig5-measure-virtual.mjs` |
 | 3 | 图 5-7 虚拟钻孔无前端 UI / 截图（**2026-12-10 已解决**） | 已新增 java 模式「虚拟钻孔」面板（8 邻孔 + 煤3-1 三项 + ECharts） | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-7-virtual-borehole-*.png`；fixture 模式面板显示说明，不伪造 Java 数据 |
 | 4 | 图 5-8 沉陷为旧 14 层包；GPU 着色未实现 | 图注若写“GPU”会失实 | `SettlementManager.ts`（CPU 顶点位移）；`W7` 未列 F5 | 图注写“旧 14 层基线包历史演示”；GPU 版留待 F5 |
@@ -545,7 +545,7 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 | 9 | 前端证据在独立分支 | 本 worktree 无 `docs/f3-captures`、`w405-*`、`w6-*` | 前端分支 `xinao-seven/gemine3d-integration` / `-w6-e2e` | 合并后复核路径；论文附图从合并后的 captures 取 |
 | 10 | 摘要原文不在仓库 | 无法逐字引用/核对 | `E:/thesis/thesis_writing` 无摘要 Markdown | 找到投稿版摘要后按 §1.5.2 替换；仅“B/S 原型”句可不改 |
 | 11 | `U04F2_MIN_REPRO.md` 与 `W3_GEOMETRY_SEMANTICS.md` 的“当前诊断”是中间态 | 若被误引会得出“Golden 未通过” | `U04F2_MIN_REPRO.md` 明写“尚未宣称 Golden 通过”；`W3_GEOMETRY_SEMANTICS.md` 的“当前实测诊断”记 L01 0 环；`W3_ACCEPTANCE_REPORT.md` 已 27 环通过 | 论文只引 `W3_ACCEPTANCE_REPORT.md` / `W4-ACCEPTANCE.md`，不引中间诊断 |
-| 12 | 缓存（W4-04）、异步/SSE（W7-02）、坐标服务（W6-02）未实现 | 5.2.3/简历若写“已实现”会失实 | `README.md` §10.2；`W7-ACCEPTANCE.md` §6 | 论文写“已设计、P1 待启用”；简历标“进行中/未做” |
+| 12 | 坐标服务（W6-02）未实现；W4-04 缓存与 W7-02 异步已交付 | 5.2.3/简历口径 | `README.md` §10.2；`W4-04_CACHE.md`；`W7-02_ASYNC_SSE.md` | 论文写 W4-04/W7-02 已交付、W6-02 未做；简历标清边界 |
 | 13 | Python UUID 与 Java 数值 ID 无自动映射 | 论文跨文档引用只能靠哈希 | `README.md` §10.1；`W4-05` §3.3 | 论文用 catalog/包清单/快照哈希与版本原点引用，不写自增 ID |
 | 14 | 性能为单机顺序请求 | 不能当并发上限 | `W7-PERFORMANCE.md` §5；Q07 | 图注/正文注明“单机顺序、非并发吞吐” |
 
@@ -554,13 +554,13 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 ## 7. 切换签收检查表
 
 - [ ] 5.2.1 段落与表 5-2 已替换为 Java 技术栈（§1.1）
-- [ ] 5.2.3 数据流已替换，缓存写成“已设计、P1 未启用”（§1.2）
+- [ ] 5.2.3 数据流已替换，缓存按 W4-04 已交付、异步导入/SSE 按 W7-02 已交付（§1.2）
 - [ ] 5.4.1 开头段改为 MySQL 8 + Flyway；表 5-3 已按 §1.3 替换并标注旧包行
 - [ ] 5.5 小结已去掉 FastAPI/trimesh；煤3-1 顶板读数已加“未入 Java Golden”注（§1.4）
 - [ ] 图 5-3 已按 §2 重画并导出 SVG/600 dpi PNG
 - [ ] 摘要/绪论/第六章按 §1.5 替换（摘要原文位置待核）
 - [ ] 5.2.2 “渲染轨保留内部棱柱壁”已按 12-04 包修正（§1.6）
 - [x] 图 5-5、5-7 已按 §3 补图（工程坐标读数 / 虚拟孔面板+柱状图）；图 5-8 仍需按旧包改图注；新增填充面图已选定
-- [ ] 硬指标表（§4）逐项与论文数字核对，104 测试口径统一
+- [ ] 硬指标表（§4）逐项与论文数字核对，143 测试口径统一
 - [ ] 证据缺口（§6）逐项有处理结论，未决项在正文标注“待核/未实现”
 - [ ] 业主按《方案》§6.3 完成正式签收后，再锁定 Java 版正文
