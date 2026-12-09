@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GeoMine3D · F2 BVH 拾取实测</title>
+    <style>
+        :root { color-scheme: dark; }
+        html, body { margin: 0; background: #0d1411; color: #dbe7df; font: 13px/1.6 Consolas, "Microsoft YaHei", monospace; }
+        #status { padding: 8px 12px; color: #8fd3a8; }
+        #log { padding: 0 12px 12px; color: #789; white-space: pre-wrap; }
+        canvas { display: block; border-top: 1px solid #22332a; }
+    </style>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/node_modules/three/build/three.module.js",
+            "three/examples/jsm/": "/node_modules/three/examples/jsm/",
+            "three-mesh-bvh": "/node_modules/three-mesh-bvh/src/index.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="status">初始化…</div>
+    <div id="log"></div>
+    <script type="module" src="./bench.js"></script>
+</body>
+</html>

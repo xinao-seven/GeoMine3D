@@ -1,11 +1,13 @@
 import * as THREE from 'three'
+import { PickRaycaster } from '../core/bvh'
 import type { HighlightManager } from './HighlightManager'
 
 export type SelectionCallback = (object: THREE.Object3D | null) => void
 export type HoverCallback = (object: THREE.Object3D | null, event: MouseEvent | null) => void
 
 export class SelectionManager {
-    private raycaster = new THREE.Raycaster()
+    // firstHitOnly：BVH 命中即返回最近三角形，点击/悬停不必收集全部交点
+    private raycaster = new PickRaycaster()
     private pointer = new THREE.Vector2()
     private camera: THREE.Camera
     private scene: THREE.Scene

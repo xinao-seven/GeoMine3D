@@ -73,6 +73,7 @@ import { CameraManager } from '@/three/core/CameraManager'
 import { RendererManager } from '@/three/core/RendererManager'
 import { ControlsManager } from '@/three/core/ControlsManager'
 import { installRemoteControl } from '@/three/core/remoteControl'
+import { getBvhStats } from '@/three/core/bvh'
 import { LightManager } from '@/three/core/LightManager'
 import { ModelManager } from '@/three/managers/ModelManager'
 import { LayerManager } from '@/three/managers/LayerManager'
@@ -1364,6 +1365,7 @@ async function initScene() {
         getSettlementManager: () => settlementManager,
         getSectionStore: () => sectionStore,
         getSectionFillManager: () => sectionFillManager,
+        getBvhStats,
     })
 }
 

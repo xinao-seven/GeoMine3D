@@ -1,0 +1,49 @@
+{
+  "schema": "geomine3d-f2-bvh-app-smoke/1",
+  "generatedAt": "2026-12-09T13:49:20.330Z",
+  "checks": {
+    "bvhBuiltForAllMeshes": true,
+    "clickSelectedBusinessObject": true,
+    "bvhReleasedOnRemove": true,
+    "geometriesBackToBaseline": true
+  },
+  "passed": true,
+  "report": {
+    "before": {
+      "geometries": 4,
+      "bvh": {
+        "liveGeometries": 0,
+        "liveTriangles": 0
+      },
+      "models": []
+    },
+    "afterAdd": {
+      "geometries": 18,
+      "bvh": {
+        "liveGeometries": 14,
+        "liveTriangles": 739548
+      },
+      "models": [
+        "bvh-smoke"
+      ]
+    },
+    "afterRemove": {
+      "geometries": 4,
+      "bvh": {
+        "liveGeometries": 0,
+        "liveTriangles": 0
+      },
+      "models": []
+    },
+    "bvhBuild": {
+      "meshCount": 14,
+      "triangleCount": 739548,
+      "buildMs": 171.5
+    },
+    "clickSelection": {
+      "id": "bvh-smoke::0",
+      "name": "L01",
+      "type": "stratum"
+    }
+  }
+}

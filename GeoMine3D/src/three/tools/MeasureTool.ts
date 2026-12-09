@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PickRaycaster } from '@/three/core/bvh'
 
 export interface MeasureResult {
   id: string
@@ -28,7 +29,8 @@ export class MeasureTool {
   private scene: THREE.Scene
   private camera: THREE.Camera
   private domElement: HTMLElement
-  private raycaster = new THREE.Raycaster()
+  // 与 SelectionManager 使用同一条 firstHitOnly 拾取路径，落点坐标保持一致
+  private raycaster = new PickRaycaster()
   private pointer = new THREE.Vector2()
   private enabled = false
   private pendingPoint: THREE.Vector3 | null = null

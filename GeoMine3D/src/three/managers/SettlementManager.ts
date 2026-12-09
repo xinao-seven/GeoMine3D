@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { refitBvhForGeometry } from '@/three/core/bvh'
 
 /**
  * 沉陷位移场加载与"沉陷前后"几何变形。
@@ -301,6 +302,9 @@ export class SettlementManager {
             posAttr.needsUpdate = true
             st.mesh.geometry.computeBoundingSphere()
             st.mesh.geometry.computeBoundingBox()
+            // 顶点被原地挪动后 BVH 的节点包围盒会过期,必须 refit,
+            // 否则沉陷对比开启时射线可能漏掉已经移出旧包围盒的三角形。
+            refitBvhForGeometry(st.mesh.geometry)
             // 同步还原原始颜色属性与顶点色开关(与 applyVertexColors 的改动对称),
             // 否则关闭对比后模型会停留在上一次的着色状态。
             if (st.baseColorAttr) {
@@ -374,6 +378,8 @@ export class SettlementManager {
             // 位移会改变包围体,必须重算,否则视锥剔除/相机取景会出错
             st.mesh.geometry.computeBoundingSphere()
             st.mesh.geometry.computeBoundingBox()
+            // 同步 refit BVH,保证沉陷位移后拾取仍然命中变形后的表面
+            refitBvhForGeometry(st.mesh.geometry)
             this.applyVertexColors(st)
         }
         this._appliedMaxDz = maxDz
