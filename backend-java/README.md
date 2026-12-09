@@ -1,13 +1,14 @@
-# GeoMine3D Java 后端（W1 + W2）
+# GeoMine3D Java 后端（W1–W7）
 
 本模块是 `backend-java/`，按 `docs/java-backend/BREAKDOWN.md` 与《方案》第五章实现。
-W1 交付范围：**骨架与启动、Flyway 基础迁移、JWT + RBAC、项目/版本/资产 CRUD 与文件读取**。
-W2 交付范围：**交付包导入与契约校验（W2-01）、版本发布/回滚（W2-02）、
-钻孔快照（W2-03）、审计（W2-04）**，并把归档权限收紧为仅 ADMIN。
-现有 Python 后端与前端代码未改动，Python 后端继续作为核验参照。
+W1–W6 已交付：**骨架/启动、Flyway、JWT + RBAC、项目/版本/资产 CRUD、交付包导入与契约校验、
+版本发布/回滚、钻孔快照、审计、GLB/剖面几何、剖面/走廊/虚拟孔分析、剖面书签**。
+W7 交付工程化收口：**Docker 全栈一键启动与实机验证、E2E 主链（JUnit IT + 实机脚本）、
+OpenAPI 完整性、性能实测、README/已知限制**。
 
-> 数据库只保存真实工程坐标；`display_z_scale`（正式包 20）仅是显示属性，
-> 不参与几何计算、分析 DTO 或缓存键。这一约定在 W3/W4 的几何实现中同样适用。
+Python 后端仍是数据核验参照；两套后端的项目 ID 相互独立，映射方式见 §10.1。
+数据库只保存真实工程坐标；`display_z_scale`（正式包 20）只是显示属性，
+不参与几何计算、分析 DTO 或缓存键。这一约定在 W3/W4 的几何实现中同样适用。
 
 ---
 
@@ -26,10 +27,37 @@ W2 交付范围：**交付包导入与契约校验（W2-01）、版本发布/回
 
 ## 2. 快速开始
 
-### 2.1 一键启动依赖
+### 2.1 一键启动全栈（推荐）
 
 ```bash
 cd backend-java
+# 构建应用镜像并启动 db/redis/minio/app；--wait 会等 app readiness 变 healthy 才返回
+docker compose --profile app up -d --build --wait
+
+curl -fsS http://localhost:8080/actuator/health/readiness   # 200 {"status":"UP"}
+curl -fsS http://localhost:8080/v3/api-docs > /dev/null     # OpenAPI 200
+curl -fsS http://localhost:8080/actuator/health/liveness    # 200
+```
+
+首次启动会自动完成：MySQL 空库 Flyway 迁移（V1/V2）、MinIO 桶惰性创建、
+初始 ADMIN（`admin` / `Admin@12345`，可用 `.env` 覆盖）。停止并清空：
+
+```bash
+docker compose --profile app down          # 保留数据卷
+docker compose --profile app down -v       # 连数据卷一起删除
+```
+
+> 与其它工作区并行验证时，用独立的 Compose 项目和端口前缀，避免共享容器名/数据卷：
+>
+> ```bash
+> GEOMINE_PREFIX=geomine3d-w7 MYSQL_PORT=13306 REDIS_PORT=16379 \
+> MINIO_PORT=19000 MINIO_CONSOLE_PORT=19001 APP_PORT=18080 \
+> docker compose -p w7-verify --profile app up -d --build --wait
+> ```
+
+仅启动依赖（本地 `mvn spring-boot:run` 时）：
+
+```bash
 docker compose up -d          # MySQL 8 :3306 / Redis 7 :6379 / MinIO :9000（控制台 :9001）
 docker compose ps             # 三个容器应为 healthy
 ```
@@ -38,13 +66,7 @@ docker compose ps             # 三个容器应为 healthy
 > Compose 改用同源 MinIO 发行版的社区镜像 `elestio/minio`（MinIO RELEASE 2025-09-07），
 > 应用使用标准 MinIO Java SDK，镜像替换不影响代码。
 
-需要全栈容器化时：
-
-```bash
-docker compose --profile app up -d --build
-```
-
-### 2.2 启动应用
+### 2.2 本地启动应用
 
 ```bash
 export JWT_SECRET='please-change-me-at-least-32-bytes-long-secret'
@@ -55,7 +77,7 @@ mvn spring-boot:run
 默认地址 `http://localhost:8080`：
 
 - Swagger UI：`http://localhost:8080/swagger-ui.html`
-- OpenAPI JSON：`http://localhost:8080/v3/api-docs`
+- OpenAPI JSON：`http://localhost:8080/v3/api-docs`（`info.version=W7`）
 - 存活探针：`GET /actuator/health/liveness`
 - 就绪探针：`GET /actuator/health/readiness`（MySQL + Redis + Flyway + MinIO 桶）
 
@@ -78,6 +100,28 @@ mvn test
 
 - 契约测试使用内存对象存储（`app.object-store.type=memory`），不依赖 MinIO 容器；
   MySQL 始终使用 Testcontainers，符合 W1 验收要求。
+- `MainChainE2EIT` 会导入真实 12-04 包；包不存在时自动跳过（不属于失败）。
+  用 `-Dgeomine3d.package=...` 指向其它包目录。
+- 当前共 **104** 个用例：OpenAPI 完整性 1、E2E 主链 1，其余为 W1–W6 单元/契约/真实包测试。
+
+### 2.4 E2E 主链与性能实测脚本
+
+```bash
+# 对已启动的全栈（默认 http://localhost:8080）跑主链并做论文硬指标断言
+python tools/e2e/main_chain.py \
+  --base-url http://localhost:8080 \
+  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --bench --iterations 30
+
+# 输出：stdout 的 PASS 摘要 + target/w7-live-report.json（含 P50/P95/P99）
+```
+
+脚本依次验证：ADMIN 登录 → 建项目 → 导入 12-04 包（8 资产/12 孔/268 段）→ 发布 →
+剖面（8 对象/27 环/12800.00 m/1041.00–1293.34 m）→ 走廊（±300 m，12 孔/268 段，
+绝对偏距 113.96–293.57 m）→ 虚拟孔（最近 J707 186.95 m，煤3-1 104.80/108.04/3.23 m）→
+书签保存/读取。`--bench` 只输出延迟数字，不作发布闸门（Q07）。
+
+W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java-backend/W7-PERFORMANCE.md`。
 
 ---
 
@@ -87,9 +131,12 @@ mvn test
 |---|---|---|
 | `SERVER_PORT` | `8080` | 应用 HTTP 端口（本地可用 `SERVER_PORT=18080` 避开占用） |
 | `APP_PORT` | `8080` | `docker compose --profile app` 时映射到宿主机的端口 |
+| `GEOMINE_PREFIX` | `geomine3d-java` | Compose 容器名前缀（app 为 `<prefix>-app`）；并行验证时改掉可避免冲突 |
+| `MYSQL_PORT` / `REDIS_PORT` | `3306` / `6379` | Compose 依赖的宿主机端口 |
+| `MINIO_PORT` / `MINIO_CONSOLE_PORT` | `9000` / `9001` | MinIO API / 控制台宿主机端口 |
 | `DB_URL` | `jdbc:mysql://localhost:3306/geomine3d?...serverTimezone=UTC` | MySQL 连接 |
 | `DB_USERNAME` / `DB_PASSWORD` | `geomine3d` / `geomine3d` | 数据库账号 |
-| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（W1 仅健康探针） |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（健康探针与 P1 缓存预留） |
 | `MINIO_ENDPOINT` | `http://localhost:9000` | MinIO 地址 |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `minioadmin` / `minioadmin` | MinIO 凭据 |
 | `MINIO_BUCKET` | `geomine3d` | 桶名，首次使用时惰性创建 |
@@ -97,6 +144,7 @@ mvn test
 | `ADMIN_BOOTSTRAP_ENABLED` | `true` | 是否创建初始 ADMIN |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / `Admin@12345` | 初始 ADMIN；密码至少 8 位 |
 | `OBJECT_STORE_TYPE` | `minio` | `minio` 或 `memory`（测试） |
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75` | 容器内 JVM 堆上限按容器内存自适应 |
 
 > 生产环境请务必替换 `JWT_SECRET` 与 `ADMIN_PASSWORD`，并通过密钥管理系统注入。
 
@@ -110,6 +158,7 @@ backend-java/
     api/
       auth/ project/ version/ asset/          # Controller + HTTP DTO
       packageimport/ borehole/ audit/         # W2 导入、钻孔、审计 HTTP 入口
+      analysis/                               # W4 剖面 / 走廊 / 虚拟孔分析
       bookmark/                               # W6-01 剖面书签 CRUD
       common/                                 # 响应包装、错误映射、traceId、OpenAPI、If-Match
     domain/
@@ -117,10 +166,13 @@ backend-java/
       identity/                               # AppUser/Role/Permission、登录与账户用例
       project/ model/                         # 项目、版本、资产、发布/回滚用例
       packageimport/ borehole/ audit/         # W2 领域值对象与用例
+      analysis/                               # W4 分析用例与 DTO
       bookmark/                               # W6-01 书签值对象与归属/版本引用规则
       port/                                   # 仓储、对象存储、事务、JWT、traceId 端口
     geometry/
       glb/                                    # W2 最小 GLB 解析器（W3 复用）
+      section/                                # W3 交线、拼环、孔洞与双精度环
+      vtu/                                    # W3-04 VTU 离线 QA（不参与生产导入）
       package-info.java                       # W3/W4 坐标约定
     infra/
       persistence/                            # MyBatis-Plus DO、Mapper、仓储适配、UTC 时间
@@ -129,11 +181,46 @@ backend-java/
       security/                               # JWT 过滤器、Security 配置、权限判定、ADMIN 初始化
       config/                                 # 配置属性、时钟、MyBatis-Plus、健康指标、traceId
   src/main/resources/db/migration/            # Flyway 迁移
-  src/test/                                   # 单元 + Testcontainers + HTTP 契约测试
+  src/test/                                   # 单元 + Testcontainers + HTTP 契约 + E2E 主链
+  tools/e2e/main_chain.py                     # 实机 E2E + 延迟实测脚本
+  tools/golden/                               # W3 Golden 生成/核验脚本
+  scripts/                                    # W2 实机导入、钻孔快照导出
 ```
 
 依赖方向：`api → domain`，`infra → domain`（实现端口），`domain → geometry`（GLB 解析）。
 HTTP DTO 与持久化 DO 相互独立；catalog/快照的 Jackson 方言留在 infra，domain 只接收已校验值对象。
+
+### 4.1 组件与主链
+
+```text
+                       ┌─────────────────────────────┐
+ 浏览器 / 脚本 ──HTTP──▶│ api/  Controller + DTO      │
+                       │  auth project version asset  │
+                       │  packageimport borehole      │
+                       │  audit analysis bookmark     │
+                       └──────────────┬──────────────┘
+                                      │ 领域用例（事务边界）
+                       ┌──────────────▼──────────────┐
+                       │ domain/  Service + 值对象    │
+                       │  identity/project/package…   │
+                       │  analysis/bookmark           │
+                       └───────┬──────────────┬──────┘
+                               │              │
+                 ┌─────────────▼───┐   ┌──────▼─────────────┐
+                 │ infra/ MyBatis  │   │ geometry/ GLB+剖面  │
+                 │  MySQL / Flyway │   │ 交线、拼环、IDW     │
+                 │ MinIO 内容寻址   │   └────────────────────┘
+                 │ Redis 健康探针   │
+                 └─────────────────┘
+
+主链：登录 ADMIN → POST package-imports（catalog 校验/内容寻址/钻孔快照）
+     → POST versions/{v}/publish → POST analysis/section | section-boreholes | virtual-borehole
+     → POST section-bookmarks（固定 modelVersionId）→ GET 书签恢复
+```
+
+- 对象存储只存内容寻址对象（`sha256/xx/<sha256>`）；数据库存业务元数据与工程坐标。
+- 分析请求显式带 `modelVersionId`，只接受该项目的 READY 版本（含历史版本）；
+  显示倍率 `displayZScale` 不参与坐标/面积/IDW 计算。
 
 ---
 
@@ -343,7 +430,42 @@ python scripts/export_borehole_snapshot.py \
 | GET | `/actuator/health/readiness` | MySQL、Redis、Flyway 无待应用迁移、MinIO 桶可用；任一不满足返回 503 DOWN |
 | GET | `/v3/api-docs` / `/swagger-ui.html` | OpenAPI / Swagger UI |
 
-### 6.9 剖面书签（W6-01）
+OpenAPI 由 springdoc 自动收录全部控制器；W7 起 `info.version=W7`，并在
+`OpenApiConfig` 中为**每个业务操作**统一声明 `400/401/403/404/409/422/500` 错误响应、
+`ApiError`/`ErrorDetail` Schema 与 `X-Trace-Id` 响应头。`OpenApiDocumentationTest`
+会断言 23 条业务路径（含书签）全部在文档中，新增接口漏文档会直接失败。
+
+### 6.9 分析接口（W4-01/02/03）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/api/v1/projects/{p}/analysis/section` | `PROJECT_READ` | 剖面：B—B′ 或任意线，返回对象、环、全精度顶点与面积 |
+| POST | `/api/v1/projects/{p}/analysis/section-boreholes` | `PROJECT_READ` | 走廊：`|t|≤半宽` 的钻孔与层段（剖面响应同时内嵌 `corridor`） |
+| POST | `/api/v1/projects/{p}/analysis/virtual-borehole` | `PROJECT_READ` | 虚拟孔：最近 8 孔、IDW power=2，保留来源追溯 |
+
+```bash
+curl -s -X POST "http://localhost:8080/api/v1/projects/1/analysis/section" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"modelVersionId":"1",
+       "a":{"x":37421672.485,"y":4300144.085},
+       "b":{"x":37434472.485,"y":4300144.085},
+       "corridorHalfWidthM":300.0}'
+# 虚拟孔请求：{"modelVersionId":"1","point":{"x":37428072.485,"y":4300144.085}}
+```
+
+- 请求体字段：剖面/走廊共用 `SectionRequest`（`modelVersionId`、`a`、`b`、
+  可选 `corridorHalfWidthM` 默认 300）；虚拟孔为 `modelVersionId` + `point`。
+- `modelVersionId` 必须是 URL 项目的 READY 版本；草稿返回 `409 VERSION_NOT_READY`，
+  跨项目/不存在返回 `404 NOT_FOUND`。不提供项目默认版本的隐式选择。
+- 剖面响应：`objectCount/ringCount`、逐对象 `rings`（`vertices` 全精度 `[s,z]`、
+  `verticesRounded` 两位小数论文口径）、`bounds`、`netAreaM2`、`zRangeM`、
+  `plane`（含 1 mm 求交偏移）与内嵌 `corridor`。
+- 走廊响应：`holeCount/segmentCount`，逐孔 `sM` 与带符号 `offsetM`（A→B 左正右负）；
+  论文硬指标为 ±300 m、12 孔、268 段、绝对偏距 113.96–293.57 m。
+- 虚拟孔响应：`usedNeighbors`、`nearestDistanceM`、`neighbors[]`、`layers[]`
+  （煤3-1 顶/底/厚 104.80/108.04/3.23 m）。距离与层深按冻结参照输出两位小数。
+
+### 6.10 剖面书签（W6-01）
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
@@ -497,8 +619,8 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 ## 9. 测试覆盖摘要
 
-当前 `mvn test` 共 **101** 个用例（2 个 Golden 用例在未提供冻结输入时自动跳过，
-99 个执行），全部通过；含 Testcontainers MySQL 与真实 12-04 包导入。
+当前 `mvn test` 共 **104** 个用例（2 个 Golden 用例在未提供冻结输入时自动跳过），
+全部通过；含 Testcontainers MySQL、真实 12-04 包导入、OpenAPI 完整性与 W7 主链 E2E。
 
 | 测试类 | 覆盖 |
 |---|---|
@@ -518,27 +640,89 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
 | `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验 |
 | `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
-| `BookmarkApiTest` | W6-01 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 写操作 403 且可读自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |
+| `AnalysisGoldenApiIT` | 12-04 真实包 HTTP Golden：8 对象/27 环、逐对象面积与全精度顶点、走廊 12/268、虚拟孔三项数值 |
+| `BookmarkApiTest` | 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 写操作 403 且可读自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |
+| `OpenApiDocumentationTest` | `/v3/api-docs` 含全部 23 条业务路径（含书签），每个操作声明统一 4xx/5xx 错误响应、`ApiError`/`ErrorDetail` Schema 与 `X-Trace-Id` 头 |
+| `MainChainE2EIT` | W7 主链：ADMIN 登录 → 12-04 导入 → 发布 → 剖面 8/27 → 走廊 12/268 → 虚拟孔三项 → 书签保存/读取往返；输出可核验摘要与 JSON 报告 |
 | `HealthApiTest` | liveness/readiness 及 db/schema/objectStore 组件 |
 
 ---
 
 ## 10. 已知限制与后续衔接
 
-- 异步任务/SSE（W7-02）与坐标变换接口（W6-02，P1）仍未实现；剖面、走廊、虚拟孔与书签
-  （W3/W4/W6）已交付。
-- 旧资产单文件上传接口（`POST/PATCH .../assets`）仍未接 GLB 结构校验；
-  W2-01 的最小解析器目前只用于交付包导入，W3-02 会抽取为共用解析核心。
-- VTU 首版不登记；包内 `vtu/` 只计入包清单并提示，W3-04 的 VTU 对照走离线 QA。
-- 包清单包含全部包内文件（含未消费辅助文件），因此“同一目录多/少一个 VTU”会得到不同版本；
-  这是“包清单哈希”的预期语义，需要复用时请保持包内容一致。
-- 发布履历列表的 `projectRevision` 为 `null`（表不保存历史修订号）；发布/回滚响应会返回操作后修订号。
-- MinIO 先写对象后写 DB：DB 回滚会留下孤儿对象；W2 的导入失败不会产生可见版本，
-  但对象回收/在途上传保护仍留给 W7 工程化收口（W1 README 已记录同一限制）。
-- 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用），列入 W7 收口清单。
-- 交付包限额在应用层（10 GB / 500 文件）执行；单文件没有独立上限，只有包级总量。
-  生产反向代理/网关还需配置等价的请求体上限。
+### 10.1 Python 项目与 Java 项目/版本的身份映射
+
+- Python 后端项目使用 UUID，Java 后端项目/版本使用自增数值 ID，两套库相互独立，
+  **没有自动映射表**。跨文档引用 12-04 数据时使用不随导入变化的哈希
+  （catalog `0f335cc8…`、包清单 `ebb32e1c…`、钻孔快照 `6dbdabd6…`/`dafb5334…`）
+  与版本原点，而不是数据库自增 ID。
+- 前端项目中心是否切换到 Java 项目、或保留 Python 项目并维护
+  `projectId → Java project/version` 映射，仍是产品层待决事项（承接 Q-W405-4）。
+  在决定前，工作台需显式配置 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID`。
+- 重新导入同一包会得到新的 Java 项目/版本 ID，但上述哈希、原点与 12 孔/268 段计数不变。
+
+### 10.2 功能边界（按 BREAKDOWN 优先级）
+
+- **W4-04 指纹与缓存未实现**：剖面/走廊每次请求重新读取 GLB 求交，没有 Redis/DB
+  双层缓存与同键单飞；Redis 目前只用于健康探针。要上缓存需先补指纹键与版本失效规则。
+- **W7-02 异步任务与 SSE 未实现（P1）**：导入与剖面均为同步接口，没有
+  `section-jobs`、CAS 认领与进度推送；V2 已预留 `section_jobs` / `section_results` 表。
+- **W6-02 坐标服务未实现（P1）**：只提供真实工程坐标；局部米制与 CGCS2000 3° 37 带
+  的互逆平移未做接口。
+- **VTU 仅离线 QA**：生产导入只登记渲染轨与闭合壳；包内 `vtu/`、`z20/`、
+  `model_combined.glb` 只计入包清单并给 warning。W3-04 的 VTU 切片对照走
+  `geometry/vtu` + `VtuSliceGoldenTest`，不进入运行时接口。
+- **显示倍率语义**：`displayZScale` 只是显示属性（catalog 基准 20），不进入几何/IDW/
+  面积/缓存键。书签保存的是用户当前倍率（例如 40），恢复时原样返回；是否应只记录
+  基准 20 仍需业主确认。
+
+### 10.3 运行与运维
+
+- MinIO 先写对象后写 DB：DB 事务回滚可能留下孤儿对象；导入失败不会产生可见版本，
+  但在途上传保护/对象回收未做。
+- 交付包限额在应用层执行（10 GB / 500 文件），单文件没有独立上限；生产反向代理/网关
+  还需配置等价的请求体上限。
+- 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用）。
+- 旧资产单文件上传接口（`POST/PATCH .../assets`）尚未接 GLB 结构校验；
+  最小解析器目前只用于交付包导入。
 - 书签引用的版本当前没有删除接口；`VERSION_REFERENCE_MISSING` 是数据库维护/历史清理后的
-  防御性错误路径，读取时返回 `404` + `details[field=modelVersionId]`，不会静默失效。
-- **已裁决（Q08）**：VIEWER 只读。书签写操作仅 ADMIN/EDITOR；VIEWER 可读取自己名下的
-  既有书签，但 POST/PUT/DELETE 返回 `403 FORBIDDEN`。书签仍按 `owner_id` 严格隔离。
+  防御性错误路径，读取时返回 `404` + `details[field=modelVersionId]`。
+- 书签列表默认 `pageSize=50`、上限 100；前端若不做分页，超过 50 条只能看到第一页。
+- `viewState` 等前端视图偏好保存在浏览器 localStorage（按项目+书签 ID），
+  跨设备只能恢复书签契约内的字段。
+- 性能数字（`W7-PERFORMANCE.md`）来自单机顺序请求，只作简历/验收参考；
+  按 Q07 不设发布闸门，也不代表并发吞吐上限。
+
+### 10.4 已裁决行为（不是缺陷）
+
+- **Q08**：VIEWER 只读。书签写操作仅 ADMIN/EDITOR；VIEWER 可读取自己名下的既有书签，
+  但 POST/PUT/DELETE 返回 `403 FORBIDDEN`；书签按 `owner_id` 严格隔离。
+- 发布/回滚使用项目级 `expectedRevision` 乐观锁；`READY` 版本不可变。
+- 同一包并发导入由唯一键收敛，失败方回滚后复用；`GET package-imports/{id}` 的
+  `reused` 固定为 `false`（未持久化）。
+- 发布履历列表的 `projectRevision` 为 `null`（表不保存历史修订号）；发布/回滚响应返回
+  操作后修订号。
+
+---
+
+## 11. W7 交付证据
+
+| 文档 | 内容 |
+|---|---|
+| `docs/java-backend/W7-ACCEPTANCE.md` | Docker 实机验证、E2E 主链输出、测试与 OpenAPI 证据、清理清单 |
+| `docs/java-backend/W7-PERFORMANCE.md` | 剖面/走廊/虚拟孔 P50/P95/P99、环境与方法、口径限制 |
+| `docs/java-backend/W2-ACCEPTANCE.md` | 导入/发布/钻孔/审计实机证据 |
+| `docs/java-backend/W4-ACCEPTANCE.md` | 三个分析接口与 Golden 逐项对照 |
+| `backend-java/target/w7-e2e-main-chain-report.json` | JUnit E2E 机器可读报告（运行后生成） |
+| `backend-java/target/w7-live-report.json` | 实机脚本报告（含延迟，运行后生成） |
+
+复跑顺序建议：
+
+```bash
+# 1) 全栈
+docker compose --profile app up -d --build --wait
+# 2) 全量测试（含 Testcontainers + E2E 主链）
+mvn test
+# 3) 实机 E2E + 性能
+python tools/e2e/main_chain.py --bench --iterations 30
+```
