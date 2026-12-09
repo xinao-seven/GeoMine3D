@@ -1,0 +1,23 @@
+# W3 剖面拼环语义对照
+
+本文件记录 Java `SectionGeometry` 与冻结 Python `backend/app/services/section_service.py` 的逐条对照，Golden 以 Python 输出为唯一合同，不在 Java 侧调整容差凑数。
+
+| 步骤 | Python 参照 | Java 对齐状态 |
+|---|---|---|
+| 坐标原点 | `ax_local=ax-origin.x`，`ay_local=ay-origin.y`，结果 `z=pz+origin.z` | 同样先把端点转局部，`intersect(..., zOrigin)` 最后加回标高 |
+| 平面偏移 | `origin += normal * 1e-3` | `Plane.anchorOffset()` 固定 0.001 m，沿 A→B 左法向 |
+| 穿越判定 | `(da>1e-9 & db<-1e-9) | (da<-1e-9 & db>1e-9)` | 同一严格异号表达式；点触/共面不生成交段 |
+| 交点 | `da/(da-db)` 线性插值 | 同一公式与端点顺序 |
+| 面成段 | `unique(face_idx, return_counts=True)`，只保留每面恰好 2 个 crossing | Java 三角形逐面收集，`hits.size()==2` 才成段 |
+| 端点键 | `tuple(np.round(point / 1e-4))`，NumPy ties-to-even | `Math.rint(value / 1e-4)`，同为 ties-to-even；仅用于共享端点 |
+| 线段顺序 | NumPy 面/边扫描顺序；`adjacency` append 顺序 | GLB primitive/index 原顺序；邻接候选 `findFirst()`，不排序 |
+| 拼接 | 从每个未访问段的端点 0 开始，尾端取 adjacency 第一条未访问段；键回到首点即结束；长度 >=3 即返回（闭合与开链都可返回） | 同样按未访问段、端点 0、首候选、首键闭合；当前 Java 额外要求闭合，待确认是否须保留 Python 开链诊断 |
+| 2D 变换 | 拼环后每点 `round(s,2), round(z,2)` | 拼环前后保留全精度，面积过滤前按 Java half-up 近似实现；此处需继续核对 Python round 的负数 ties 行为 |
+| 碎环 | 舍入后的 `(s,z)` 鞋带面积 `<1 m²` 丢弃 | 同样按舍入点计算鞋带面积 |
+| JTS | Python 参照没有 JTS，也没有二维线段相交结点化 | Java 不再在 Python 对照路径调用 JTS snap-rounding；JTS 仅保留为后续非流形/正式 API 诊断工具 |
+
+## 当前实测诊断
+
+正式 L01 壳：Java `GlbReader` 读取 16,828 三角形，严格 crossing 后得到 258 条交段；端点格网有 259 个节点，其中两个节点度为 1：`(12800.0,1282.1359)` 与 `(12800.0,1293.3450)`，因此 Java 拼环得到 0 环。Python/trimesh 参照同一文件、同一平面得到 260 条交段、260 个节点且所有节点度为 2。
+
+这表明剩余差异在 GLB 物化/三角形交段输入（Python `trimesh.load(..., force="mesh")` 的网格处理与 Java 原始 indexed primitive）或浮点顶点细节，而不是容差硬凑；应继续对照 Java/Python 的逐段端点样本及 trimesh 处理后的顶点/面索引。

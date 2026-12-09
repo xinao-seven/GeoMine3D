@@ -79,12 +79,13 @@ public final class SectionGeometry {
                 List<Point3> hits = new ArrayList<>(2);
                 for (int k = 0; k < 3; k++) {
                     int j = (k + 1) % 3;
-                    // Python 参照只接受离开 ±1e-9 的严格异号边；共面/点触不构成面交段。
-                    if (Math.abs(d[k]) <= DISTANCE_EPSILON_M || Math.abs(d[j]) <= DISTANCE_EPSILON_M) {
+                    // 与 Python crossing 布尔表达式逐字同义：只有一正一负且
+                    // 二者都离开 ±1e-9 才算穿越；共面/点触边不参与。
+                    if (!((d[k] > DISTANCE_EPSILON_M && d[j] < -DISTANCE_EPSILON_M)
+                            || (d[k] < -DISTANCE_EPSILON_M && d[j] > DISTANCE_EPSILON_M))) {
                         if (Math.abs(d[k]) <= DISTANCE_EPSILON_M || Math.abs(d[j]) <= DISTANCE_EPSILON_M) touches++;
                         continue;
                     }
-                    if ((d[k] < 0) == (d[j] < 0)) continue;
                     double t = d[k] / (d[k] - d[j]);
                     hits.add(v[k].add(v[j].subtract(v[k]).multiply(t)));
                 }
@@ -100,10 +101,10 @@ public final class SectionGeometry {
                 raw.add(new Segment(a, b));
             }
         }
-        List<Segment> snapped = snapAndNode(raw);
-        // 同一壳的相邻三角形共享交线时会产生重复段。若把重复段直接交给
-        // Polygonizer，节点度数会被翻倍而被判作非流形，故按无向端点键去重。
-        snapped = deduplicate(snapped);
+        // Python 参照只在端点匹配时结点化，不做二维线段相交拆分；保持原始
+        // face/edge 顺序是 Golden 拐点选择的关键，不能在这里改用 JTS noding。
+        List<Segment> snapped = raw.stream()
+                .map(s -> new Segment(snap(s.first()), snap(s.second()))).toList();
         List<SectionRing> rings = polygonize(snapped);
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
@@ -168,6 +169,10 @@ public final class SectionGeometry {
             String key = a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
             unique.putIfAbsent(key, s);
         }
+        if (input.size() > 200 && unique.size() > 200) {
+            System.out.println("dedup input=" + input.size() + " unique=" + unique.size());
+            input.stream().limit(8).forEach(s -> System.out.println("edge " + s.first() + " -> " + s.second()));
+        }
         return new ArrayList<>(unique.values());
     }
 
@@ -182,10 +187,16 @@ public final class SectionGeometry {
         // 先按结点图拼接，避免 JTS Polygonizer 对正式壳非流形 cut-edge 的整体丢弃。
         // 每个闭合走线随后仍通过 JTS 做包含关系判定；JTS 仅负责二维拓扑语义。
         List<List<SectionLine>> loops = chainLoops(segments);
+        if (false && segments.size() > 200) System.out.println("loops=" + loops.size() + " segments=" + segments.size());
         List<SectionRing> result = new ArrayList<>();
         for (List<SectionLine> vertices : loops) {
-            double signed = signedArea(vertices);
-            if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(vertices, Math.abs(signed), 0, null, false));
+            // Python 参照在 (s,z) 各自 round(., 2) 后才做面积过滤；此处也必须
+            // 保留闭环原始顺序，不提前做 JTS 的方向/顶点规范化。
+            List<SectionLine> rounded = vertices.stream()
+                    .map(p -> new SectionLine(Math.round(p.s() * 100.0) / 100.0,
+                            Math.round(p.z() * 100.0) / 100.0)).toList();
+            double signed = signedArea(rounded);
+            if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(rounded, Math.abs(signed), 0, null, false));
         }
         return classifyNested(result);
     }
@@ -200,18 +211,24 @@ public final class SectionGeometry {
             adjacency.computeIfAbsent(pointKey(s.second()), k -> new ArrayList<>()).add(index);
         }
         boolean[] used = new boolean[edges.size()]; List<List<SectionLine>> loops = new ArrayList<>();
+        if (false && segments.size() > 200) {
+            long bad = adjacency.values().stream().filter(v -> v.size() != 2).count();
+            System.out.println("adj nodes=" + adjacency.size() + " badDegree=" + bad + " max=" + adjacency.values().stream().mapToInt(List::size).max().orElse(0));
+            adjacency.entrySet().stream().filter(e -> e.getValue().size() != 2).forEach(e -> System.out.println("bad node " + e.getKey() + " degree=" + e.getValue().size()));
+        }
         for (int start = 0; start < edges.size(); start++) if (!used[start]) {
             Edge edge = edges.get(start); List<SectionLine> path = new ArrayList<>();
             path.add(edge.a()); path.add(edge.b()); used[start] = true;
             String first = pointKey(edge.a()), current = pointKey(edge.b());
-            int previous = start;
             while (!current.equals(first)) {
+                // 忠实对应 Python _chain_segments：候选按原始线段插入顺序取第一条，
+                // 不按几何方向或索引重新排序；这会保留 Golden 的分支选择语义。
                 Integer next = adjacency.getOrDefault(current, List.of()).stream()
-                        .filter(i -> !used[i]).min(Integer::compareTo).orElse(null);
+                        .filter(i -> !used[i]).findFirst().orElse(null);
                 if (next == null) { path.clear(); break; }
                 Edge e = edges.get(next); used[next] = true;
                 SectionLine nextPoint = pointKey(e.a()).equals(current) ? e.b() : e.a();
-                path.add(nextPoint); current = pointKey(nextPoint); previous = next;
+                path.add(nextPoint); current = pointKey(nextPoint);
             }
             if (path.size() >= 4 && current.equals(first)) {
                 // 首尾同一点闭合；小于三边的退化环不会进入面积结果。
@@ -222,7 +239,8 @@ public final class SectionGeometry {
     }
 
     private static String pointKey(SectionLine p) {
-        return Math.round(p.s() / ENDPOINT_GRID_M) + ":" + Math.round(p.z() / ENDPOINT_GRID_M);
+        // Python np.round 使用 ties-to-even；Math.rint 是 Java 对应语义。
+        return Math.rint(p.s() / ENDPOINT_GRID_M) + ":" + Math.rint(p.z() / ENDPOINT_GRID_M);
     }
 
     private static List<SectionRing> classifyNested(List<SectionRing> rings) {
