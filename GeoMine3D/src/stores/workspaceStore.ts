@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
-export type WorkspaceDock = 'overview' | 'borehole' | 'table' | 'performance'
+export type WorkspaceDock = 'overview' | 'borehole' | 'section' | 'table' | 'performance'
 
 export interface RenderPerformance {
     fps: number

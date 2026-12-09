@@ -1,4 +1,4 @@
-export type SceneObjectType = 'stratum' | 'borehole' | 'workingface' | 'roadway'
+export type SceneObjectType = 'stratum' | 'borehole' | 'workingface' | 'roadway' | 'section-fill'
 
 export interface SceneObject {
   id: string

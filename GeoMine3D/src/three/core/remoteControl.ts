@@ -24,6 +24,8 @@ export interface RemoteControlOptions {
     getSceneStore: () => any
     getSettlementStore?: () => any
     getSettlementManager?: () => any
+    getSectionStore?: () => any
+    getSectionFillManager?: () => any
 }
 
 export function installRemoteControl(options: RemoteControlOptions) {
@@ -40,6 +42,9 @@ export function installRemoteControl(options: RemoteControlOptions) {
     function modelBox(): THREE.Box3 {
         const box = new THREE.Box3()
         for (const m of modelManager.getAllModels()) box.expandByObject(m.object)
+        // 剖面填充面（若已启用）也算“全场景”，供取景与截图定位
+        const fillRoot = options.getSectionFillManager?.()?.getRoot?.()
+        if (fillRoot) box.expandByObject(fillRoot)
         return box
     }
 
@@ -313,6 +318,8 @@ export function installRemoteControl(options: RemoteControlOptions) {
             get gizmoTool() { return options.getGizmoTool() },
             get settlementStore() { return options.getSettlementStore?.() },
             get settlementManager() { return options.getSettlementManager?.() },
+            get sectionStore() { return options.getSectionStore?.() },
+            get sectionFillManager() { return options.getSectionFillManager?.() },
         },
 
         /** 沉陷位移场对比控制 */
@@ -342,6 +349,52 @@ export function installRemoteControl(options: RemoteControlOptions) {
                     boundLayers: s.boundLayers, boundVertices: s.boundVertices,
                     appliedMaxDz: s.appliedMaxDz, loadError: s.loadError,
                     bindIssues: s.bindIssues,
+                }
+            },
+        },
+
+        /** 剖面填充面控制与统计（环数据、按对象显隐/透明度/高亮、构建结果） */
+        section: {
+            /** 启用开关会触发 SceneCanvas 的构建/释放链路（含全链路 dispose） */
+            enable(on: boolean) {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                s.setEnabled(Boolean(on))
+                return { enabled: s.enabled }
+            },
+            setVisible(objectCode: string, visible: boolean) {
+                const s = options.getSectionStore?.()
+                s?.setObjectVisible(objectCode, Boolean(visible))
+                return { objectStates: { ...s?.objectStates } }
+            },
+            setOpacity(objectCode: string, opacity: number) {
+                const s = options.getSectionStore?.()
+                s?.setObjectOpacity(objectCode, Number(opacity))
+                return { objectStates: { ...s?.objectStates } }
+            },
+            highlight(objectCode: string | null) {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                if (objectCode === null) s.setHighlighted(null)
+                else s.setHighlighted(objectCode)
+                return { highlightedObjectCode: s.highlightedObjectCode }
+            },
+            info() {
+                const s = options.getSectionStore?.()
+                const manager = options.getSectionFillManager?.()
+                const result = s?.result
+                return {
+                    enabled: s?.enabled ?? false,
+                    highlighted: s?.highlightedObjectCode ?? null,
+                    loading: s?.loading ?? false,
+                    loadError: s?.loadError ?? null,
+                    objectCount: result?.objectCount ?? 0,
+                    ringCount: result?.ringCount ?? 0,
+                    netAreaM2: result?.netAreaM2 ?? null,
+                    zRangeM: result?.zRangeM ?? null,
+                    lengthM: result?.lengthM ?? null,
+                    objectStates: { ...(s?.objectStates ?? {}) },
+                    built: manager ? manager.getStats() : null,
                 }
             },
         },

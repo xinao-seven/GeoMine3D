@@ -80,6 +80,7 @@ import { HighlightManager } from '@/three/managers/HighlightManager'
 import { SelectionManager } from '@/three/managers/SelectionManager'
 import { SettlementManager } from '@/three/managers/SettlementManager'
 import type { SettlementIndex } from '@/three/managers/SettlementManager'
+import { SectionFillManager, type SectionFillOrigin } from '@/three/managers/SectionFillManager'
 import SceneToolbox from '@/components/three/SceneToolbox.vue'
 import type { ToolGroup } from '@/components/three/SceneToolbox.vue'
 import { StratumModelLoader } from '@/three/loaders/StratumModelLoader'
@@ -92,6 +93,7 @@ import { StratumExplodeTool } from '@/three/tools/StratumExplodeTool'
 import { AxisGizmoTool } from '@/three/tools/AxisGizmoTool'
 import { BoundingBoxTool } from '@/three/tools/BoundingBoxTool'
 import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
+import { useSectionStore } from '@/stores/sectionStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import type { ModelItem, BoreholeItem, StratumLayerControl } from '@/types'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -102,6 +104,7 @@ const sceneStore = useSceneStore()
 const boreholeStore = useBoreholeStore()
 const workspaceStore = useWorkspaceStore()
 const settlementStore = useSettlementStore()
+const sectionStore = useSectionStore()
 
 const {
     layerVisible,
@@ -116,6 +119,7 @@ const {
     measurements,
     lastMeasurementDistance,
 } = storeToRefs(sceneStore)
+const { enabled: sectionEnabled, objectStates: sectionObjectStates, highlightedObjectCode: sectionHighlighted } = storeToRefs(sectionStore)
 
 const containerRef = ref<HTMLDivElement>()
 const canvasRef = ref<HTMLCanvasElement>()
@@ -161,6 +165,7 @@ let layerManager: LayerManager
 let highlightManager: HighlightManager
 let selectionManager: SelectionManager
 let settlementManager: SettlementManager | null = null
+let sectionFillManager: SectionFillManager | null = null
 let clipTool: ClipTool
 let measureTool: MeasureTool
 let annotationTool: AnnotationTool
@@ -652,7 +657,89 @@ async function prefetchSettlementMeta() {
 
 function refreshSelectionPickTargets() {
     if (!selectionManager || !modelManager) return
-    selectionManager.setPickTargets(modelManager.getAllModels().map((item) => item.object))
+    const targets = modelManager.getAllModels().map((item) => item.object)
+    // 剖面填充面根节点一并纳入拾取白名单（对象级 userData 供回溯）
+    const fillRoot = sectionFillManager?.getRoot()
+    if (fillRoot) targets.push(fillRoot)
+    selectionManager.setPickTargets(targets)
+}
+
+// ==================== Section Fill (剖面填充面) ====================
+
+/**
+ * 剖面填充面：把后端返回的 (s,z) 环在剖切平面上重建为带洞的填充网格。
+ * 场景/相机/拾取复用既有引擎，这里只负责构建、状态同步与释放。
+ */
+function resolveSectionOrigin(): SectionFillOrigin | null {
+    const provenance = sectionStore.result?.provenance?.originRestore
+    if (provenance) {
+        // 夹具数据自带交付包 origin_restore，保证与模型包同一基准
+        return { ...provenance }
+    }
+    const project = coordinateOrigin.value
+    if (project) {
+        // 正式接口口径：项目 coordinateOrigin（BREAKDOWN §3.2.7）
+        return { x: project.x, y: project.y, z: project.z, displayZScale: project.verticalScale }
+    }
+    return null
+}
+
+async function enableSectionFill() {
+    const ok = await sectionStore.ensureLoaded()
+    const result = sectionStore.result
+    if (!ok || !result || !sceneManager) return
+
+    const origin = resolveSectionOrigin()
+    if (!origin) {
+        sectionStore.loadError = '缺少工程原点：无法定位剖面填充面'
+        sectionStore.enabled = false
+        return
+    }
+    isLoading.value = true
+    loadingText.value = '正在构建剖面填充面...'
+    try {
+        if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
+        sectionFillManager.build(result, origin)
+        // 立即套用当前按对象显隐/透明度与高亮状态
+        sectionFillManager.applyAllStates(sectionObjectStates.value)
+        sectionFillManager.setHighlighted(sectionHighlighted.value)
+        sceneManager.removeGrid()
+        refreshSelectionPickTargets()
+        // 场景里没有其它模型时（纯夹具演示），相机直接取景到填充面
+        if (!modelManager.getAllModels().length) fitCameraToSectionFill()
+    } catch (err) {
+        console.error('[SceneCanvas] 剖面填充面构建失败', err)
+        sectionStore.loadError = err instanceof Error ? err.message : String(err)
+        sectionStore.enabled = false
+    } finally {
+        isLoading.value = false
+        loadingText.value = ''
+    }
+}
+
+/** 全链路释放填充面（ResourceTracker 释放几何与材质，renderer.info 不增长） */
+function disableSectionFill() {
+    if (!sectionFillManager) return
+    sectionFillManager.dispose()
+    sectionFillManager = null
+    refreshSelectionPickTargets()
+    if (sectionHighlighted.value) sectionStore.setHighlighted(null)
+}
+
+/** 相机取景到填充面（仅在没有其它模型时使用，避免抢走用户视角） */
+function fitCameraToSectionFill() {
+    const root = sectionFillManager?.getRoot()
+    if (!root || !cameraManager) return
+    const box = new THREE.Box3().setFromObject(root)
+    const fitResult = cameraManager.fitToBox(box)
+    if (!fitResult) return
+    cameraManager.camera.near = fitResult.near
+    cameraManager.camera.far = fitResult.far
+    cameraManager.camera.updateProjectionMatrix()
+    cameraManager.camera.position.copy(fitResult.position)
+    controlsManager.controls.target.copy(fitResult.center)
+    controlsManager.setDistanceLimits(fitResult.fitDistance * 0.1, fitResult.fitDistance * 8)
+    controlsManager.controls.update()
 }
 
 function hideHoverLabel() {
@@ -922,6 +1009,38 @@ const toolGroups = computed<ToolGroup[]>(() => [
         ],
     },
     {
+        key: 'section', label: '剖面填充', icon: 'DataLine', toggleable: true, engaged: sectionEnabled.value,
+        controls: [
+            {
+                kind: 'switch', label: '启用剖面填充面', value: sectionEnabled.value, event: 'section-toggle',
+                disabled: sectionStore.loading,
+            },
+            {
+                kind: 'readout', label: '剖面对象',
+                value: sectionStore.result ? `${sectionStore.result.objectCount} 对象 · ${sectionStore.result.ringCount} 环` : '—',
+            },
+            {
+                kind: 'readout', label: '净面积',
+                value: sectionStore.result ? `${sectionStore.result.netAreaM2.toLocaleString('en-US', { minimumFractionDigits: 2 })} m²` : '—',
+            },
+            {
+                kind: 'readout', label: '标高范围',
+                value: sectionStore.result ? `${sectionStore.result.zRangeM[0].toFixed(2)} ~ ${sectionStore.result.zRangeM[1].toFixed(2)} m` : '—',
+            },
+            {
+                kind: 'note',
+                text: 'B—B′ 剖面（12800 m）：按后端返回的 ' + (sectionStore.result?.ringCount ?? 27) +
+                    ' 个 (s,z) 环在剖切平面上重建填充面，洞与离散体（泥岩透镜）按嵌套层级处理；' +
+                    '与底部「剖面填充」页签的二维图共用同一份环数据。' +
+                    '几何为真实标高，' + (sectionStore.result?.provenance?.originRestore?.displayZScale ?? 20) +
+                    '× 竖向倍率只乘在显示节点上。',
+            },
+            ...(sectionStore.loadError
+                ? [{ kind: 'note' as const, text: sectionStore.loadError, warn: true }]
+                : []),
+        ],
+    },
+    {
         key: 'display', label: '显示', icon: 'MagicStick',
         engaged: hoverEnabled.value || outlineEnabled.value || boundingBoxEnabled.value,
         controls: [
@@ -1033,7 +1152,12 @@ function onToolEvent(event: string, payload?: any) {
                 // 关闭时要清掉“未绑定”的旧原因,否则再次开启会闪现上一次的提示
                 if (!settlementStore.enabled) settlementStore.bindIssues = []
             }
+            if (payload === 'section') {
+                // 导轨一键开关：开启时构建填充面，关闭时全链路释放
+                sectionStore.setEnabled(!sectionEnabled.value)
+            }
             break
+        case 'section-toggle': sectionStore.setEnabled(Boolean(payload)); break
         case 'load-file': fileInputRef.value?.click(); break
         case 'reset-camera': resetCamera(); break
         case 'rotate-x': onRotateXAxisToggle(payload); break
@@ -1145,12 +1269,19 @@ async function initScene() {
                     id: obj.userData.id,
                     name: obj.userData.name,
                     type: obj.userData.type,
-                    data: obj.userData.boreholeData || obj.userData.modelData || {},
+                    data: obj.userData.boreholeData || obj.userData.modelData || obj.userData.sectionData || {},
                 })
                 rendererManager?.setOutlineSelectedObjects([obj])
+                // 剖面填充对象：点击高亮同步到二维剖面图
+                if (obj.userData.type === 'section-fill') {
+                    sectionStore.setHighlighted(String(obj.userData.objectCode))
+                } else if (sectionHighlighted.value) {
+                    sectionStore.setHighlighted(null)
+                }
             } else {
                 sceneStore.selectObject(null)
                 rendererManager?.setOutlineSelectedObjects([])
+                if (sectionHighlighted.value) sectionStore.setHighlighted(null)
             }
         },
         (obj, event) => {
@@ -1209,6 +1340,8 @@ async function initScene() {
         getSceneStore: () => sceneStore,
         getSettlementStore: () => settlementStore,
         getSettlementManager: () => settlementManager,
+        getSectionStore: () => sectionStore,
+        getSectionFillManager: () => sectionFillManager,
     })
 }
 
@@ -1270,6 +1403,22 @@ watch(
         if (toolState.value.clipEnabled) syncToolRuntimeState()
     },
 )
+
+// 剖面填充面：启用 → 拉数据并重建网格；关闭 → 释放（renderer.info 数目不增长）。
+// 按对象显隐/透明度/高亮变化 → 同步到三维材质，二维图读同一份 store。
+watch(sectionEnabled, (on) => {
+    if (on) enableSectionFill()
+    else disableSectionFill()
+})
+
+watch(sectionObjectStates, () => {
+    if (!sectionFillManager) return
+    sectionFillManager.applyAllStates(sectionObjectStates.value)
+}, { deep: true })
+
+watch(sectionHighlighted, (code) => {
+    sectionFillManager?.setHighlighted(code)
+})
 
 // 竖向夸张：全场景统一乘在 geoRoot 上。
 // 各模型已自带基准倍数(metadata.vertical_scale, 通常 20),这里再乘一个倍率,
@@ -1346,6 +1495,9 @@ onUnmounted(() => {
     sceneStore.resetSceneSession()
     // geoRoot 随画布销毁,竖向倍率也要回默认,否则下次进来状态不一致
     sceneStore.resetVerticalScale()
+    // 剖面填充面：离开工作区即整链释放并清空会话状态
+    disableSectionFill()
+    sectionStore.resetSession()
     settlementManager?.restoreBase()
     settlementManager?.detach()
     settlementManager = null
