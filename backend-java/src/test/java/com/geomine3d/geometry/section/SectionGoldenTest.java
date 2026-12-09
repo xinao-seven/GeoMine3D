@@ -37,6 +37,7 @@ class SectionGoldenTest {
         double xOrigin = origin.path("xOriginM").asDouble();
         double yOrigin = origin.path("yOriginM").asDouble();
         double zOrigin = origin.path("zOriginM").asDouble();
+        System.out.println("origin=" + xOrigin + "," + yOrigin + "," + zOrigin);
         // GLB 顶点为局部工程坐标，剖面端点先按同一原点平移；结果 z 再恢复真实标高。
         SectionGeometry.Plane plane = SectionGeometry.Plane.of(AX - xOrigin, AY - yOrigin,
                 BX - xOrigin, BY - yOrigin);
@@ -47,6 +48,12 @@ class SectionGoldenTest {
             Path shell = packageRoot.resolve("shells").resolve(code + "_shell.glb");
             Assumptions.assumeTrue(Files.isRegularFile(shell), "缺少壳：" + shell);
             GlbMesh mesh = GlbReader.read(shell, new GlbSource(code, "shells/" + code + "_shell.glb"));
+            if (code.equals("L01")) {
+                var prim = mesh.primitives().get(0);
+                System.out.println("java verts=" + prim.vertexCount() + " faces=" + prim.triangleCount()
+                        + " p0=" + java.util.Arrays.toString(java.util.Arrays.copyOf(prim.positions(), 9))
+                        + " i0=" + java.util.Arrays.toString(java.util.Arrays.copyOf(prim.indices(), 15)));
+            }
             SectionGeometry.Result actual = SectionGeometry.intersect(mesh, plane, true, zOrigin);
             System.out.println(code + " tri=" + actual.triangleCount() + " seg=" + actual.segmentCount() + " rings=" + actual.rings().size());
             assertEquals(expected.path("ringCount").asInt(), actual.rings().size(), code + " 环数不一致");
