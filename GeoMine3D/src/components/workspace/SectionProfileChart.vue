@@ -22,7 +22,7 @@
                             :step="0.05" size="small" :show-tooltip="false"
                             @update:model-value="(v: number | number[]) => setOpacity(selectedCode, Number(v))" />
                     </div>
-                    <p class="ctl-note">点击对象行或图中区域高亮（再次点击取消），三维填充面同步。</p>
+                    <p class="ctl-note">点击对象行或图中区域高亮（再次点击取消），三维填充面同步；反向点击三维填充面也会高亮这里。</p>
                 </div>
             </template>
             <div v-else class="list-empty">
@@ -30,6 +30,7 @@
                 <template v-else-if="loadError">{{ loadError }}</template>
                 <template v-else>暂无剖面环数据<br />在工具箱「剖面填充」中启用后加载</template>
             </div>
+            <SectionBookmarkPanel />
         </aside>
         <div ref="chartRef" class="profile-chart"></div>
     </div>
@@ -41,6 +42,7 @@ import * as echarts from 'echarts'
 import { storeToRefs } from 'pinia'
 import { useSectionStore } from '@/stores/sectionStore'
 import type { SectionObject } from '@/types'
+import SectionBookmarkPanel from './SectionBookmarkPanel.vue'
 
 /**
  * 二维剖面轮廓图（ECharts）。
@@ -53,7 +55,6 @@ import type { SectionObject } from '@/types'
  */
 const sectionStore = useSectionStore()
 const { result, objects, loading, loadError, objectStates, highlightedObjectCode } = storeToRefs(sectionStore)
-
 const chartRef = ref<HTMLDivElement>()
 let chart: echarts.ECharts | null = null
 let resizeObserver: ResizeObserver | null = null
@@ -66,7 +67,8 @@ const selectedCode = computed(() =>
     ?? '')
 
 function toggleHighlight(code: string) {
-    sectionStore.setHighlighted(code)
+    // 记录来源为二维侧：三维点击会记为 '3d'，双向联动取证时据此区分
+    sectionStore.setHighlighted(code, '2d')
 }
 
 function setVisible(code: string, visible: boolean) {
@@ -125,6 +127,33 @@ function buildOption(): echarts.EChartsOption {
         }
     })
 
+    // 高亮环叠层（F3）：三维点击某个对象后，二维图用高亮描边把“对应的环”
+    // 单独画一遍。与基础填充分离，避免半透明对象挡住描边，也便于自动化断言。
+    const highlightedObject = objects.value.find(obj => obj.objectCode === highlightedObjectCode.value)
+    if (highlightedObject) {
+        series.push({
+            id: '__section_highlight__',
+            name: `${highlightedObject.name}（高亮）`,
+            type: 'custom',
+            silent: true,
+            renderItem: (_params, api) => ({
+                type: 'path',
+                shape: { pathData: buildPathData(highlightedObject, api) },
+                style: {
+                    fill: 'rgba(0, 216, 255, 0.10)',
+                    stroke: '#00e5ff',
+                    lineWidth: 2.4,
+                    shadowBlur: 10,
+                    shadowColor: 'rgba(0, 229, 255, 0.65)',
+                },
+            }),
+            data: [highlightedObject.rings[0]?.vertices[0] ?? [0, zMin]],
+            encode: { x: 0, y: 1 },
+            clip: true,
+            z: 4,
+        })
+    }
+
     return {
         animation: false,
         backgroundColor: 'transparent',
@@ -174,9 +203,11 @@ function renderChart() {
 onMounted(async () => {
     if (chartRef.value) {
         chart = echarts.init(chartRef.value)
-        // 点击图中对象 → 高亮同步到三维
+        // 点击图中对象 → 高亮同步到三维（来源记为二维侧）
         chart.on('click', (params: any) => {
-            if (params?.seriesId) sectionStore.setHighlighted(String(params.seriesId))
+            if (params?.seriesId && params.seriesId !== '__section_highlight__') {
+                sectionStore.setHighlighted(String(params.seriesId), '2d')
+            }
         })
         resizeObserver = new ResizeObserver(() => chart?.resize())
         resizeObserver.observe(chartRef.value)

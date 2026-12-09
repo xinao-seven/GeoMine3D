@@ -1,4 +1,13 @@
-import type { SectionResult } from '@/types'
+import type { SectionPoint2, SectionResult } from '@/types'
+import {
+    JAVA_API_BASE,
+    JAVA_PROJECT_ID,
+    JAVA_VERSION_ID,
+    getJavaVersion,
+    javaRequest,
+    readEnv,
+    resolveJavaVersion,
+} from './javaClient'
 
 /**
  * 剖面环数据获取 —— 全应用唯一的数据源切换点。
@@ -11,23 +20,15 @@ import type { SectionResult } from '@/types'
  *   `POST /api/v1/projects/{p}/analysis/section`（BREAKDOWN §2.2 P0-3 /
  *   W4-ACCEPTANCE §3.1），返回项目 CRS 真实坐标，消费方无感切换。
  *
- * 两种模式返回同一个 `SectionResult` DTO，三维填充面（SectionFillManager）
- * 与二维剖面图（SectionProfileChart）继续共用 sectionStore 里的这一份数据。
- *
- * 鉴权：Java 接口使用 `Authorization: Bearer <JWT>`。开发环境优先读取
- * `VITE_JAVA_TOKEN`（已有令牌）；没有时用 `VITE_JAVA_USERNAME` /
- * `VITE_JAVA_PASSWORD` 调 `POST /auth/login` 现取令牌并按需重登一次。
- * 注意：Vite 环境变量会打进前端产物，本机制只用于本机联调/闸门取证；
- * 生产部署应改由服务端网关或登录态注入令牌（见 W4-05 证据文档 OPEN QUESTIONS）。
+ * F3 追加：端点可拖拽后，`fetchSectionResult` 接收任意 A/B 与 AbortSignal。
+ * - java 模式：把新端点直接发给 W4-01 接口；
+ * - fixture 模式：冻结夹具只包含 B—B′ 一条线的环，任意线会抛
+ *   `SectionLineUnsupportedError`，由 UI 给出明确提示；
+ * - 测试/联调用 `setSectionProviderOverride` 注入接口级 provider（不改变产物行为，
+ *   默认恒为 null），F3 的自动化验证用它模拟 Java 返回与网络延迟。
  */
 
 export type SectionDataSource = 'fixture' | 'java'
-
-/** 读取 Vite 环境变量并去空白（Vite 只暴露 VITE_ 前缀变量） */
-function readEnv(key: string): string {
-    const value = (import.meta.env as Record<string, unknown>)[key]
-    return typeof value === 'string' ? value.trim() : ''
-}
 
 export const SECTION_DATA_SOURCE: SectionDataSource =
     readEnv('VITE_SECTION_SOURCE').toLowerCase() === 'java' ? 'java' : 'fixture'
@@ -45,137 +46,92 @@ const SECTION_FIXTURE_URL = '/fixtures/section-bb-prime.json'
  * A(37421672.485, 4300144.085) → B(37434472.485, 4300144.085)，
  * 长度 12800.00 m，走廊 ±300 m。闸门 G6 要求浏览器送达 Java 的就是这组端点。
  */
-const BB_PRIME_ENDPOINTS = {
+export const BB_PRIME_ENDPOINTS = {
     a: { x: 37421672.485, y: 4300144.085 },
     b: { x: 37434472.485, y: 4300144.085 },
     corridorHalfWidthM: 300,
 } as const
 
-/** Java 接口根路径：开发环境走 Vite 代理 `/java-api` → `http://127.0.0.1:18080/api` */
-const JAVA_API_BASE = (readEnv('VITE_JAVA_API_BASE') || '/java-api/v1').replace(/\/+$/, '')
-const JAVA_PROJECT_ID = readEnv('VITE_JAVA_PROJECT_ID')
-const JAVA_VERSION_ID = readEnv('VITE_JAVA_VERSION_ID')
-const JAVA_USERNAME = readEnv('VITE_JAVA_USERNAME') || 'admin'
-const JAVA_PASSWORD = readEnv('VITE_JAVA_PASSWORD')
-const JAVA_STATIC_TOKEN = readEnv('VITE_JAVA_TOKEN')
-
-/** Java 版本读取结果中本文件用到的字段（BREAKDOWN §2.2 P0-1） */
-interface JavaVersionInfo {
-    id: string
-    state: string
-    originM?: { x: number; y: number; z: number } | null
-    displayZScale?: number | null
+/** 一次剖面请求（BREAKDOWN §2.2 P0-3 SectionRequest 的前端子集） */
+export interface SectionRequest {
+    a: SectionPoint2
+    b: SectionPoint2
+    corridorHalfWidthM?: number
+    /** 固定历史版本（书签恢复用）；缺省时用项目当前版本 */
+    modelVersionId?: string
 }
 
-let accessToken: string | null = JAVA_STATIC_TOKEN || null
-let loginPromise: Promise<string> | null = null
-
-/** 登录取 JWT；并发调用共享同一次请求 */
-async function javaLogin(): Promise<string> {
-    if (accessToken) return accessToken
-    if (loginPromise) return loginPromise
-    if (!JAVA_PASSWORD) {
-        throw new Error(
-            'Java 数据源缺少凭据：请设置 VITE_JAVA_TOKEN，或 VITE_JAVA_USERNAME / VITE_JAVA_PASSWORD',
-        )
-    }
-    loginPromise = (async () => {
-        const response = await fetch(`${JAVA_API_BASE}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ username: JAVA_USERNAME, password: JAVA_PASSWORD }),
-        })
-        const body = await response.json().catch(() => null)
-        if (!response.ok) {
-            throw new Error(
-                `Java 登录失败: HTTP ${response.status} ${body?.message ?? response.statusText}`,
-            )
-        }
-        const token = body?.data?.accessToken
-        if (typeof token !== 'string' || !token) {
-            throw new Error('Java 登录响应缺少 accessToken')
-        }
-        accessToken = token
-        return token
-    })()
-    try {
-        return await loginPromise
-    } finally {
-        loginPromise = null
-    }
+/** 请求选项：signal 用于取消过期请求 */
+export interface SectionFetchOptions {
+    signal?: AbortSignal
 }
 
-/** 带 JWT 的 Java 请求，统一解包 `{data}` 信封并保留 traceId */
-async function javaRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const send = (bearer: string) =>
-        fetch(`${JAVA_API_BASE}${path}`, {
-            ...init,
-            headers: {
-                Accept: 'application/json',
-                ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-                Authorization: `Bearer ${bearer}`,
-                ...init.headers,
-            },
-        })
+/** 可替换的剖面数据源（接口抽象；默认实现见 fetchSectionResult） */
+export type SectionProvider = (
+    request: SectionRequest,
+    options?: SectionFetchOptions,
+) => Promise<SectionResult>
 
-    let response = await send(await javaLogin())
-    // 用户名/密码模式可以自动重登一次；静态令牌过期需人工更换
-    if (response.status === 401 && !JAVA_STATIC_TOKEN) {
-        accessToken = null
-        response = await send(await javaLogin())
-    }
-    const body = await response.json().catch(() => null)
-    if (!response.ok) {
-        const message = body?.message || body?.code || response.statusText
-        const trace = body?.traceId ? `（traceId ${body.traceId}）` : ''
-        throw new Error(`Java 分析接口 ${path} 失败: HTTP ${response.status} ${message}${trace}`)
-    }
-    if (!body || !('data' in body)) {
-        throw new Error(`Java 分析接口 ${path} 响应不是 {data} 信封`)
-    }
-    return body.data as T
+export const DEFAULT_SECTION_REQUEST: SectionRequest = {
+    a: { ...BB_PRIME_ENDPOINTS.a },
+    b: { ...BB_PRIME_ENDPOINTS.b },
+    corridorHalfWidthM: BB_PRIME_ENDPOINTS.corridorHalfWidthM,
 }
+
+let providerOverride: SectionProvider | null = null
 
 /**
- * 解析本次分析固定的版本：优先 `VITE_JAVA_VERSION_ID`，否则取项目当前版本。
- * 分析接口要求显式 modelVersionId，草稿版本会被后端以 409 拒绝，
- * 这里先读版本状态，给出比 HTTP 错误更直接的中文提示。
+ * 注入剖面 provider（仅测试/联调用）。
+ * 传 null 恢复默认数据源。生产页面不会主动调用它。
  */
-async function resolveJavaVersion(): Promise<JavaVersionInfo> {
-    if (!JAVA_PROJECT_ID) {
-        throw new Error('Java 数据源缺少 VITE_JAVA_PROJECT_ID')
+export function setSectionProviderOverride(provider: SectionProvider | null) {
+    providerOverride = provider
+}
+
+/** 当前是否注入了自定义 provider（UI 据此允许任意线编辑） */
+export function hasSectionProviderOverride() {
+    return providerOverride !== null
+}
+
+/** 冻结夹具只含 B—B′；任意线请求在 fixture 模式下的明确错误 */
+export class SectionLineUnsupportedError extends Error {
+    readonly code = 'SECTION_LINE_UNSUPPORTED'
+
+    constructor(message = '冻结夹具仅包含 B—B′ 一条剖面线，任意端点拖动需要 Java 数据源或已注入的测试 provider') {
+        super(message)
+        this.name = 'SectionLineUnsupportedError'
     }
-    let versionId = JAVA_VERSION_ID
-    if (!versionId) {
-        const project = await javaRequest<{ activeVersionId?: string | null }>(
-            `/projects/${JAVA_PROJECT_ID}`,
-        )
-        versionId = project?.activeVersionId ? String(project.activeVersionId) : ''
-        if (!versionId) {
-            throw new Error(`Java 项目 ${JAVA_PROJECT_ID} 没有已发布版本（activeVersionId 为空）`)
-        }
-    }
-    const version = await javaRequest<JavaVersionInfo>(
-        `/projects/${JAVA_PROJECT_ID}/versions/${versionId}`,
+}
+
+/** 判断请求端点是否仍是 B—B′（1e-6 m 容差，与剖面端点最小距离约定同量级） */
+export function isDefaultSectionLine(a: SectionPoint2, b: SectionPoint2, tolerance = 1e-6) {
+    return (
+        Math.abs(a.x - BB_PRIME_ENDPOINTS.a.x) <= tolerance &&
+        Math.abs(a.y - BB_PRIME_ENDPOINTS.a.y) <= tolerance &&
+        Math.abs(b.x - BB_PRIME_ENDPOINTS.b.x) <= tolerance &&
+        Math.abs(b.y - BB_PRIME_ENDPOINTS.b.y) <= tolerance
     )
-    if (version.state !== 'READY') {
-        throw new Error(`Java 版本 ${version.id} 状态为 ${version.state}，分析接口只接受 READY 版本`)
-    }
-    return version
 }
 
 /** java 模式：调用正式剖面接口，并把版本原点补进 provenance 供 local 演示定位 */
-async function fetchJavaSectionResult(): Promise<SectionResult> {
-    const version = await resolveJavaVersion()
+async function fetchJavaSectionResult(
+    request: SectionRequest,
+    signal?: AbortSignal,
+): Promise<SectionResult> {
+    // 书签恢复时固定到保存时的版本；否则用项目当前版本
+    const version = request.modelVersionId
+        ? await getJavaVersion(request.modelVersionId, signal)
+        : await resolveJavaVersion(signal)
     const result = await javaRequest<SectionResult>(
         `/projects/${JAVA_PROJECT_ID}/analysis/section`,
         {
             method: 'POST',
+            signal,
             body: JSON.stringify({
                 modelVersionId: String(version.id),
-                a: BB_PRIME_ENDPOINTS.a,
-                b: BB_PRIME_ENDPOINTS.b,
-                corridorHalfWidthM: BB_PRIME_ENDPOINTS.corridorHalfWidthM,
+                a: request.a,
+                b: request.b,
+                corridorHalfWidthM: request.corridorHalfWidthM ?? BB_PRIME_ENDPOINTS.corridorHalfWidthM,
             }),
         },
     )
@@ -214,12 +170,24 @@ export function getSectionSourceInfo() {
     }
 }
 
-/** 拉取剖面结果（fixture 或 java，DTO 相同） */
-export async function fetchSectionResult(): Promise<SectionResult> {
-    if (SECTION_DATA_SOURCE === 'java') {
-        return fetchJavaSectionResult()
+/**
+ * 拉取剖面结果（fixture 或 java，DTO 相同）。
+ * 端点为任意 A/B 时：fixture 模式会明确拒绝，避免拿 B—B′ 的环冒充新剖面。
+ */
+export async function fetchSectionResult(
+    request: SectionRequest = DEFAULT_SECTION_REQUEST,
+    options: SectionFetchOptions = {},
+): Promise<SectionResult> {
+    if (providerOverride) {
+        return providerOverride(request, options)
     }
-    const response = await fetch(SECTION_FIXTURE_URL)
+    if (SECTION_DATA_SOURCE === 'java') {
+        return fetchJavaSectionResult(request, options.signal)
+    }
+    if (!isDefaultSectionLine(request.a, request.b)) {
+        throw new SectionLineUnsupportedError()
+    }
+    const response = await fetch(SECTION_FIXTURE_URL, { signal: options.signal })
     if (!response.ok) {
         throw new Error(`剖面数据加载失败: HTTP ${response.status}`)
     }

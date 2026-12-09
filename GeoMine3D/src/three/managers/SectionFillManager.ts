@@ -200,6 +200,9 @@ export class SectionFillManager {
             opacity: 0.55,
         })
         const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial)
+        // 边界线只用于读图，不参与射线拾取：
+        // 线与面的距离几乎相同，若让线段进入拾取，点击会随机落到相邻对象的边线上。
+        edges.raycast = () => {}
 
         const group = new THREE.Group()
         group.name = `section_fill_${object.objectCode}`
@@ -312,6 +315,8 @@ export class SectionFillManager {
             /** 当前定位基准（project | fixture），供远程控制与验证脚本断言 */
             originSource: this.originSource,
             origin: this.origin ? { ...this.origin } : null,
+            /** 当前高亮对象（F3 双向联动断言） */
+            highlighted: this.highlighted,
         }
     }
 

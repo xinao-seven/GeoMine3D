@@ -82,6 +82,13 @@ import { SelectionManager } from '@/three/managers/SelectionManager'
 import { SettlementManager } from '@/three/managers/SettlementManager'
 import type { SettlementIndex } from '@/three/managers/SettlementManager'
 import { SectionFillManager, type SectionFillOrigin, type SectionOriginSource } from '@/three/managers/SectionFillManager'
+import { SectionLineManager } from '@/three/managers/SectionLineManager'
+import {
+    engineeringDirectionToWorld,
+    engineeringToWorld,
+    worldDirectionToEngineering,
+    worldToEngineering,
+} from '@/three/core/coordinateTransform'
 import SceneToolbox from '@/components/three/SceneToolbox.vue'
 import type { ToolGroup } from '@/components/three/SceneToolbox.vue'
 import { StratumModelLoader } from '@/three/loaders/StratumModelLoader'
@@ -95,8 +102,10 @@ import { AxisGizmoTool } from '@/three/tools/AxisGizmoTool'
 import { BoundingBoxTool } from '@/three/tools/BoundingBoxTool'
 import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
+import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useSettlementStore } from '@/stores/settlementStore'
-import type { ModelItem, BoreholeItem, StratumLayerControl } from '@/types'
+import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult } from '@/types'
+import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
 
 // ==================== Store & State ====================
@@ -106,6 +115,7 @@ const boreholeStore = useBoreholeStore()
 const workspaceStore = useWorkspaceStore()
 const settlementStore = useSettlementStore()
 const sectionStore = useSectionStore()
+const bookmarkStore = useBookmarkStore()
 
 const {
     layerVisible,
@@ -121,6 +131,7 @@ const {
     lastMeasurementDistance,
 } = storeToRefs(sceneStore)
 const { enabled: sectionEnabled, objectStates: sectionObjectStates, highlightedObjectCode: sectionHighlighted } = storeToRefs(sectionStore)
+const { lineEditing: sectionLineEditing, line: sectionLine } = storeToRefs(sectionStore)
 
 const containerRef = ref<HTMLDivElement>()
 const canvasRef = ref<HTMLCanvasElement>()
@@ -167,6 +178,9 @@ let highlightManager: HighlightManager
 let selectionManager: SelectionManager
 let settlementManager: SettlementManager | null = null
 let sectionFillManager: SectionFillManager | null = null
+let sectionLineManager: SectionLineManager | null = null
+/** 已经构建进场景的剖面结果，防止同一次 result 被 watcher 重复重建 */
+let lastBuiltSectionResult: SectionResult | null = null
 let clipTool: ClipTool
 let measureTool: MeasureTool
 let annotationTool: AnnotationTool
@@ -573,6 +587,8 @@ function onRotateXAxisToggle(value: boolean | string | number) {
     if (modelManager?.getAllModels().length) {
         fitCameraToType(null, true)
     }
+    // geoRoot 的旋转改变了“水平面法向”到世界坐标的映射
+    sectionLineManager?.refreshPlane()
 }
 
 // ==================== Selection & Hover ====================
@@ -663,6 +679,8 @@ function refreshSelectionPickTargets() {
     const fillRoot = sectionFillManager?.getRoot()
     if (fillRoot) targets.push(fillRoot)
     selectionManager.setPickTargets(targets)
+    // 新加载的模型也要套上“保留侧”裁剪平面
+    sectionLineManager?.refreshModels()
 }
 
 // ==================== Section Fill (剖面填充面) ====================
@@ -697,6 +715,20 @@ function resolveSectionOrigin(): { origin: SectionFillOrigin; source: SectionOri
     return null
 }
 
+/** 把一份剖面结果构建成三维填充面，并同步线管理器与拾取目标 */
+function buildSectionFill(result: SectionResult, origin: SectionFillOrigin, source: SectionOriginSource) {
+    if (!sceneManager) return
+    if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
+    sectionFillManager.build(result, origin, source)
+    // 立即套用当前按对象显隐/透明度与高亮状态
+    sectionFillManager.applyAllStates(sectionObjectStates.value)
+    sectionFillManager.setHighlighted(sectionHighlighted.value)
+    lastBuiltSectionResult = result
+    sceneManager.removeGrid()
+    refreshSelectionPickTargets()
+    syncSectionLineManager()
+}
+
 /** 启用：拉取环数据 → 解析定位基准 → 重建网格并同步显隐/高亮 */
 async function enableSectionFill() {
     const ok = await sectionStore.ensureLoaded()
@@ -715,13 +747,7 @@ async function enableSectionFill() {
     isLoading.value = true
     loadingText.value = '正在构建剖面填充面...'
     try {
-        if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
-        sectionFillManager.build(result, origin, source)
-        // 立即套用当前按对象显隐/透明度与高亮状态
-        sectionFillManager.applyAllStates(sectionObjectStates.value)
-        sectionFillManager.setHighlighted(sectionHighlighted.value)
-        sceneManager.removeGrid()
-        refreshSelectionPickTargets()
+        buildSectionFill(result, origin, source)
         // 场景里没有其它模型时（纯夹具演示），相机直接取景到填充面
         if (!modelManager.getAllModels().length) fitCameraToSectionFill()
     } catch (err) {
@@ -736,11 +762,158 @@ async function enableSectionFill() {
 
 /** 全链路释放填充面（ResourceTracker 释放几何与材质，renderer.info 不增长） */
 function disableSectionFill() {
-    if (!sectionFillManager) return
-    sectionFillManager.dispose()
-    sectionFillManager = null
+    sectionLineManager?.dispose()
+    sectionLineManager = null
+    if (sectionFillManager) {
+        sectionFillManager.dispose()
+        sectionFillManager = null
+    }
+    lastBuiltSectionResult = null
     refreshSelectionPickTargets()
     if (sectionHighlighted.value) sectionStore.setHighlighted(null)
+}
+
+/**
+ * 剖面线管理器（F3）随“填充面已建 + 端点编辑开关”启用。
+ * 管理器自己维护三维线与保留侧裁剪平面；端点变化只回调 store，
+ * 由 store 统一做请求节流/取消，避免 UI 层直接管网络。
+ */
+function syncSectionLineManager() {
+    const shouldRun = sectionEnabled.value && sectionLineEditing.value && Boolean(sectionFillManager?.built)
+    if (!shouldRun) {
+        sectionLineManager?.deactivate()
+        return
+    }
+    const resolved = resolveSectionOrigin()
+    if (!resolved || !canvasRef.value) {
+        sectionStore.setLineEditing(false)
+        sectionStore.loadError = '缺少工程原点：无法显示可拖拽的剖面线'
+        return
+    }
+    if (!sectionLineManager) {
+        sectionLineManager = new SectionLineManager({
+            sceneManager,
+            camera: cameraManager.camera,
+            renderer: rendererManager.renderer,
+            domElement: canvasRef.value,
+            controls: controlsManager.controls,
+            getOrigin: () => resolveSectionOrigin()?.origin ?? null,
+            getModelRoots: () => modelManager.getAllModels().map(item => item.object),
+        }, {
+            onLineChange: (a, b, phase) => {
+                // 拖动中走节流，松手发最后一帧；store 内部会取消过期请求
+                sectionStore.updateLine(a, b, phase === 'end')
+            },
+        })
+    }
+    sectionLineManager.updateFrame(resolved.origin, sectionStore.result?.zRangeM ?? null)
+    sectionLineManager.setLine(sectionStore.line.a, sectionStore.line.b)
+    sectionLineManager.setRetainedSide(sectionStore.line.retainedSide)
+    sectionLineManager.activate()
+}
+
+// ==================== Bookmark View Bridge（F3 书签） ====================
+// 书签 store 负责契约与存储；场景相关的“读当前视图 / 写回场景”在这里实现，
+// 相机位姿在工程坐标 ↔ Three.js 世界坐标之间换算（见 coordinateTransform）。
+
+function captureBookmarkView(): BookmarkCapture | null {
+    const resolved = resolveSectionOrigin()
+    const result = sectionStore.result
+    if (!resolved || !result || !cameraManager) return null
+    const origin = resolved.origin
+    const verticalScale = sceneStore.verticalScale
+    const rotation = sceneManager.isGeoRootRotationXEnabled()
+    const displayOrigin = { x: origin.x, y: origin.y, z: origin.z, verticalScale }
+    const camera = cameraManager.camera
+    return {
+        modelVersionId: String(result.modelVersionId ?? sectionStore.sourceInfo.versionId ?? 'local'),
+        name: '',
+        a: { ...sectionStore.line.a },
+        b: { ...sectionStore.line.b },
+        corridorHalfWidthM: sectionStore.line.corridorHalfWidthM,
+        retainedSide: sectionStore.line.retainedSide,
+        displayZScale: verticalScale,
+        camera: {
+            positionM: worldToEngineering(camera.position, displayOrigin, rotation),
+            targetM: worldToEngineering(controlsManager.controls.target, displayOrigin, rotation),
+            up: worldDirectionToEngineering(camera.up, verticalScale, rotation),
+            zoom: camera.zoom,
+        },
+        layerStates: sectionStore.objects.map(object => ({
+            objectCode: object.objectCode,
+            visible: sectionObjectStates.value[object.objectCode]?.visible ?? true,
+            opacity: sectionObjectStates.value[object.objectCode]?.opacity ?? 1,
+        })),
+        viewState: {
+            layerVisible: { ...sceneStore.layerVisible },
+            groupOpacity: { ...sceneStore.groupOpacity },
+            showEdges: sceneStore.showEdges,
+            sectionEnabled: sectionEnabled.value,
+        },
+    }
+}
+
+/** 等待填充面构建完成（书签恢复时避免“自动取景”覆盖书签相机） */
+async function waitSectionFillReady(timeoutMs = 8000): Promise<boolean> {
+    const deadline = performance.now() + timeoutMs
+    while (performance.now() < deadline) {
+        if (!sectionStore.loading && sectionFillManager?.built) return true
+        if (sectionStore.loadError) return false
+        await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    return false
+}
+
+async function restoreBookmarkView(bookmark: Bookmark, viewState: BookmarkViewState | null) {
+    // 1) 竖向倍率与场景图层（viewState 是前端旁路，Java 契约里没有）
+    sceneStore.setVerticalScale(bookmark.displayZScale)
+    if (viewState) {
+        for (const type of ['stratum', 'borehole', 'workingface', 'roadway'] as const) {
+            if (typeof viewState.layerVisible?.[type] === 'boolean') {
+                sceneStore.setLayerVisible(type, viewState.layerVisible[type])
+            }
+            if (typeof viewState.groupOpacity?.[type] === 'number') {
+                sceneStore.setGroupOpacity(type, viewState.groupOpacity[type])
+            }
+        }
+        sceneStore.setShowEdges(Boolean(viewState.showEdges))
+    }
+
+    // 2) 剖面线、保留侧与按对象状态；恢复时固定到书签保存的版本，
+    //    这样项目发布新版本后旧书签仍读原版本（BREAKDOWN §5 W6-01）
+    sectionStore.line.corridorHalfWidthM = bookmark.corridorHalfWidthM
+    sectionStore.setRetainedSide(bookmark.retainedSide)
+    sectionStore.setLine(bookmark.a, bookmark.b)
+    sectionStore.setPinnedModelVersion(bookmark.modelVersionId || null)
+    sectionStore.applyObjectStates(bookmark.layerStates)
+
+    // 3) 先按书签端点取回剖面，再打开填充面。
+    //    顺序反了会与 enableSectionFill 的首次加载互相 abort。
+    const ok = await sectionStore.requestSection('bookmark-restore')
+    if (!ok && sectionStore.loadError) throw new Error(sectionStore.loadError)
+    sectionStore.setEnabled(Boolean(viewState?.sectionEnabled ?? true))
+    if (sectionStore.enabled) await waitSectionFillReady()
+
+    // 4) 等竖向倍率 watcher 作用到 geoRoot 后再写相机，避免换算基准与场景不一致
+    await nextTick()
+    const resolved = resolveSectionOrigin()
+    if (!resolved) throw new Error('缺少工程原点：无法恢复书签相机')
+    const origin = resolved.origin
+    const rotation = sceneManager.isGeoRootRotationXEnabled()
+    const displayOrigin = { x: origin.x, y: origin.y, z: origin.z, verticalScale: bookmark.displayZScale }
+    cameraManager.camera.position.copy(
+        engineeringToWorld(bookmark.camera.positionM, displayOrigin, rotation),
+    )
+    cameraManager.camera.up.copy(
+        engineeringDirectionToWorld(bookmark.camera.up, bookmark.displayZScale, rotation),
+    )
+    controlsManager.controls.target.copy(
+        engineeringToWorld(bookmark.camera.targetM, displayOrigin, rotation),
+    )
+    cameraManager.camera.zoom = bookmark.camera.zoom > 0 ? bookmark.camera.zoom : 1
+    cameraManager.camera.updateProjectionMatrix()
+    controlsManager.controls.update()
+    syncSectionLineManager()
 }
 
 /** 相机取景到填充面（仅在没有其它模型时使用，避免抢走用户视角） */
@@ -897,6 +1070,8 @@ function syncToolRuntimeState() {
     }
 
     selectionManager.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled))
+    // 剖切工具关闭时会复位 localClippingEnabled；重新断言剖面线的保留侧裁剪
+    sectionLineManager?.refreshModels()
 }
 
 function toggleClipTool() {
@@ -1033,6 +1208,22 @@ const toolGroups = computed<ToolGroup[]>(() => [
                 disabled: sectionStore.loading,
             },
             {
+                kind: 'switch', label: '剖面线端点拖拽', value: sectionStore.lineEditing, event: 'section-line-edit',
+                disabled: !sectionEnabled.value || !sectionStore.canEditLine,
+            },
+            {
+                kind: 'segment', label: '保留侧', value: sectionStore.line.retainedSide,
+                options: [{ value: 'LEFT', label: '左' }, { value: 'RIGHT', label: '右' }],
+                event: 'section-retained', disabled: !sectionEnabled.value,
+            },
+            {
+                kind: 'stats', items: [
+                    { label: '端点 A', value: `${sectionStore.line.a.x.toFixed(1)}, ${sectionStore.line.a.y.toFixed(1)}` },
+                    { label: '端点 B', value: `${sectionStore.line.b.x.toFixed(1)}, ${sectionStore.line.b.y.toFixed(1)}` },
+                    { label: '长度', value: `${sectionStore.lineLengthM.toFixed(2)} m` },
+                ]
+            },
+            {
                 kind: 'readout', label: '数据源',
                 value: sectionStore.sourceInfo.source === 'java'
                     ? `Java · project ${sectionStore.sourceInfo.projectId} / version ${sectionStore.result?.modelVersionId ?? sectionStore.sourceInfo.versionId ?? '—'}`
@@ -1049,6 +1240,16 @@ const toolGroups = computed<ToolGroup[]>(() => [
             {
                 kind: 'readout', label: '标高范围',
                 value: sectionStore.result ? `${sectionStore.result.zRangeM[0].toFixed(2)} ~ ${sectionStore.result.zRangeM[1].toFixed(2)} m` : '—',
+            },
+            {
+                kind: 'readout', label: '联动请求',
+                value: `发 ${sectionStore.requestInfo.issued} · 应用 ${sectionStore.requestInfo.applied} · 取消 ${sectionStore.requestInfo.aborted}`,
+            },
+            {
+                kind: 'note',
+                text: sectionStore.canEditLine
+                    ? '拖动三维端点：剖面线、保留侧裁剪与二维剖面同步更新；过期响应会被 AbortController 取消。'
+                    : '冻结夹具只有 B—B′ 一条线；拖动需 Java 数据源（<b>npm run dev:java</b>）。',
             },
             {
                 kind: 'note',
@@ -1181,6 +1382,8 @@ function onToolEvent(event: string, payload?: any) {
             }
             break
         case 'section-toggle': sectionStore.setEnabled(Boolean(payload)); break
+        case 'section-line-edit': sectionStore.setLineEditing(Boolean(payload)); break
+        case 'section-retained': sectionStore.setRetainedSide(payload === 'RIGHT' ? 'RIGHT' : 'LEFT'); break
         case 'load-file': fileInputRef.value?.click(); break
         case 'reset-camera': resetCamera(); break
         case 'rotate-x': onRotateXAxisToggle(payload); break
@@ -1295,9 +1498,9 @@ async function initScene() {
                     data: obj.userData.boreholeData || obj.userData.modelData || obj.userData.sectionData || {},
                 })
                 rendererManager?.setOutlineSelectedObjects([obj])
-                // 剖面填充对象：点击高亮同步到二维剖面图
+                // 剖面填充对象：点击高亮同步到二维剖面图（来源记为三维侧）
                 if (obj.userData.type === 'section-fill') {
-                    sectionStore.setHighlighted(String(obj.userData.objectCode))
+                    sectionStore.setHighlighted(String(obj.userData.objectCode), '3d')
                 } else if (sectionHighlighted.value) {
                     sectionStore.setHighlighted(null)
                 }
@@ -1306,6 +1509,8 @@ async function initScene() {
                 rendererManager?.setOutlineSelectedObjects([])
                 if (sectionHighlighted.value) sectionStore.setHighlighted(null)
             }
+            // HighlightManager 会临时替换材质；替换后需要把保留侧裁剪重新挂上
+            sectionLineManager?.refreshModels()
         },
         (obj, event) => {
             if (!containerRef.value || !obj || !event) {
@@ -1365,7 +1570,16 @@ async function initScene() {
         getSettlementManager: () => settlementManager,
         getSectionStore: () => sectionStore,
         getSectionFillManager: () => sectionFillManager,
+        getSectionLineManager: () => sectionLineManager,
+        getBookmarkStore: () => bookmarkStore,
         getBvhStats,
+    })
+
+    // F3 书签：场景就绪后把“读当前视图/写回视图”注册给 bookmark store。
+    // 若 URL 对应的项目有上次保存的视图，store 会在这里触发自动恢复。
+    bookmarkStore.attachViewBridge({
+        capture: captureBookmarkView,
+        restore: restoreBookmarkView,
     })
 }
 
@@ -1435,6 +1649,31 @@ watch(sectionEnabled, (on) => {
     else disableSectionFill()
 })
 
+// F3：拖动剖面线后 store 会把新响应写进 result，这里重建三维填充面。
+// 用 lastBuiltSectionResult 去重，避免 enableSectionFill 与 watcher 各建一次。
+watch(() => sectionStore.result, (next) => {
+    if (!next || next === lastBuiltSectionResult || !sectionEnabled.value) return
+    const resolved = resolveSectionOrigin()
+    if (!resolved) {
+        sectionStore.loadError = '缺少工程原点：无法重建剖面填充面'
+        return
+    }
+    try {
+        buildSectionFill(next, resolved.origin, resolved.source)
+    } catch (err) {
+        console.error('[SceneCanvas] 剖面填充面重建失败', err)
+        sectionStore.loadError = err instanceof Error ? err.message : String(err)
+    }
+})
+
+watch([sectionEnabled, sectionLineEditing], () => { syncSectionLineManager() })
+
+// 线状态变化（拖动/书签恢复/重置）同步到三维手柄与裁剪平面
+watch(sectionLine, () => {
+    sectionLineManager?.setLine(sectionStore.line.a, sectionStore.line.b)
+    sectionLineManager?.setRetainedSide(sectionStore.line.retainedSide)
+}, { deep: true })
+
 watch(sectionObjectStates, () => {
     if (!sectionFillManager) return
     sectionFillManager.applyAllStates(sectionObjectStates.value)
@@ -1456,6 +1695,7 @@ watch(verticalScale, (value) => {
     if (toolState.value.clipEnabled) syncToolRuntimeState()
     // 刻意**不**自动重新取景:若相机随比例一起退后,模型看上去大小不变,
     // 滑块就失去意义了。需要时用户点工具箱里的“重置视角”。
+    sectionLineManager?.refreshPlane()
 })
 
 watch(() => toolState.value.clipHeight, (height) => {
@@ -1520,6 +1760,7 @@ onUnmounted(() => {
     // geoRoot 随画布销毁,竖向倍率也要回默认,否则下次进来状态不一致
     sceneStore.resetVerticalScale()
     // 剖面填充面：离开工作区即整链释放并清空会话状态
+    bookmarkStore.detachViewBridge()
     disableSectionFill()
     sectionStore.resetSession()
     settlementManager?.restoreBase()

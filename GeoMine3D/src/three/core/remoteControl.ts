@@ -26,6 +26,10 @@ export interface RemoteControlOptions {
     getSettlementManager?: () => any
     getSectionStore?: () => any
     getSectionFillManager?: () => any
+    /** F3 剖面线管理器（拖拽端点/保留侧裁剪的取证入口） */
+    getSectionLineManager?: () => any
+    /** F3 书签 store（保存/恢复/列表的取证入口） */
+    getBookmarkStore?: () => any
     /** 当前存活的 BVH 数量/三角形数（F2 拾取加速的释放校验用） */
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
 }
@@ -328,6 +332,8 @@ export function installRemoteControl(options: RemoteControlOptions) {
             get settlementManager() { return options.getSettlementManager?.() },
             get sectionStore() { return options.getSectionStore?.() },
             get sectionFillManager() { return options.getSectionFillManager?.() },
+            get sectionLineManager() { return options.getSectionLineManager?.() },
+            get bookmarkStore() { return options.getBookmarkStore?.() },
         },
 
         /** 沉陷位移场对比控制 */
@@ -387,6 +393,152 @@ export function installRemoteControl(options: RemoteControlOptions) {
                 else s.setHighlighted(objectCode)
                 return { highlightedObjectCode: s.highlightedObjectCode }
             },
+            /** F3：端点编辑开关（fixture 下需先注入 provider） */
+            setLineEditing(on: boolean) {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                s.setLineEditing(Boolean(on))
+                return { lineEditing: s.lineEditing, canEditLine: s.canEditLine }
+            },
+            /** F3：直接设置剖面线并发一次立即请求（书签/自动化用） */
+            setLine(a: any, b: any, opts: { request?: boolean } = {}) {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                s.setLine(a, b)
+                if (opts.request !== false) s.queueSectionRequest('remote', true)
+                return { line: { ...s.line }, requestInfo: { ...s.requestInfo } }
+            },
+            setRetainedSide(side: 'LEFT' | 'RIGHT') {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                s.setRetainedSide(side)
+                return { retainedSide: s.line.retainedSide }
+            },
+            /** F3：注入测试 provider（模拟 Java 任意线响应/网络延迟） */
+            setProvider(provider: any) {
+                const s = options.getSectionStore?.()
+                if (!s) return { error: 'section store not ready' }
+                s.setSectionProvider(typeof provider === 'function' ? provider : null)
+                return { hasCustomProvider: s.hasCustomProvider, canEditLine: s.canEditLine }
+            },
+            /** F3：当前剖面线/裁剪状态 */
+            line() {
+                const manager = options.getSectionLineManager?.()
+                return manager ? manager.getInfo() : null
+            },
+            /** F3：请求流水账（issued/applied/aborted/dropped） */
+            requestInfo() {
+                const s = options.getSectionStore?.()
+                return s ? { ...s.requestInfo } : null
+            },
+            /** F3：端点屏幕坐标（CDP 派发真实鼠标事件用） */
+            endpointScreen(which: 'A' | 'B' = 'B') {
+                const manager = options.getSectionLineManager?.()
+                return manager ? manager.getEndpointScreenPosition(which) : null
+            },
+            /** F3：三维填充对象内部的屏幕坐标（三维点击→二维高亮取证用） */
+            objectScreen(objectCode: string) {
+                const fillManager = options.getSectionFillManager?.()
+                const root = fillManager?.getRoot?.()
+                const s = options.getSectionStore?.()
+                if (!root || !s?.line) return null
+                let group: THREE.Object3D | null = null
+                root.traverse((child: any) => {
+                    if (child.name === `section_fill_${objectCode}`) group = child
+                })
+                if (!group) return null
+                let mesh: THREE.Mesh | null = null
+                ;(group as THREE.Object3D).traverse((child: any) => {
+                    if (!mesh && child.isMesh && child.geometry?.getAttribute) mesh = child as THREE.Mesh
+                })
+                if (!mesh) return null
+
+                root.updateMatrixWorld(true)
+                const origin = fillManager?.getStats?.().origin
+                const a = s.line.a
+                const b = s.line.b
+                const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
+                const ux = (b.x - a.x) / length
+                const uy = (b.y - a.y) / length
+                const rect = rendererManager.renderer.domElement.getBoundingClientRect()
+
+                // 取面积最大的若干个三角形重心作为候选点：重心一定落在真实填充区域内，
+                // 大三角形还能尽量远离多边形边界，避免屏幕像素四舍五入后点到相邻对象。
+                const position = (mesh as THREE.Mesh).geometry.getAttribute('position')
+                const candidates: Array<{ point: THREE.Vector3; area: number }> = []
+                for (let i = 0; i + 2 < position.count; i += 3) {
+                    const ax = position.getX(i), ay = position.getY(i), az = position.getZ(i)
+                    const bx = position.getX(i + 1), by = position.getY(i + 1), bz = position.getZ(i + 1)
+                    const cx = position.getX(i + 2), cy = position.getY(i + 2), cz = position.getZ(i + 2)
+                    const ux1 = bx - ax, uy1 = by - ay, uz1 = bz - az
+                    const vx1 = cx - ax, vy1 = cy - ay, vz1 = cz - az
+                    const nx = uy1 * vz1 - uz1 * vy1
+                    const ny = uz1 * vx1 - ux1 * vz1
+                    const nz = ux1 * vy1 - uy1 * vx1
+                    candidates.push({
+                        point: new THREE.Vector3(
+                            (ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3,
+                        ),
+                        area: Math.hypot(nx, ny, nz),
+                    })
+                }
+                candidates.sort((left, right) => right.area - left.area)
+                const shortlist = candidates.slice(0, 24).map(item => item.point)
+
+                const project = (local: THREE.Vector3) => {
+                    const world = root.localToWorld(local.clone())
+                    const ndc = world.clone().project(camera())
+                    return {
+                        x: rect.left + ((ndc.x + 1) / 2) * rect.width,
+                        y: rect.top + ((1 - ndc.y) / 2) * rect.height,
+                        world,
+                    }
+                }
+                /** 该屏幕点经射线拾取命中的剖面对象（与 SelectionManager 的语义一致） */
+                const pickCodeAt = (screenX: number, screenY: number) => {
+                    const raycaster = new THREE.Raycaster()
+                    raycaster.setFromCamera(new THREE.Vector2(
+                        ((screenX - rect.left) / rect.width) * 2 - 1,
+                        -((screenY - rect.top) / rect.height) * 2 + 1,
+                    ), camera())
+                    const hits = raycaster.intersectObject(root, true)
+                    for (const hit of hits) {
+                        let node: THREE.Object3D | null = hit.object
+                        while (node && !node.userData?.type) node = node.parent
+                        if (node?.userData?.type === 'section-fill') {
+                            return {
+                                code: String(node.userData.objectCode),
+                                local: root.worldToLocal(hit.point.clone()),
+                            }
+                        }
+                    }
+                    return null
+                }
+                const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [4, 3], [-4, 3], [4, -3], [-4, -3]]
+                for (const candidate of shortlist) {
+                    const projected = project(candidate)
+                    for (const [dx, dy] of offsets) {
+                        const screenX = projected.x + dx
+                        const screenY = projected.y + dy
+                        const hit = pickCodeAt(screenX, screenY)
+                        if (hit?.code !== objectCode) continue
+                        // 射线命中点在填充面几何坐标系里，反算 (s,z) 供二维图定位
+                        const local = hit.local
+                        const gx = local.x + (origin?.x ?? 0)
+                        const gy = local.y + (origin?.y ?? 0)
+                        return {
+                            x: screenX,
+                            y: screenY,
+                            world: project(local).world.toArray(),
+                            sectionPoint: {
+                                sM: (gx - a.x) * ux + (gy - a.y) * uy,
+                                zM: local.z + (origin?.z ?? 0),
+                            },
+                        }
+                    }
+                }
+                return null
+            },
             info() {
                 const s = options.getSectionStore?.()
                 const manager = options.getSectionFillManager?.()
@@ -394,6 +546,13 @@ export function installRemoteControl(options: RemoteControlOptions) {
                 return {
                     enabled: s?.enabled ?? false,
                     highlighted: s?.highlightedObjectCode ?? null,
+                    highlightSource: s?.highlightSource ?? null,
+                    lineEditing: s?.lineEditing ?? false,
+                    canEditLine: s?.canEditLine ?? false,
+                    hasCustomProvider: s?.hasCustomProvider ?? false,
+                    line: s?.line ? { ...s.line } : null,
+                    pinnedModelVersionId: s?.pinnedModelVersionId ?? null,
+                    requestInfo: s?.requestInfo ? { ...s.requestInfo } : null,
                     loading: s?.loading ?? false,
                     loadError: s?.loadError ?? null,
                     // 数据源与响应标识：闸门取证脚本据此断言浏览器确实消费 Java 响应
@@ -411,6 +570,46 @@ export function installRemoteControl(options: RemoteControlOptions) {
                     objectStates: { ...(s?.objectStates ?? {}) },
                     built: manager ? manager.getStats() : null,
                 }
+            },
+        },
+
+        /** F3 剖面书签：保存/恢复/删除与状态读取（自动化取证入口） */
+        bookmarks: {
+            info() {
+                const b = options.getBookmarkStore?.()
+                if (!b) return { error: 'bookmark store not ready' }
+                return {
+                    mode: b.mode,
+                    storage: b.storageLabel,
+                    projectId: b.projectId,
+                    count: b.list.length,
+                    loading: b.loading,
+                    saving: b.saving,
+                    error: b.error,
+                    lastSavedId: b.lastSavedId,
+                    lastRestoredId: b.lastRestoredId,
+                    autoRestoredId: b.autoRestoredId,
+                    autoRestoreError: b.autoRestoreError,
+                }
+            },
+            list() {
+                const b = options.getBookmarkStore?.()
+                return b ? b.list.map((item: any) => ({ ...item })) : []
+            },
+            save(name?: string) {
+                const b = options.getBookmarkStore?.()
+                if (!b) return { error: 'bookmark store not ready' }
+                return b.saveCurrent(name)
+            },
+            restore(id: string) {
+                const b = options.getBookmarkStore?.()
+                if (!b) return { error: 'bookmark store not ready' }
+                return b.restoreById(id)
+            },
+            remove(id: string) {
+                const b = options.getBookmarkStore?.()
+                if (!b) return { error: 'bookmark store not ready' }
+                return b.removeById(id)
             },
         },
     }

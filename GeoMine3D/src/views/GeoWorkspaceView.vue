@@ -71,8 +71,10 @@ import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
 import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
 import { workspaceApi, type ProjectRecord } from '@/api/workspace'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
+import { useBookmarkStore } from '@/stores/bookmarkStore'
 
 const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore()
+const bookmarkStore = useBookmarkStore()
 const { leftVisible, rightVisible, bottomVisible, performance } = storeToRefs(workspace); const project = ref<ProjectRecord | null>(null); const command = ref('')
 const projectName = computed(() => project.value?.name || (route.params.projectId === 'local' ? '本地演示工作区' : '三维地质项目'))
 const commands = [
@@ -95,6 +97,7 @@ function onGlobalKeydown(event: KeyboardEvent) {
 }
 onMounted(async () => {
     window.addEventListener('keydown', onGlobalKeydown)
+    const projectId = String(route.params.projectId)
     if (route.params.projectId !== 'local') {
         try {
             project.value = await workspaceApi.getProject(String(route.params.projectId))
@@ -103,9 +106,12 @@ onMounted(async () => {
     } else {
         sceneStore.setCoordinateOrigin(null)
     }
+    // F3：书签初始化放在工程原点就绪之后，保证自动恢复的相机换算基准正确
+    await bookmarkStore.initForProject(projectId)
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', onGlobalKeydown)
+    bookmarkStore.resetSession()
     sceneStore.setCoordinateOrigin(null)
 })
 </script>
