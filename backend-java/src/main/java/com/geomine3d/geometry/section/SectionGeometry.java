@@ -207,10 +207,6 @@ public final class SectionGeometry {
             String key = a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
             unique.putIfAbsent(key, s);
         }
-        if (input.size() > 200 && unique.size() > 200) {
-            System.out.println("dedup input=" + input.size() + " unique=" + unique.size());
-            input.stream().limit(8).forEach(s -> System.out.println("edge " + s.first() + " -> " + s.second()));
-        }
         return new ArrayList<>(unique.values());
     }
 
@@ -234,7 +230,6 @@ public final class SectionGeometry {
         // 先按结点图拼接，避免 JTS Polygonizer 对正式壳非流形 cut-edge 的整体丢弃。
         // 每个闭合走线随后仍通过 JTS 做包含关系判定；JTS 仅负责二维拓扑语义。
         List<List<SectionLine>> loops = chainLoops(segments, plane);
-        if (false && segments.size() > 200) System.out.println("loops=" + loops.size() + " segments=" + segments.size());
         return ringsFromLoops(loops);
     }
 
@@ -273,11 +268,6 @@ public final class SectionGeometry {
         boolean[] used = new boolean[edges.size()]; List<List<SectionLine>> loops = new ArrayList<>();
         // 面索引顺序稳定，分支点按 adjacency 的 (segmentIndex, side) 花序取首个未用项。
         // 这正是 Python _chain_segments 的非流形遍历合同，不能改为角度排序。
-        if (false && segments.size() > 200) {
-            long bad = adjacency.values().stream().filter(v -> v.size() != 2).count();
-            System.out.println("adj nodes=" + adjacency.size() + " badDegree=" + bad + " max=" + adjacency.values().stream().mapToInt(List::size).max().orElse(0));
-            adjacency.entrySet().stream().filter(e -> e.getValue().size() != 2).forEach(e -> System.out.println("bad node " + e.getKey() + " degree=" + e.getValue().size()));
-        }
         for (int start = 0; start < edges.size(); start++) if (!used[start]) {
             Edge edge = edges.get(start); List<SectionLine> path = new ArrayList<>();
             path.add(edge.a()); path.add(edge.b()); used[start] = true;

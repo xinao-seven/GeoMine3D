@@ -1,0 +1,3 @@
+[WARNING] Tests run: 104, Failures: 0, Errors: 0, Skipped: 2
+[INFO] BUILD SUCCESS
+EXIT=0
