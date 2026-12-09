@@ -3,8 +3,8 @@ package com.geomine3d.domain.identity;
 /**
  * 细粒度权限点。角色到权限的映射见 {@link Role}。
  *
- * <p>W1 只落地 PROJECT_*、VERSION_WRITE、ASSET_*、USER_MANAGE 对应的接口；
- * PUBLISH / ROLLBACK / BOOKMARK_WRITE 先建立权限模型，具体接口在 W2-02、W6-01 实现。</p>
+ * <p>W1 落地 PROJECT_*、VERSION_WRITE、ASSET_*、USER_MANAGE；PUBLISH / ROLLBACK 在 W2-02、
+ * BOOKMARK_WRITE 在 W6-01 落地。书签写入按 owner_id 再做一层归属校验。</p>
  */
 public enum Permission {
     PROJECT_READ,

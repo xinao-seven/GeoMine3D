@@ -17,8 +17,11 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("GeoMine3D Java Backend")
-                        .version("W4")
-                        .description("项目、模型版本、资产、JWT/RBAC；W4 分析接口要求显式 modelVersionId，接受任意 READY 版本（含历史版本），草稿拒绝并返回可定位错误"))
+                        .version("W6")
+                        .description("项目、模型版本、资产、JWT/RBAC；W4 分析接口要求显式 modelVersionId，"
+                                + "接受任意 READY 版本（含历史版本），草稿拒绝并返回可定位错误。"
+                                + "W6-01 剖面书签：ADMIN/EDITOR/VIEWER 均可保存并管理自己的书签，"
+                                + "ADMIN 可读全部以便审计；书签固定模型版本，旧书签始终读原版本。"))
                 .components(new Components().addSecuritySchemes("bearerAuth",
                         new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
