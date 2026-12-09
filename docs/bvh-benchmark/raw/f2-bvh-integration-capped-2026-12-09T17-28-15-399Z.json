@@ -1,0 +1,441 @@
+{
+  "schema": "geomine3d-f2-bvh-benchmark/1",
+  "generatedAt": "2026-12-09T17:28:15.180Z",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 12,
+    "deviceMemoryGB": 16,
+    "webglVendor": "Google Inc. (NVIDIA)",
+    "webglRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "canvas": "1280x720",
+    "devicePixelRatio": 1,
+    "quick": false,
+    "rounds": 3
+  },
+  "scene": {
+    "models": [
+      {
+        "key": "combined",
+        "label": "合并地层",
+        "meshes": 14,
+        "triangles": 739548,
+        "edgeSegments": 18628,
+        "loadMs": 1683.7
+      },
+      {
+        "key": "roadways",
+        "label": "巷道",
+        "meshes": 1,
+        "triangles": 332712,
+        "edgeSegments": 0,
+        "loadMs": 30.7
+      },
+      {
+        "key": "working_faces",
+        "label": "工作面",
+        "meshes": 1,
+        "triangles": 31776,
+        "edgeSegments": 0,
+        "loadMs": 4.5
+      }
+    ],
+    "totalMeshes": 16,
+    "totalTriangles": 1104036,
+    "totalEdgeSegments": 18628,
+    "materialSemantics": "stratum=DoubleSide+EdgesGeometry(不可见); roadway/workingface=FrontSide",
+    "camera": {
+      "position": [
+        25714.97,
+        17138.35,
+        -2718.69
+      ],
+      "target": [
+        0,
+        -967.81,
+        0
+      ],
+      "fov": 50,
+      "fitDistance": 31567.14
+    },
+    "verticalScale": 20,
+    "originRestore": {
+      "x_origin_m": 37428072.48500001,
+      "y_origin_m": 4300144.084999999,
+      "z_origin_m": 1149.980019146534,
+      "formulas": {
+        "x_global_m": "x_local + x_origin_m",
+        "y_global_m": "y_local + y_origin_m",
+        "z_global_m": "z_local + z_origin_m"
+      },
+      "display_recommendation": {
+        "z_scale": 20,
+        "note": "前端可用 mesh.scale.z = 20 竖向夸张,恢复真实比例时除回"
+      }
+    }
+  },
+  "sample": {
+    "total": 282,
+    "counts": {
+      "uniform": 150,
+      "hotspot": 60,
+      "grid": 72
+    },
+    "seed": "0x5eedb3f2",
+    "rounds": 3,
+    "kinds": "uniform=表面均匀点, hotspot=巷道/工作面/煤层热点, grid=屏幕网格(含打空)"
+  },
+  "selection": {
+    "before": {
+      "count": 846,
+      "meanMs": 45.887,
+      "p50Ms": 58.695,
+      "p95Ms": 64.905,
+      "p99Ms": 76.8,
+      "minMs": 0.78,
+      "maxMs": 91
+    },
+    "after": {
+      "count": 846,
+      "meanMs": 0.887,
+      "p50Ms": 0.85,
+      "p95Ms": 1.125,
+      "p99Ms": 1.245,
+      "minMs": 0.775,
+      "maxMs": 1.7
+    },
+    "controlNativeAfterBuild": {
+      "count": 846,
+      "meanMs": 47.752,
+      "p50Ms": 60.855,
+      "p95Ms": 67.925,
+      "p99Ms": 75.57,
+      "minMs": 0.78,
+      "maxMs": 93.52
+    },
+    "beforeRaycastOnly": {
+      "count": 846,
+      "meanMs": 45.885,
+      "p50Ms": 58.69,
+      "p95Ms": 64.895,
+      "p99Ms": 76.795,
+      "minMs": 0.775,
+      "maxMs": 90.995
+    },
+    "afterRaycastOnly": {
+      "count": 846,
+      "meanMs": 0.887,
+      "p50Ms": 0.845,
+      "p95Ms": 1.125,
+      "p99Ms": 1.24,
+      "minMs": 0.775,
+      "maxMs": 1.695
+    },
+    "hitRate": 0.7624,
+    "hitsOnly": {
+      "before": {
+        "count": 645,
+        "meanMs": 59.308,
+        "p50Ms": 59.155,
+        "p95Ms": 65.855,
+        "p99Ms": 78.655,
+        "minMs": 24.505,
+        "maxMs": 91
+      },
+      "after": {
+        "count": 645,
+        "meanMs": 0.904,
+        "p50Ms": 0.855,
+        "p95Ms": 1.16,
+        "p99Ms": 1.265,
+        "minMs": 0.805,
+        "maxMs": 1.7
+      }
+    },
+    "speedupP50": 69.05,
+    "speedupP95": 57.69,
+    "speedupMean": 51.73
+  },
+  "measureTool": {
+    "before": {
+      "count": 564,
+      "meanMs": 48.402,
+      "p50Ms": 61.09,
+      "p95Ms": 70.37,
+      "p99Ms": 76.995,
+      "minMs": 0.78,
+      "maxMs": 92.17
+    },
+    "after": {
+      "count": 564,
+      "meanMs": 0.923,
+      "p50Ms": 0.86,
+      "p95Ms": 1.185,
+      "p99Ms": 1.27,
+      "minMs": 0.785,
+      "maxMs": 1.305
+    },
+    "beforePair": {
+      "count": 282,
+      "meanMs": 96.814,
+      "p50Ms": 122.35,
+      "p95Ms": 137.2,
+      "p99Ms": 157.25,
+      "minMs": 1.57,
+      "maxMs": 178.655
+    },
+    "afterPair": {
+      "count": 282,
+      "meanMs": 1.85,
+      "p50Ms": 1.765,
+      "p95Ms": 2.305,
+      "p99Ms": 2.515,
+      "minMs": 1.58,
+      "maxMs": 2.53
+    },
+    "pairCount": 141,
+    "speedupPairP50": 69.32,
+    "speedupPickP50": 71.03,
+    "semantics": {
+      "compared": 212,
+      "maxDisplayDistanceDeltaM": 0,
+      "maxEngineeringDistanceDeltaM": 0
+    }
+  },
+  "fps": {
+    "baselineRuns": [
+      {
+        "fps": 14.64,
+        "frames": 59,
+        "elapsedMs": 4028.8,
+        "picks": 59,
+        "pickMsMean": 67.455
+      },
+      {
+        "fps": 16.75,
+        "frames": 68,
+        "elapsedMs": 4060,
+        "picks": 68,
+        "pickMsMean": 58.836
+      }
+    ],
+    "bvhRuns": [
+      {
+        "fps": 93.47,
+        "frames": 374,
+        "elapsedMs": 4001.1,
+        "picks": 374,
+        "pickMsMean": 1.032
+      },
+      {
+        "fps": 93.65,
+        "frames": 375,
+        "elapsedMs": 4004.1,
+        "picks": 375,
+        "pickMsMean": 0.951
+      }
+    ],
+    "baselineMedianFps": 16.75,
+    "bvhMedianFps": 93.65,
+    "speedup": 5.59,
+    "pickBoundFpsBefore": 21.79,
+    "pickBoundFpsAfter": 1127.4,
+    "note": "每帧 1 次拾取 + 1 次渲染 + gl.finish()（把 GPU 时间计入本帧）；headless Chrome + 真实 GPU。默认解除 rAF 上限（主线程吞吐）；run.mjs --capped 时保留 headless 默认节奏（约 100Hz）。60Hz 显示器上的实际帧率 = min(实测值, 60)。"
+  },
+  "bvhBuild": {
+    "meshCount": 16,
+    "triangles": 1104036,
+    "totalMs": 260.2,
+    "estimatedBytes": 39073288,
+    "estimatedMiB": 37.26,
+    "perMesh": [
+      {
+        "name": "L01",
+        "triangles": 65652,
+        "buildMs": 20.08,
+        "estimatedBytes": 2373718
+      },
+      {
+        "name": "L02",
+        "triangles": 66324,
+        "buildMs": 14.84,
+        "estimatedBytes": 2398102
+      },
+      {
+        "name": "L03",
+        "triangles": 5854,
+        "buildMs": 1.13,
+        "estimatedBytes": 215182
+      },
+      {
+        "name": "L04",
+        "triangles": 39792,
+        "buildMs": 8.39,
+        "estimatedBytes": 1441766
+      },
+      {
+        "name": "L05",
+        "triangles": 17898,
+        "buildMs": 3.62,
+        "estimatedBytes": 654590
+      },
+      {
+        "name": "L06",
+        "triangles": 54794,
+        "buildMs": 12.63,
+        "estimatedBytes": 1982302
+      },
+      {
+        "name": "L07",
+        "triangles": 51978,
+        "buildMs": 10.77,
+        "estimatedBytes": 1881982
+      },
+      {
+        "name": "L08",
+        "triangles": 62786,
+        "buildMs": 13.33,
+        "estimatedBytes": 2271134
+      },
+      {
+        "name": "L09",
+        "triangles": 62036,
+        "buildMs": 14.97,
+        "estimatedBytes": 2244950
+      },
+      {
+        "name": "L10",
+        "triangles": 65452,
+        "buildMs": 14.48,
+        "estimatedBytes": 2366134
+      },
+      {
+        "name": "L11",
+        "triangles": 48094,
+        "buildMs": 9.98,
+        "estimatedBytes": 1742446
+      },
+      {
+        "name": "L12",
+        "triangles": 66560,
+        "buildMs": 13.6,
+        "estimatedBytes": 2406502
+      },
+      {
+        "name": "L13",
+        "triangles": 66560,
+        "buildMs": 13.93,
+        "estimatedBytes": 2406502
+      },
+      {
+        "name": "L14",
+        "triangles": 65768,
+        "buildMs": 13.63,
+        "estimatedBytes": 2377766
+      },
+      {
+        "name": "geometry_0",
+        "triangles": 332712,
+        "buildMs": 85.92,
+        "estimatedBytes": 11377938
+      },
+      {
+        "name": "geometry_0",
+        "triangles": 31776,
+        "buildMs": 8.01,
+        "estimatedBytes": 932274
+      }
+    ],
+    "refitAllMs": 37.71
+  },
+  "memory": {
+    "before": {
+      "usedJSHeapMB": 35.11,
+      "totalJSHeapMB": 68.66,
+      "uaTotalMemoryMB": 42.88,
+      "crossOriginIsolated": true,
+      "rendererGeometries": 16,
+      "rendererTextures": 0
+    },
+    "afterBuild": {
+      "usedJSHeapMB": 43.65,
+      "totalJSHeapMB": 48.37,
+      "uaTotalMemoryMB": 51.99,
+      "crossOriginIsolated": true,
+      "rendererGeometries": 16,
+      "rendererTextures": 0
+    },
+    "final": {
+      "usedJSHeapMB": 45.77,
+      "totalJSHeapMB": 52.78,
+      "uaTotalMemoryMB": 53.53,
+      "crossOriginIsolated": true,
+      "rendererGeometries": 16,
+      "rendererTextures": 0
+    },
+    "heapDeltaMB": 8.54,
+    "uaMemoryDeltaMB": 9.11
+  },
+  "semantics": {
+    "sameIndexOrder": {
+      "compared": 282,
+      "mismatchedBusiness": 0,
+      "mismatchedFace": 0,
+      "hitCountDiff": 215,
+      "maxPointDeltaM": 0,
+      "maxEngineeringDeltaM": 0,
+      "examples": []
+    },
+    "preBuildVsAfter": {
+      "compared": 282,
+      "mismatchedBusiness": 0,
+      "mismatchedFace": 211,
+      "hitCountDiff": 215,
+      "maxPointDeltaM": 0,
+      "maxEngineeringDeltaM": 0,
+      "examples": []
+    },
+    "note": "computeBoundsTree 会重排 index（三角形顺序），faceIndex 因此变化，不属于业务语义；业务语义看命中对象、命中点与工程坐标。hitCountDiff 是 firstHitOnly 只保留每网格最近交点的预期结果。"
+  },
+  "disposeTest": {
+    "baselineGeometries": 16,
+    "geometriesStable": true,
+    "bvhAllReleased": true,
+    "cycles": [
+      {
+        "cycle": 1,
+        "geometriesAfterLoad": 32,
+        "geometriesAfterDispose": 16,
+        "bvhBuilt": 16,
+        "bvhLiveAfterBuild": 16,
+        "bvhLiveAfterDispose": 0
+      },
+      {
+        "cycle": 2,
+        "geometriesAfterLoad": 32,
+        "geometriesAfterDispose": 16,
+        "bvhBuilt": 16,
+        "bvhLiveAfterBuild": 16,
+        "bvhLiveAfterDispose": 0
+      },
+      {
+        "cycle": 3,
+        "geometriesAfterLoad": 32,
+        "geometriesAfterDispose": 16,
+        "bvhBuilt": 16,
+        "bvhLiveAfterBuild": 16,
+        "bvhLiveAfterDispose": 0
+      }
+    ]
+  },
+  "sanity": {
+    "engineeringRoundTripMaxDeltaM": 0,
+    "note": "工程坐标反算：geoRoot 逆旋转 → z/20 → 加 catalog 原点"
+  },
+  "harness": {
+    "quick": false,
+    "capped": true,
+    "cpuSlowdown": 1,
+    "roundsOverride": null,
+    "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  }
+}
