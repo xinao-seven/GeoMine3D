@@ -110,12 +110,14 @@ backend-java/
     api/
       auth/ project/ version/ asset/          # Controller + HTTP DTO
       packageimport/ borehole/ audit/         # W2 导入、钻孔、审计 HTTP 入口
+      bookmark/                               # W6-01 剖面书签 CRUD
       common/                                 # 响应包装、错误映射、traceId、OpenAPI、If-Match
     domain/
       common/                                 # 错误码、领域异常、校验、分页
       identity/                               # AppUser/Role/Permission、登录与账户用例
       project/ model/                         # 项目、版本、资产、发布/回滚用例
       packageimport/ borehole/ audit/         # W2 领域值对象与用例
+      bookmark/                               # W6-01 书签值对象与归属/版本引用规则
       port/                                   # 仓储、对象存储、事务、JWT、traceId 端口
     geometry/
       glb/                                    # W2 最小 GLB 解析器（W3 复用）
@@ -147,6 +149,8 @@ HTTP DTO 与持久化 DO 相互独立；catalog/快照的 Jackson 方言留在 i
 - 已提交的迁移文件不可修改；后续字段变更追加新版本（P1 表在对应工作项启动时按需演进）。
 - **W2 未新增迁移**：导入（`import_runs`）、审计（`audit_events`）与发布履历
   （`version_publications`）均复用 V1/V2 已建表；钻孔复用 `boreholes` / `borehole_segments`。
+- **W6-01 未新增迁移**：`section_bookmarks` 已由 V1 建表，字段（端点、保留侧、倍率、
+  `camera_state` / `layer_state` JSON、`model_version_id`、`owner_id`）满足书签契约，直接复用。
 
 ---
 
@@ -339,6 +343,73 @@ python scripts/export_borehole_snapshot.py \
 | GET | `/actuator/health/readiness` | MySQL、Redis、Flyway 无待应用迁移、MinIO 桶可用；任一不满足返回 503 DOWN |
 | GET | `/v3/api-docs` / `/swagger-ui.html` | OpenAPI / Swagger UI |
 
+### 6.9 剖面书签（W6-01）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/api/v1/projects/{p}/section-bookmarks?page=&pageSize=` | `PROJECT_READ` | 普通账户仅自己的；ADMIN 返回全部（审计）；按 `updatedAt` 倒序 |
+| GET | `/api/v1/projects/{p}/section-bookmarks/{b}` | `PROJECT_READ` | 所有者或 ADMIN；他人书签 404 |
+| POST | `/api/v1/projects/{p}/section-bookmarks` | `BOOKMARK_WRITE` | 保存自己的书签 → `201 Bookmark` |
+| PUT | `/api/v1/projects/{p}/section-bookmarks/{b}` | `BOOKMARK_WRITE` | 全量替换自己的书签 → `200 Bookmark` |
+| DELETE | `/api/v1/projects/{p}/section-bookmarks/{b}` | `BOOKMARK_WRITE` | 删除自己的书签 → `204` |
+
+**权限矩阵（W6-01）**：ADMIN、EDITOR、VIEWER 均可保存并管理**自己的**书签
+（书签是个人视图状态，不修改项目数据）。ADMIN 可读取全部账户的书签以便审计，
+但 PUT/DELETE 仍只作用于自己的书签；读写他人书签统一返回 `404 NOT_FOUND`。
+
+请求与响应（`BookmarkWrite` / `Bookmark`，BREAKDOWN §2.2 P0-6、§2.3）：
+
+```json
+{"modelVersionId":"3","name":"B—B′ 主剖面",
+ "a":{"x":37428000.0,"y":4300000.0},"b":{"x":37428100.0,"y":4300040.0},
+ "corridorHalfWidthM":300.0,"retainedSide":"LEFT","displayZScale":20.0,
+ "camera":{"positionM":{"x":37428000.0,"y":4300000.0,"z":1500.0},
+           "targetM":{"x":37428200.0,"y":4300000.0,"z":1400.0},
+           "up":{"x":0.0,"y":0.0,"z":1.0},"zoom":1.5},
+ "layerStates":[{"objectCode":"L01","visible":true,"opacity":0.65}]}
+```
+
+```json
+{"data":{"id":"1","modelVersionId":"3","name":"B—B′ 主剖面",
+  "a":{"x":37428000.0,"y":4300000.0},"b":{"x":37428100.0,"y":4300040.0},
+  "corridorHalfWidthM":300.0,"retainedSide":"LEFT","displayZScale":20.0,
+  "camera":{"positionM":{"x":37428000.0,"y":4300000.0,"z":1500.0},
+            "targetM":{"x":37428200.0,"y":4300000.0,"z":1400.0},
+            "up":{"x":0.0,"y":0.0,"z":1.0},"zoom":1.5},
+  "layerStates":[{"objectCode":"L01","visible":true,"opacity":0.65}],
+  "ownerId":"2","updatedAt":"2026-12-10T01:48:00Z"}}
+```
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"modelVersionId":"3","name":"B—B′ 主剖面",
+       "a":{"x":37428000.0,"y":4300000.0},"b":{"x":37428100.0,"y":4300040.0},
+       "retainedSide":"LEFT",
+       "camera":{"positionM":{"x":37428000.0,"y":4300000.0,"z":1500.0},
+                 "targetM":{"x":37428200.0,"y":4300000.0,"z":1400.0},
+                 "up":{"x":0.0,"y":0.0,"z":1.0},"zoom":1.5},
+       "layerStates":[{"objectCode":"L01","visible":true,"opacity":0.65}]}'
+```
+
+规则：
+
+- `modelVersionId` 必填，必须是 URL 项目的 **READY** 版本；草稿返回
+  `409 VERSION_NOT_READY`。书签保存时固定该版本，之后发布新版本**不会**改变旧书签，
+  恢复时按原历史版本读取资产与分析结果。
+- 端点为项目 CRS 下的真实工程坐标，`|A−B| > 1e-6 m`；`retainedSide=LEFT/RIGHT`
+  沿 A→B 定义；`corridorHalfWidthM` 缺省 `300`；`displayZScale` 缺省取目标版本显示倍率。
+  显示倍率只影响显示，不进入几何计算。
+- `camera.positionM` 与 `targetM` 不重合，`up` 为单位向量且不与视线共线，`zoom>0`。
+- `layerStates[].objectCode` 必须在该版本资产中存在且列表内唯一，`opacity∈[0,1]`；
+  空列表表示恢复时不改图层。
+- 读取时复核版本引用：版本被删除或不再属于该项目返回 `404 NOT_FOUND`，
+  `details[0]={field:"modelVersionId",reason:"VERSION_REFERENCE_MISSING"}`，不静默返回失效书签。
+- 归档项目保留历史引用：旧书签仍可读、自己的书签仍可删，但新增/修改返回
+  `409 PROJECT_ARCHIVED`。
+- 字段校验失败统一 `400 INVALID_REQUEST`，`details[]` 定位到 `name`、`a/b`、
+  `camera.up`、`layerStates[i].opacity` 等字段。
+
 ---
 
 ## 7. RBAC（Q08 决策）
@@ -347,12 +418,17 @@ python scripts/export_borehole_snapshot.py \
 |---|:---:|:---:|:---:|
 | 读项目/版本/资产/文件/钻孔/审计 | ✓ | ✓ | ✓ |
 | 项目与草稿编辑、资产写 | ✓ | ✓ | — |
-| 导入（`VERSION_WRITE`）/ 发布 / 回滚 / 书签 | ✓ | ✓ | — |
+| 导入（`VERSION_WRITE`）/ 发布 / 回滚 | ✓ | ✓ | — |
+| 书签（仅自己的，W6-01；ADMIN 可读全部） | ✓ | ✓ | ✓ |
 | 归档项目（`PROJECT_ARCHIVE`） | ✓ | — | — |
 | 账户管理 | ✓ | — | — |
 
 > W2 业主裁决：EDITOR 归档权限收紧为仅 ADMIN（`Permission.PROJECT_ARCHIVE`），
 > 权限矩阵测试与 HTTP 403 用例同步覆盖。
+>
+> W6-01 任务裁决：剖面书签是个人视图状态，ADMIN/EDITOR/VIEWER 均可保存并管理自己的书签；
+> 服务层再按 `owner_id` 隔离，VIEWER 不能借此读写项目、版本或他人数据。
+> 该口径比 BREAKDOWN §2.1/Q08 的“VIEWER 只读”更具体，见 §10 的待业主确认项。
 
 - 角色到权限的映射集中在 `domain/identity/Role`；接口用
   `@PreAuthorize("@authz.has('ASSET_WRITE')")` 声明所需权限点。
@@ -386,6 +462,13 @@ python scripts/export_borehole_snapshot.py \
 - “跨项目”指嵌套资源归属校验（project → version → asset 必须同链）；DDL 没有用户级项目 owner 字段，
   因此不是按用户隔离项目。
 - `colorHex` 统一归一化为小写。
+- 书签列表按 §2.1 返回 `{data, meta:{page,pageSize,total}}`，默认 `pageSize=50`、上限 100，
+  按 `updatedAt` 倒序；ADMIN 列表不按 owner 过滤（审计）。
+- 书签只接受属于 URL 项目的 **READY** 版本（草稿 `409 VERSION_NOT_READY`），
+  这是对 §2.2 “固定到已有版本”的具体化；读取时会再次复核引用。
+- 书签缺省值：`corridorHalfWidthM=300`、`displayZScale=目标版本显示倍率`。
+- W6-01 任务裁决：ADMIN/EDITOR/VIEWER 均可保存自己的书签；ADMIN 可读全部但不可改删他人书签。
+  该口径比 BREAKDOWN Q08 的“VIEWER 只读”更具体，待业主确认（见 §10）。
 
 ### 8.2 W2 实现要点（业主裁决 Q03–Q09）
 
@@ -414,7 +497,8 @@ python scripts/export_borehole_snapshot.py \
 
 ## 9. 测试覆盖摘要
 
-当前 `mvn test` 共 **80** 个测试全绿（含 Testcontainers MySQL 与真实 12-04 包导入）。
+当前 `mvn test` 共 **101** 个用例（2 个 Golden 用例在未提供冻结输入时自动跳过，
+99 个执行），全部通过；含 Testcontainers MySQL 与真实 12-04 包导入。
 
 | 测试类 | 覆盖 |
 |---|---|
@@ -434,13 +518,15 @@ python scripts/export_borehole_snapshot.py \
 | `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
 | `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验 |
 | `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
+| `BookmarkApiTest` | W6-01 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 保存自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |
 | `HealthApiTest` | liveness/readiness 及 db/schema/objectStore 组件 |
 
 ---
 
 ## 10. 已知限制与后续衔接
 
-- W2 仍不包含剖面、虚拟孔、书签接口（W3/W4/W6）与异步任务/SSE（W7-02）。
+- 异步任务/SSE（W7-02）与坐标变换接口（W6-02，P1）仍未实现；剖面、走廊、虚拟孔与书签
+  （W3/W4/W6）已交付。
 - 旧资产单文件上传接口（`POST/PATCH .../assets`）仍未接 GLB 结构校验；
   W2-01 的最小解析器目前只用于交付包导入，W3-02 会抽取为共用解析核心。
 - VTU 首版不登记；包内 `vtu/` 只计入包清单并提示，W3-04 的 VTU 对照走离线 QA。
@@ -452,3 +538,9 @@ python scripts/export_borehole_snapshot.py \
 - 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用），列入 W7 收口清单。
 - 交付包限额在应用层（10 GB / 500 文件）执行；单文件没有独立上限，只有包级总量。
   生产反向代理/网关还需配置等价的请求体上限。
+- 书签引用的版本当前没有删除接口；`VERSION_REFERENCE_MISSING` 是数据库维护/历史清理后的
+  防御性错误路径，读取时返回 `404` + `details[field=modelVersionId]`，不会静默失效。
+- **待业主确认**：W6-01 任务要求 ADMIN/EDITOR/VIEWER 均可保存自己的书签，
+  与 BREAKDOWN §2.1/Q08 的“VIEWER 只读”字面存在差异。本实现按任务裁决放开
+  `BOOKMARK_WRITE` 给 VIEWER，并用 `owner_id` 严格隔离；若业主维持“VIEWER 只读”，
+  只需从 `Role.VIEWER` 移除该权限，接口与测试其余部分不变。
