@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { disposeBvhForGeometry } from './bvh'
 
 type DisposableResource = THREE.BufferGeometry | THREE.Material | THREE.Texture
 
@@ -20,7 +21,7 @@ export class ResourceTracker {
         for (const resource of resources) {
             const nextCount = (this.referenceCounts.get(resource) ?? 1) - 1
             if (nextCount <= 0) {
-                resource.dispose()
+                this.disposeResource(resource)
                 this.referenceCounts.delete(resource)
             } else {
                 this.referenceCounts.set(resource, nextCount)
@@ -30,9 +31,17 @@ export class ResourceTracker {
     }
 
     disposeAll() {
-        for (const resource of this.referenceCounts.keys()) resource.dispose()
+        for (const resource of this.referenceCounts.keys()) this.disposeResource(resource)
         this.referenceCounts.clear()
         this.objectResources = new WeakMap()
+    }
+
+    // 几何体销毁前先释放 BVH；材质/纹理没有 BVH，直接 dispose 即可。
+    private disposeResource(resource: DisposableResource) {
+        if ((resource as THREE.BufferGeometry).isBufferGeometry) {
+            disposeBvhForGeometry(resource as THREE.BufferGeometry)
+        }
+        resource.dispose()
     }
 
     get trackedResourceCount() {

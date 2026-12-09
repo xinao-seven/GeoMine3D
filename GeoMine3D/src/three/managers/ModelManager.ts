@@ -1,12 +1,16 @@
 import * as THREE from 'three'
 import type { SceneManager } from '../core/SceneManager'
 import { ResourceTracker } from '../core/ResourceTracker'
+import { buildBvhForObject } from '../core/bvh'
+import type { BvhBuildStats } from '../core/bvh'
 
 export interface ManagedModel {
     id: string
     name: string
     type: string
     object: THREE.Object3D
+    /** 注册时建 BVH 的统计（F2 拾取加速） */
+    bvh?: BvhBuildStats
 }
 
 export class ModelManager {
@@ -21,6 +25,9 @@ export class ModelManager {
     // 注册模型并加入场景。
     addModel(model: ManagedModel) {
         if (this.models.has(model.id)) this.removeModel(model.id)
+        // 加载完成即建 BVH：拾取时不再逐三角形扫描。建树是同步的一次性成本，
+        // 发生在“模型加载中”遮罩期间；没有 position 的辅助对象会被自动跳过。
+        model.bvh = buildBvhForObject(model.object)
         this.models.set(model.id, model)
         this.resources.trackObject(model.object)
         this.sceneManager.addObject(model.object)

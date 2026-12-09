@@ -24,6 +24,8 @@ export interface RemoteControlOptions {
     getSceneStore: () => any
     getSettlementStore?: () => any
     getSettlementManager?: () => any
+    /** 当前存活的 BVH 数量/三角形数（F2 拾取加速的释放校验用） */
+    getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
 }
 
 export function installRemoteControl(options: RemoteControlOptions) {
@@ -86,7 +88,13 @@ export function installRemoteControl(options: RemoteControlOptions) {
                 },
                 origin: store().coordinateOrigin,
                 verticalScale: store().verticalScale,
+                bvh: options.getBvhStats?.() ?? null,
             }
+        },
+
+        /** 拾取加速状态：存活 BVH 的几何体数与覆盖三角形数 */
+        bvhStats() {
+            return options.getBvhStats?.() ?? null
         },
 
         /** 当前地层单元控制项（key/layerName/颜色/透明度/显隐） */

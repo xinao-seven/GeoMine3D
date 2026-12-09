@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PickRaycaster } from '@/three/core/bvh'
 
 export interface AnnotationResult {
     id: string
@@ -39,7 +40,8 @@ export class AnnotationTool {
     private scene: THREE.Scene
     private camera: THREE.Camera
     private domElement: HTMLElement
-    private raycaster = new THREE.Raycaster()
+    // 标注落点与选择/测距共用 firstHitOnly 拾取路径
+    private raycaster = new PickRaycaster()
     private pointer = new THREE.Vector2()
     private enabled = false
     private group = new THREE.Group()
