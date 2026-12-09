@@ -33,9 +33,9 @@ import java.util.List;
  * 剖面书签 CRUD（W6-01，BREAKDOWN §2.2 P0-6）。
  *
  * <p>路径固定为项目下的 {@code /section-bookmarks}；书签保存真实工程坐标与相机位姿，
- * 并固定 {@code modelVersionId}。归属规则：每个账户只能读写自己的书签，
- * ADMIN 可读全部以便审计。POST/PUT/DELETE 需要 {@code BOOKMARK_WRITE}，
- * 读取需要 {@code PROJECT_READ}。</p>
+ * 并固定 {@code modelVersionId}。权限按 Q08：ADMIN/EDITOR 可保存并管理自己的书签，
+ * VIEWER 只读自己的书签；ADMIN 可读全部以便审计。写入接口需要 {@code BOOKMARK_WRITE}
+ * （VIEWER 返回 403），读取需要 {@code PROJECT_READ}。</p>
  */
 @RestController
 @RequestMapping("/api/v1/projects/{projectId}/section-bookmarks")
@@ -87,7 +87,7 @@ public class BookmarkController {
     @PostMapping
     @PreAuthorize("@authz.has('BOOKMARK_WRITE')")
     @Operation(summary = "新建剖面书签",
-            description = "权限：ADMIN/EDITOR/VIEWER 均可保存自己的书签（W6-01 决策）。"
+            description = "权限：ADMIN/EDITOR 可保存自己的书签；VIEWER 只读（Q08），返回 403。"
                     + "modelVersionId 必填且必须是该项目的 READY 版本；"
                     + "corridorHalfWidthM 缺省 300 m，displayZScale 缺省取版本显示倍率。"
                     + "归档项目返回 409 PROJECT_ARCHIVED。")
@@ -109,7 +109,8 @@ public class BookmarkController {
     @PutMapping("/{bookmarkId}")
     @PreAuthorize("@authz.has('BOOKMARK_WRITE')")
     @Operation(summary = "更新剖面书签",
-            description = "权限：仅所有者可更新；ADMIN 也不能修改他人书签（他人书签返回 404）。"
+            description = "权限：仅所有者可更新，需要 BOOKMARK_WRITE；VIEWER 返回 403，"
+                    + "ADMIN 也不能修改他人书签（他人书签返回 404）。"
                     + "PUT 为全量替换，modelVersionId 仍必须是该项目的 READY 版本。")
     public ApiResponse<BookmarkView> update(@PathVariable long projectId,
                                             @PathVariable long bookmarkId,
@@ -124,7 +125,8 @@ public class BookmarkController {
     @DeleteMapping("/{bookmarkId}")
     @PreAuthorize("@authz.has('BOOKMARK_WRITE')")
     @Operation(summary = "删除剖面书签",
-            description = "权限：仅所有者可删除；ADMIN 也不能删除他人书签（他人书签返回 404）。"
+            description = "权限：仅所有者可删除，需要 BOOKMARK_WRITE；VIEWER 返回 403，"
+                    + "ADMIN 也不能删除他人书签（他人书签返回 404）。"
                     + "成功返回 204，归档项目仍可删除。")
     public ResponseEntity<Void> delete(@PathVariable long projectId,
                                        @PathVariable long bookmarkId) {

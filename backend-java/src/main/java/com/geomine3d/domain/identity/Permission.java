@@ -4,7 +4,8 @@ package com.geomine3d.domain.identity;
  * 细粒度权限点。角色到权限的映射见 {@link Role}。
  *
  * <p>W1 落地 PROJECT_*、VERSION_WRITE、ASSET_*、USER_MANAGE；PUBLISH / ROLLBACK 在 W2-02、
- * BOOKMARK_WRITE 在 W6-01 落地。书签写入按 owner_id 再做一层归属校验。</p>
+ * BOOKMARK_WRITE 在 W6-01 落地。书签写入仅 ADMIN/EDITOR（Q08：VIEWER 只读），
+ * 并在服务层按 owner_id 再做一层归属校验。</p>
  */
 public enum Permission {
     PROJECT_READ,

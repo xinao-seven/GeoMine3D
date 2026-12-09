@@ -214,7 +214,7 @@ class BookmarkApiTest extends AbstractApiTest {
         assertThat(json(created).path("data").path("ownerId").asText())
                 .isEqualTo(editorUser.path("id").asText());
 
-        // 其他账户读取/修改/删除他人书签 → 404（不泄露存在性）
+        // 其他账户读取他人书签 → 404（不泄露存在性）；VIEWER 写操作在鉴权入口 → 403
         mockMvc.perform(get(BOOKMARK, projectId, editorBookmark)
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
                 .andExpect(status().isNotFound());
@@ -222,10 +222,12 @@ class BookmarkApiTest extends AbstractApiTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(payload(versionId, "hijack"))))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
         mockMvc.perform(delete(BOOKMARK, projectId, editorBookmark)
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
 
         mockMvc.perform(get(BOOKMARKS, projectId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
@@ -257,31 +259,58 @@ class BookmarkApiTest extends AbstractApiTest {
                 .andExpect(status().isNotFound());
     }
 
-    /** W6-01 任务裁决：VIEWER 也可保存并管理自己的书签。 */
+    /**
+     * Q08 业主裁决：VIEWER 只读。VIEWER 可以读取自己名下的书签，
+     * 但 POST/PUT/DELETE 在鉴权入口即返回 403，且不改变数据。
+     */
     @Test
-    void viewerCanSaveAndManageOwnBookmark() throws Exception {
+    void viewerCanReadOwnBookmarksButCannotWrite() throws Exception {
         String admin = adminToken();
-        String projectId = createProject(admin, "bm-viewer-write", "Gauss-Kruger").path("id").asText();
+        String projectId = createProject(admin, "bm-viewer-read", "Gauss-Kruger").path("id").asText();
         String versionId = importVersion(admin, projectId, 5).path("id").asText();
         JsonNode viewerUser = createUser(admin, "bm-viewer2", "Viewer@12345", "VIEWER");
         String viewer = login("bm-viewer2", "Viewer@12345");
+        String viewerId = viewerUser.path("id").asText();
 
-        MvcResult created = createBookmark(viewer, projectId, payload(versionId, "viewer-view"));
-        assertThat(created.getResponse().getStatus()).isEqualTo(201);
-        String bookmarkId = json(created).path("data").path("id").asText();
-        assertThat(json(created).path("data").path("ownerId").asText())
-                .isEqualTo(viewerUser.path("id").asText());
+        // VIEWER 无法通过接口创建书签，这里直接写库构造“名下已有书签”的历史数据。
+        String bookmarkId = insertBookmarkRow(Long.parseLong(projectId),
+                Long.parseLong(versionId), Long.parseLong(viewerId), "viewer-history");
+
+        mockMvc.perform(get(BOOKMARK, projectId, bookmarkId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.ownerId").value(viewerId))
+                .andExpect(jsonPath("$.data.name").value("viewer-history"));
+        mockMvc.perform(get(BOOKMARKS, projectId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meta.total").value(1))
+                .andExpect(jsonPath("$.data[0].ownerId").value(viewerId));
+
+        // 写操作：鉴权阶段 403 FORBIDDEN
+        MvcResult create = createBookmark(viewer, projectId, payload(versionId, "viewer-new"));
+        assertThat(create.getResponse().getStatus()).isEqualTo(403);
+        assertThat(json(create).path("code").asText()).isEqualTo("FORBIDDEN");
 
         mockMvc.perform(put(BOOKMARK, projectId, bookmarkId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(payload(versionId, "viewer-view-2"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.name").value("viewer-view-2"));
+                        .content(objectMapper.writeValueAsString(payload(versionId, "viewer-edit"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
 
         mockMvc.perform(delete(BOOKMARK, projectId, bookmarkId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+
+        // 写尝试不改变数据
+        assertThat(count("SELECT COUNT(*) FROM section_bookmarks WHERE owner_id = ?",
+                Long.parseLong(viewerId))).isEqualTo(1);
+        mockMvc.perform(get(BOOKMARK, projectId, bookmarkId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("viewer-history"));
     }
 
     // ------------------------------------------------------------------
@@ -643,5 +672,25 @@ class BookmarkApiTest extends AbstractApiTest {
 
     private String currentUserId(String token) throws Exception {
         return getJson("/api/v1/auth/me", token).path("data").path("id").asText();
+    }
+
+    /**
+     * 直接写库构造“某账户名下已有书签”的历史数据。
+     * VIEWER 已按 Q08 收紧为只读，无法再通过接口创建书签，读取用例需要既有记录。
+     */
+    private String insertBookmarkRow(long projectId, long versionId, long ownerId, String name) {
+        jdbcTemplate.update("""
+                INSERT INTO section_bookmarks
+                    (project_id, model_version_id, owner_id, name, ax_m, ay_m, bx_m, by_m,
+                     corridor_half_width_m, retained_side, display_z_scale,
+                     camera_state, layer_state, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'LEFT', 20,
+                        '{"positionM":{"x":0,"y":0,"z":0},"targetM":{"x":1,"y":0,"z":0},"up":{"x":0,"y":0,"z":1},"zoom":1}',
+                        '[]', NOW(6), NOW(6))
+                """,
+                projectId, versionId, ownerId, name, AX, AY, BX, BY, 300.0);
+        return jdbcTemplate.queryForObject(
+                "SELECT id FROM section_bookmarks WHERE owner_id = ? AND name = ?",
+                Long.class, ownerId, name).toString();
     }
 }

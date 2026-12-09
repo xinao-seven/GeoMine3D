@@ -29,7 +29,7 @@ class RolePermissionTest {
     }
 
     @Test
-    void viewerIsReadOnlyExceptOwnBookmarks() {
+    void viewerIsReadOnly() {
         assertThat(Role.VIEWER.allows(Permission.PROJECT_READ)).isTrue();
         assertThat(Role.VIEWER.allows(Permission.ASSET_READ)).isTrue();
         assertThat(Role.VIEWER.allows(Permission.PROJECT_WRITE)).isFalse();
@@ -38,8 +38,7 @@ class RolePermissionTest {
         assertThat(Role.VIEWER.allows(Permission.PUBLISH)).isFalse();
         assertThat(Role.VIEWER.allows(Permission.USER_MANAGE)).isFalse();
         assertThat(Role.VIEWER.allows(Permission.PROJECT_ARCHIVE)).isFalse();
-        // W6-01 任务裁决：书签是个人视图状态，VIEWER 也可保存自己的书签
-        // （服务层仍按 owner_id 隔离，不能读写他人书签）。
-        assertThat(Role.VIEWER.allows(Permission.BOOKMARK_WRITE)).isTrue();
+        // Q08 业主裁决：VIEWER 只读。书签只允许读取自己的记录，不能新增/修改/删除。
+        assertThat(Role.VIEWER.allows(Permission.BOOKMARK_WRITE)).isFalse();
     }
 }

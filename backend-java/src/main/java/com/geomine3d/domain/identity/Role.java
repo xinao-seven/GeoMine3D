@@ -10,8 +10,8 @@ import java.util.Set;
  * <ul>
  *   <li>ADMIN：全部动作，含账户管理。</li>
  *   <li>EDITOR：可编辑项目/草稿、导入、发布、回滚、保存自己的书签；不可管理账户。</li>
- *   <li>VIEWER：只读项目、资产与分析结果；W6-01 起可保存/管理自己的剖面书签
- *       （书签是个人的视图状态，不修改项目数据，故与“VIEWER 只读”不冲突）。</li>
+ *   <li>VIEWER：只读项目、资产、分析与书签结果（Q08 业主裁决，W6-01 复核确认）；
+ *       书签只读自己的记录，不能新增、修改或删除。</li>
  * </ul>
  */
 public enum Role {
@@ -30,10 +30,7 @@ public enum Role {
 
     VIEWER(EnumSet.of(
             Permission.PROJECT_READ,
-            Permission.ASSET_READ,
-            // W6-01 任务裁决：三种角色均可保存自己的书签；服务层仍按 owner_id 隔离，
-            // VIEWER 不能因此读写项目、版本或他人数据。
-            Permission.BOOKMARK_WRITE));
+            Permission.ASSET_READ));
 
     private final Set<Permission> permissions;
 

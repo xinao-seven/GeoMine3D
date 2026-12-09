@@ -353,9 +353,10 @@ python scripts/export_borehole_snapshot.py \
 | PUT | `/api/v1/projects/{p}/section-bookmarks/{b}` | `BOOKMARK_WRITE` | 全量替换自己的书签 → `200 Bookmark` |
 | DELETE | `/api/v1/projects/{p}/section-bookmarks/{b}` | `BOOKMARK_WRITE` | 删除自己的书签 → `204` |
 
-**权限矩阵（W6-01）**：ADMIN、EDITOR、VIEWER 均可保存并管理**自己的**书签
-（书签是个人视图状态，不修改项目数据）。ADMIN 可读取全部账户的书签以便审计，
-但 PUT/DELETE 仍只作用于自己的书签；读写他人书签统一返回 `404 NOT_FOUND`。
+**权限矩阵（Q08 业主裁决）**：ADMIN、EDITOR 可保存并管理**自己的**书签；
+VIEWER 只读，不能新增、修改或删除书签（写操作在鉴权入口返回 `403 FORBIDDEN`），
+但可读取自己名下的书签。ADMIN 可读取全部账户的书签以便审计，但 PUT/DELETE
+仍只作用于自己的书签；读取他人书签返回 `404 NOT_FOUND`（不泄露存在性）。
 
 请求与响应（`BookmarkWrite` / `Bookmark`，BREAKDOWN §2.2 P0-6、§2.3）：
 
@@ -419,16 +420,15 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | 读项目/版本/资产/文件/钻孔/审计 | ✓ | ✓ | ✓ |
 | 项目与草稿编辑、资产写 | ✓ | ✓ | — |
 | 导入（`VERSION_WRITE`）/ 发布 / 回滚 | ✓ | ✓ | — |
-| 书签（仅自己的，W6-01；ADMIN 可读全部） | ✓ | ✓ | ✓ |
+| 书签（仅自己的；ADMIN 可读全部） | ✓ | ✓ | — |
 | 归档项目（`PROJECT_ARCHIVE`） | ✓ | — | — |
 | 账户管理 | ✓ | — | — |
 
 > W2 业主裁决：EDITOR 归档权限收紧为仅 ADMIN（`Permission.PROJECT_ARCHIVE`），
 > 权限矩阵测试与 HTTP 403 用例同步覆盖。
 >
-> W6-01 任务裁决：剖面书签是个人视图状态，ADMIN/EDITOR/VIEWER 均可保存并管理自己的书签；
-> 服务层再按 `owner_id` 隔离，VIEWER 不能借此读写项目、版本或他人数据。
-> 该口径比 BREAKDOWN §2.1/Q08 的“VIEWER 只读”更具体，见 §10 的待业主确认项。
+> W6-01 复核：按 Q08 业主裁决，VIEWER 保持只读，`BOOKMARK_WRITE` 仅 ADMIN/EDITOR；
+> VIEWER 仍可读取自己名下的既有书签，写操作返回 403。书签另按 `owner_id` 隔离。
 
 - 角色到权限的映射集中在 `domain/identity/Role`；接口用
   `@PreAuthorize("@authz.has('ASSET_WRITE')")` 声明所需权限点。
@@ -465,10 +465,10 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 - 书签列表按 §2.1 返回 `{data, meta:{page,pageSize,total}}`，默认 `pageSize=50`、上限 100，
   按 `updatedAt` 倒序；ADMIN 列表不按 owner 过滤（审计）。
 - 书签只接受属于 URL 项目的 **READY** 版本（草稿 `409 VERSION_NOT_READY`），
-  这是对 §2.2 “固定到已有版本”的具体化；读取时会再次复核引用。
+  这是对 §2.2 “固定到已有版本”的具体化，已获业主确认；读取时会再次复核引用。
 - 书签缺省值：`corridorHalfWidthM=300`、`displayZScale=目标版本显示倍率`。
-- W6-01 任务裁决：ADMIN/EDITOR/VIEWER 均可保存自己的书签；ADMIN 可读全部但不可改删他人书签。
-  该口径比 BREAKDOWN Q08 的“VIEWER 只读”更具体，待业主确认（见 §10）。
+- Q08 业主裁决：书签写操作仅 ADMIN/EDITOR；VIEWER 只读，但可读取自己名下的既有书签。
+  ADMIN 可读全部但不可改删他人书签。
 
 ### 8.2 W2 实现要点（业主裁决 Q03–Q09）
 
@@ -518,7 +518,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
 | `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验 |
 | `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
-| `BookmarkApiTest` | W6-01 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 保存自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |
+| `BookmarkApiTest` | W6-01 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 写操作 403 且可读自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |
 | `HealthApiTest` | liveness/readiness 及 db/schema/objectStore 组件 |
 
 ---
@@ -540,7 +540,5 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
   生产反向代理/网关还需配置等价的请求体上限。
 - 书签引用的版本当前没有删除接口；`VERSION_REFERENCE_MISSING` 是数据库维护/历史清理后的
   防御性错误路径，读取时返回 `404` + `details[field=modelVersionId]`，不会静默失效。
-- **待业主确认**：W6-01 任务要求 ADMIN/EDITOR/VIEWER 均可保存自己的书签，
-  与 BREAKDOWN §2.1/Q08 的“VIEWER 只读”字面存在差异。本实现按任务裁决放开
-  `BOOKMARK_WRITE` 给 VIEWER，并用 `owner_id` 严格隔离；若业主维持“VIEWER 只读”，
-  只需从 `Role.VIEWER` 移除该权限，接口与测试其余部分不变。
+- **已裁决（Q08）**：VIEWER 只读。书签写操作仅 ADMIN/EDITOR；VIEWER 可读取自己名下的
+  既有书签，但 POST/PUT/DELETE 返回 `403 FORBIDDEN`。书签仍按 `owner_id` 严格隔离。
