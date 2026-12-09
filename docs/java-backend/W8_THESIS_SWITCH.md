@@ -40,8 +40,9 @@
 | 三维场景层 | Three.js、GLTFLoader、three-mesh-bvh | 场景、模型加载、剖面填充面、裁剪平面、BVH 拾取与相机控制 |
 | 二维分析层 | ECharts | 勘探线剖面、钻孔柱状图、模板化图表导出 |
 | 接口与安全层 | Spring Boot 3.3.5（Java 21）、Spring Security + JJWT 0.12.6、springdoc OpenAPI | REST 接口、JWT/RBAC、统一错误信封、OpenAPI 文档 |
-| 领域与几何层 | MyBatis-Plus 3.5.7、JTS、自写 GLB 解析器 | 项目/版本/资产/导入/分析/书签；平面求交、拼环、孔洞扣除、走廊投影、IDW |
-| 数据资源层 | MySQL 8、Flyway 10、MinIO 8.5.12；Redis 7（仅健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；P1 缓存/任务预留 |
+| 领域服务层 | MyBatis-Plus 3.5.7 | 项目、版本、资产、导入、分析、书签用例与持久化 |
+| 几何计算层 | 自写 GLB 解析器、JTS | 平面求交、拼环、孔洞扣除、走廊投影、IDW、VTU 离线 QA |
+| 数据资源层 | MySQL 8、Flyway 10、MinIO（Java SDK 8.5.12）；Redis 7（仅健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；P1 缓存/任务预留 |
 | 测试与交付 | JUnit 5、Testcontainers 1.21.4（MySQL 8）、Docker Compose | 单元/契约/集成回归；一键启动与健康检查 |
 
 **证据路径**：
