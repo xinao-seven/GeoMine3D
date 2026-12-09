@@ -47,4 +47,22 @@ public interface ProjectMapper extends BaseMapper<ProjectDO> {
                AND archived_at IS NULL
             """)
     int touchRevision(@Param("id") long id, @Param("now") LocalDateTime now);
+
+    /**
+     * 发布/回滚的原子指针移动：revision 作为乐观锁，归档项目不允许发布。
+     * activeVersionId 允许为 null（不会出现在发布路径，但保留通用性）。
+     */
+    @Update("""
+            UPDATE projects
+               SET active_version_id = #{activeVersionId,jdbcType=BIGINT},
+                   revision = revision + 1,
+                   updated_at = #{now}
+             WHERE id = #{id}
+               AND revision = #{expectedRevision}
+               AND archived_at IS NULL
+            """)
+    int updateActiveVersion(@Param("id") long id,
+                            @Param("activeVersionId") Long activeVersionId,
+                            @Param("expectedRevision") long expectedRevision,
+                            @Param("now") LocalDateTime now);
 }

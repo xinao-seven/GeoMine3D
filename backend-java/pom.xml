@@ -25,6 +25,9 @@
         <jjwt.version>0.12.6</jjwt.version>
         <minio.version>8.5.12</minio.version>
         <springdoc.version>2.6.0</springdoc.version>
+        <!-- 显式指定注解处理器路径：JDK 21 起 javac 对隐式处理器有弃用告警，
+             且部分新 JDK 构建默认不再扫描 classpath 处理器，显式声明最稳。 -->
+        <lombok.version>1.18.34</lombok.version>
     </properties>
 
     <dependencies>
@@ -145,6 +148,20 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+            <!-- 显式声明 Lombok 注解处理器，避免新 JDK 的隐式处理器策略导致 getter/setter 未生成 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <!--

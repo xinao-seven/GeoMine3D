@@ -28,4 +28,10 @@ public interface ProjectRepository {
 
     /** 仅自增项目 revision（创建版本等会对项目产生结构性变化时使用）。 */
     boolean touchRevision(long id, Instant now);
+
+    /**
+     * 发布/回滚：原子移动 {@code active_version_id} 并自增 revision。
+     * 仅当 revision 等于 expectedRevision 且项目未归档时生效；返回 false 表示修订冲突。
+     */
+    boolean updateActiveVersion(long id, Long activeVersionId, long expectedRevision, Instant now);
 }

@@ -70,6 +70,13 @@ public class MybatisProjectRepository implements ProjectRepository {
         return mapper.touchRevision(id, UtcTime.toDb(now)) > 0;
     }
 
+    @Override
+    public boolean updateActiveVersion(long id, Long activeVersionId, long expectedRevision,
+                                       Instant now) {
+        return mapper.updateActiveVersion(id, activeVersionId, expectedRevision,
+                UtcTime.toDb(now)) > 0;
+    }
+
     private static Project toDomain(ProjectDO row) {
         return new Project(
                 row.getId(),

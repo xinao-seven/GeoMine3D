@@ -28,9 +28,12 @@ spring:
       connect-timeout: 2s
   servlet:
     multipart:
-      # W1 资产上传先给宽松上限；W2 导入会按 BREAKDOWN §2.4 再收紧并做流式暂存
-      max-file-size: ${MAX_FILE_SIZE:512MB}
-      max-request-size: ${MAX_REQUEST_SIZE:2GB}
+      # W2 交付包上限 10 GB / 500 文件；multipart 只负责把请求落到磁盘，
+      # 真正的限额与路径安全由 infra 暂存器（PackageStager）流式执行。
+      max-file-size: ${MAX_FILE_SIZE:10GB}
+      max-request-size: ${MAX_REQUEST_SIZE:11GB}
+      # 0 表示超过该阈值立即写磁盘，避免 4 GB 级包在内存里堆积
+      file-size-threshold: 0
   jackson:
     serialization:
       write-dates-as-timestamps: false
@@ -81,6 +84,10 @@ app:
     access-key: ${MINIO_ACCESS_KEY:minioadmin}
     secret-key: ${MINIO_SECRET_KEY:minioadmin}
     bucket: ${MINIO_BUCKET:geomine3d}
+  package-import:
+    # BREAKDOWN §2.4：导入包总上限 10 GB、文件数上限 500
+    max-bytes: ${PACKAGE_MAX_BYTES:10737418240}
+    max-files: ${PACKAGE_MAX_FILES:500}
 
 logging:
   pattern:

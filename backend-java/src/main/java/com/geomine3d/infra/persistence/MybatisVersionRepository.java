@@ -65,6 +65,14 @@ public class MybatisVersionRepository implements VersionRepository {
         return mapper.countReadyByProject(projectId);
     }
 
+    @Override
+    public Optional<ModelVersion> findByProjectIdAndManifestAndSnapshot(
+            long projectId, byte[] packageManifestSha256, byte[] boreholeSnapshotSha256) {
+        return Optional.ofNullable(mapper.findByManifestAndSnapshot(
+                        projectId, packageManifestSha256, boreholeSnapshotSha256))
+                .map(MybatisVersionRepository::toDomain);
+    }
+
     private static ModelVersion toDomain(ModelVersionDO row) {
         return new ModelVersion(
                 row.getId(),
