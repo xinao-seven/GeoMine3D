@@ -106,7 +106,7 @@ public final class SectionGeometry {
         // Python 只用网格键匹配端点，chain 中保留原始交点坐标；不能把
         // 代表点替换为网格中心，否则两位小数后的面积会发生可见差异。
         List<Segment> snapped = raw;
-        List<SectionRing> rings = polygonize(snapped);
+        List<SectionRing> rings = polygonize(snapped, plane);
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
         discarded -= rings.size();
@@ -115,7 +115,7 @@ public final class SectionGeometry {
 
     private static SectionLine toSection(Point3 p, Plane plane, double zOrigin) {
         double s = p.subtract(plane.a()).dot(plane.unitAlong());
-        return new SectionLine(s, p.z() + zOrigin);
+        return new SectionLine(s, p.z() + zOrigin, p.x(), p.y(), p.z());
     }
 
     private static Segment clip(Segment segment, double length) {
@@ -191,11 +191,11 @@ public final class SectionGeometry {
     }
     private static Coordinate c(SectionLine p) { return new Coordinate(p.s(), p.z()); }
 
-    private static List<SectionRing> polygonize(List<Segment> segments) {
+    private static List<SectionRing> polygonize(List<Segment> segments, Plane plane) {
         if (segments.isEmpty()) return List.of();
         // 先按结点图拼接，避免 JTS Polygonizer 对正式壳非流形 cut-edge 的整体丢弃。
         // 每个闭合走线随后仍通过 JTS 做包含关系判定；JTS 仅负责二维拓扑语义。
-        List<List<SectionLine>> loops = chainLoops(segments);
+        List<List<SectionLine>> loops = chainLoops(segments, plane);
         if (false && segments.size() > 200) System.out.println("loops=" + loops.size() + " segments=" + segments.size());
         List<SectionRing> result = new ArrayList<>();
         for (List<SectionLine> vertices : loops) {
@@ -212,7 +212,7 @@ public final class SectionGeometry {
         return classifyNested(result);
     }
 
-    private static List<List<SectionLine>> chainLoops(List<Segment> segments) {
+    private static List<List<SectionLine>> chainLoops(List<Segment> segments, Plane plane) {
         record Edge(SectionLine a, SectionLine b) {}
         List<Edge> edges = new ArrayList<>();
         Map<String, List<Integer>> adjacency = new java.util.HashMap<>();
@@ -242,7 +242,8 @@ public final class SectionGeometry {
                 path.add(nextPoint); current = pointKey(nextPoint);
             }
             if (path.size() >= 4 && current.equals(first)) {
-                // 首尾同一点闭合；小于三边的退化环不会进入面积结果。
+                // Python 以“至少 3 个点”接受闭环，且可能保留末端重复坐标；
+                // 面积过滤在两位小数后执行，不在此处按顶点数量另行合并。
                 loops.add(path);
             }
         }
@@ -251,6 +252,13 @@ public final class SectionGeometry {
 
     private static String pointKey(SectionLine p) {
         // Python np.round 使用 ties-to-even；Math.rint 是 Java 对应语义。
+        // Python key 在原始 3D 交点上对 x/y/z 三坐标分别取 round(.,1e-4)。
+        if (p.hasSpatialPoint()) {
+            // 正式壳输入使用 Python 的 3D 端点键；兼容合成单测时，x/y/z
+            // 交点发生边界微差，统一保留同一 1e-4 网格。
+            return Math.rint(p.x() * (1.0 / ENDPOINT_GRID_M)) + ":" + Math.rint(p.y() * (1.0 / ENDPOINT_GRID_M))
+                    + ":" + Math.rint(p.localZ() * (1.0 / ENDPOINT_GRID_M));
+        }
         return Math.rint(p.s() / ENDPOINT_GRID_M) + ":" + Math.rint(p.z() / ENDPOINT_GRID_M);
     }
 
