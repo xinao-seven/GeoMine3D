@@ -20,11 +20,15 @@
 
 正式拼链路径委托 `SectionChainLiteralPort`，这是 `section_service.py:158-197` 的逐行忠实直译，并在代码注释中保留 Python 原行号。Golden 合同要求位级可复现；即使某个 Java 重写“看起来等价”，其 Map 顺序、重复段消费或分支选择仍可能改变 U04F2 的 49 m² 链拆分，无法满足 1e-6 硬指标，因此不保留第二套半接线拼链实现。正式 U04F2 实测直译输出 11 链，非零且面积≥1 m² 的业务环恰为 7，与 Python 完全一致。
 
-VTU 独立原型尚未纳入本次提交；VTU 读取与逐对象差值仍是 W3-04 遗留项。
+VTU 独立原型已并入主线（W3-04）；VTU 读取与逐对象差值见 `W3_ACCEPTANCE_REPORT.md` 与 `VtuSliceGoldenTest`。
 
 ## 分支顶点遍历规则
 
 Python 邻接表的值不是无序邻居集合，而是按交段生成顺序追加的 `(segmentIndex, side)` 花序；`side=0/1` 表示键命中该段首/尾端。链尾到达分支键后，候选严格按该花序取第一条 `visited[segmentIndex] == false` 的 EdgeRef，消费整段并沿另一端继续；重复几何段若来自不同 segmentIndex 仍分别消费，不能用 Map 去重或按角度排序。Java 现保留 `EdgeRef(index, side)` 并复刻该选择规则，正式 Golden 使用原始 3D 端点的 `round(x/y/z × 1e4)` 键，合成夹具保持二维键。
+
+## VTU 独立核验口径（W3-04）
+
+VTU 与壳同属 GLB 局部坐标（bounds 逐轴一致），QA 的 `pyvista.slice(normal=(0,1,0), origin=(0,0,0))` 即局部 `Y=0`，不叠加壳侧的 1 mm 偏移。VTK 隐函数以 `f≥0` 为内侧：只有同时含 `f<0` 与 `f≥0` 顶点的单元才贡献截面；恰在平面上的顶点直接作为截面顶点，不参与插值。若按“任意边取交点”的朴素写法，贴平面单元会被重复计入，实测八对象总量会整倍翻倍，这是本实现修正的关键点。Java 结果与冻结 QA JSON 逐行一致，总量 `(壳−VTU)/VTU = −3.167e-6`，与论文 `−3.17e-6` 同向同量级。
 
 ## 当前实测诊断
 
