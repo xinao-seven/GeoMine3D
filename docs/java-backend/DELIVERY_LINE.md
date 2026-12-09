@@ -233,10 +233,10 @@ FIG5_BASE=http://localhost:5178 node tools/verify-fig5-measure-virtual.mjs
     `captures/fig5-*` 为准。
 18. **`.env.java.local` 不入库**：本地需自行填写 Java 项目/版本与 ADMIN 密码，
     否则 java 模式登录/project 选择会失败（脚本默认 project 7 / version 7）。
-19. **论文/README 测试口径仍为历史值**：`W8_THESIS_SWITCH.md`（fig-ui 副本）与
-    `backend-java/README.md` §2.3 仍写 104 用例 / 2 skipped（W7 时点证据），
-    交付线实测为 **143 用例 / 3 skipped**；W8 已注明“后续新增用例以最新 `mvn test`
-    为准”，本文 §3.1 与后续论文数字应统一采用 143。
+19. **README 测试口径仍为历史值**：`backend-java/README.md` §2.3 仍写 104 用例 /
+    2 skipped（W7 时点证据）；`W8_THESIS_SWITCH.md` 已随 w8-evidence 线更新为
+    **143 用例 / 3 skipped**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
+    `import_runs` 任务状态口径同步修正），本交付线实测见 §3.1，后续论文数字统一采用 143。
 
 ---
 
