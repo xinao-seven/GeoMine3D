@@ -1,7 +1,7 @@
 # W8-02 简历与面试证据：GeoMine3D Java 服务版
 
 - 日期：2026-12-10（本机 UTC+8）
-- 后端基线：`xinao-seven/java-backend-integration` @ `53b9af2`
+- 后端基线：`xinao-seven/java-backend-integration` @ `f9c02b8`（W1–W7 收口 + W4-04 缓存 + W7-02 异步/SSE）
 - 前端基线：`xinao-seven/gemine3d-integration`（F1/F2/F3/W4-05/W6）
 - 方案依据：《05_方案_第五章系统_Java后端与简历》§8（简历条目）、§9（面试题）、§5（复用边界）
 - 用途：把仓库内已有证据翻译成可核验的简历条目与面试答题要点；**只写证据支持的实现，不认领未做项**。
@@ -11,7 +11,7 @@
 > 2. 复用模块写“在既有引擎上”，新增模块写“实现”；边界见 §3。
 > 3. “进行中/未做”如实写；面试官更认边界清楚的人。
 
-> 数字口径提醒：任务书提到“108 测试”，但 W7 收口证据是 **104 tests / 0 failures / 0 errors / 2 skipped**（`W7-ACCEPTANCE.md` §4、`captures/w7-final-test-summary.txt`、`README.md` §2.3）。简历统一写 **104**；若后续新增用例，以最新 `mvn test` 输出为准。
+> 数字口径提醒：交付线最新 HEAD 实测 **143 tests / 0 failures / 0 errors / 3 skipped**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 143 tests / 0 failures；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 的 104 为旧基线，简历统一写 **143**；若后续新增用例，以最新 `mvn test` 输出为准。
 
 ---
 
@@ -68,7 +68,7 @@ python scripts/demo_w2_1204_import.py --base-url http://localhost:8080 \
   --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 ```
 
-**边界**：导入是同步的；异步导入/SSE、孤儿对象回收、在途上传保护未实现（`README.md` §10.3）。简历不要写“异步导入”。
+**边界**：导入默认同步，另有 W7-02 异步入口（`POST package-imports/async` + CAS 认领 + SSE）；孤儿对象回收、在途上传保护仍未实现（`README.md` §10.3）。简历可写“异步导入/SSE 已交付”，但不要写“跨实例任务队列”。
 
 ---
 
@@ -216,16 +216,16 @@ python tools/e2e/main_chain.py --base-url http://localhost:8080 --bench --iterat
 
 **简历条目（可直接用）**：
 
-> 工程化：JWT + RBAC（ADMIN/EDITOR/VIEWER）、Flyway 版本化建库、traceId（Filter + MDC，响应头单值）、统一错误信封、springdoc OpenAPI 23 条业务路径、Docker Compose 一键启动（干净环境 24 s、镜像层已缓存，readiness 200）、JUnit 5 + Testcontainers（MySQL 8）与真实 12-04 包 E2E 主链；全量 104 tests / 0 failures / 2 skipped。书签按 `owner_id` 隔离，VIEWER 只读。
+> 工程化：JWT + RBAC（ADMIN/EDITOR/VIEWER）、Flyway 版本化建库、traceId（Filter + MDC，响应头单值）、统一错误信封、springdoc OpenAPI 25 条业务路径、Docker Compose 一键启动（干净环境 24 s、镜像层已缓存，readiness 200）、JUnit 5 + Testcontainers（MySQL 8）与真实 12-04 包 E2E 主链；全量 143 tests（含缓存/异步/书签/E2E）/ 0 failures / 3 skipped（3 个需外部冻结输入的 Golden 用例按假设跳过）。书签按 `owner_id` 隔离，VIEWER 只读。
 
 **【实测】数字**：
 
 | 项 | 值 | 证据 |
 |---|---|---|
-| 测试 | 104 tests / 0 failures / 0 errors / 2 skipped | `W7-ACCEPTANCE.md` §4；`captures/w7-final-test-summary.txt`；`README.md` §2.3 |
+| 测试 | 143 tests / 0 failures / 0 errors / 3 skipped | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` |
 | E2E 主链 | 登录→建项目→导入→发布→剖面→走廊→虚拟孔→书签全 PASS | `W7-ACCEPTANCE.md` §2.1、§2.2；`w7-live-e2e-run.txt` |
 | Docker | 干净环境 24 s（镜像层已缓存）；应用 5.226 s 启动；四容器 healthy；schema v2 | `W7-ACCEPTANCE.md` §1.2 |
-| OpenAPI | 23 paths；统一 4xx/5xx、`ApiError`/`ErrorDetail`、`X-Trace-Id` | `W7-ACCEPTANCE.md` §3；`w7-openapi-summary.json` |
+| OpenAPI | 25 paths；统一 4xx/5xx、`ApiError`/`ErrorDetail`、`X-Trace-Id` | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` |
 | traceId | 响应头单值；日志 MDC 同一 ID；修复重复 `X-Trace-Id` | `W7-ACCEPTANCE.md` §5 |
 | 书签隔离 | VIEWER 403 / 他人 404 / ADMIN 审计可见 | `W6_E2E` §3.4；`README.md` §7 |
 | 前端断言 | W4-05 38/38；W6 资产 44/44；W6 E2E 68/68；F1 33/33 | 各证据文档 |
@@ -277,20 +277,20 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 | 后端 1：交付包导入与版本管理 | 已实现 | §2.1 |
 | 后端 2：Java 原生勘探线剖面 | 已实现 | §2.2 |
 | 后端 3：走廊投影与虚拟孔 IDW | 已实现 | §2.2 |
-| 后端 4：任务状态机 + 指纹缓存 | **未实现**（设计有、代码无） | §5；Q6、Q7 |
+| 后端 4：任务状态机 + 指纹缓存 | 已实现（W4-04 缓存 + W7-02 异步导入；剖面异步入口未提供） | §5；Q6、Q7 |
 | 前端 1：剖面填充面 | 已实现 | §2.3.1 |
 | 前端 2：BVH 拾取 | 已实现 | §2.3.2 |
 | 前端 2：stencil 轴向封口 | **未实现**（P1） | §5；Q9 |
 | 前端 3：3D/2D 联动与书签 | 已实现 | §2.3.3 |
 | 工程化：JWT/RBAC、审计、Flyway、traceId、Docker、测试、OpenAPI | 已实现 | §2.4 |
 
-> 因此 §8 的 8 条预演里，**6 条可写“已实现”**（后端 1–3、前端 1、前端 3、工程化）；**前端 2 只可写 BVH 部分**，stencil 不能写；**后端 4 只能写“设计/未做”**（任务状态机+缓存）。简历不要为了凑数把未做项写成已做。
+> 因此 §8 的 8 条预演里，**7 条可写“已实现”**（后端 1–4、前端 1、前端 3、工程化）；**前端 2 只可写 BVH 部分**，stencil 不能写。简历不要为了凑数把未做项写成已做。
 
 ---
 
 ## 4. §9 十二道面试题：答题要点 + 本项目实现位置
 
-**覆盖核对（12/12）**：Q1–Q8 为几何/后端，Q9–Q12 为前端/3D；每题给出答题要点、实现文件路径与“已实现/未实现”状态。未做项集中在 Q6（缓存）、Q7（异步 CAS）、Q9（stencil）、Q12（坐标服务/读数 UI）。
+**覆盖核对（12/12）**：Q1–Q8 为几何/后端，Q9–Q12 为前端/3D；每题给出答题要点、实现文件路径与“已实现/未实现”状态。Q6（缓存）与 Q7（异步导入/CAS）已在 W4-04/W7-02 交付；未做项集中在 Q9（stencil）、Q12（坐标服务/读数 UI）与剖面异步任务。
 
 ### Q1 为什么剖面计算放后端，不放前端？
 
@@ -299,11 +299,11 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 - 数据一致性：三维填充面与二维剖面必须用同一份环，后端一次计算、两处消费，避免两套几何逻辑漂移。
 - 可追溯：每次响应带 `modelVersionId`、`algorithmVersion`、精确端点、`plane`（含 1 mm 偏移），结果可复现。
 - 前端不背几何库：浏览器只做 `Shape` 重建与三角化，不承担求交/拼环/孔洞分类。
-- 可缓存是设计动机，但当前版本**尚未启用缓存**；每次请求真实重算（`README.md` §10.2）。
+- 可缓存是设计动机之一，W4-04 已交付 Redis + `section_results` 双层缓存；Redis 不可用时仍降级直算，因此一致性不依赖缓存。
 
 **实现位置**：`api/analysis/AnalysisController.java`、`domain/analysis/AnalysisService.java`、`geometry/section/SectionGeometry.java`；前端 `SectionFillManager.ts`、`SectionProfileChart.vue`。
 
-**状态**：已实现；缓存未实现。
+**状态**：已实现；W4-04 缓存已交付。
 
 ---
 
@@ -373,14 +373,14 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 **要点**：
 
-- 设计键：`model_version_id + 有序(A.x,A.y,B.x,B.y) + corridorHalfWidthM + algorithmVersion`，UTF-8 规范化后 SHA-256；端点顺序、坐标精度、`-0`/尾零统一序列化。
-- 版本号进键：切换到新版本自然换键；回滚到同一不可变版本可复用原结果；不扫描删除。
-- 当前状态：**W4-04 缓存未实现**，没有 Redis/DB 双层缓存与同键单飞；每次剖面/走廊请求重新读 GLB 求交，Redis 只做健康探针。
-- 表已预留：`section_results`、`section_jobs`（V2），但未接运行时。
+- 键：`model_version_id + 有序(A.x,A.y,B.x,B.y) + corridorHalfWidthM + algorithmVersion`，UTF-8 规范化后 SHA-256；端点顺序、坐标精度、`-0`/尾零统一序列化。
+- 版本号进键：切换到新版本自然换键；回滚到同一不可变版本可复用原结果；发布/回滚**不清缓存**。
+- W4-04 已交付：Redis 热层 → `section_results` 冷层（仅剖面/走廊）→ 真实计算；同键并发在单 JVM 内单飞；Redis 不可用时静默降级直算；虚拟孔只走 Redis。
+- `section_results` 已在 V2 建表并接入运行时；`section_jobs` 仍只用于任务预留。
 
-**实现位置**：`BREAKDOWN.md` §1.3（键定义）；`V2__phase1_tables.sql`；`README.md` §10.2（未实现）。
+**实现位置**：`domain/analysis/AnalysisCacheKey.java`、`AnalysisCacheService.java`、`infra/cache/RedisAnalysisCache.java`、`infra/persistence/MybatisAnalysisResultStore.java`；`docs/java-backend/W4-04_CACHE.md`。
 
-**状态**：设计完成，代码未实现。面试回答要明确“这是设计，不是已上线”。
+**状态**：已交付（W4-04）。
 
 ---
 
@@ -388,14 +388,15 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 **要点**：
 
-- 设计：任务表 `PENDING → RUNNING → SUCCESS/FAILED`，用 `UPDATE ... WHERE status='PENDING'` 的 CAS 认领，影响行数为 0 就退出；终态提交；失败诊断带 `traceId`。
-- SSE 推进度，断线后读任务详情；超时补偿扫描重置。
-- 当前状态：**W7-02 异步任务与 SSE 未实现**；导入与剖面都是同步接口，`section_jobs` 表已预留但未接。
-- 已实现的并发控制是另一件事：同一交付包并发导入由唯一键 `(project_id, package_manifest_sha256, borehole_snapshot_sha256)` 收敛，失败方回滚后复用，`PackageImportConcurrencyTest` 用真实事务验证。
+- W7-02 已交付异步导入：`POST /projects/{p}/package-imports/async` 返回 `202`，`import_runs` 走 `PENDING → RUNNING → SUCCESS/FAILED`。
+- CAS 认领：`UPDATE import_runs SET status='RUNNING' WHERE id=? AND status='PENDING'`；影响行数为 0 就退出。进度/成功/失败更新都带状态条件，终态不可回退。
+- SSE：`GET /projects/{p}/package-imports/{id}/events` 推 `progress`/`done`/`failed`；断线重连先发当前快照；重启时超时任务标 `FAILED`，不做自动补偿重跑。
+- 边界：只有导入走异步；**剖面异步任务入口未提供**（`section_jobs` 预留）。跨实例抢占未做（暂存包在本机，节点亲和）。
+- 同包并发导入另有唯一键收敛：`(project_id, package_manifest_sha256, borehole_snapshot_sha256)`，失败方回滚后复用。
 
-**实现位置**：`V2__phase1_tables.sql`（`section_jobs`）；`PackageImportService` + `PackageImportConcurrencyTest`（已实现的并发）。
+**实现位置**：`domain/task/ImportJobService.java`、`api/packageimport/ImportJobEventStreamer.java`、`infra/persistence/mapper/ImportRunMapper.java`（`claimPending`）、`infra/task/ImportJobRecovery.java`；`docs/java-backend/W7-02_ASYNC_SSE.md`。
 
-**状态**：任务 CAS 为设计；导入并发已实现。
+**状态**：异步导入/SSE 已交付；剖面异步任务未做。
 
 ---
 
@@ -480,8 +481,8 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 | 项 | 状态 | 证据 | 简历写法 |
 |---|---|---|---|
-| 剖面指纹缓存（W4-04） | 未实现 | `README.md` §10.2；`W7-ACCEPTANCE.md` §6 | “缓存键已设计，待启用” |
-| 异步任务与 SSE（W7-02） | 未实现 | `README.md` §10.2；`V2` 预留表 | “任务状态机/CAS 为设计项” |
+| 剖面指纹缓存（W4-04） | 已交付 | `W4-04_CACHE.md` §1–§3 | “Redis + section_results 双层缓存” |
+| 异步导入与 SSE（W7-02） | 已交付（剖面异步入口未做） | `W7-02_ASYNC_SSE.md` §1–§5 | “异步导入 + CAS + SSE” |
 | 坐标换算服务（W6-02） | 未实现 | `README.md` §10.2 | “P1，未做” |
 | stencil 轴向封口（F4） | 未实现 | 前端无 `stencil`；`F3` §1 | “未做，P1” |
 | GPU 沉陷位移/着色（F5） | 未实现 | `SettlementManager.ts` 为 CPU 顶点位移 | “复用 CPU 顶点路径，GPU 未做” |
@@ -504,7 +505,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 - 设计并实现 GTP 融合模型交付包导入与版本管理：解析 `catalog.json` 校验 8 个对象、三原点与显示倍率，支持文件夹/ZIP、SHA-256 内容寻址存 MinIO、同包去重、发布/回滚与审计；12-04 正式包 **35 文件 / 104,316,645 bytes** 导入 **3.50 s**，登记 **8 资产 / 12 孔 / 268 段**；缺壳返回对象/字段级 **422**，不产生可见版本。
 - 用 Java 原生实现勘探线剖面：自写最小 GLB 解析器、竖直平面 **1 mm** 偏移求交、**1e-4 m** 端点键合拼环、嵌套定向与孔洞扣除；B—B′ 输出 **12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m**，净面积 **2,262,880.18 m²**；逐对象与 Python Golden 相对差 **≤1.72e-8**，与 VTU 切片互校 **−3.167×10⁻⁶**。
 - 实现 **±300 m** 走廊钻孔投影与虚拟钻孔 IDW：**12 孔 / 268 段**，绝对偏距 **113.96–293.57 m**；中点取最近 **8** 孔，J707 **186.95 m**，煤3-1 顶/底/厚 **104.80 / 108.04 / 3.23 m**，结果可追溯到具体钻孔层段。
-- 工程化：JWT + RBAC、Flyway、traceId、OpenAPI **23 paths**、Docker Compose 一键启动（**24 s**，镜像层已缓存；readiness 200）、JUnit 5 + Testcontainers 与真实包 E2E；全量 **104 tests / 0 failures / 2 skipped**；三接口 P50/P95 为 **142.1/205.6、48.1/50.8、48.1/51.7 ms**（单机顺序，非并发上限）。
+- 工程化：JWT + RBAC、Flyway、traceId、OpenAPI **25 paths**、Docker Compose 一键启动（**24 s**，镜像层已缓存；readiness 200）、JUnit 5 + Testcontainers 与真实包 E2E；全量 **143 tests（含缓存/异步/书签/E2E）/ 0 failures / 3 skipped**（3 个需外部冻结输入的 Golden 用例按假设跳过）；三接口 P50/P95 为 **142.1/205.6、48.1/50.8、48.1/51.7 ms**（单机顺序，非并发上限）。
 
 ### 6.2 前端
 
@@ -514,7 +515,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 ### 6.3 工程化
 
-- Docker Compose 一键交付（**24 s** 起全栈，镜像层已缓存；四容器 healthy、Flyway schema v2、readiness 200）；traceId 贯穿日志/错误/响应头（修复重复 `X-Trace-Id`）；OpenAPI **23** 条业务路径 + 统一 `ApiError/ErrorDetail` 错误信封；书签按 `owner_id` 隔离；W4-05 **38/38**、W6 资产 **44/44**、W6 E2E **68/68**、F1 **33/33** 浏览器断言全部通过。
+- Docker Compose 一键交付（**24 s** 起全栈，镜像层已缓存；四容器 healthy、Flyway schema v2、readiness 200）；traceId 贯穿日志/错误/响应头（修复重复 `X-Trace-Id`）；OpenAPI **25** 条业务路径 + 统一 `ApiError/ErrorDetail` 错误信封；书签按 `owner_id` 隔离；W4-05 **38/38**、W6 资产 **44/44**、W6 E2E **68/68**、F1 **33/33** 浏览器断言全部通过。
 
 ---
 
@@ -539,11 +540,11 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 ## 8. 证据缺口（简历使用前必读）
 
-1. **108 vs 104**：任务书写 108，证据为 104（2 skipped）。统一写 104；若面试被问“为什么 skip”，答“未传冻结输入的 2 个 Golden 诊断用例自动跳过，不是失败”。
+1. **测试口径 143**：交付线实测 143 tests / 0 failures / 3 skipped；W7 的 104 为旧基线。若面试被问“为什么 skip”，答“3 个需外部冻结输入的 Golden 用例按 `Assumptions` 跳过，不是失败”。
 2. **F2 的 69×**：精确值是 68.8×（P50），写“约 69×”或“68.8×”都可以；不要写“70×”。
 3. **BVH 内存**：库估算 37.26 MiB，浏览器显式 GC 后约 +9 MB；写“约 10 MB 量级（库估算上界 37.26 MiB）”最稳，不要只引一个数。
 4. **性能不是并发上限**：单机顺序、单客户端、Docker 共享宿主 CPU；不要写“支撑 XX 并发”。
-5. **缓存/异步/坐标服务**：设计有、代码无；简历标“设计/待启用”，面试主动说边界。
+5. **缓存/异步/坐标服务**：W4-04 缓存与 W7-02 异步导入/SSE 已交付；W6-02 坐标服务仍未实现，面试主动说边界。
 6. **JTS 角色**：不要写“JTS 完成全部拓扑”；准确说法见 Q8。
 7. **沉陷**：旧 14 层包历史演示，正式包未绑定；GPU 未做。
 8. **虚拟孔前端**：接口通，UI 未做；图 5-7 待补。
