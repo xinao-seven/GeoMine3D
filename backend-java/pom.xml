@@ -73,6 +73,13 @@
             <artifactId>flyway-mysql</artifactId>
         </dependency>
 
+        <!-- W3 几何拓扑：仅 geometry.section 使用，业务层不直接依赖 JTS -->
+        <dependency>
+            <groupId>org.locationtech.jts</groupId>
+            <artifactId>jts-core</artifactId>
+            <version>1.19.0</version>
+        </dependency>
+
         <!-- JWT -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

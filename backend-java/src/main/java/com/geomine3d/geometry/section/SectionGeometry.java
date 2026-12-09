@@ -1,0 +1,214 @@
+package com.geomine3d.geometry.section;
+
+import com.geomine3d.geometry.glb.GlbMesh;
+import com.geomine3d.geometry.glb.GlbPrimitive;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.PrecisionModel;
+import org.locationtech.jts.operation.polygonize.Polygonizer;
+import org.locationtech.jts.noding.NodedSegmentString;
+import org.locationtech.jts.noding.SegmentString;
+import org.locationtech.jts.noding.snapround.MCIndexSnapRounder;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * W3 竖直剖面纯计算核心。
+ *
+ * <p>求交阶段严格使用局部工程坐标，平面沿有序 A→B 左法向偏移 1 mm。
+ * 端点先以 1e-4 m 网格键合，随后通过 JTS MCIndexSnapRounder 做二维线段结点化，
+ * Polygonizer 负责从非流形边界中提取闭合面。JTS 仅被本 geometry 包使用，业务层不感知。
+ * 大工程坐标不直接用于结点键，避免 double 在 3.7e7 数量级上的舍入误差。</p>
+ */
+public final class SectionGeometry {
+    public static final double INTERSECTION_OFFSET_M = 0.001;
+    public static final double ENDPOINT_GRID_M = 1e-4;
+    public static final double AREA_FILTER_M2 = 1.0;
+    private static final double DISTANCE_EPSILON_M = 1e-9;
+    private static final GeometryFactory FACTORY = new GeometryFactory(new PrecisionModel(1.0 / ENDPOINT_GRID_M));
+
+    private SectionGeometry() {}
+
+    public record Plane(Point3 a, Point3 b, double lengthM, Point3 unitAlong, Point3 unitNormal) {
+        public static Plane of(double ax, double ay, double bx, double by) {
+            double dx = bx - ax, dy = by - ay;
+            double length = Math.hypot(dx, dy);
+            if (!(length > 0) || !Double.isFinite(length)) throw new IllegalArgumentException("剖面端点必须不同且有限");
+            Point3 along = new Point3(dx / length, dy / length, 0);
+            return new Plane(new Point3(ax, ay, 0), new Point3(bx, by, 0), length,
+                    along, new Point3(-along.y(), along.x(), 0));
+        }
+        public Point3 anchorOffset() { return a.add(unitNormal.multiply(INTERSECTION_OFFSET_M)); }
+    }
+
+    public record Segment(SectionLine first, SectionLine second) {}
+    public record Result(List<SectionRing> rings, int triangleCount, int segmentCount,
+                         int pointTouchCount, int degenerateCount, int discardedRingCount) {
+        public Result { rings = List.copyOf(rings); }
+        public double netAreaM2() {
+            return rings.stream().mapToDouble(r -> (r.hole() ? -1 : 1) * r.areaM2()).sum();
+        }
+    }
+
+    /** 计算一个已 materialize 的 GLB 壳与竖直平面的交线和环。 */
+    public static Result intersect(GlbMesh mesh, Plane plane, boolean clipToEndpoints) {
+        List<Segment> raw = new ArrayList<>();
+        int triangles = 0, touches = 0, degenerate = 0;
+        for (GlbPrimitive primitive : mesh.primitives()) {
+            int[] indices = primitive.indices(); double[] p = primitive.positions();
+            for (int i = 0; i < indices.length; i += 3) {
+                triangles++;
+                Point3[] v = new Point3[3]; double[] d = new double[3];
+                for (int k = 0; k < 3; k++) {
+                    int at = indices[i + k] * 3;
+                    v[k] = new Point3(p[at], p[at + 1], p[at + 2]);
+                    d[k] = v[k].subtract(plane.anchorOffset()).dot(plane.unitNormal());
+                }
+                List<Point3> hits = new ArrayList<>(2);
+                for (int k = 0; k < 3; k++) {
+                    int j = (k + 1) % 3;
+                    // Python 参照只接受离开 ±1e-9 的严格异号边；共面/点触不构成面交段。
+                    if (Math.abs(d[k]) <= DISTANCE_EPSILON_M || Math.abs(d[j]) <= DISTANCE_EPSILON_M) {
+                        if (Math.abs(d[k]) <= DISTANCE_EPSILON_M || Math.abs(d[j]) <= DISTANCE_EPSILON_M) touches++;
+                        continue;
+                    }
+                    if ((d[k] < 0) == (d[j] < 0)) continue;
+                    double t = d[k] / (d[k] - d[j]);
+                    hits.add(v[k].add(v[j].subtract(v[k]).multiply(t)));
+                }
+                if (hits.size() != 2) continue;
+                SectionLine a = toSection(hits.get(0), plane), b = toSection(hits.get(1), plane);
+                if (clipToEndpoints) {
+                    // 任意线按确认口径截取 0≤s≤L；边与端点的交点按线性插值裁剪。
+                    Segment clipped = clip(new Segment(a, b), plane.lengthM());
+                    if (clipped == null) { degenerate++; continue; }
+                    a = clipped.first(); b = clipped.second();
+                }
+                if (a.s() == b.s() && a.z() == b.z()) { degenerate++; continue; }
+                raw.add(new Segment(a, b));
+            }
+        }
+        List<Segment> snapped = snapAndNode(raw);
+        List<SectionRing> rings = polygonize(snapped);
+        int discarded = rings.size();
+        rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
+        discarded -= rings.size();
+        return new Result(rings, triangles, snapped.size(), touches, degenerate, discarded);
+    }
+
+    private static SectionLine toSection(Point3 p, Plane plane) {
+        double s = p.subtract(plane.a()).dot(plane.unitAlong());
+        return new SectionLine(s, p.z());
+    }
+
+    private static Segment clip(Segment segment, double length) {
+        double s0 = segment.first().s(), s1 = segment.second().s();
+        double min = Math.min(s0, s1), max = Math.max(s0, s1);
+        if (s0 == s1) {
+            return (s0 >= 0 && s0 <= length) ? segment : null;
+        }
+        double lo = Math.max(0, min), hi = Math.min(length, max);
+        if (!(hi > lo)) return null;
+        double tLo = (lo - s0) / (s1 - s0);
+        double tHi = (hi - s0) / (s1 - s0);
+        SectionLine a = lerp(segment.first(), segment.second(), tLo);
+        SectionLine b = lerp(segment.first(), segment.second(), tHi);
+        return new Segment(a, b);
+    }
+    private static SectionLine lerp(SectionLine a, SectionLine b, double t) {
+        return new SectionLine(a.s() + (b.s() - a.s()) * t, a.z() + (b.z() - a.z()) * t);
+    }
+
+    private static List<Segment> snapAndNode(List<Segment> input) {
+        if (input.isEmpty()) return List.of();
+        List<Segment> canonical = new ArrayList<>();
+        for (Segment s : input) {
+            SectionLine a = snap(s.first()), b = snap(s.second());
+            if (a.s() != b.s() || a.z() != b.z()) canonical.add(new Segment(a, b));
+        }
+        // JTS 的 snap-rounding 在统一精度模型下将交叉边拆分为具备相同节点的子段，
+        // Polygonizer 才能在正式包的多分支/非流形情况下稳定找出每一张面。
+        List<SegmentString> strings = new ArrayList<>();
+        for (Segment s : canonical) strings.add(new NodedSegmentString(new Coordinate[]{c(s.first()), c(s.second())}, null));
+        MCIndexSnapRounder rounder = new MCIndexSnapRounder(new PrecisionModel(1.0 / ENDPOINT_GRID_M));
+        rounder.computeNodes(strings);
+        List<SegmentString> noded = NodedSegmentString.getNodedSubstrings(strings);
+        List<Segment> out = new ArrayList<>();
+        for (SegmentString ss : noded) {
+            Coordinate[] nodes = ss.getCoordinates();
+            for (int i = 1; i < nodes.length; i++) {
+                Coordinate a = nodes[i - 1], b = nodes[i];
+                if (!a.equals2D(b)) out.add(new Segment(new SectionLine(a.x, a.y), new SectionLine(b.x, b.y)));
+            }
+        }
+        return out;
+    }
+
+    private static SectionLine snap(SectionLine p) {
+        return new SectionLine(Math.rint(p.s() / ENDPOINT_GRID_M) * ENDPOINT_GRID_M,
+                Math.rint(p.z() / ENDPOINT_GRID_M) * ENDPOINT_GRID_M);
+    }
+    private static Coordinate c(SectionLine p) { return new Coordinate(p.s(), p.z()); }
+
+    private static List<SectionRing> polygonize(List<Segment> segments) {
+        if (segments.isEmpty()) return List.of();
+        Polygonizer polygonizer = new Polygonizer(true);
+        for (Segment s : segments) polygonizer.add(FACTORY.createLineString(new Coordinate[]{c(s.first()), c(s.second())}));
+        @SuppressWarnings("unchecked")
+        Collection<org.locationtech.jts.geom.Polygon> polygons = polygonizer.getPolygons();
+        List<org.locationtech.jts.geom.Polygon> sorted = new ArrayList<>(polygons);
+        sorted.removeIf(p -> p.getArea() < AREA_FILTER_M2);
+        sorted.sort(Comparator.comparingDouble(p -> p.getEnvelopeInternal().getMinX()));
+        List<SectionRing> result = new ArrayList<>();
+        for (org.locationtech.jts.geom.Polygon polygon : sorted) {
+            Coordinate[] cs = polygon.getExteriorRing().getCoordinates();
+            List<SectionLine> vertices = new ArrayList<>();
+            for (Coordinate point : cs) vertices.add(new SectionLine(point.x, point.y));
+            // Polygonizer 外环方向通常为 CCW；统一按 signed area，嵌套层级再由包含关系修正。
+            double signed = signedArea(vertices);
+            if (signed < 0) { java.util.Collections.reverse(vertices); }
+            result.add(new SectionRing(vertices, Math.abs(signed), 0, null, false));
+            for (int h = 0; h < polygon.getNumInteriorRing(); h++) {
+                Coordinate[] hc = polygon.getInteriorRingN(h).getCoordinates();
+                List<SectionLine> hole = new ArrayList<>(); for (Coordinate point : hc) hole.add(new SectionLine(point.x, point.y));
+                double hs = signedArea(hole); if (hs > 0) java.util.Collections.reverse(hole);
+                result.add(new SectionRing(hole, Math.abs(hs), 1, result.size() - 1, true));
+            }
+        }
+        return classifyNested(result);
+    }
+
+    private static List<SectionRing> classifyNested(List<SectionRing> rings) {
+        List<SectionRing> out = new ArrayList<>();
+        for (int i = 0; i < rings.size(); i++) {
+            SectionRing r = rings.get(i); SectionLine probe = r.vertices().get(0);
+            // Polygonizer 已明确给出的 interior ring 是可靠孔洞，不能让其首点（常在
+            // 外环边界上）再次参加 contains 判定，否则会被误分类为独立外轮廓。
+            int depth = r.parentIndex() == null ? 0 : 1;
+            Integer parent = r.parentIndex();
+            double parentArea = parent == null ? Double.POSITIVE_INFINITY : rings.get(parent).areaM2();
+            for (int j = 0; j < rings.size(); j++) if (i != j && parent == null && contains(rings.get(j), probe)) {
+                depth++; if (rings.get(j).areaM2() < parentArea) { parentArea = rings.get(j).areaM2(); parent = j; }
+            }
+            boolean hole = (depth & 1) == 1;
+            List<SectionLine> vertices = new ArrayList<>(r.vertices());
+            double signed = signedArea(vertices);
+            if ((!hole && signed < 0) || (hole && signed > 0)) java.util.Collections.reverse(vertices);
+            out.add(new SectionRing(vertices, Math.abs(signed), depth, parent, hole));
+        }
+        return out;
+    }
+
+    private static boolean contains(SectionRing ring, SectionLine point) {
+        org.locationtech.jts.geom.Point p = FACTORY.createPoint(c(point));
+        org.locationtech.jts.geom.LinearRing shell = FACTORY.createLinearRing(ring.vertices().stream().map(SectionGeometry::c).toArray(Coordinate[]::new));
+        return FACTORY.createPolygon(shell).contains(p);
+    }
+    private static double signedArea(List<SectionLine> v) {
+        double area = 0; for (int i = 0; i + 1 < v.size(); i++) area += v.get(i).s() * v.get(i + 1).z() - v.get(i + 1).s() * v.get(i).z();
+        return area / 2;
+    }
+}
