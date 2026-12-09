@@ -1,6 +1,6 @@
 {
   "projectId": "c4450ed7-1bec-4ad9-a91a-9ae597870fd1",
-  "generatedAt": "2026-12-09T20:26:30.870Z",
+  "generatedAt": "2026-12-09T20:30:42.908Z",
   "dataNote": "位移场来自旧 14 层基线包，正式 12-04 融合包无配套位移数组；论文标注“历史演示”。",
   "camera": {
     "position": [
@@ -86,7 +86,7 @@
       },
       "fps": {
         "fps": 3.8,
-        "frameMs": 263.2
+        "frameMs": 261.1
       }
     },
     "after": {
@@ -108,7 +108,7 @@
       },
       "fps": {
         "fps": 3.4,
-        "frameMs": 296.1
+        "frameMs": 296.4
       }
     }
   },

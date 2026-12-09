@@ -5,6 +5,8 @@
  *
  * 运行前置：GeoMine3D dev server 已在 5173 端口（npm run dev）。
  * 运行：node tools/verify-section-fill.mjs
+ * 端口冲突时用 F1_BASE 指向其它 dev server，例如：
+ *   F1_BASE=http://localhost:5176 node tools/verify-section-fill.mjs
  *
  * 产物：docs/section-fill-captures/ 下三张 PNG（3D 填充面、高亮/显隐对比、
  * 含二维剖面图的整页截图），供验证记录引用。
@@ -17,7 +19,7 @@ import path from 'node:path'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const PORT = 9341
-const BASE = 'http://localhost:5173'
+const BASE = process.env.F1_BASE || 'http://localhost:5173'
 const PAGE = `${BASE}/workspace/local`
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'section-fill-captures')
 

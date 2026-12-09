@@ -1,7 +1,8 @@
 # GeoMine3D 交付线（DELIVERY LINE）
 
-> 本文记录前端集成线与后端集成线交汇后的唯一交付分支、合并提交、冲突解法、
-> 全量验证结果、启动方式与已知限制。验证日期：2026-12-10（本机时区 UTC+8）。
+> 本文记录前端集成线与后端集成线交汇后的唯一交付分支、后续并入的 W8 文档线与
+> F5 GPU 沉陷线、合并提交、冲突解法、全量验证结果、启动方式与已知限制。
+> 验证日期：2026-12-10（本机时区 UTC+8）。
 > 本文档与当次验证证据在合并提交之后单独提交，最终 HEAD 以
 > `git log -1 --oneline xinao-seven/gemine3d-delivery` 为准。
 
@@ -17,6 +18,9 @@
 | 合并基点 | `8d8a6fbe`（main：远程控制桥 + 沉陷图例） |
 | **合并提交** | **`f0f92ab`** merge: 合并 java-backend-integration，形成 GeoMine3D 交付线 |
 | 合并方式 | `git merge --no-ff xinao-seven/java-backend-integration`（保留两条线的历史） |
+| 后续并入：W8 文档线 | `47167dd`（W8 测试口径 104→143、Redis/MySQL 任务状态、OpenAPI 25 paths）→ 合并提交 `1f97524` |
+| 后续并入：F5 沉陷 GPU | `e3d1ef4`（GPU 位移着色、CPU/GPU 双路径、图 5-8）→ 合并提交 `4749bc7`（父 `1b746f1` + `e3d1ef4`） |
+| 最终 HEAD | 本文档提交（`git log -1`），代码状态 = `4749bc7` |
 
 合并范围：相对前端线 HEAD 共 **518 个文件、+94,837 / −5,982**；其中
 `backend-java/` 273 个文件、`docs/java-backend/` 35 个文件，另有后端线带来的
@@ -47,6 +51,23 @@
 > 说明：除 W8 外其余文档没有冲突；`docs/java-backend/FIG5_MEASURE_VIRTUAL_BOREHOLE.md`、
 > `W4-05_BROWSER_EVIDENCE.md`、`W6_ASSETS_BINDING.md` 只存在于前端线，
 > `W1–W8_*`、`W4-04_CACHE.md`、`W7-02_ASYNC_SSE.md` 等只存在于后端线，均原样合入。
+
+### 2.1 F5 沉陷 GPU 合并（`4749bc7`）
+
+F5 分支基于交付线 `5e024d5`，代码（`SettlementManager.ts`、`SceneCanvas.vue`、
+`settlementStore.ts`、`remoteControl.ts`、新增 `tools/verify-fig5-8-settlement-gpu.mjs`）
+全部由 Git 自动合并（10 文件、+1,152 / −19）；唯一冲突在
+`docs/java-backend/W8_THESIS_SWITCH.md`，共 3 处，按“两侧功能并存”解决：
+
+| # | 冲突位置 | 解法 |
+|---:|---|---|
+| 1 | 文档头“后端/前端基线” | 后端基线保留交付线的 `f9c02b8`（含缓存/异步）；前端基线保留 fig-ui 内容并追加“F5 GPU 沉陷在 `xinao-seven/gemine3d-f5-settlement-gpu`” |
+| 2 | “纪律说明”第 1–2 条 | 第 1 条取 F5 版（说明 F5 分支追加 GPU 实现与图 5-8 证据）；第 2 条保留交付线的 **143 tests / 3 skipped** 口径，不退回 F5 分支携带的旧 104 |
+| 3 | §6 缺口清单复选行 | 取 F5 版“图 5-8 已按 §3.1 补 GPU 前后对比截图（旧 14 层包历史演示）”，测试口径行保留 143 |
+
+> 缺口表第 4 行（图 5-8）由 F5 的“GPU 着色未实现”自动更新为“GPU 版已实现”，
+> 与自动合并的代码一致；`docs/java-backend/captures/fig5-8-*` 与
+> `fig5-8-browser-evidence.json` 随分支带入。
 
 ---
 
@@ -87,8 +108,9 @@ docker compose -p delivery-verify --profile app up -d --build --wait
 | 清理 | `docker compose -p delivery-verify down -v`，容器/网络/卷全部移除 |
 
 > 说明：18081 的干净实例只用于“能起、能就绪”的交付验证，未导入 12-04 包；
-> 前端 java 模式验收使用常驻的 `127.0.0.1:18080`（project 7 / version 7 READY，
-> 与后端线 HEAD `f9c02b8` 同源），符合验收脚本前置条件。
+> 前端 java 模式验收使用本线从 `backend-java/` 启动的 `127.0.0.1:18080`
+> （复用既有 MySQL/Redis/MinIO 容器，project 7 / version 7 READY），
+> 验收完成后进程已关闭。
 
 ### 3.3 前端构建（实跑）
 
@@ -99,20 +121,36 @@ cd GeoMine3D && npm ci && npm run build
 | 检查项 | 结果 |
 |---|---|
 | `npm ci` | 成功（Node 24.18.0 / npm 12.0.2） |
-| `vue-tsc -b` | 通过（合并后类型检查无错误） |
-| `vite build` | 成功，2386 modules，built in 1.36 s；仅保留既有的 chunk > 500 kB 提示 |
+| `vue-tsc -b` | 通过（F5 合并后类型检查无错误） |
+| `vite build` | 成功，2386 modules，built in 1.07 s；仅保留既有的 chunk > 500 kB 提示 |
 
 ### 3.4 前端验收脚本（全部实跑）
 
 | 脚本 | 前置 | 结果 | 关键断言 |
 |---|---|---|---|
-| `tools/verify-section-fill.mjs` | dev server `:5173`（fixture） | **33/33 通过** | 8 对象 / 27 环；三角化 5,084、净面积 2,262,880.18 m²、标高 1041.00–1293.34 m、长 12800.00 m；逐对象面积与夹具一致；开关 3 轮无 GPU 几何泄漏（20→20）；项目原点优先 |
-| `tools/verify-f3-linkage-bookmark.mjs` | dev server `:5176`（fixture） | **53/53 通过** | 拖动端点 B 后三维填充面/裁剪侧/二维横轴同步；8 次请求中 6 次中止、0 次过期丢弃；三维↔二维高亮双向一致；书签保存/恢复（端点、保留侧、40× 倍率、图层、相机 maxDiff 1.54e-9）；重开项目自动恢复 |
+| `tools/verify-section-fill.mjs` | dev server `:5176`（fixture，`F1_BASE`） | **33/33 通过** | 8 对象 / 27 环；三角化 5,084、净面积 2,262,880.18 m²、标高 1041.00–1293.34 m、长 12800.00 m；逐对象面积与夹具一致；开关 3 轮无 GPU 几何泄漏（20→20）；项目原点优先 |
+| `tools/verify-f3-linkage-bookmark.mjs` | dev server `:5176`（fixture，`F3_BASE`） | **53/53 通过** | 拖动端点 B 后三维填充面/裁剪侧/二维横轴同步；8 次请求中 6 次中止、0 次过期丢弃；三维↔二维高亮双向一致；书签保存/恢复（端点、保留侧、40× 倍率、图层、相机 maxDiff 1.54e-9）；重开项目自动恢复 |
 | `tools/verify-java-assets.mjs` | `:5178` java 模式 + Java `:18080` | **44/44 通过** | 8 个 Java 资产（L01…L07）按层序展示；8 个 render GLB 经 Bearer 接口下载（HTTP 200，model/gltf-binary）；20× 竖向显示、±6400 m 平面范围；填充面与模型同原点；卸载后几何回到基线 4 |
 | `tools/verify-fig5-measure-virtual.mjs` | `:5178` java 模式 + Java `:18080` | **48/48 通过** | 图 5-5：BVH 拾取两点、工程坐标反算零差、工程距离 8422.837 m 与显示距离 8427.089 m 分离、普通 Raycaster 复拾取零差；图 5-7：8 邻孔（J707 186.95 m）、煤3-1 顶/底/厚 104.80/108.04/3.23 m、20 层柱状图、Java 接口 HTTP 200 |
+| `tools/verify-fig5-8-settlement-gpu.mjs` | `:5176`（Python 后端 `:8000` + 旧 14 层包） | **37/37 通过** | 14 层 / 369,775 顶点；最大沉降 3.1986 m；CPU 路径改写 position 且不建纹理；GPU 路径 14 张位移纹理（387,072 texel / 6,193,152 B）、14 个材质注入、uniform t=1/夸大 10/着色=沉降；GPU 不改写基线 position；着色器无编译错误；CPU/GPU 画面平均差 0.005 灰阶；CPU↔GPU 往返纹理释放（19→5）；图 5-8 前后对比与面板截图 |
 
-> 端口使用：构建/验收期间 5173、5176、5178 均由本线临时启动，验收完成后已全部关闭；
-> 18081 验证栈已 `down -v`。未占用、未干扰 5174 与其它既有服务。
+> 端口使用：F5 验收时 5173 已被 F5 工作区的 dev server 占用、8000 为既有 Python 后端，
+> 因此本线在 **5176**（fixture）与 **5178**（java 模式）临时起自己的 dev server，
+> 并为 `verify-section-fill.mjs` 增加 `F1_BASE` 覆盖（默认仍为 5173）；
+> 验收完成后 5176/5178/18080 均已关闭，未杀 5173、8000 或其它既有服务。
+
+### 3.5 交付线最终验证汇总（代码状态 `4749bc7`）
+
+| 检查 | 结果 |
+|---|---|
+| 后端 `mvn test` | 143 / 0 / 0 / 3（BUILD SUCCESS） |
+| 后端 Compose 干净起 | readiness / OpenAPI / liveness 均 200（独立项目 `delivery-verify`，已清理） |
+| 前端 `npm run build` | 通过（vue-tsc + vite） |
+| F1 剖面填充 | 33/33 |
+| F3 联动与书签 | 53/53 |
+| F5 GPU 沉陷（图 5-8） | 37/37 |
+| W6 Java 资产 | 44/44 |
+| 图 5-5/5-7 | 48/48 |
 
 ---
 
@@ -164,14 +202,16 @@ npm run dev:java -- --port 5178 --strictPort
 
 ```bash
 cd <repo>
-node tools/verify-section-fill.mjs                                   # 需 5173
+F1_BASE=http://localhost:5176 node tools/verify-section-fill.mjs        # 默认 5173
 F3_BASE=http://localhost:5176 node tools/verify-f3-linkage-bookmark.mjs
-W6_BASE=http://localhost:5178 node tools/verify-java-assets.mjs      # 需 Java 18080
+W6_BASE=http://localhost:5178 node tools/verify-java-assets.mjs         # 需 Java 18080
 FIG5_BASE=http://localhost:5178 node tools/verify-fig5-measure-virtual.mjs
+FIG58_BASE=http://localhost:5176 node tools/verify-fig5-8-settlement-gpu.mjs
+#   ↑ 需 Python 后端 :8000（已导入旧 14 层包）与 fixture dev server
 ```
 
 验收脚本依赖本机 Chrome（`C:/Program Files/Google/Chrome/Application/chrome.exe`）
-与固定 CDP 端口 9341/9343/9344；同一时间只跑一个脚本，避免 CDP 端口冲突。
+与固定 CDP 端口 9341/9343/9344/9348；同一时间只跑一个脚本，避免 CDP 端口冲突。
 
 ---
 
@@ -179,9 +219,11 @@ FIG5_BASE=http://localhost:5178 node tools/verify-fig5-measure-virtual.mjs
 
 | 端口 | 状态 | PID / 进程 | 说明 |
 |---:|---|---|---|
-| 5173 / 5174 | **空闲** | — | 本线临时 dev server（5173/5176/5178）已关闭 |
-| 5175–5179 | **空闲** | — | 验证期间仅 5176、5178 短暂使用 |
-| 18080 | 占用 | **1388 / java.exe** | 常驻 Java 后端（project 7 / version 7），前端 java 模式验收使用 |
+| 5173 | 占用 | **31124 / node.exe** | F5 工作区（`gemine3d-f5-settlement-gpu`）的 Vite dev server；本线未使用、未关闭 |
+| 5174 | **空闲** | — | — |
+| 5175–5179 | **空闲** | — | 本线验证期间仅 5176、5178 短暂使用，验收后已关闭 |
+| 8000 | 占用 | **5076 / python.exe** | 既有 Python 后端（uvicorn，含旧 14 层包），F5 图 5-8 验收使用；本线未关闭 |
+| 18080 | 已释放 | — | 本线临时启动的 Java 后端（验证后关闭） |
 | 18081 | 已释放 | — | 本线 Compose 验证栈，已 `down -v` |
 | 8080 | 占用 | **14328 / steamwebhelper.exe** | Steam 客户端，与项目无关 |
 | 3306 / 6379 / 9000 / 9001 | 占用 | **15204 / com.docker.backend.exe**（另 6544 / wslrelay.exe 监听 localhost） | 既有 `geomine3d-java-*` 容器发布端口 |
@@ -224,19 +266,28 @@ FIG5_BASE=http://localhost:5178 node tools/verify-fig5-measure-virtual.mjs
     render 资产，前端转换时不写 `shell_file`，因此 `hasShell()` 为 false，只显示
     含壁主轨；空心壳 UI 仅对带 `shell_file` 的 catalog/Python 交付包生效。
 15. **P0/P1/P2 叠加层未被本次 CDP 脚本覆盖**：边界、等高线、底图、地层 LOD 由后端线
-    带入并随合并编译通过，但现有验收脚本聚焦 F1/F3/W6/图 5-5/5-7；这些叠加层与
+    带入并随合并编译通过，但现有验收脚本聚焦 F1/F3/F5/W6/图 5-5/5-7；这些叠加层与
     F1/F2 同屏组合只做了构建级验证，未做人眼/截图级回归。
 16. **前端无 lint/单测工具链**：验收依赖 Chrome CDP 脚本与人工截图；脚本硬编码
     Chrome 路径与 CDP 端口。
-17. **W8_THESIS_SWITCH.md 以后端线为准的旧表述作废**：交付线采用 fig-ui 副本；
-    引用论文图 5-5/5-7 状态时以 `FIG5_MEASURE_VIRTUAL_BOREHOLE.md` 与
-    `captures/fig5-*` 为准。
+17. **W8_THESIS_SWITCH.md 的版本演进**：`f0f92ab` 取 fig-ui 副本（含图 5-5/5-7），
+    其后并入 `47167dd`（143 口径/Redis 任务状态）与 F5 的图 5-8 更新；
+    引用论文图 5-5/5-7/5-8 状态时分别以 `FIG5_MEASURE_VIRTUAL_BOREHOLE.md`、
+    `captures/fig5-*` 与 `captures/fig5-8-*` 为准。
 18. **`.env.java.local` 不入库**：本地需自行填写 Java 项目/版本与 ADMIN 密码，
     否则 java 模式登录/project 选择会失败（脚本默认 project 7 / version 7）。
 19. **README 测试口径仍为历史值**：`backend-java/README.md` §2.3 仍写 104 用例 /
     2 skipped（W7 时点证据）；`W8_THESIS_SWITCH.md` 已随 w8-evidence 线更新为
     **143 用例 / 3 skipped**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
     `import_runs` 任务状态口径同步修正），本交付线实测见 §3.1，后续论文数字统一采用 143。
+20. **F5 GPU 路径不回写几何**：沉陷位移只在顶点着色器中施加，`geometry.position`
+    保持基线；因此拾取、剖切、BVH 与包围盒仍按基线几何计算，GPU 模式下点击位置与
+    视觉变形最多相差一个位移量。CPU 路径仍是默认路径，需要精确交互时用 CPU。
+21. **F5 位移数组只对应旧 14 层基线包**：12-04 正式融合包没有配套沉陷数组；
+    图 5-8 与图注必须标注“旧 14 层基线包历史演示（GPU 着色）”，不能写成正式包成果。
+22. **GPU 位移纹理容量**：位移按 RGBA32F、2048 列折行存 2D 纹理，顶点数上限受
+    `2048 × 最大纹理边长（通常 16384）` 约束；超过时需分块或退 CPU 路径，
+    当前 14 层包（369,775 顶点）远低于上限。
 
 ---
 
@@ -253,5 +304,6 @@ FIG5_BASE=http://localhost:5178 node tools/verify-fig5-measure-virtual.mjs
 
 验证证据（本次重新生成）：`docs/f3-captures/`、`docs/section-fill-captures/`、
 `docs/java-backend/captures/`（含 `fig5-browser-evidence.json`、
-`w6-assets-browser-evidence.json`）。后端原始输出见 `mvn test` 控制台与
-`backend-java/target/`（不入库）。
+`w6-assets-browser-evidence.json`、`fig5-8-browser-evidence.json` 与
+`fig5-8-settlement-{cpu-before,gpu-after,gpu-panel}.png`）。后端原始输出见
+`mvn test` 控制台与 `backend-java/target/`（不入库）。
