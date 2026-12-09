@@ -2,7 +2,7 @@
 
 - 日期：2026-12-10（本机 UTC+8）
 - 后端基线：`xinao-seven/java-backend-integration` @ `53b9af2`（W1–W7 证据已收口）
-- 前端基线：`xinao-seven/gemine3d-integration`（F1 填充面、F2 BVH、F3 联动书签、W4-05、W6 资产绑定与 E2E）
+- 前端基线：`xinao-seven/gemine3d-integration`（F1 填充面、F2 BVH、F3 联动书签、W4-05、W6 资产绑定与 E2E）；F5 GPU 沉陷在 `xinao-seven/gemine3d-f5-settlement-gpu`
 - 论文现稿：`E:/thesis/thesis_writing/pi_revision_20261208_ch1_4/chapter05.md`（与《方案》§6.2 的 5.2.1 / 5.2.3 / 5.4.1 / 5.5 / 图 5-3 编号一致）
 - 方案依据：`E:/code/简历/项目拆解/05_方案_第五章系统_Java后端与简历.md` §6.2、§6.4、§8、§9
 - 结论：**证据层面已具备切换条件**。W4-05 的 G0–G6 均有通过证据，硬指标在 Java 侧复现；本文按“可切换”给出逐条改写文本、证据路径与复跑命令。正式签收仍由业主按《方案》§6.3 完成。
@@ -21,7 +21,7 @@
 
 
 > 纪律说明
-> 1. 本文只写文档，不改代码；所有数字均来自仓库内证据文件，未新增实验。
+> 1. 本文主体只写文档；2026-12-10 的 F5 分支追加了 GPU 沉陷实现（`SettlementManager.ts`）与图 5-8 证据，所有数字均来自仓库内证据文件，未伪造实验。
 > 2. 任务书提到的“108 测试”与现有证据不一致：W7 收口证据为 **104 tests / 0 failures / 0 errors / 2 skipped**（`docs/java-backend/W7-ACCEPTANCE.md` §4、`captures/w7-final-test-summary.txt`、`backend-java/README.md` §2.3）。简历与论文统一写 **104**，后续若新增用例以最新 `mvn test` 输出为准。
 > 3. 前端证据文档与截图位于前端分支；本工作区是 Java worktree，合并后路径才完整。文中路径按“合并后仓库路径”书写，并在 §6 标注归属。为简洁，`captures/...` 均指 `docs/java-backend/captures/...`；`W4-05_BROWSER_EVIDENCE.md`、`W6_*` 等均指 `docs/java-backend/` 下的同名文件。
 > 4. 无法从现有证据确认的读数标为 **待核**，并写出依据；不把规划项写成已实现。
@@ -405,13 +405,13 @@ flowchart TB
 
 > 说明：`docs/java-backend/captures/` 在 Java 分支当前只有 W7 证据；`w405-*`、`w6-assets-*`、`w6-*` 与 `docs/f3-captures/`、`docs/section-fill-captures/` 位于前端分支。合并后按下列路径引用；未合并前请在前端分支查看。
 >
-> **2026-12-10 前端回填**：图 5-5、图 5-7 已在前端分支 `xinao-seven/gemine3d-fig-ui` 完成读数 UI / 虚拟孔面板并重截；本节两份图与 `FIG5_MEASURE_VIRTUAL_BOREHOLE.md`、`captures/fig5-browser-evidence.json` 由同一支 CDP 脚本 `tools/verify-fig5-measure-virtual.mjs` 产出。本文件是 `java-backend-integration` 同名文档的同步副本，仅追加本节与 §6/§7 的对应状态。
+> **2026-12-10 前端回填**：图 5-5、图 5-7 已在前端分支 `xinao-seven/gemine3d-fig-ui` 完成读数 UI / 虚拟孔面板并重截；图 5-8 已在前端分支 `xinao-seven/gemine3d-f5-settlement-gpu` 完成 GPU 位移着色（F5）并重截。本节图片与 `FIG5_MEASURE_VIRTUAL_BOREHOLE.md`、`captures/fig5-browser-evidence.json`、`captures/fig5-8-browser-evidence.json` 均由 CDP 脚本 `tools/verify-fig5-measure-virtual.mjs` / `tools/verify-fig5-8-settlement-gpu.mjs` 产出。本文件是 `java-backend-integration` 同名文档的同步副本，仅追加本节与 §6/§7 的对应状态。
 
 | 论文图 | §6.4 要求 | 现有 captures / 图 | 数据源 | 状态 |
 |---|---|---|---|---|
 | 图 5-5 两点测距 | BVH 改造后重截，标注端点与工程距离 | `docs/java-backend/captures/fig5-5-measure-engineering.png`（整页：测线、端点标记、工程坐标读数面板）、`fig5-5-measure-readout.png`（读数面板放大） | 前端 `MeasureTool.ts` + BVH；Java project 7 / version 7，8 层 GLB 已加载 | **已有**。读数面板逐端点给出 X/Y/Z 工程坐标与工程距离 D（式 5-2 口径，显示倍率不进入距离）；同一屏幕点用普通 `THREE.Raycaster` 复拾取，与 BVH 路径命中点零差（本轮 48/48 断言通过）。距离随点击点变化，本轮实测 8242.05 m |
 | 图 5-7 虚拟钻孔 | Java 接口结果 + 柱状图 | `docs/java-backend/captures/fig5-7-virtual-borehole-java.png`（整页）、`fig5-7-virtual-borehole-panel.png`（面板放大） | Java `virtual-borehole` 接口（W4-03），project 7 / version 7 | **已有**。取样点默认取剖面线中点（37428072.485, 4300144.085）；面板列出最近 8 邻孔及距离（J707 186.95 m）、煤3-1 顶/底/厚 104.80 / 108.04 / 3.23 m、`sqlite:`/`algorithm:` 追溯字段，并以 ECharts 绘制 20 个层段的厚度柱状图。浏览器真实 POST 已在 Network 域取证（HTTP 200） |
-| 图 5-8 沉陷 | 旧 14 层包，GPU 着色前后对比 | 旧图存在：`E:/thesis/thesis_writing/figures/six_chapter_v1/chapter05/fig5_07_settlement_comparison.png` | 旧 14 层基线包 + 模拟位移场 | **旧图可用但需改注**：当前实现是 CPU 顶点位移 + 顶点色（`SettlementManager.ts`），**GPU 位移/着色（F5）未实现**；图注应写“旧 14 层基线包历史演示”，不能写“GPU 着色” |
+| 图 5-8 沉陷 | 旧 14 层包，GPU 着色前后对比 | `docs/java-backend/captures/fig5-8-settlement-cpu-before.png`（CPU 路径）、`fig5-8-settlement-gpu-after.png`（GPU 路径，同视角）、`fig5-8-settlement-gpu-panel.png`（沉陷工具箱面板放大）；旧图 `E:/thesis/thesis_writing/figures/six_chapter_v1/chapter05/fig5_07_settlement_comparison.png` | 旧 14 层基线包（Python 交付包 project `c4450ed7-1bec-4ad9-a91a-9ae597870fd1`）+ `server/static/models/settlement/vertex_offsets.bin` | **已实现（历史演示）**。`SettlementManager.ts` 新增 GPU 路径：位移存 `DataTexture`（RGBA32F，2048 列折行），顶点着色器 `texture2D` 采样后加到 `transformed`，片元着色器按 \|dz\| 或 \|offset\| 映射色带；基线 `position` 完全不动，切换 t/夸大/着色模式只改 uniform。浏览器 37/37 断言通过，CPU/GPU 画布逐像素平均差 0.005 灰阶。**图注必须写“旧 14 层基线包历史演示”**；正式 12-04 融合包没有配套位移数组 |
 | 新增：剖面填充面 | 与二维图并排，可作 5-6 补充/替换 | Java：`docs/java-backend/captures/w405-3d-section-fill-java.png`、`w405-3d-and-2d-java.png`、`w405-2d-profile-java.png`、`w6-assets-fill-embedded.png`、`w6-assets-fill-plane.png`、`w6-assets-2d-profile.png`、`w6-assets-models-3d.png`；夹具：`docs/section-fill-captures/section-fill-3d-bbprime.png`、`section-2d-profile-page.png`、`section-fill-3d-highlight-visibility.png` | Java 数据源（project 7 / version 7）或夹具 | **已有，可直接用**。推荐 `w6-assets-fill-embedded.png`（填充面嵌在 8 层模型中）或 `w405-3d-and-2d-java.png`（3D+2D 并排）；图注注明数据源与版本 |
 
 补充说明：
@@ -420,6 +420,41 @@ flowchart TB
 - `w6-assets-fill-embedded.png` 的保留侧裁剪、8 对象/27 环/5,084 三角形与逐对象面积差 <0.3% 均有断言记录（`W6_ASSETS_BINDING.md` §2）。
 - 图 5-5 的读数面板位于视口左上角，显示 `ENGINEERING READOUT`、P1/P2 的 X/Y/Z、`工程距离 D` 与基准（项目原点 / JAVA 版本原点 / 夹具原点）。无原点时会明确标注“场景局部坐标”，不会把 scene 距离冒充工程距离。
 - 图 5-7 的前端实现为底部「虚拟钻孔」页签（`VirtualBoreholePanel.vue`）；fixture 模式没有 Java 虚拟孔数据源，面板显示说明而非伪造数据。复跑：`node tools/verify-fig5-measure-virtual.mjs`（前置 Java 18080 + `npm run dev:java -- --port 5178 --strictPort`）。详细断言见 `FIG5_MEASURE_VIRTUAL_BOREHOLE.md`。
+
+### 3.1 图 5-8：GPU 沉陷位移着色（F5，2026-12-10）
+
+**一句话**：同一份旧 14 层包、同一机位，`fig5-8-settlement-cpu-before.png` 是原来的 CPU 逐顶点改写，`fig5-8-settlement-gpu-after.png` 是 F5 的 GPU 路径；两张图的画布逐像素平均差仅 **0.005 灰阶**（最大 12，来自边缘抗锯齿），证明 GPU 路径复现了 CPU 路径的位移与色带。
+
+**实现（`GeoMine3D/src/three/managers/SettlementManager.ts`）**
+
+| 环节 | CPU 路径（保留，默认） | GPU 路径（F5） |
+|---|---|---|
+| 位移存储 | JS `Float32Array`（`offset`），每次 apply 写回 `geometry.position` | 每 mesh 一张 `THREE.DataTexture`（RGBA32F，`(dx,dy,dz,1)`，2048 列折行），常驻显存 |
+| 顶点位移 | 逐顶点 `pos = base + k·offset`，然后 `needsUpdate` + 重算包围球 + refit BVH | 顶点着色器 `texture2D(uSettleOffsetMap, aSettleUv)`，`transformed += offset·(t·夸大)` |
+| 着色 | 逐顶点写 `color` 属性，材质开 `vertexColors` | 片元着色器按 `vSettleDz` / `vSettleMagnitude` 归一化后映射 HSL 色带（0.62→0 色相，0.72 饱和，0.30→0.62 亮度） |
+| 参数切换 | 遍历全部 369,775 个顶点重算 position/color | 只改 7 个 float uniform，不遍历顶点、不重传纹理 |
+| 基线几何 | 被改写（离开时 `restoreBase` 还原） | **完全不动**；拾取/剖切/BVH 仍按基线表面 |
+| 材质 | 直接改原材质 | `onBeforeCompile` 注入内建 Lambert；高亮临时替换材质后由 `syncGpuMaterials()` 补注入 |
+
+**为什么用 `aSettleUv` 而不是 `gl_VertexID`**：three 的内建材质仍按 GLSL1 语法注入（`texture2D`），`gl_VertexID` 需要 GLSL3；为保证在 WebGL2/SwiftShader 与工程既有 `onBeforeCompile`（剖切等）上都能工作，给几何额外挂一个 `vec2` 采样坐标属性。顶点位置不变，只是多一个只读属性。
+
+**uniform 口径（业主读代码时对照）**：`uSettleOffsetMap` 位移纹理；`uSettleTime` = t（0 沉陷前 / 1 沉陷后）；`uSettleExaggeration` 纯显示夸大；`uSettleDisplaceActive` 位移开关；`uSettleColorMode` 1=竖向位移、2=位移模长；`uSettleColorActive` 颜色开关；`uSettleMaxDz` / `uSettleMaxMag` 色带归一化参考（真实米制，夸大在分子分母抵消）。
+
+**证据（`captures/fig5-8-browser-evidence.json`，37/37 断言通过）**
+
+- 绑定：14 层 / 369,775 顶点；位移场最大沉降 3.1985573155389795 m（旧 14 层包）。
+- GPU 资源：14 张位移纹理、387,072 像素、6,193,152 字节；14 个材质注入；纹理计数 5 → 19。
+- 基线不动：t=0 基线 position 校验和 `-37518964.125`，切到 GPU 后仍为 `-37518964.125`（差 0.000e+0）；CPU t=1 时为 `-38428187.999`。
+- 只改 uniform：位移模长着色（colorMode=2）切换不重传纹理。
+- 着色器：无编译错误；CPU/GPU 画布逐像素 `meanAbs=0.005`、`changedPixelRatio=0.091%`。
+
+**限制（论文/答辩要主动说明）**
+
+1. GPU 路径的位移只存在于着色器，CPU 侧几何仍是基线，因此**拾取、测距、剖切、BVH 命中按未变形表面**；需要拾取一致时切回 CPU 路径（工具箱「渲染路径」）。
+2. `DataTexture` 每顶点 16 字节，14 层约 6.2 MB；CPU 路径的 `offset` + `base` 仍是 2×12 字节/顶点。GPU 省的是**主线程逐帧写入**，不是全部内存。
+3. 正式 12-04 融合包无配套位移数组，**不能**把这组截图写成正式包结果；图注统一写“旧 14 层基线包历史演示”。
+
+**复跑**：见 §5 的 `node ../tools/verify-fig5-8-settlement-gpu.mjs`；前置为 Python 交付包后端（8000）+ `npm run dev -- --port 5173 --strictPort`，并已导入 `server/data`（脚本会自动找“锦界矿区三维地质项目”）。
 
 ---
 
@@ -524,6 +559,11 @@ node ../tools/verify-f3-linkage-bookmark.mjs
 # F2 BVH 实测
 node ../tools/bvh-benchmark/run.mjs --label uncapped
 node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
+
+# F5 GPU 沉陷位移（图 5-8，37 项断言 + 前后截图）
+# 前置：Python 交付包后端 8000（DATABASE_URL 指向已导入 server/data 的库）
+#       + GeoMine3D `npm run dev -- --port 5173 --strictPort`
+node ../tools/verify-fig5-8-settlement-gpu.mjs
 ```
 
 > 说明：W4-05 / W6 脚本依赖 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 与运行中的 Java 后端；重新导入后 ID 会变，需同步 `.env.java.local`。F2/F3 的夹具路径与 Java 模式不同，数字口径见各自文档。
@@ -537,7 +577,7 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 | 1 | 任务书“108 测试”与证据 104 不一致 | 简历/论文数字口径 | `W7-ACCEPTANCE.md` §4；`captures/w7-final-test-summary.txt`；`README.md` §2.3；`W6_ASSETS_BINDING.md` 记 106（其基线 HEAD `814918c`） | 统一写 104（最终 HEAD `53b9af2`）；若后续新增用例，以最新 `mvn test` 输出为准 |
 | 2 | 图 5-5 测距截图缺失（**2026-12-10 已解决**） | 已补齐工程坐标读数 UI 与 BVH 后测距截图 | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-5-measure-engineering.png`；复跑 `node tools/verify-fig5-measure-virtual.mjs` |
 | 3 | 图 5-7 虚拟钻孔无前端 UI / 截图（**2026-12-10 已解决**） | 已新增 java 模式「虚拟钻孔」面板（8 邻孔 + 煤3-1 三项 + ECharts） | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-7-virtual-borehole-*.png`；fixture 模式面板显示说明，不伪造 Java 数据 |
-| 4 | 图 5-8 沉陷为旧 14 层包；GPU 着色未实现 | 图注若写“GPU”会失实 | `SettlementManager.ts`（CPU 顶点位移）；`W7` 未列 F5 | 图注写“旧 14 层基线包历史演示”；GPU 版留待 F5 |
+| 4 | 图 5-8 沉陷为旧 14 层包（**2026-12-10 GPU 版已实现**） | 图注仍须写“旧 14 层基线包历史演示”，不能写成正式 12-04 融合包结果 | 前端分支 `xinao-seven/gemine3d-f5-settlement-gpu`；`SettlementManager.ts` GPU 路径；`captures/fig5-8-*`、`fig5-8-browser-evidence.json` | 用 `fig5-8-settlement-cpu-before.png` / `fig5-8-settlement-gpu-after.png` 作前后对比；图注注明“旧 14 层基线包历史演示（GPU 着色）”；GPU 模式下拾取按基线几何，需在正文说明 |
 | 5 | 图 5-3 新架构图尚未出图 | 论文仍用旧 FastAPI 图 | 本文 §2；`figures/chapter05_geomine3d_architecture_20261204/` | 用 Mermaid/draw.io 导出 SVG + 600 dpi PNG |
 | 6 | Java 首版未导入 `roadways.glb` / `working_faces.glb` | 表 5-3 第 2 行不能写 Java 验证 | `W6_ASSETS_BINDING.md` §2（仅 8 个地质对象） | 保留旧包证据并标注；或后续补 Java 导入 |
 | 7 | 煤3-1 顶板 1078.70→1171.06 未纳入 Java Golden | 5.5/第六章的数字归属 | `W4-05` §7；`BREAKDOWN.md` §3.5（Q09） | 保留“论文现稿取点口径”注；若要 Java 复现，需补取点规则与 Golden |
@@ -560,7 +600,7 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 - [ ] 图 5-3 已按 §2 重画并导出 SVG/600 dpi PNG
 - [ ] 摘要/绪论/第六章按 §1.5 替换（摘要原文位置待核）
 - [ ] 5.2.2 “渲染轨保留内部棱柱壁”已按 12-04 包修正（§1.6）
-- [x] 图 5-5、5-7 已按 §3 补图（工程坐标读数 / 虚拟孔面板+柱状图）；图 5-8 仍需按旧包改图注；新增填充面图已选定
+- [x] 图 5-5、5-7 已按 §3 补充（工程坐标读数 / 虚拟孔面板+柱状图）；图 5-8 已按 §3.1 补 GPU 前后对比截图（旧 14 层包历史演示）；新增填充面图已选定
 - [ ] 硬指标表（§4）逐项与论文数字核对，104 测试口径统一
 - [ ] 证据缺口（§6）逐项有处理结论，未决项在正文标注“待核/未实现”
 - [ ] 业主按《方案》§6.3 完成正式签收后，再锁定 Java 版正文
