@@ -17,6 +17,17 @@
 
 ## 1. §6.2 逐条改写清单
 
+**覆盖核对（6/6）**：
+
+| §6.2 条目 | 本文位置 | 交付形态 |
+|---|---|---|
+| 1. 5.2.1 技术栈表 | §1.1 | 替换段落 + 替换表 5-2 + 证据/复跑 |
+| 2. 5.2.3 数据流 | §1.2 | 替换段落 + 证据/复跑 |
+| 3. 5.4.1 表 5-3 | §1.3 | 替换开头段 + 替换表 5-3 + 逐行说明 |
+| 4. 5.5 小结 | §1.4 | 替换段落 + 证据/复跑 |
+| 5. 图 5-3、摘要、绪论、第六章 | §1.5 + §2 | Mermaid 架构图 + 替换句；图待出 |
+| 6. 5.2.2 渲染轨修正 | §1.6 | 替换段落 + 证据/复跑 |
+
 ### 1.1 5.2.1 技术栈表（表 5-2）
 
 **现稿位置**：`pi_revision_20261208_ch1_4/chapter05.md` 第 45 行、表 5-2（第 49–58 行）。
@@ -436,7 +447,7 @@ flowchart TB
 | 32 | 填充面 | 8 对象 / 27 环 / 5,084 三角形；U04F3 孔洞面积误差 +0.02 m² | `W4-05` §4、§8；`W6_ASSETS_BINDING.md` §2 | `node tools/verify-java-assets.mjs` | 前端实测（Java 数据源） |
 | 33 | 书签恢复相机差 | 最大 1.69e-9（W6 E2E）；1.54e-9（F3 夹具） | `W6_E2E_EVIDENCE.md` §2.5；`F3_LINKAGE_BOOKMARK.md` §3.2 | `node tools/verify-w6-e2e.mjs` | 前端实测 |
 | 34 | 拖拽重算 | B 位移 2,624.09 m；issued=6 / applied=4 / aborted=2 / dropped=0 | `W6_E2E_EVIDENCE.md` §2.3 | 同上 | 前端实测（Java 后端） |
-| 35 | 断言总数 | W4-05 38/38；W6 资产 44/44；W6 E2E 68/68；F1 夹具 33/33 | 各自证据文档 §0/§2/§3 | 对应 `tools/verify-*.mjs` | 前端实测 |
+| 35 | 断言总数 | W4-05 38/38；W6 资产 44/44；W6 E2E 68/68；F1 夹具 33/33 | `W4-05_BROWSER_EVIDENCE.md` §0/§8.2；`W6_ASSETS_BINDING.md` §0/§2/§4；`W6_E2E_EVIDENCE.md` §0 | 对应 `tools/verify-*.mjs` | 前端实测 |
 | 36 | 资产加载 | 8/8 render GLB，200，`model/gltf-binary`；合计 114,683 三角形 | `W6_ASSETS_BINDING.md` §2 | `node tools/verify-java-assets.mjs` | 前端实测 |
 
 ---
