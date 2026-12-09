@@ -94,24 +94,43 @@ python scripts/demo_w2_1204_import.py \
  "traceId":"6e1756540590460fb2975adc6c510ece"}
 ```
 
-### 4.3 自动化对照
+### 4.3 两版本交替发布/回滚（同一实机项目）
+
+在同一个项目（project 5）里再导入同一交付包但**不带钻孔快照**，得到第二个 READY 版本
+（`v5`，0 孔，Q03）；`v4` 为带 12 孔版本。实机交替操作：
+
+| 操作 | 结果 |
+|---|---|
+| `publish v5`（expectedRevision=3） | `200`，PUBLISH `v4 → v5`，active=`v5` |
+| `rollback v4`（expectedRevision=4） | `200`，ROLLBACK `v5 → v4`，active=`v4` |
+| `rollback v5`（expectedRevision=5） | `200`，ROLLBACK `v4 → v5`，active=`v5` |
+| 履历 | 4 条：`PUBLISH None→4`、`PUBLISH 4→5`、`ROLLBACK 5→4`、`ROLLBACK 4→5` |
+| 最终 | `activeVersionId=5`，项目 `revision=6` |
+
+这说明两个 READY 版本可以在同一项目内反复交替，指针与履历始终一致。
+
+### 4.4 自动化对照
 
 `RealPackageImportIT` 用同一份 12-04 包（35 文件）走 MockMvc + Testcontainers MySQL，
 断言 8 对象、八对 shared_geometry、12/268、发布与审计；文件不存在时自动跳过，保持可移植。
 
 ## 5. 需要业主拍板的 OPEN QUESTIONS
 
-1. **包清单是否纳入未消费辅助文件？** 当前实现把 `vtu/`、`z20/`、`model_combined.glb`
+1. **“首版不接收 VTU/z20/合并场景”的判定口径。** 12-04 正式 hybrid 目录本身就含有
+   `vtu/`、`z20/`、`model_combined.glb`。当前实现是：catalog **引用**这些文件作为层几何时
+   返回可定位 422；**未被引用**时只计入包清单并给 warning，不登记为资产，因此正式包可以整体导入。
+   若口径是“包内出现即拒绝”，则 12-04 包无法整体上传，需要另行约定上传前剥离或单独入口。
+2. **包清单是否纳入未消费辅助文件？** 当前实现把 `vtu/`、`z20/`、`model_combined.glb`
    也计入 `package_manifest_sha256`（并给 warning），因此“同一核心包多/少一个 VTU”
    会产生新版本。若希望 VTU 差异不影响去重，需要改为“核心包清单”作为去重键。
-2. **`GET package-imports/{id}` 的 `reused` 是否要持久化？** 当前 `import_runs` 没有该列，
+3. **`GET package-imports/{id}` 的 `reused` 是否要持久化？** 当前 `import_runs` 没有该列，
    详情固定返回 `false`；如需可追溯，需要 V3 加列。
-3. **发布履历列表的 `projectRevision` 是否必须返回？** 当前表不保存历史修订号，
+4. **发布履历列表的 `projectRevision` 是否必须返回？** 当前表不保存历史修订号，
    列表返回 `null`，发布/回滚响应返回操作后修订号；如需列表也返回，需要 V3 加列。
-4. **`z_scale` 合理区间** 当前取 `[0.01, 1000]`；请确认正式包之外的通用包是否允许更大的显示夸张。
-5. **工程原点范围校验** 当前只做“有限 + |x|,|y|≤1e9 + |z|≤1e7”的宽松检查；
+5. **`z_scale` 合理区间** 当前取 `[0.01, 1000]`；请确认正式包之外的通用包是否允许更大的显示夸张。
+6. **工程原点范围校验** 当前只做“有限 + |x|,|y|≤1e9 + |z|≤1e7”的宽松检查；
    若 Q02/Q06 给出 CRS 具体边界，可收紧为 CRS 相关范围。
-6. **单文件大小上限** 当前只执行包级 10 GB / 500 文件；如需单文件上限（例如单个 GLB ≤ 2 GB），
+7. **单文件大小上限** 当前只执行包级 10 GB / 500 文件；如需单文件上限（例如单个 GLB ≤ 2 GB），
    请给值，我会加到 `app.package-import` 配置与暂存器。
 
 ## 6. 已知遗留（不阻塞 W2 验收）
