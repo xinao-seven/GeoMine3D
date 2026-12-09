@@ -541,7 +541,7 @@ node ../tools/bvh-benchmark/run.mjs --rounds=1 --cpu-slowdown=4 --label cpu4x
 | 8 | JTS 角色表述需收敛 | README/BREAKDOWN 写“JTS 结点化+多边形构建”，实际 B—B′ 主路径为 `SectionChainLiteralPort`，JTS 主要用于 `contains`；`snapAndNode`/`polygonize` 当前未被调用 | `SectionGeometry.java`；`W3_GEOMETRY_SEMANTICS.md` | 论文/简历写“JTS 用于二维包含判定，三维求交自写，Golden 路径用 Python 直译拼链”，不要笼统写“JTS 完成全部拓扑” |
 | 9 | 前端证据在独立分支 | 本 worktree 无 `docs/f3-captures`、`w405-*`、`w6-*` | 前端分支 `xinao-seven/gemine3d-integration` / `-w6-e2e` | 合并后复核路径；论文附图从合并后的 captures 取 |
 | 10 | 摘要原文不在仓库 | 无法逐字引用/核对 | `E:/thesis/thesis_writing` 无摘要 Markdown | 找到投稿版摘要后按 §1.5.2 替换；仅“B/S 原型”句可不改 |
-| 11 | `U04F2_MIN_REPRO.md` 与 `W3_GEOMETRY_SEMANTICS.md` 的“当前诊断”是中间态 | 若被误引会得出“Golden 未通过” | 两文写作时点早于 W3 收口；`W3_ACCEPTANCE_REPORT.md` 已 27 环通过 | 论文只引 `W3_ACCEPTANCE_REPORT.md` / `W4-ACCEPTANCE.md`，不引中间诊断 |
+| 11 | `U04F2_MIN_REPRO.md` 与 `W3_GEOMETRY_SEMANTICS.md` 的“当前诊断”是中间态 | 若被误引会得出“Golden 未通过” | `U04F2_MIN_REPRO.md` 明写“尚未宣称 Golden 通过”；`W3_GEOMETRY_SEMANTICS.md` 的“当前实测诊断”记 L01 0 环；`W3_ACCEPTANCE_REPORT.md` 已 27 环通过 | 论文只引 `W3_ACCEPTANCE_REPORT.md` / `W4-ACCEPTANCE.md`，不引中间诊断 |
 | 12 | 缓存（W4-04）、异步/SSE（W7-02）、坐标服务（W6-02）未实现 | 5.2.3/简历若写“已实现”会失实 | `README.md` §10.2；`W7-ACCEPTANCE.md` §6 | 论文写“已设计、P1 待启用”；简历标“进行中/未做” |
 | 13 | Python UUID 与 Java 数值 ID 无自动映射 | 论文跨文档引用只能靠哈希 | `README.md` §10.1；`W4-05` §3.3 | 论文用 catalog/包清单/快照哈希与版本原点引用，不写自增 ID |
 | 14 | 性能为单机顺序请求 | 不能当并发上限 | `W7-PERFORMANCE.md` §5；Q07 | 图注/正文注明“单机顺序、非并发吞吐” |
