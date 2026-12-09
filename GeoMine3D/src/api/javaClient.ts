@@ -72,12 +72,13 @@ export async function javaLogin(): Promise<string> {
 }
 
 /**
- * 带 JWT 的 Java 请求，统一解包 `{data}` 信封并保留 traceId。
+ * 带 JWT 的 Java 原始 fetch：只负责鉴权与 401 重登，不解析响应体。
  *
- * `init.signal` 会透传给 fetch，剖面联动用它来取消已经过期的请求。
- * 401 只在“用户名/密码模式”自动重登一次；静态令牌过期需人工更换。
+ * 抽出来的原因：剖面/书签读 JSON，而资产 GLB 是二进制（`variant=render`），
+ * 两条路径共用同一份登录态与重登逻辑。`init.signal` 透传给 fetch，
+ * 资产加载离开页面时可以用它取消下载。
  */
-export async function javaRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function javaFetch(path: string, init: RequestInit = {}): Promise<Response> {
     const send = (bearer: string) =>
         fetch(`${JAVA_API_BASE}${path}`, {
             ...init,
@@ -94,6 +95,25 @@ export async function javaRequest<T>(path: string, init: RequestInit = {}): Prom
         accessToken = null
         response = await send(await javaLogin())
     }
+    return response
+}
+
+/** 统一格式的 Java 错误信息（JSON 与二进制接口共用） */
+async function javaResponseError(path: string, response: Response): Promise<Error> {
+    const body = await response.json().catch(() => null)
+    const message = body?.message || body?.code || response.statusText
+    const trace = body?.traceId ? `（traceId ${body.traceId}）` : ''
+    return new Error(`Java 接口 ${path} 失败: HTTP ${response.status} ${message}${trace}`)
+}
+
+/**
+ * 带 JWT 的 Java 请求，统一解包 `{data}` 信封并保留 traceId。
+ *
+ * `init.signal` 会透传给 fetch，剖面联动用它来取消已经过期的请求。
+ * 401 只在“用户名/密码模式”自动重登一次；静态令牌过期需人工更换。
+ */
+export async function javaRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const response = await javaFetch(path, init)
     const body = await response.json().catch(() => null)
     if (!response.ok) {
         const message = body?.message || body?.code || response.statusText
@@ -106,6 +126,22 @@ export async function javaRequest<T>(path: string, init: RequestInit = {}): Prom
         throw new Error(`Java 接口 ${path} 响应不是 {data} 信封`)
     }
     return body.data as T
+}
+
+/**
+ * 带 JWT 的 Java 二进制下载（资产 GLB 等）。
+ *
+ * 为什么不用 GLTFLoader.load(url)：资产接口要求 Bearer 令牌，而 GLTFLoader
+ * 内部用 FileLoader 直接请求 URL，拿不到登录态。这里先 fetch 成 ArrayBuffer，
+ * 再交给 GLTFLoader.parse 解析（见 StratumModelLoader.loadFromArrayBuffer）。
+ */
+export async function javaFetchBinary(path: string, init: RequestInit = {}): Promise<ArrayBuffer> {
+    const response = await javaFetch(path, {
+        ...init,
+        headers: { Accept: 'model/gltf-binary, application/octet-stream, */*', ...init.headers },
+    })
+    if (!response.ok) throw await javaResponseError(path, response)
+    return response.arrayBuffer()
 }
 
 /** Java 版本读取结果中本前端用到的字段（BREAKDOWN §2.2 P0-1） */

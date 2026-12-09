@@ -41,6 +41,36 @@ export class StratumModelLoader {
     // 单层模型直接使用地层配色与名称,局部高程按建议比例做竖向夸张(仅显示);
     // 合并模型通过 layer_colors / layer_names 按 mesh 名(L01…)映射每层样式。
     async load(model: ModelItem): Promise<THREE.Group> {
+        return new Promise((resolve, reject) => {
+            this.loader.load(
+                model.fileUrl,
+                (gltf) => resolve(this.decorate(gltf.scene, model)),
+                undefined,
+                reject
+            )
+        })
+    }
+
+    /**
+     * 从内存 GLB（Java 资产接口 fetch 到的 ArrayBuffer）加载。
+     *
+     * Java 资产下载要求 Bearer 令牌，GLTFLoader.load(url) 拿不到登录态；
+     * 因此由 api/javaAssets 先带令牌 fetch 成 ArrayBuffer，再用 GLTFLoader.parse。
+     * 解析后的样式与坐标系处理与 load() 完全一致（同一 decorate）。
+     */
+    async loadFromArrayBuffer(buffer: ArrayBuffer, model: ModelItem): Promise<THREE.Group> {
+        return new Promise((resolve, reject) => {
+            this.loader.parse(
+                buffer,
+                '',
+                (gltf) => resolve(this.decorate(gltf.scene, model)),
+                (error) => reject(error)
+            )
+        })
+    }
+
+    /** 统一注入配色、层名、边缘线与元数据；两种加载路径共用 */
+    private decorate(group: THREE.Group, model: ModelItem): THREE.Group {
         const meta: Record<string, any> = model.metadata ?? {}
         const catalogColor = typeof meta.color_hex === 'string' && meta.color_hex
             ? new THREE.Color(meta.color_hex)
@@ -49,90 +79,82 @@ export class StratumModelLoader {
         const layerNames: Record<string, string> = meta.layer_names ?? {}
         const verticalScale = typeof meta.vertical_scale === 'number' ? meta.vertical_scale : 1
 
-        return new Promise((resolve, reject) => {
-            this.loader.load(
-                model.fileUrl,
-                (gltf) => {
-                    const group = gltf.scene
-                    group.name = `stratum_${model.id}`
-                    // 根节点保留模型信息，但不作为选中目标，避免一选全亮
-                    group.userData = { id: model.id, name: model.name, modelData: model }
+        group.name = `stratum_${model.id}`
+        // 根节点保留模型信息，但不作为选中目标，避免一选全亮
+        group.userData = { id: model.id, name: model.name, type: 'stratum', modelData: model }
 
-                    const meshes: THREE.Mesh[] = []
-                    group.traverse((child) => {
-                        if ((child as THREE.Mesh).isMesh) {
-                            meshes.push(child as THREE.Mesh)
-                        }
-                    })
-
-                    let meshIndex = 0
-
-                    meshes.forEach((mesh, index) => {
-                        mesh.visible = true
-
-                        const originalMaterial = Array.isArray(mesh.material)
-                            ? mesh.material[0]
-                            : mesh.material
-                        const meshCode = (mesh.name || '').trim().toUpperCase()
-                        const mappedColor = typeof layerColors[meshCode] === 'string' && layerColors[meshCode]
-                            ? new THREE.Color(layerColors[meshCode])
-                            : null
-                        const layerColor = mappedColor ?? catalogColor ?? this.generateLayerColor(index)
-
-                        const lambertMaterial = new THREE.MeshLambertMaterial({
-                            color: layerColor,
-                            transparent: true,
-                            opacity: 0.95,
-                            side: THREE.DoubleSide,
-                            emissive: 0x0d121f,
-                            emissiveIntensity: 0.08,
-                            clipShadows: true,
-                        })
-                        lambertMaterial.clippingPlanes = []
-
-                        if ((originalMaterial as any)?.map) {
-                            lambertMaterial.map = (originalMaterial as any).map
-                            if (lambertMaterial.map) lambertMaterial.map.colorSpace = THREE.SRGBColorSpace
-                        }
-
-                        mesh.material = lambertMaterial
-
-                        const edges = new THREE.EdgesGeometry(mesh.geometry)
-                        const edgesMaterial = new THREE.LineBasicMaterial({
-                            color: 0x000000,
-                            transparent: true,
-                            opacity: 0.8,
-                        })
-                        const edgeLines = new THREE.LineSegments(edges, edgesMaterial)
-                        edgeLines.visible = false
-                        mesh.add(edgeLines)
-
-                        const layerName = layerNames[meshCode]
-                            || (meshes.length === 1
-                                ? model.name
-                                : (mesh.name?.trim() || `${model.name}_layer_${meshIndex + 1}`))
-                        mesh.userData = {
-                            id: `${model.id}::${meshIndex}`,
-                            name: layerName,
-                            type: 'stratum',
-                            modelData: model,
-                            modelId: model.id,
-                            layerIndex: meshIndex,
-                            layerName,
-                            edgeLines,
-                        }
-                        meshIndex += 1
-                    })
-
-                    if (meta.local_coordinates && verticalScale !== 1) {
-                        group.scale.z = verticalScale
-                    }
-
-                    resolve(group)
-                },
-                undefined,
-                reject
-            )
+        const meshes: THREE.Mesh[] = []
+        group.traverse((child) => {
+            if ((child as THREE.Mesh).isMesh) {
+                meshes.push(child as THREE.Mesh)
+            }
         })
+
+        let meshIndex = 0
+
+        meshes.forEach((mesh, index) => {
+            mesh.visible = true
+
+            const originalMaterial = Array.isArray(mesh.material)
+                ? mesh.material[0]
+                : mesh.material
+            const meshCode = (mesh.name || '').trim().toUpperCase()
+            const mappedColor = typeof layerColors[meshCode] === 'string' && layerColors[meshCode]
+                ? new THREE.Color(layerColors[meshCode])
+                : null
+            const layerColor = mappedColor ?? catalogColor ?? this.generateLayerColor(index)
+
+            const lambertMaterial = new THREE.MeshLambertMaterial({
+                color: layerColor,
+                transparent: true,
+                opacity: 0.95,
+                side: THREE.DoubleSide,
+                emissive: 0x0d121f,
+                emissiveIntensity: 0.08,
+                clipShadows: true,
+            })
+            lambertMaterial.clippingPlanes = []
+
+            if ((originalMaterial as any)?.map) {
+                lambertMaterial.map = (originalMaterial as any).map
+                if (lambertMaterial.map) lambertMaterial.map.colorSpace = THREE.SRGBColorSpace
+            }
+
+            mesh.material = lambertMaterial
+
+            const edges = new THREE.EdgesGeometry(mesh.geometry)
+            const edgesMaterial = new THREE.LineBasicMaterial({
+                color: 0x000000,
+                transparent: true,
+                opacity: 0.8,
+            })
+            const edgeLines = new THREE.LineSegments(edges, edgesMaterial)
+            edgeLines.visible = false
+            mesh.add(edgeLines)
+
+            const layerName = layerNames[meshCode]
+                || (meshes.length === 1
+                    ? model.name
+                    : (mesh.name?.trim() || `${model.name}_layer_${meshIndex + 1}`))
+            mesh.userData = {
+                id: `${model.id}::${meshIndex}`,
+                name: layerName,
+                type: 'stratum',
+                modelData: model,
+                modelId: model.id,
+                layerIndex: meshIndex,
+                layerName,
+                edgeLines,
+            }
+            meshIndex += 1
+        })
+
+        // catalog 交付包为局部米制、Z-up、真实竖向比例：显示层统一乘 z_scale(20×)。
+        // Java 资产与 fixture 使用同一约定，故 Java 模式也走这一段。
+        if (meta.local_coordinates && verticalScale !== 1) {
+            group.scale.z = verticalScale
+        }
+
+        return group
     }
 }

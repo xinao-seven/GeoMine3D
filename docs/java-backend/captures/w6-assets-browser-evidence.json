@@ -1,0 +1,622 @@
+{
+  "capturedAt": "2026-12-09T18:48:58.965Z",
+  "page": "http://localhost:5178/workspace/local",
+  "java": {
+    "base": "http://127.0.0.1:18080/api/v1",
+    "projectId": "7",
+    "versionId": "7"
+  },
+  "expected": {
+    "assetCount": 8,
+    "codes": [
+      "L01",
+      "L02",
+      "U04F1",
+      "U04F2",
+      "U04F3",
+      "C22",
+      "L06",
+      "L07"
+    ],
+    "layerIndexes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "objectCount": 8,
+    "ringCount": 27,
+    "displayZScale": 20,
+    "origin": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148
+    },
+    "localHalfExtent": 6400,
+    "assets": [
+      {
+        "id": "35",
+        "code": "L01",
+        "name": "风积砂层",
+        "layerIndex": 1,
+        "colorHex": "#ead4aa"
+      },
+      {
+        "id": "36",
+        "code": "L02",
+        "name": "土层",
+        "layerIndex": 2,
+        "colorHex": "#ad7954"
+      },
+      {
+        "id": "37",
+        "code": "U04F1",
+        "name": "砂岩",
+        "layerIndex": 3,
+        "colorHex": "#e5b65a"
+      },
+      {
+        "id": "38",
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "layerIndex": 4,
+        "colorHex": "#59a8a0"
+      },
+      {
+        "id": "39",
+        "code": "U04F3",
+        "name": "泥岩",
+        "layerIndex": 5,
+        "colorHex": "#4a6f9c"
+      },
+      {
+        "id": "40",
+        "code": "C22",
+        "name": "局部煤2-2",
+        "layerIndex": 6,
+        "colorHex": "#68516e"
+      },
+      {
+        "id": "41",
+        "code": "L06",
+        "name": "煤3-1",
+        "layerIndex": 7,
+        "colorHex": "#30343b"
+      },
+      {
+        "id": "42",
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "layerIndex": 8,
+        "colorHex": "#8492a1"
+      }
+    ]
+  },
+  "panelRows": [
+    {
+      "name": "风积砂层",
+      "subtitle": "L01 · 层序 1 · L01.glb",
+      "state": "加载",
+      "color": "rgb(234, 212, 170)",
+      "symbolText": "M"
+    },
+    {
+      "name": "土层",
+      "subtitle": "L02 · 层序 2 · L02.glb",
+      "state": "加载",
+      "color": "rgb(173, 121, 84)",
+      "symbolText": "M"
+    },
+    {
+      "name": "砂岩",
+      "subtitle": "U04F1 · 层序 3 · U04F1.glb",
+      "state": "加载",
+      "color": "rgb(229, 182, 90)",
+      "symbolText": "M"
+    },
+    {
+      "name": "粉砂岩",
+      "subtitle": "U04F2 · 层序 4 · U04F2.glb",
+      "state": "加载",
+      "color": "rgb(89, 168, 160)",
+      "symbolText": "M"
+    },
+    {
+      "name": "泥岩",
+      "subtitle": "U04F3 · 层序 5 · U04F3.glb",
+      "state": "加载",
+      "color": "rgb(74, 111, 156)",
+      "symbolText": "M"
+    },
+    {
+      "name": "局部煤2-2",
+      "subtitle": "C22 · 层序 6 · C22.glb",
+      "state": "加载",
+      "color": "rgb(172, 159, 175)",
+      "symbolText": "M"
+    },
+    {
+      "name": "煤3-1",
+      "subtitle": "L06 · 层序 7 · L06.glb",
+      "state": "加载",
+      "color": "rgb(141, 143, 147)",
+      "symbolText": "M"
+    },
+    {
+      "name": "下伏岩层（理论层）",
+      "subtitle": "L07 · 层序 8 · L07.glb",
+      "state": "加载",
+      "color": "rgb(132, 146, 161)",
+      "symbolText": "M"
+    }
+  ],
+  "modelStats": [
+    {
+      "id": "35",
+      "name": "风积砂层",
+      "meshes": 1,
+      "triangles": 2801,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -792.185211181642,
+          -6400
+        ],
+        "max": [
+          6400,
+          3285.486450195314,
+          6400.000000000001
+        ]
+      }
+    },
+    {
+      "id": "36",
+      "name": "土层",
+      "meshes": 1,
+      "triangles": 2701.6666666666665,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -778.8048553466809,
+          -6400
+        ],
+        "max": [
+          6400,
+          3049.2849731445326,
+          6400.000000000001
+        ]
+      }
+    },
+    {
+      "id": "37",
+      "name": "砂岩",
+      "meshes": 1,
+      "triangles": 40495,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -1871.0635375976549,
+          -6400
+        ],
+        "max": [
+          6400,
+          1452.6943969726572,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "38",
+      "name": "粉砂岩",
+      "meshes": 1,
+      "triangles": 35288.666666666664,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2011.1781311035143,
+          -6400
+        ],
+        "max": [
+          6400,
+          1459.1966247558603,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "39",
+      "name": "泥岩",
+      "meshes": 1,
+      "triangles": 26467.333333333332,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -1944.5678710937486,
+          -6400
+        ],
+        "max": [
+          6400,
+          1411.817626953126,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "40",
+      "name": "局部煤2-2",
+      "meshes": 1,
+      "triangles": 1463.6666666666667,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -803.9542388916011,
+          -6400
+        ],
+        "max": [
+          5600,
+          263.2863998413098,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "41",
+      "name": "煤3-1",
+      "meshes": 1,
+      "triangles": 2648.3333333333335,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2043.892669677733,
+          -6400
+        ],
+        "max": [
+          6400,
+          536.6077041625967,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "42",
+      "name": "下伏岩层（理论层）",
+      "meshes": 1,
+      "triangles": 2816.6666666666665,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2173.170318603517,
+          -6400.000000000001
+        ],
+        "max": [
+          6400,
+          522.2819137573229,
+          6400
+        ]
+      }
+    }
+  ],
+  "sceneBox": {
+    "min": [
+      -6400,
+      -2173.170318603517,
+      -6400.000000000001
+    ],
+    "max": [
+      6400,
+      3285.486450195314,
+      6400.000000000001
+    ],
+    "center": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "size": [
+      12800,
+      5458.656768798831,
+      12800.000000000002
+    ]
+  },
+  "fill": {
+    "objectCount": 8,
+    "ringCount": 27,
+    "built": {
+      "objectCount": 8,
+      "ringCount": 27,
+      "triangleCount": 5084,
+      "rootVisible": true,
+      "originSource": "java",
+      "origin": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148,
+        "displayZScale": 20
+      },
+      "highlighted": null
+    }
+  },
+  "chart": {
+    "series": [
+      "L01",
+      "L02",
+      "U04F1",
+      "U04F2",
+      "U04F3",
+      "C22",
+      "L06",
+      "L07"
+    ],
+    "subpaths": [
+      1,
+      2,
+      8,
+      7,
+      5,
+      2,
+      1,
+      1
+    ]
+  },
+  "network": {
+    "assetList": [
+      {
+        "url": "http://localhost:5178/java-api/v1/projects/7/versions/7/assets",
+        "status": 200,
+        "type": "application/json"
+      }
+    ],
+    "assetFileCount": 8,
+    "assetFiles": [
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5178/java-api/v1/projects/7/versions/7/assets/42/file?variant=render"
+    ]
+  },
+  "geometries": {
+    "before": 4,
+    "loaded": 12,
+    "fillOff": 12,
+    "unloaded": 4
+  },
+  "checks": [
+    {
+      "name": "Java 接口返回 8 个资产",
+      "ok": true,
+      "detail": "count=8"
+    },
+    {
+      "name": "资产编码与层序 = 12-04 包 8 对象",
+      "ok": true,
+      "detail": "L01#1 L02#2 U04F1#3 U04F2#4 U04F3#5 C22#6 L06#7 L07#8"
+    },
+    {
+      "name": "远程控制桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切到「资源」页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "资产面板显示 8 个对象",
+      "ok": true,
+      "detail": "rows=8"
+    },
+    {
+      "name": "面板顺序与 Java 资产层序一致（code 出现在副标题）",
+      "ok": true,
+      "detail": "L01 · 层序 1 · L01.glb | L02 · 层序 2 · L02.glb | U04F1 · 层序 3 · U04F1.glb | U04F2 · 层序 4 · U04F2.glb | U04F3 · 层序 5 · U04F3.glb | C22 · 层序 6 · C22.glb | L06 · 层序 7 · L06.glb | L07 · 层序 8 · L07.glb"
+    },
+    {
+      "name": "面板名称 = Java 资产名称",
+      "ok": true,
+      "detail": "风积砂层,土层,砂岩,粉砂岩,泥岩,局部煤2-2,煤3-1,下伏岩层（理论层）"
+    },
+    {
+      "name": "面板颜色 = Java colorHex（深色做同规则亮度抬升）",
+      "ok": true,
+      "detail": "#ead4aa/#ead4aa #ad7954/#ad7954 #e5b65a/#e5b65a #59a8a0/#59a8a0 #4a6f9c/#4a6f9c #ac9faf/#68516e #8d8f93/#30343b #8492a1/#8492a1"
+    },
+    {
+      "name": "8 个对象初始均为「加载」态",
+      "ok": true,
+      "detail": "加载,加载,加载,加载,加载,加载,加载,加载"
+    },
+    {
+      "name": "浏览器实际请求 Java 资产清单（HTTP 200）",
+      "ok": true,
+      "detail": "200 http://localhost:5178/java-api/v1/projects/7/versions/7/assets"
+    },
+    {
+      "name": "第 1 个资产加载完成（L01）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 2 个资产加载完成（L02）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 3 个资产加载完成（U04F1）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 4 个资产加载完成（U04F2）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 5 个资产加载完成（U04F3）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 6 个资产加载完成（C22）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 7 个资产加载完成（L06）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 8 个资产加载完成（L07）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "场景中 8 个模型均已注册",
+      "ok": true,
+      "detail": "models=8"
+    },
+    {
+      "name": "模型名称 = Java 资产名称",
+      "ok": true,
+      "detail": "风积砂层,土层,砂岩,粉砂岩,泥岩,局部煤2-2,煤3-1,下伏岩层（理论层）"
+    },
+    {
+      "name": "每个资产都有可见网格且三角化非空",
+      "ok": true,
+      "detail": "风积砂层:1mesh/2801tri 土层:1mesh/2702tri 砂岩:1mesh/40495tri 粉砂岩:1mesh/35289tri 泥岩:1mesh/26467tri 局部煤2-2:1mesh/1464tri 煤3-1:1mesh/2648tri 下伏岩层（理论层）:1mesh/2817tri"
+    },
+    {
+      "name": "8 个模型均乘 20× 竖向显示倍率",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "模型平面范围 = 局部 ±6400 m（同一工程原点）",
+      "ok": true,
+      "detail": "x[-6400.0, 6400.0] z[-6400.0, 6400.0]"
+    },
+    {
+      "name": "模型竖向范围 = 真实高程 × 20（Z-up 朝向）",
+      "ok": true,
+      "detail": "y[-2173.2, 3285.5]"
+    },
+    {
+      "name": "浏览器下载 8 个 render GLB（HTTP 200 / model/gltf-binary）",
+      "ok": true,
+      "detail": "count=8 status=200 type=model/gltf-binary"
+    },
+    {
+      "name": "下载地址覆盖全部 8 个资产 ID",
+      "ok": true,
+      "detail": "35,36,37,38,39,40,41,42"
+    },
+    {
+      "name": "加载后 GPU 几何数增加",
+      "ok": true,
+      "detail": "4 → 12"
+    },
+    {
+      "name": "截图 w6-assets-models-3d",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w6-assets-models-3d.png"
+    },
+    {
+      "name": "整页截图 w6-assets-panel-java",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w6-assets-panel-java.png"
+    },
+    {
+      "name": "B—B′ 填充面 8 对象构建完成",
+      "ok": true,
+      "detail": "objectCount=8"
+    },
+    {
+      "name": "填充面 27 环 / 三角形非空",
+      "ok": true,
+      "detail": "rings=27 triangles=5084"
+    },
+    {
+      "name": "local 演示定位基准 = Java 版本 originM",
+      "ok": true,
+      "detail": "originSource=java {\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20}"
+    },
+    {
+      "name": "填充面落在 8 层模型的同一世界坐标范围内（同原点/同 20×）",
+      "ok": true,
+      "detail": "fill x[-6400.0,6400.0] y[-2173.2,2873.7]"
+    },
+    {
+      "name": "填充面逐对象面积 = Java 净面积（<0.3%）",
+      "ok": true,
+      "detail": "L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36"
+    },
+    {
+      "name": "截图 w6-assets-fill-embedded",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w6-assets-fill-embedded.png"
+    },
+    {
+      "name": "截图 w6-assets-fill-plane",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w6-assets-fill-plane.png"
+    },
+    {
+      "name": "打开「剖面填充」二维页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维剖面图 ECharts 实例可读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维图 8 个对象序列 = Java 资产对象",
+      "ok": true,
+      "detail": "L01,L02,U04F1,U04F2,U04F3,C22,L06,L07"
+    },
+    {
+      "name": "二维图逐对象环数合计 27（纵向剖面完整）",
+      "ok": true,
+      "detail": "M 数 1,2,8,7,5,2,1,1"
+    },
+    {
+      "name": "整页截图 w6-assets-2d-profile",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w6-assets-2d-profile.png"
+    },
+    {
+      "name": "关闭填充面后 GPU 几何数回到“仅模型”基线",
+      "ok": true,
+      "detail": "12 → 12"
+    },
+    {
+      "name": "8 个模型全部卸载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "卸载后 GPU 几何数回到页面基线（无泄漏）",
+      "ok": true,
+      "detail": "12 → 4（基线 4）"
+    }
+  ],
+  "failures": []
+}

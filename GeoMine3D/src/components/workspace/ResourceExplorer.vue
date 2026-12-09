@@ -86,7 +86,7 @@
 
         <!-- ==================== 资源树 ==================== -->
         <div v-else class="panel-body" v-loading="loading">
-            <template v-if="localMode">
+            <template v-if="localMode && !javaMode">
                 <div class="local-note"><el-icon>
                         <UploadFilled />
                     </el-icon><strong>本地临时工作区</strong><span>这里只用于拖入电脑中的 GLB。要加载 server
@@ -94,9 +94,21 @@
             </template>
             <template v-else>
                 <div class="source-note">
-                    <b>MODEL PACKAGE / CATALOG</b>
-                    <span>{{ models.length }} 个模型资产 · {{ boreholes.length }} 个钻孔</span>
+                    <template v-if="javaMode">
+                        <b>JAVA ASSET API</b>
+                        <span>{{ models.length }} 个模型资产 · project {{ JAVA_PROJECT_ID || '—' }} / version
+                            {{ javaVersion?.id || '—' }}</span>
+                        <span v-if="javaVersion?.originM">原点 {{ javaVersion.originM.x.toFixed(3) }},
+                            {{ javaVersion.originM.y.toFixed(3) }}, {{ javaVersion.originM.z.toFixed(3) }} m ·
+                            {{ javaVersion.displayZScale ?? 20 }}× 显示</span>
+                    </template>
+                    <template v-else>
+                        <b>MODEL PACKAGE / CATALOG</b>
+                        <span>{{ models.length }} 个模型资产 · {{ boreholes.length }} 个钻孔</span>
+                    </template>
                 </div>
+
+                <p v-if="javaError" class="empty-copy java-error">Java 资产加载失败：{{ javaError }}</p>
 
                 <section v-for="group in modelGroups" :key="group.key" class="resource-group">
                     <button class="group-title" type="button" @click="toggleGroup(panelKey('asset', group.key))">
@@ -126,7 +138,7 @@
                     </div>
                 </section>
 
-                <section class="resource-group">
+                <section v-if="!javaMode" class="resource-group">
                     <button class="group-title" type="button" @click="toggleGroup(panelKey('asset', 'borehole'))">
                         <span class="group-caret"
                             :class="{ collapsed: collapsed[panelKey('asset', 'borehole')] }">⌄</span>
@@ -168,6 +180,9 @@
                         <p v-else class="empty-copy">展开后可单独加载指定钻孔</p>
                     </div>
                 </section>
+                <p v-if="javaMode" class="empty-copy">
+                    Java 模式下钻孔由剖面分析接口按走廊返回，左侧面板暂不单独列出孔位。
+                </p>
             </template>
         </div>
     </aside>
@@ -178,6 +193,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { toBoreholeDetail, workspaceApi, type BoreholeRecord, type ModelAssetRecord } from '@/api/workspace'
+import { JAVA_PROJECT_ID, type JavaVersionInfo } from '@/api/javaClient'
+import { javaAssetFileUrl, listJavaAssets, type JavaAssetView } from '@/api/javaAssets'
+import { SECTION_DATA_SOURCE } from '@/api/section'
 import { useSceneStore } from '@/stores'
 import type { BoreholeItem, ModelItem } from '@/types'
 
@@ -204,7 +222,9 @@ const router = useRouter()
 const sceneStore = useSceneStore()
 const { layerVisible, showEdges, stratumLayers, groupOpacity } = storeToRefs(sceneStore)
 
-const tab = ref<'scene' | 'assets'>(route.params.projectId === 'local' ? 'scene' : 'assets')
+const tab = ref<'scene' | 'assets'>(
+    route.params.projectId === 'local' && SECTION_DATA_SOURCE !== 'java' ? 'scene' : 'assets',
+)
 const selectedLayerKey = ref<string | null>(null)
 const loading = ref(false)
 const models = ref<ModelAssetRecord[]>([])
@@ -214,6 +234,14 @@ const showBoreholeList = ref(false)
 const collapsed = reactive<Record<string, boolean>>({})
 const projectId = computed(() => String(route.params.projectId))
 const localMode = computed(() => projectId.value === 'local')
+/**
+ * java 模式：资产清单与模型文件都来自 Java API（VITE_SECTION_SOURCE=java）。
+ * 该模式下即使路由是 /workspace/local 也没有 Python 项目上下文，
+ * 不能再走 workspaceApi.listModels（会得到 0 个资产），改为读 Java 版本资产。
+ */
+const javaMode = computed(() => SECTION_DATA_SOURCE === 'java')
+const javaVersion = ref<JavaVersionInfo | null>(null)
+const javaError = ref('')
 const selectedLayer = computed(() => stratumLayers.value.find(item => item.key === selectedLayerKey.value) || null)
 
 // ==================== 资源分组 ====================
@@ -269,6 +297,11 @@ function onOpacityInput(type: SceneType, value: number | number[]) {
 function subtitle(asset: ModelAssetRecord) {
     const meta = asset.metadata_json || {}
     const file = String(meta.source_file || '').split('/').pop()
+    if (meta.java_asset) {
+        // Java 资产面板要求直接看到 code / 层序 / 轨道文件名
+        const layer = meta.layer_index != null ? `层序 ${meta.layer_index}` : ''
+        return [meta.code, layer, file].filter(Boolean).join(' · ')
+    }
     if (meta.combined) return `全层位合并${file ? ` · ${file}` : ''}`
     if (meta.layer_index != null) return `层序 ${meta.layer_index}${file ? ` · ${file}` : ''}`
     return file || asset.model_type
@@ -297,6 +330,10 @@ function readableOnDark(hex: string) {
 // ==================== 模型加载 ====================
 
 async function loadResources() {
+    if (javaMode.value) {
+        await loadJavaResources()
+        return
+    }
     if (localMode.value) return
     loading.value = true
     try {
@@ -307,12 +344,73 @@ async function loadResources() {
     } finally { loading.value = false }
 }
 
+/**
+ * java 模式：从 Java 版本资产接口读取 8 个对象。
+ *
+ * 资产元数据只有 code/layerIndex/name/colorHex，坐标系约定来自导入包
+ * catalog（局部米制、Z-up、真实竖向比例），显示倍率取版本 displayZScale，
+ * 因此这里补成与 fixture 相同的 metadata_json 形状，三维加载路径无需分叉。
+ */
+async function loadJavaResources() {
+    loading.value = true
+    javaError.value = ''
+    try {
+        const { version, assets } = await listJavaAssets()
+        javaVersion.value = version
+        models.value = assets
+            .map(asset => toJavaAssetRecord(asset, version))
+            // 资产面板按层序自浅至深排列
+            .sort(byLayerIndex)
+        // Java 模式暂不接 Python 钻孔表；钻孔随剖面分析接口按走廊返回，面板留空。
+        boreholes.value = []
+    } catch (err) {
+        models.value = []
+        boreholes.value = []
+        javaError.value = err instanceof Error ? err.message : String(err)
+    } finally { loading.value = false }
+}
+
+/** Java AssetView → 资源面板记录（保持与 Python ModelAssetRecord 同形） */
+function toJavaAssetRecord(asset: JavaAssetView, version: JavaVersionInfo): ModelAssetRecord {
+    return {
+        id: asset.id,
+        project_id: JAVA_PROJECT_ID,
+        name: asset.name,
+        // Java 资产都是地层单元（12-04 包 8 对象），归入“分层地层模型”
+        model_type: 'stratum',
+        status: 'ready',
+        current_version_id: String(version.id),
+        metadata_json: {
+            code: asset.code,
+            layer_index: asset.layerIndex,
+            color_hex: asset.colorHex || undefined,
+            // 导入包约定：GLB 为局部米制、Z-up、真实竖向比例；仅显示层乘 20×
+            local_coordinates: true,
+            vertical_scale: version.displayZScale ?? 20,
+            source_file: `${asset.code}.glb`,
+            kind: asset.kind,
+            shared_geometry: asset.sharedGeometry,
+            java_asset: true,
+            java_variant: 'render',
+            origin_m: version.originM ?? null,
+        },
+    }
+}
+
 function loadModel(asset: ModelAssetRecord) {
     const type = renderType(asset)
+    const versionId = String(asset.current_version_id || javaVersion.value?.id || '')
     const model: ModelItem = {
         id: asset.id, name: asset.name, type, version: 'current', format: 'glb', description: '',
-        fileName: `${asset.name}.glb`, fileUrl: workspaceApi.modelFileUrl(asset.id),
+        fileName: `${asset.metadata_json?.code || asset.name}.glb`,
+        fileUrl: javaMode.value
+            ? javaAssetFileUrl(asset.id, versionId)
+            : workspaceApi.modelFileUrl(asset.id),
         metadata: asset.metadata_json,
+    }
+    if (javaMode.value) {
+        // 三维侧据此走 fetch + GLTFLoader.parse（资产接口需要 Bearer）
+        model.javaAsset = { assetId: asset.id, versionId, variant: 'render' }
     }
     sceneStore.requestLoadModel({ type, id: model.id, name: model.name, model })
 }
@@ -1077,6 +1175,13 @@ onMounted(loadResources)
     padding: 12px 6px;
     color: #59625b;
     font-size: 11px;
+}
+
+.java-error {
+    padding: 9px 8px;
+    border-left: 2px solid #a4583b;
+    background: #1d1512;
+    color: #d08a6b;
 }
 
 .local-note {

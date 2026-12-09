@@ -68,6 +68,7 @@ import { ref, computed, nextTick, onMounted, onUnmounted, onActivated, onDeactiv
 import * as THREE from 'three'
 import { storeToRefs } from 'pinia'
 import { DropLoader } from '@/three/loaders/DropLoader'
+import { fetchJavaAssetFile } from '@/api/javaAssets'
 import { SceneManager } from '@/three/core/SceneManager'
 import { CameraManager } from '@/three/core/CameraManager'
 import { RendererManager } from '@/three/core/RendererManager'
@@ -240,11 +241,26 @@ function stopAnimate() {
 async function loadStratumModel(model: ModelItem) {
     const stratumLoader = new StratumModelLoader()
     try {
-        const object = await stratumLoader.load(model)
-        alignProjectedModel(object)
+        // java 模式：资产 GLB 走 Java 资产接口（需要 Bearer），先 fetch 成
+        // ArrayBuffer 再 parse；fixture/Python 路径仍用 GLTFLoader.load(url)。
+        const object = model.javaAsset
+            ? await stratumLoader.loadFromArrayBuffer(
+                await fetchJavaAssetFile(
+                    model.javaAsset.assetId,
+                    model.javaAsset.versionId,
+                    model.javaAsset.variant,
+                ),
+                model,
+            )
+            : await stratumLoader.load(model)
+        // 12-04 包 GLB 已是相对 originM 的局部坐标，alignProjectedModel 不会平移；
+        // 若后续资产改为绝对投影坐标，则用 Java 版本 originM 作为回退基准。
+        alignProjectedModel(object, javaAssetOrigin(model))
         modelManager.addModel({ id: model.id, name: model.name, type: 'stratum', object })
         registerStratumLayersFromObject(object, model.id, model.name)
-    } catch {
+    } catch (err) {
+        // Java 资产失败时不能用占位盒冒充真实地层，否则资产面板会显示“已加载”却看不到模型。
+        if (model.javaAsset) throw err
         addPlaceholderStratum(model)
     }
     // 新层加载后同步沉陷绑定(增量式:已绑定的层不会被重置基线)
@@ -252,8 +268,12 @@ async function loadStratumModel(model: ModelItem) {
     layerManager.setLayerEdgesVisible('stratum', showEdges.value)
 }
 
-function alignProjectedModel(object: THREE.Object3D) {
-    const origin = coordinateOrigin.value
+function alignProjectedModel(
+    object: THREE.Object3D,
+    fallbackOrigin?: { x: number; y: number; z: number; verticalScale: number },
+) {
+    // 真实项目优先项目原点；java 资产在 local 演示下回退到版本 originM
+    const origin = coordinateOrigin.value ?? fallbackOrigin
     if (!origin) return
     const center = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3())
     const xProjected = Math.abs(center.x) >= 100000
@@ -281,6 +301,21 @@ function alignProjectedModel(object: THREE.Object3D) {
     object.updateMatrixWorld(true)
     object.userData.coordinateMode = 'projected'
     object.userData.coordinateOrigin = { ...origin }
+}
+
+/** Java 资产元数据里的版本原点（仅绝对坐标模型需要，局部坐标模型为无操作回退） */
+function javaAssetOrigin(model: ModelItem) {
+    const meta = model.metadata ?? {}
+    const origin = meta.origin_m
+    if (!origin || typeof origin.x !== 'number' || typeof origin.y !== 'number' || typeof origin.z !== 'number') {
+        return undefined
+    }
+    return {
+        x: origin.x,
+        y: origin.y,
+        z: origin.z,
+        verticalScale: Number(meta.vertical_scale) || BOREHOLE_VERTICAL_SCALE,
+    }
 }
 
 async function loadWorkingFaceModel(model: ModelItem, renderType: 'workingface' | 'roadway' = 'workingface') {
