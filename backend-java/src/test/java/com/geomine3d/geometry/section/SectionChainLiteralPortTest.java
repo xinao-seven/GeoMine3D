@@ -19,9 +19,14 @@ class SectionChainLiteralPortTest {
 
     @Test
     void formalU04f2LiteralChainCount() throws Exception {
-        Path root = Path.of(System.getProperty("geomine3d.package", ""));
-        Assumptions.assumeTrue(Files.isDirectory(root), "缺少正式包");
+        // 与 tools/golden/generate_golden.py 的 --package 默认值保持一致；
+        // CI/本机可用 -Dgeomine3d.package 覆盖。正式包未挂载时应跳过，不能将诊断测试变成构建错误。
+        String defaultPackage = "E:/thesis/experiments/models/deliveries/"
+                + "hybrid_five_unit_gpr_engineering_20261204/hybrid";
+        Path root = Path.of(System.getProperty("geomine3d.package", defaultPackage));
         Path shell = root.resolve("shells/U04F2_shell.glb");
+        Assumptions.assumeTrue(Files.isRegularFile(shell),
+                "缺少 12-04 正式包 U04F2 壳文件，已跳过：" + shell);
         GlbMesh mesh = GlbReader.read(shell, new GlbSource("U04F2", "shells/U04F2_shell.glb"));
         var plane = SectionGeometry.Plane.of(AX - 37428072.48500001,
                 AY - 4300144.084999999, BX - 37428072.48500001,

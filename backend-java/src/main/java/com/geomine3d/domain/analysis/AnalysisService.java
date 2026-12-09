@@ -175,13 +175,14 @@ public class AnalysisService {
     }
 
     private ModelVersion resolveReady(long projectId, Long versionId) {
-        ModelVersion version;
-        if (versionId != null) version = versionService.get(projectId, versionId);
-        else {
-            Project project = projectService.get(projectId);
-            if (project.activeVersionId() == null) throw new DomainException(ErrorCode.VERSION_NOT_READY, "项目没有当前生效版本");
-            version = versionService.get(projectId, project.activeVersionId());
+        // 分析版本必须由调用方显式提交；历史 READY 版本同样可读，供旧书签复现。
+        // 不隐式选择项目 activeVersion，避免发布指针变化后同一请求改变语义。
+        if (versionId == null) {
+            throw DomainException.invalid("分析请求必须显式提供 modelVersionId",
+                    List.of(new com.geomine3d.domain.common.FieldIssue(null, "modelVersionId",
+                            null, "READY 版本 ID", null, "REQUIRED")));
         }
+        ModelVersion version = versionService.get(projectId, versionId);
         if (version.draft()) throw new DomainException(ErrorCode.VERSION_NOT_READY, "分析只允许 READY/已发布版本");
         return version;
     }
