@@ -125,29 +125,52 @@ public final class SectionGeometry {
     }
 
     private static Segment clip(Segment segment, double length) {
-        double s0 = segment.first().s(), s1 = segment.second().s();
-        double min = Math.min(s0, s1), max = Math.max(s0, s1);
-        if (s0 == s1) {
-            return (s0 >= 0 && s0 <= length) ? segment : null;
+        SectionLine first = segment.first(), second = segment.second();
+        double s0 = first.s(), s1 = second.s();
+        // Python 参照不做端点裁剪；Q05 的闭区间语义保留 s=L 的竖向末端段。
+        // double 求交在 B—B′ 全量端点上会溢出约 1e-8 m，若此时插值裁剪就会
+        // 改写端点键、把完整地形环拆成自交链，因此给闭区间 1e-6 m 容差。
+        double tol = 1e-6;
+        // B—B′ 这类完全落在 0≤s≤L（含容差）内的线段必须原样返回：任何 lerp
+        // 重算都会引入末位浮点差，破坏 1e-4 端点键。Golden 即依赖此恒等性。
+        if (s0 >= -tol && s0 <= length + tol && s1 >= -tol && s1 <= length + tol) {
+            return segment;
         }
-        double lo = Math.max(0, min), hi = Math.min(length, max);
+        if (s0 == s1) {
+            return (s0 >= -tol && s0 <= length + tol) ? segment : null;
+        }
+        // 参数 t 上求 s(t)∈[0,L] 的区间；两端都在边界外则整段丢弃。
+        double tZero = (0.0 - s0) / (s1 - s0);
+        double tLength = (length - s0) / (s1 - s0);
+        double tLo = Math.max(0.0, Math.min(tZero, tLength));
+        double tHi = Math.min(1.0, Math.max(tZero, tLength));
         // Python 参照不做端点裁剪；Q05 的闭区间语义要求 s=L 的竖向
         // 末端段保留，即使 double 误差使交点落在 L 外约 1e-8 m。
-        if (!(hi > lo)) {
+        if (!(tHi > tLo)) {
             if (Math.abs(s0 - length) <= 1e-6 && Math.abs(s1 - length) <= 1e-6) {
-                return new Segment(new SectionLine(length, segment.first().z()),
-                        new SectionLine(length, segment.second().z()));
+                return new Segment(
+                        new SectionLine(length, first.z(), first.x(), first.y(), first.localZ()),
+                        new SectionLine(length, second.z(), second.x(), second.y(), second.localZ()));
             }
             return null;
         }
-        double tLo = (lo - s0) / (s1 - s0);
-        double tHi = (hi - s0) / (s1 - s0);
-        SectionLine a = lerp(segment.first(), segment.second(), tLo);
-        SectionLine b = lerp(segment.first(), segment.second(), tHi);
+        // 未越界的端点原样保留，只有真正越界的一端才插值，共享端点键仍可拼环。
+        SectionLine a = tLo <= 0.0 ? first : lerp(first, second, tLo);
+        SectionLine b = tHi >= 1.0 ? second : lerp(first, second, tHi);
         return new Segment(a, b);
     }
     private static SectionLine lerp(SectionLine a, SectionLine b, double t) {
-        return new SectionLine(a.s() + (b.s() - a.s()) * t, a.z() + (b.z() - a.z()) * t);
+        double s = a.s() + (b.s() - a.s()) * t;
+        double z = a.z() + (b.z() - a.z()) * t;
+        // 正式壳的端点键用 3D 坐标，裁剪点也必须同步插值 x/y/localZ，
+        // 否则相邻三角形的同一条裁边会落到不同键上。
+        if (a.hasSpatialPoint() && b.hasSpatialPoint()) {
+            return new SectionLine(s, z,
+                    a.x() + (b.x() - a.x()) * t,
+                    a.y() + (b.y() - a.y()) * t,
+                    a.localZ() + (b.localZ() - a.localZ()) * t);
+        }
+        return new SectionLine(s, z);
     }
 
     private static List<Segment> snapAndNode(List<Segment> input) {
@@ -224,7 +247,15 @@ public final class SectionGeometry {
                     // Python round(x, 2) 为 binary float ties-to-even，Java 用 rint 对齐，
                     // 不能用 Math.round（其为 half-up，会使 L02 面积偏离 Golden）。
                     .map(p -> new SectionLine(Math.rint(p.s() * 100.0) / 100.0,
-                            Math.rint(p.z() * 100.0) / 100.0)).toList();
+                            Math.rint(p.z() * 100.0) / 100.0)).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+            // 拼链在“尾点键回到首点键”时结束，但两点的 1e-4 坐标未必逐位相同；
+            // JTS 的 LinearRing 与 DTO 的闭合环都需要显式重复首点，这里补上
+            // 首点本身（而不是键相同但值不同的尾点），环面积与 Golden 口径不变。
+            SectionLine firstVertex = rounded.get(0);
+            SectionLine lastVertex = rounded.get(rounded.size() - 1);
+            if (firstVertex.s() != lastVertex.s() || firstVertex.z() != lastVertex.z()) {
+                rounded.add(firstVertex);
+            }
             double signed = signedArea(rounded);
             if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(rounded, Math.abs(signed), 0, null, false));
         }

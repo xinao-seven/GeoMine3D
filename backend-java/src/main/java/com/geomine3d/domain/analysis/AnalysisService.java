@@ -77,6 +77,8 @@ public class AnalysisService {
                 SectionGeometry.Plane plane = SectionGeometry.Plane.of(
                         input.a.x() - ox, input.a.y() - oy,
                         input.b.x() - ox, input.b.y() - oy);
+                // Q05：任意线在接口层按 0≤s≤L 截取；完全落在区间内的段保持原值，
+                // 因此 B—B′ 全量剖面与冻结 Golden 逐位一致。
                 SectionGeometry.Result result = SectionGeometry.intersect(mesh, plane, true,
                         version.originZm() == null ? 0.0 : version.originZm());
                 List<Ring> rings = new ArrayList<>();
@@ -125,8 +127,10 @@ public class AnalysisService {
                         Math.hypot(h.xM() - request.point().x(), h.yM() - request.point().y())))
                 .sorted(Comparator.comparingDouble(BoreholeDistance::distance).thenComparing(v -> v.hole().code()))
                 .limit(8).toList();
+        // 冻结 analysis_service.virtual_borehole 对外只给两位小数（round(.,2)）；
+        // IDW 权重仍用全精度距离，输出再按 ties-to-even 舍入，保证与 Golden 同位。
         List<Neighbor> neighbors = nearest.stream().map(v -> new Neighbor(Long.toString(v.hole().id()), v.hole().code(),
-                v.distance(), v.hole().sourceRef())).toList();
+                round2(v.distance()), v.hole().sourceRef())).toList();
         Map<String, List<WeightedSegment>> byLayer = new LinkedHashMap<>();
         for (BoreholeDistance value : nearest) {
             double weight = value.distance() == 0 ? Double.POSITIVE_INFINITY : 1.0 / Math.pow(value.distance(), 2);
@@ -141,14 +145,19 @@ public class AnalysisService {
             double den = samples.stream().mapToDouble(WeightedSegment::weight).sum();
             double top = samples.stream().mapToDouble(v -> v.segment().topDepthM() * v.weight()).sum() / den;
             double bottom = samples.stream().mapToDouble(v -> v.segment().bottomDepthM() * v.weight()).sum() / den;
+            // 冻结参照：top/bottom 各自 round(.,2)，厚度由未舍入差值再 round(.,2)；
+            // 不能用舍入后的 top/bottom 相减，否则 104.80/108.04→3.24 会偏离 3.23。
+            double roundedTop = round2(top), roundedBottom = round2(bottom);
             String color = samples.stream().map(v -> v.segment().colorHex()).filter(v -> v != null).findFirst().orElse(null);
             List<Source> sources = samples.stream().map(v -> new Source(Long.toString(v.hole().id()),
                     Long.toString(v.segment().id()), v.segment().sourceRef())).toList();
-            layers.add(new LayerSample(entry.getKey(), top, bottom, bottom - top, color, samples.size(),
+            layers.add(new LayerSample(entry.getKey(), roundedTop, roundedBottom,
+                    round2(bottom - top), color, samples.size(),
                     (int) samples.stream().map(v -> v.hole().id()).distinct().count(), sources));
         }
         return new VirtualResult(Long.toString(version.id()), project.crsKey(), VIRTUAL_ALGORITHM,
-                request.point(), 8, 2.0, nearest.size(), nearest.isEmpty() ? null : nearest.get(0).distance(), neighbors, layers);
+                request.point(), 8, 2.0, nearest.size(),
+                nearest.isEmpty() ? null : round2(nearest.get(0).distance()), neighbors, layers);
     }
 
     private CorridorResult corridor(Project project, ModelVersion version, Input input) {
@@ -157,8 +166,11 @@ public class AnalysisService {
             double dx = input.b.x() - input.a.x(), dy = input.b.y() - input.a.y();
             double s = ((hole.xM() - input.a.x()) * dx + (hole.yM() - input.a.y()) * dy) / (input.length * input.length);
             double projectedX = input.a.x() + s * dx, projectedY = input.a.y() + s * dy;
-            double offset = Math.hypot(hole.xM() - projectedX, hole.yM() - projectedY);
-            if (offset > input.width || s < 0 || s > 1) continue;
+            // 偏距按 A→B 左法向给符号，与 Golden/论文一致：左侧为正、右侧为负。
+            // 走廊筛选使用 |t|≤w，另按 Q05 限定 0≤s≤L。
+            double offset = (hole.xM() - projectedX) * (-dy / input.length)
+                    + (hole.yM() - projectedY) * (dx / input.length);
+            if (Math.abs(offset) > input.width || s < 0 || s > 1) continue;
             List<CorridorSegment> segments = hole.segments().stream().map(seg -> new CorridorSegment(
                     Long.toString(seg.id()), seg.sequenceNo(), seg.layerName(), seg.topDepthM(), seg.bottomDepthM(),
                     seg.bottomDepthM() - seg.topDepthM(), hole.collarZM() - seg.topDepthM(),
@@ -215,6 +227,10 @@ public class AnalysisService {
             }
             return path;
         } catch (java.io.IOException e) { throw new DomainException(ErrorCode.INTERNAL_ERROR, "读取 GLB 临时文件失败"); }
+    }
+    private static double round2(double value) {
+        // Python round(x, 2) 为 ties-to-even；Math.rint 与之一致。
+        return Math.rint(value * 100.0) / 100.0;
     }
     private record Input(Point2 a, Point2 b, double length, double width) {}
     private record BoreholeDistance(Borehole hole, double distance) {}

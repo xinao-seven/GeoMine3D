@@ -24,6 +24,7 @@ public final class AnalysisModels {
                                   double topDepthM, double bottomDepthM, double thicknessM,
                                   double topElevationM, double bottomElevationM, String colorHex,
                                   String sourceRef) {}
+    /** 走廊孔：sM 为沿 A→B 的里程，offsetM 按左法向带符号（左正右负），与 Golden 一致。 */
     public record CorridorHole(String boreholeId, String code, String name, String sourceRef,
                                Point3 collar, double totalDepthM, Point2 projected, double sM,
                                double offsetM, List<CorridorSegment> segments) {}
