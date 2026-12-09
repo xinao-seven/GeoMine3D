@@ -29,8 +29,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.List;
 
 /**
- * 统一异常映射：所有错误都返回 {@code {code, message, details, traceId}}，
- * 并回写 X-Trace-Id 响应头，与日志 {@code %X{traceId}} 对应。
+ * 统一异常映射：所有错误都返回 {@code {code, message, details, traceId}}。
+ * X-Trace-Id 响应头只由 {@link TraceIdFilter} 写入一次，本类仅把同一 traceId
+ * 放进响应体，避免过滤器与 Spring MVC 各写一次造成重复头。
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -165,9 +166,9 @@ public class GlobalExceptionHandler {
                         issue.expected(), issue.actual(), issue.reason()))
                 .toList();
         ResponseEntity.BodyBuilder builder = ResponseEntity.status(status);
-        if (traceId != null) {
-            builder.header(TraceIdFilter.TRACE_HEADER, traceId);
-        }
+        // X-Trace-Id 由 TraceIdFilter 在过滤器链入口统一写入。这里不能再把同名头
+        // 挂到 ResponseEntity 上：Spring MVC 落盘实体头时用 addHeader，会与过滤器
+        // 已 set 的头合并成两个值（E2E 曾见 400/403/404 出现重复头）。
         return builder.body(new ApiError(code, message, details, traceId));
     }
 
