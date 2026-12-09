@@ -672,7 +672,8 @@ function refreshSelectionPickTargets() {
  * 解析填充面定位基准，优先级（业主已确认）：
  * 1. 真实项目：一律用项目 coordinateOrigin（BREAKDOWN §3.2.7），
  *    这样填充面与同项目的模型、钻孔落在同一坐标系原点上；
- * 2. 仅 local 演示（无项目上下文）才退回夹具 provenance 的 origin_restore。
+ * 2. 仅 local 演示（无项目上下文）才退回响应自带原点：
+ *    java 模式为 Java 版本 originM，fixture 模式为夹具 provenance.origin_restore。
  * 返回 source 供远程控制/验证脚本断言实际用了哪一份基准。
  */
 function resolveSectionOrigin(): { origin: SectionFillOrigin; source: SectionOriginSource } | null {
@@ -685,9 +686,12 @@ function resolveSectionOrigin(): { origin: SectionFillOrigin; source: SectionOri
     }
     const provenance = sectionStore.result?.provenance?.originRestore
     if (provenance) {
-        // 夹具是 Java 剖面端点上线前的 B—B′ 论文口径开发夹具（不按 14 层包重新生成），
-        // 只有在 local 演示没有项目基准时才使用它自带的交付包 origin_restore。
-        return { origin: { ...provenance }, source: 'fixture' }
+        // local 演示没有项目基准时才使用响应自带原点：java 模式来自版本 originM，
+        // fixture 模式来自夹具 provenance（B—B′ 论文口径交付包 origin_restore）。
+        return {
+            origin: { ...provenance },
+            source: sectionStore.sourceInfo.source === 'java' ? 'java' : 'fixture',
+        }
     }
     return null
 }
@@ -1026,6 +1030,12 @@ const toolGroups = computed<ToolGroup[]>(() => [
             {
                 kind: 'switch', label: '启用剖面填充面', value: sectionEnabled.value, event: 'section-toggle',
                 disabled: sectionStore.loading,
+            },
+            {
+                kind: 'readout', label: '数据源',
+                value: sectionStore.sourceInfo.source === 'java'
+                    ? `Java · project ${sectionStore.sourceInfo.projectId} / version ${sectionStore.result?.modelVersionId ?? sectionStore.sourceInfo.versionId ?? '—'}`
+                    : '冻结夹具（B—B′ 论文口径）',
             },
             {
                 kind: 'readout', label: '剖面对象',

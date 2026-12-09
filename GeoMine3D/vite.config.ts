@@ -3,6 +3,9 @@ import vue from '@vitejs/plugin-vue'
 import path from 'path'
 
 const backendTarget = process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000'
+// Java W4 分析服务（默认本机 18080）。用独立前缀 /java-api 代理，
+// 避免与既有 Python 业务接口 /api 抢同一目标。
+const javaBackendTarget = process.env.VITE_JAVA_BACKEND_URL || 'http://127.0.0.1:18080'
 
 export default defineConfig({
     plugins: [vue()],
@@ -18,6 +21,12 @@ export default defineConfig({
             '/api': {
                 target: backendTarget,
                 changeOrigin: true,
+            },
+            // /java-api/v1/... → http://127.0.0.1:18080/api/v1/...
+            '/java-api': {
+                target: javaBackendTarget,
+                changeOrigin: true,
+                rewrite: (pathname) => pathname.replace(/^\/java-api/, '/api'),
             },
             '/static': {
                 target: backendTarget,

@@ -2,8 +2,9 @@
  * 剖面分析 DTO 类型 —— 与 Java 后端契约 BREAKDOWN.md §2.3 (SectionResult) 对齐。
  *
  * 关键约定（已确认决策）：
- * - 环坐标同时带全精度 `vertices`（前端几何一律用这份）与两位小数
- *   `verticesRounded`（论文核验口径），两者点数一致；
+ * - 环坐标以 `vertices` 为前端几何唯一来源；夹具另带 `verticesRounded`
+ *   （两位小数论文核验口径），Java 接口目前只返回一份两位小数顶点，
+ *   因此 `verticesRounded` 设为可选，消费方不得依赖它；
  * - `areaM2` 为环的正面积（幅值），洞的扣除由 `netSign` 表达；
  * - `depth`/`role`/`parentRingId` 由后端算好：偶数深度为离散外轮廓
  *   (EXTERIOR)，奇数深度为洞 (HOLE)，深度 ≥2 的洞中岛重新计入；
@@ -32,10 +33,13 @@ export interface SectionRing {
     parentRingId?: string | null
     depth: number
     role: SectionRingRole
-    /** 全精度坐标（几何重建一律用这份） */
+    /**
+     * 环顶点（几何重建一律用这份）。夹具为 GLB 求交后的全精度值；
+     * Java 接口当前输出两位小数（后端 SectionGeometry 的论文口径舍入）。
+     */
     vertices: number[][]
-    /** 两位小数展示/论文核验口径 */
-    verticesRounded: number[][]
+    /** 两位小数展示/论文核验口径（夹具提供；Java 接口暂不返回） */
+    verticesRounded?: number[][]
     netSign: 1 | -1
     /** 环的正面积（m²） */
     areaM2: number
@@ -67,8 +71,10 @@ export interface SectionObject {
  *    保证填充面与同项目模型/钻孔共用同一坐标系原点；
  * 2. 仅 local 演示（无项目上下文）才退回本字段的 origin_restore。
  *
- * 附带说明：当前夹具是 Java 剖面端点上线前的 B—B′ 论文口径开发夹具
+ * 附带说明：夹具是 Java 剖面端点上线前的 B—B′ 论文口径开发夹具
  * （12-04 交付包，8 对象 / 27 环），不按 14 层细化包重新生成。
+ * java 模式下 api/section.ts 会用 Java 版本 originM 填 originRestore，
+ * 作为 /workspace/local 无项目上下文时的定位回退。
  */
 export interface SectionProvenance {
     note: string
@@ -81,6 +87,48 @@ export interface SectionProvenance {
         displayZScale: number
     }
     generatedUtc?: string
+}
+
+/** 走廊孔层段（BREAKDOWN §2.3 CorridorResult；剖面响应里的 corridor 字段） */
+export interface SectionCorridorSegment {
+    segmentId: string
+    sequenceNo: number
+    layerName: string
+    topDepthM: number
+    bottomDepthM: number
+    thicknessM: number
+    topElevationM: number
+    bottomElevationM: number
+    colorHex?: string
+    sourceRef: string
+}
+
+/** 走廊孔：sM 为沿 A→B 里程，offsetM 按左法向带符号（左正右负） */
+export interface SectionCorridorHole {
+    boreholeId: string
+    code: string
+    name?: string
+    sourceRef: string
+    collar: { x: number; y: number; z: number }
+    totalDepthM: number
+    projected: SectionPoint2
+    sM: number
+    offsetM: number
+    segments: SectionCorridorSegment[]
+}
+
+/** 剖面响应内联的走廊结果（G3 取证用；三维/二维填充不消费） */
+export interface SectionCorridor {
+    modelVersionId: string
+    crsKey: string
+    algorithmVersion: string
+    a: SectionPoint2
+    b: SectionPoint2
+    lengthM: number
+    corridorHalfWidthM: number
+    holeCount: number
+    segmentCount: number
+    holes: SectionCorridorHole[]
 }
 
 /** 剖面求交结果（POST /projects/{p}/analysis/section 的响应体） */
@@ -99,5 +147,7 @@ export interface SectionResult {
     zRangeM: [number, number]
     netAreaM2: number
     skipped: string[]
+    /** 同一请求内联的走廊投影结果（Java 响应；G3 取证用） */
+    corridor?: SectionCorridor
     provenance?: SectionProvenance
 }

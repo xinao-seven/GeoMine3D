@@ -388,6 +388,13 @@ export function installRemoteControl(options: RemoteControlOptions) {
                     highlighted: s?.highlightedObjectCode ?? null,
                     loading: s?.loading ?? false,
                     loadError: s?.loadError ?? null,
+                    // 数据源与响应标识：闸门取证脚本据此断言浏览器确实消费 Java 响应
+                    source: s?.sourceInfo ?? null,
+                    modelVersionId: result?.modelVersionId ?? null,
+                    crsKey: result?.crsKey ?? null,
+                    algorithmVersion: result?.algorithmVersion ?? null,
+                    a: result?.a ?? null,
+                    b: result?.b ?? null,
                     objectCount: result?.objectCount ?? 0,
                     ringCount: result?.ringCount ?? 0,
                     netAreaM2: result?.netAreaM2 ?? null,

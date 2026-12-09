@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
-import { fetchSectionResult } from '@/api/section'
+import { fetchSectionResult, getSectionSourceInfo } from '@/api/section'
 import type { SectionObject, SectionResult } from '@/types'
 
 /**
@@ -12,10 +12,13 @@ import type { SectionObject, SectionResult } from '@/types'
  * （后端 DTO 已带 depth/role/netSign），保证“图上和三维里看到的是同一组数字”。
  */
 export const useSectionStore = defineStore('section', () => {
-    /** 后端（现阶段为夹具）返回的完整剖面环数据 */
+    /** 后端（夹具或 Java W4 接口）返回的完整剖面环数据 */
     const result = ref<SectionResult | null>(null)
     const loading = ref(false)
     const loadError = ref<string | null>(null)
+
+    /** 本次数据源信息（fixture | java + 项目/版本/端点），供面板与取证脚本读取 */
+    const sourceInfo = getSectionSourceInfo()
 
     /** 三维填充面显示开关（关闭时释放网格，开启时按环数据重建） */
     const enabled = ref(false)
@@ -84,6 +87,7 @@ export const useSectionStore = defineStore('section', () => {
         result,
         loading,
         loadError,
+        sourceInfo,
         enabled,
         highlightedObjectCode,
         objectStates,

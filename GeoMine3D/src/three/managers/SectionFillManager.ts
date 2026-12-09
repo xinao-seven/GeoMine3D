@@ -18,9 +18,10 @@ export interface SectionFillOrigin {
 /**
  * 本次定位实际采用的基准来源：
  * - project：真实项目的 coordinateOrigin（优先）；
+ * - java：java 模式下由 Java 版本 originM 提供的回退原点；
  * - fixture：仅 local 演示使用夹具 provenance 的 origin_restore。
  */
-export type SectionOriginSource = 'project' | 'fixture'
+export type SectionOriginSource = 'project' | 'java' | 'fixture'
 
 /** 单个剖面对象的场景登记项 */
 interface FillEntry {
@@ -45,7 +46,8 @@ interface FillEntry {
  * “把后端返回的 (s,z) 环重建为剖切平面上的填充面”这一能力。
  *
  * 关键实现约定：
- * - 几何一律用环的全精度 `vertices`（两位小数 `verticesRounded` 仅作展示口径）；
+ * - 几何一律用环的 `vertices`（夹具为全精度，Java W4-01 当前为两位小数；
+ *   两者都是后端同一份顶点，二维图与三维面因此严格同源）；
  * - 环的嵌套层级（外环/洞）由后端 DTO 的 depth/parentRingId 给定，前端不重算；
  * - 几何按真实标高构建，20× 竖向倍率只乘在显示根节点（与 catalog
  *   display_recommendation 一致），不进几何；
