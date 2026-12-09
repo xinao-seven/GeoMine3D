@@ -241,9 +241,9 @@ public final class SectionGeometry {
                 SectionLine nextPoint = pointKey(e.a()).equals(current) ? e.b() : e.a();
                 path.add(nextPoint); current = pointKey(nextPoint);
             }
-            if (path.size() >= 4 && current.equals(first)) {
-                // Python 以“至少 3 个点”接受闭环，且可能保留末端重复坐标；
-                // 面积过滤在两位小数后执行，不在此处按顶点数量另行合并。
+            if (path.size() >= 3 && current.equals(first)) {
+                // Python 先把链加入 loops，再通过鞋带面积过滤；但重复端点
+                // 组成的三点退化链面积 0，不应被当作业务环。
                 loops.add(path);
             }
         }
