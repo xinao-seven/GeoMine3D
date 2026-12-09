@@ -21,6 +21,9 @@ management:
 app:
   object-store:
     type: memory
+  package-import:
+    max-bytes: 10737418240
+    max-files: 500
   bootstrap:
     admin:
       enabled: true

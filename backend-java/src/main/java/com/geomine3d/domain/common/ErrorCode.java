@@ -32,6 +32,10 @@ public enum ErrorCode {
     CONFLICT,
     /** 上传/交付包超过体积限制。 */
     PACKAGE_TOO_LARGE,
+    /** 交付包目录、文件布局或字段校验失败（W2-01）。 */
+    PACKAGE_INVALID,
+    /** GLB 容器或 accessor 组合超出最小解析器支持范围（W2-01、W3-02）。 */
+    GLB_UNSUPPORTED,
     /** 传输格式不支持。 */
     UNSUPPORTED_MEDIA_TYPE,
     /** HTTP 方法不支持。 */

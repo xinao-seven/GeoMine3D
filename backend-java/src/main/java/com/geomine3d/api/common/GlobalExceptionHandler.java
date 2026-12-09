@@ -180,6 +180,8 @@ public class GlobalExceptionHandler {
             case REVISION_CONFLICT, VERSION_NOT_READY, VERSION_IMMUTABLE, ROLLBACK_TARGET_INVALID,
                  PROJECT_ARCHIVED, ASSET_CONFLICT, USERNAME_EXISTS, CONFLICT -> HttpStatus.CONFLICT;
             case PACKAGE_TOO_LARGE -> HttpStatus.PAYLOAD_TOO_LARGE;
+            // 交付包契约/GLB 结构错误属于“请求可理解但内容不合法”，按 422 返回可定位诊断
+            case PACKAGE_INVALID, GLB_UNSUPPORTED -> HttpStatus.UNPROCESSABLE_ENTITY;
             case UNSUPPORTED_MEDIA_TYPE -> HttpStatus.UNSUPPORTED_MEDIA_TYPE;
             case METHOD_NOT_ALLOWED -> HttpStatus.METHOD_NOT_ALLOWED;
             case DEPENDENCY_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;

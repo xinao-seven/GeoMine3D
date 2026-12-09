@@ -19,4 +19,11 @@ public interface VersionRepository {
     ModelVersion insert(ModelVersion version);
 
     long countReadyByProject(long projectId);
+
+    /**
+     * 版本去重键：{@code (project_id, package_manifest_sha256, borehole_snapshot_sha256)}。
+     * 同一交付包+同一钻孔快照重复导入时应复用该版本。
+     */
+    Optional<ModelVersion> findByProjectIdAndManifestAndSnapshot(
+            long projectId, byte[] packageManifestSha256, byte[] boreholeSnapshotSha256);
 }

@@ -13,4 +13,15 @@ public interface ModelVersionMapper extends BaseMapper<ModelVersionDO> {
 
     @Select("SELECT COUNT(*) FROM model_versions WHERE project_id = #{projectId} AND `state` = 'READY'")
     long countReadyByProject(@Param("projectId") long projectId);
+
+    @Select("""
+            SELECT * FROM model_versions
+             WHERE project_id = #{projectId}
+               AND package_manifest_sha256 = #{manifestSha256}
+               AND borehole_snapshot_sha256 = #{snapshotSha256}
+             LIMIT 1
+            """)
+    ModelVersionDO findByManifestAndSnapshot(@Param("projectId") long projectId,
+                                             @Param("manifestSha256") byte[] manifestSha256,
+                                             @Param("snapshotSha256") byte[] snapshotSha256);
 }
