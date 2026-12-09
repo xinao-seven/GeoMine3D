@@ -471,7 +471,7 @@ def main() -> int:
         print("\n================ W7 LIVE E2E MAIN CHAIN ================")
         for line in checks:
             print("  " + line)
-        print(f"  report: {out.resolve()}")
+        print(f"  report: {out}")
         print("========================================================")
 
     return 0 if report.get("ok") else 1

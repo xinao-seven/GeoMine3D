@@ -11,5 +11,5 @@
   BENCH section          |  n=30  p50=142.1ms p95=205.6ms p99=243.6ms mean=152.6ms payload=393468B errors=0
   BENCH corridor         |  n=30  p50=48.1ms p95=50.8ms p99=51.6ms mean=48.3ms payload=79905B errors=0
   BENCH virtual-borehole |  n=30  p50=48.1ms p95=51.7ms p99=51.9ms mean=47.6ms payload=22561B errors=0
-  report: C:\Users\xinao\orca\workspaces\GeoMine3D\java-backend-w7-closeout\backend-java\target\w7-live-report.json
+  report: backend-java/target/w7-live-report.json
 ========================================================
