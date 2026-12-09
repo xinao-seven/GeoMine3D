@@ -50,6 +50,11 @@
                 </div>
             </template>
             <div class="sl-note">沉陷夸大 {{ settlementStore.exaggeration }}× · 叠加Z向 {{ verticalScale }}×</div>
+            <div class="sl-note sl-path">
+                {{ settlementStore.renderMode === 'gpu'
+                    ? 'GPU 路径：DataTexture 采样位移 + 片元色带'
+                    : 'CPU 路径：逐顶点改写 position / color' }}
+            </div>
         </div>
 
         <div v-if="hoverLabel.visible" class="entity-hover-label"
@@ -2269,6 +2274,11 @@ const toolGroups = computed<ToolGroup[]>(() => [
                 event: 'settlement-color', disabled: !settlementStore.enabled
             },
             {
+                kind: 'segment', label: '渲染路径', value: settlementStore.renderMode,
+                options: [{ value: 'cpu', label: 'CPU 顶点' }, { value: 'gpu', label: 'GPU 着色' }],
+                event: 'settlement-render-mode', disabled: !settlementStore.enabled
+            },
+            {
                 kind: 'action', label: '沉陷前（t=0）', event: 'settlement-before',
                 disabled: !settlementStore.enabled
             },
@@ -2289,6 +2299,13 @@ const toolGroups = computed<ToolGroup[]>(() => [
                     '，再叠加沉陷夸大 <b>' + settlementStore.exaggeration + '×</b>' +
                     '，竖向上共放大约 <b>' + (verticalScale.value * settlementStore.exaggeration) + '×</b>。' +
                     (settlementStore.workingsFollow ? '' : ' 巷道与工作面<b>不随沉陷移动</b>。')
+            },
+            {
+                kind: 'note',
+                text: '位移场来自<b>旧 14 层基线包</b>（历史演示）。正式 12-04 融合包没有配套位移数组。' +
+                    (settlementStore.renderMode === 'gpu'
+                        ? ' GPU 路径不回写几何，拾取/剖切仍按基线表面。'
+                        : '')
             },
             ...(settlementStore.enabled && !settlementStore.boundLayers
                 ? [{
@@ -2372,6 +2389,9 @@ function onToolEvent(event: string, payload?: any) {
         case 'settlement-time': settlementStore.timePercent = Number(payload); break
         case 'settlement-exaggeration': settlementStore.exaggeration = Number(payload); break
         case 'settlement-color': settlementStore.colorMode = payload; break
+        case 'settlement-render-mode':
+            settlementStore.renderMode = payload === 'gpu' ? 'gpu' : 'cpu'
+            break
         case 'settlement-before': settlementStore.time = 0; break
         case 'settlement-after': settlementStore.time = 1; break
         case 'vertical-scale': sceneStore.setVerticalScale(Number(payload)); break
@@ -2557,6 +2577,9 @@ async function initScene() {
             }
             // HighlightManager 会临时替换材质；替换后需要把保留侧裁剪重新挂上
             sectionLineManager?.refreshModels()
+            // GPU 沉陷着色挂在材质上：高亮替换材质后要把位移/色带注入补到新材质，
+            // 否则选中/悬停时模型会瞬间回到"未变形"状态。CPU 路径此调用为空操作。
+            settlementManager?.syncGpuMaterials()
         },
         (obj, event, point) => {
             if (!containerRef.value || !obj || !event) {
@@ -2579,6 +2602,8 @@ async function initScene() {
             hoverLabel.value.name = name
             hoverLabel.value.x = event.clientX - rect.left + 14
             hoverLabel.value.y = event.clientY - rect.top + 14
+            // 悬停同样会临时替换材质，补注入 GPU 沉陷位移/色带
+            settlementManager?.syncGpuMaterials()
         }
     )
     selectionManager.setHoverEnabled(true)
@@ -2697,7 +2722,20 @@ watch(() => settlementStore.enabled, async (enabled) => {
         return
     }
     const ok = await ensureSettlementField()
-    if (ok) syncSettlementBinding()
+    if (ok) {
+        // 先确定渲染路径再 attach:GPU 路径的 attach 不会改写基线 position,
+        // 若反过来先 attach 再切 GPU,会先做一遍 CPU 位移再恢复,白跑一次全量遍历。
+        settlementManager?.setRenderMode(settlementStore.renderMode)
+        syncSettlementBinding()
+    }
+})
+
+// 渲染路径切换:CPU 逐顶点改写 ↔ GPU 位移着色。切换本身只改 uniform/注入,
+// 基线 position 在两条路径间保持一致(见 SettlementManager.setRenderMode)。
+watch(() => settlementStore.renderMode, (mode) => {
+    if (!settlementManager || !settlementStore.enabled) return
+    settlementManager.setRenderMode(mode)
+    settlementStore.appliedMaxDz = settlementManager.appliedMaxDz
 })
 
 watch(
@@ -3285,6 +3323,11 @@ defineExpose({
     margin-top: 6px;
     font-size: 9px;
     color: #69736b;
+}
+
+.settlement-legend .sl-path {
+    margin-top: 2px;
+    color: #8aa38f;
 }
 
 .entity-hover-label {

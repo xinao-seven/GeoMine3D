@@ -1,0 +1,303 @@
+{
+  "projectId": "c4450ed7-1bec-4ad9-a91a-9ae597870fd1",
+  "generatedAt": "2026-12-09T20:26:30.870Z",
+  "dataNote": "位移场来自旧 14 层基线包，正式 12-04 融合包无配套位移数组；论文标注“历史演示”。",
+  "camera": {
+    "position": [
+      10360.174937859181,
+      11486.795378354114,
+      7254.27258866031
+    ],
+    "target": [
+      0,
+      98.99078369140625,
+      0
+    ]
+  },
+  "settlement": {
+    "enabled": true,
+    "time": 1,
+    "exaggeration": 10,
+    "colorMode": "dz",
+    "renderMode": "gpu",
+    "maxSubsidenceM": 3.1985573155389795,
+    "maxHorizontalM": 0.8959999996648168,
+    "displayZScale": 20,
+    "workingsFollow": false,
+    "boundLayers": 14,
+    "boundVertices": 369775,
+    "appliedMaxDz": 31.985573768615723,
+    "loadError": null,
+    "bindIssues": [],
+    "gpu": {
+      "meshes": 14,
+      "texels": 387072,
+      "bytes": 6193152,
+      "patchedPrograms": 14
+    }
+  },
+  "uniforms": {
+    "time": 1,
+    "exaggeration": 10,
+    "colorMode": 1,
+    "colorActive": 1,
+    "maxDz": 3.1985573768615723,
+    "maxMag": 3.1987835818551162
+  },
+  "checksum": {
+    "base": {
+      "sum": -37518964.125,
+      "vertices": 369775,
+      "meshesWithSettleUv": 0
+    },
+    "cpuPath": {
+      "sum": -38428187.999,
+      "vertices": 369775,
+      "meshesWithSettleUv": 0
+    },
+    "gpuPath": {
+      "sum": -37518964.125,
+      "vertices": 369775,
+      "meshesWithSettleUv": 14
+    }
+  },
+  "pixelParityCpuVsGpu": {
+    "meanAbs": 0.004957783094314459,
+    "maxAbs": 12,
+    "changedPixelRatio": 0.0009089926064095806
+  },
+  "renderStats": {
+    "before": {
+      "render": {
+        "calls": 4,
+        "triangles": 6,
+        "lines": 3,
+        "points": 0
+      },
+      "memory": {
+        "geometries": 18,
+        "textures": 5
+      },
+      "programs": 6,
+      "viewport": {
+        "width": 1092,
+        "height": 542,
+        "pixelRatio": 1
+      },
+      "fps": {
+        "fps": 3.8,
+        "frameMs": 263.2
+      }
+    },
+    "after": {
+      "render": {
+        "calls": 4,
+        "triangles": 6,
+        "lines": 3,
+        "points": 0
+      },
+      "memory": {
+        "geometries": 18,
+        "textures": 19
+      },
+      "programs": 7,
+      "viewport": {
+        "width": 1092,
+        "height": 542,
+        "pixelRatio": 1
+      },
+      "fps": {
+        "fps": 3.4,
+        "frameMs": 296.1
+      }
+    }
+  },
+  "shaderErrors": [],
+  "checks": [
+    {
+      "name": "远程控制桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切到「资源」页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "资源面板列出 14 个分层对象",
+      "ok": true,
+      "detail": "rows=14"
+    },
+    {
+      "name": "加载第 1/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 2/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 3/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 4/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 5/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 6/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 7/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 8/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 9/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 10/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 11/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 12/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 13/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 14/14 个分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "沉陷位移绑定 14 层",
+      "ok": true,
+      "detail": "vertices=369775 maxSubsidence=3.1985573155389795"
+    },
+    {
+      "name": "位移场最大沉降 = 3.20 m（旧 14 层包）",
+      "ok": true,
+      "detail": "3.1985573155389795"
+    },
+    {
+      "name": "CPU 路径已把 position 改为沉陷后（t=1 校验和 ≠ t=0 基线）",
+      "ok": true,
+      "detail": "base=-37518964.125 settled=-38428187.999 vertices=369775"
+    },
+    {
+      "name": "CPU 路径未创建位移纹理（GPU 资源为 0）",
+      "ok": true,
+      "detail": "{\"meshes\":0,\"texels\":0,\"bytes\":0,\"patchedPrograms\":0}"
+    },
+    {
+      "name": "截图 fig5-8-settlement-cpu-before",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-8-settlement-cpu-before.png"
+    },
+    {
+      "name": "GPU 路径已绑定 14 个 mesh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GPU 统计：14 张位移纹理且像素覆盖全部顶点",
+      "ok": true,
+      "detail": "texels=387072 bytes=6193152 vertices=369775"
+    },
+    {
+      "name": "GPU 统计：14 个材质已注入着色器",
+      "ok": true,
+      "detail": "patched=14"
+    },
+    {
+      "name": "GPU uniform：t=1 / 夸大=10 / 着色=沉降",
+      "ok": true,
+      "detail": "{\"time\":1,\"exaggeration\":10,\"colorMode\":1,\"colorActive\":1,\"maxDz\":3.1985573768615723,\"maxMag\":3.1987835818551162}"
+    },
+    {
+      "name": "GPU 路径不改写基线 position（回到 t=0 基线校验和）",
+      "ok": true,
+      "detail": "base=-37518964.125 gpu=-37518964.125（实数差 0.000e+0）"
+    },
+    {
+      "name": "GPU 路径每个 mesh 都带 aSettleUv 采样属性",
+      "ok": true,
+      "detail": "count=14"
+    },
+    {
+      "name": "位移纹理使纹理数净增 ≥14",
+      "ok": true,
+      "detail": "5 → 19"
+    },
+    {
+      "name": "着色器无编译错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切到位移模长着色只改 uniform（colorMode=2）",
+      "ok": true,
+      "detail": "uniform=2"
+    },
+    {
+      "name": "CPU / GPU 画布逐像素一致（平均差 < 1 灰阶）",
+      "ok": true,
+      "detail": "meanAbs=0.0050 maxAbs=12 changedPixels=0.091%"
+    },
+    {
+      "name": "GPU → CPU 往返：position 回到 CPU 沉陷后校验和",
+      "ok": true,
+      "detail": "cpu=-38428187.999 again=-38428187.999"
+    },
+    {
+      "name": "GPU → CPU 往返：位移纹理已释放",
+      "ok": true,
+      "detail": "19 → 5"
+    },
+    {
+      "name": "CPU → GPU 再切换：基线 position 仍不变",
+      "ok": true,
+      "detail": "again=-37518964.125"
+    },
+    {
+      "name": "截图 fig5-8-settlement-gpu-after",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-8-settlement-gpu-after.png"
+    },
+    {
+      "name": "元素截图 fig5-8-settlement-gpu-panel",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-8-settlement-gpu-panel.png"
+    }
+  ]
+}

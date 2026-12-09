@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 export type SettlementColorMode = 'original' | 'dz' | 'magnitude'
+/** 渲染路径:CPU 逐顶点改写(默认) / GPU 位移着色(F5 图 5-8 演示) */
+export type SettlementRenderMode = 'cpu' | 'gpu'
 
 /**
  * 沉陷对比面板状态。
@@ -23,6 +25,11 @@ export const useSettlementStore = defineStore('settlement', () => {
     const exaggeration = ref(10)
     /** 着色模式 */
     const colorMode = ref<SettlementColorMode>('original')
+    /**
+     * 渲染路径。默认 CPU:它与拾取/剖切/BVH 完全一致;
+     * 切到 GPU 后位移常驻显存、参数只改 uniform,但拾取仍按基线几何。
+     */
+    const renderMode = ref<SettlementRenderMode>('cpu')
 
     /** 位移场元信息 */
     const maxSubsidenceM = ref(0)
@@ -54,6 +61,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         time.value = 1
         exaggeration.value = 10
         colorMode.value = 'original'
+        renderMode.value = 'cpu'
         appliedMaxDz.value = 0
         boundLayers.value = 0
         boundVertices.value = 0
@@ -76,6 +84,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         time,
         exaggeration,
         colorMode,
+        renderMode,
         maxSubsidenceM,
         maxHorizontalM,
         displayZScale,

@@ -396,13 +396,18 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 s.enabled = Boolean(on)
                 return { enabled: s.enabled }
             },
-            /** time: 0=沉陷前, 1=沉陷后; exaggeration: 纯显示端夸大; colorMode: original|dz|magnitude */
-            set(opts: { time?: number; exaggeration?: number; colorMode?: 'original' | 'dz' | 'magnitude' } = {}) {
+            /** time: 0=沉陷前, 1=沉陷后; exaggeration: 纯显示端夸大; colorMode: original|dz|magnitude; renderMode: cpu|gpu */
+            set(opts: {
+                time?: number; exaggeration?: number
+                colorMode?: 'original' | 'dz' | 'magnitude'
+                renderMode?: 'cpu' | 'gpu'
+            } = {}) {
                 const s = options.getSettlementStore?.()
                 if (!s) return { error: 'settlement store not ready' }
                 if (opts.time !== undefined) s.time = Math.min(1, Math.max(0, opts.time))
                 if (opts.exaggeration !== undefined) s.exaggeration = opts.exaggeration
                 if (opts.colorMode) s.colorMode = opts.colorMode
+                if (opts.renderMode) s.renderMode = opts.renderMode
                 return api.settlement.info()
             },
             info() {
@@ -410,11 +415,13 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 if (!s) return { error: 'settlement store not ready' }
                 return {
                     enabled: s.enabled, time: s.time, exaggeration: s.exaggeration, colorMode: s.colorMode,
+                    renderMode: s.renderMode,
                     maxSubsidenceM: s.maxSubsidenceM, maxHorizontalM: s.maxHorizontalM,
                     displayZScale: s.displayZScale, workingsFollow: s.workingsFollow,
                     boundLayers: s.boundLayers, boundVertices: s.boundVertices,
                     appliedMaxDz: s.appliedMaxDz, loadError: s.loadError,
                     bindIssues: s.bindIssues,
+                    gpu: options.getSettlementManager?.()?.gpuStats ?? null,
                 }
             },
         },
