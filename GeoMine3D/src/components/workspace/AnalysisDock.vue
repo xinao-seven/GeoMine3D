@@ -36,6 +36,9 @@
             <template v-else-if="activeDock === 'section'">
                 <SectionProfileChart />
             </template>
+            <template v-else-if="activeDock === 'virtual'">
+                <VirtualBoreholePanel />
+            </template>
             <template v-else-if="activeDock === 'table'">
                 <div class="data-table-head"><span>对象名称</span><span>类型</span><span>状态</span></div>
                 <div class="data-row" v-if="selectedObject"><span>{{ selectedObject.name }}</span><span>{{
@@ -61,11 +64,12 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import BoreholeChart from '@/components/workspace/BoreholeChart.vue'
 import SectionProfileChart from '@/components/workspace/SectionProfileChart.vue'
+import VirtualBoreholePanel from '@/components/workspace/VirtualBoreholePanel.vue'
 import { useBoreholeStore, useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock } from '@/stores/workspaceStore'
 const store = useWorkspaceStore(); const sceneStore = useSceneStore(); const boreholeStore = useBoreholeStore()
 const { activeDock, performance } = storeToRefs(store); const { selectedObject, layerVisible, measurements, modelLoadStatus } = storeToRefs(sceneStore); const { currentDetail } = storeToRefs(boreholeStore)
-const tabs: Array<{ id: WorkspaceDock; label: string; icon: string }> = [{ id: 'overview', label: '场景概览', icon: 'DataAnalysis' }, { id: 'borehole', label: '钻孔柱状图', icon: 'Histogram' }, { id: 'section', label: '剖面填充', icon: 'DataLine' }, { id: 'table', label: '属性表', icon: 'Grid' }, { id: 'performance', label: '性能', icon: 'Odometer' }]
+const tabs: Array<{ id: WorkspaceDock; label: string; icon: string }> = [{ id: 'overview', label: '场景概览', icon: 'DataAnalysis' }, { id: 'borehole', label: '钻孔柱状图', icon: 'Histogram' }, { id: 'section', label: '剖面填充', icon: 'DataLine' }, { id: 'virtual', label: '虚拟钻孔', icon: 'Coin' }, { id: 'table', label: '属性表', icon: 'Grid' }, { id: 'performance', label: '性能', icon: 'Odometer' }]
 const activeLayerCount = computed(() => Object.values(layerVisible.value).filter(Boolean).length)
 const objectCount = computed(() => Object.values(modelLoadStatus.value).filter(item => item.loaded).length)
 function compactNumber(value: number) { return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value) }

@@ -1,0 +1,168 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import {
+    fetchVirtualBorehole,
+    getVirtualBoreholeSourceInfo,
+    sectionMidpoint,
+    setVirtualBoreholeProviderOverride,
+    type VirtualBoreholeProvider,
+} from '@/api/virtualBorehole'
+import { useSectionStore } from '@/stores/sectionStore'
+import type { VirtualBoreholePoint, VirtualBoreholeResult } from '@/types'
+
+/** 请求流水账：与剖面 store 同口径，便于自动化核对取消/丢弃 */
+export interface VirtualBoreholeRequestInfo {
+    issued: number
+    applied: number
+    aborted: number
+    dropped: number
+    lastReason: string
+    lastLatencyMs: number
+}
+
+/**
+ * 虚拟钻孔面板会话状态（图 5-7）。
+ *
+ * 数据来源只有 Java W4-03 接口；取样点默认取当前剖面线中点（B—B′ 时为
+ * 37428072.485, 4300144.085）。拖动剖面线后自动重新取样，便于论文展示
+ * “同一条线、同一版本”的剖面与虚拟孔结果。
+ */
+export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
+    const sectionStore = useSectionStore()
+
+    /** 本次 Java 虚拟孔响应 */
+    const result = ref<VirtualBoreholeResult | null>(null)
+    const loading = ref(false)
+    const error = ref<string | null>(null)
+
+    /** 最近一次取样点（工程平面坐标） */
+    const point = ref<VirtualBoreholePoint>(
+        sectionMidpoint(sectionStore.line.a, sectionStore.line.b),
+    )
+
+    /** 是否跟随剖面线中点自动重取样 */
+    const autoFollowLine = ref(true)
+
+    /** 数据源信息（java / fixture） */
+    const sourceInfo = getVirtualBoreholeSourceInfo()
+
+    const requestInfo: VirtualBoreholeRequestInfo = {
+        issued: 0,
+        applied: 0,
+        aborted: 0,
+        dropped: 0,
+        lastReason: '',
+        lastLatencyMs: 0,
+    }
+
+    let controller: AbortController | null = null
+    let requestSeq = 0
+
+    function isAbortError(err: unknown) {
+        return Boolean(err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError')
+    }
+
+    /** 当前剖面线中点（唯一权威来源是 sectionStore.line） */
+    function currentMidpoint(): VirtualBoreholePoint {
+        return sectionMidpoint(sectionStore.line.a, sectionStore.line.b)
+    }
+
+    /**
+     * 取样并发起一次请求。target 缺省时取剖面线中点。
+     * 旧请求会被 AbortController 取消，晚到的响应按序号丢弃，避免拖动时显示错点。
+     */
+    async function sample(target?: VirtualBoreholePoint, reason = 'manual'): Promise<boolean> {
+        const next = target ? { x: target.x, y: target.y } : currentMidpoint()
+        point.value = next
+        const mySeq = ++requestSeq
+        requestInfo.issued += 1
+        requestInfo.lastReason = reason
+
+        controller?.abort()
+        const current = new AbortController()
+        controller = current
+        loading.value = true
+        error.value = null
+
+        // 与剖面使用同一模型版本：优先剖面响应，其次书签固定版本，最后项目当前版本
+        const modelVersionId = sectionStore.result?.modelVersionId
+            ?? sectionStore.pinnedModelVersionId
+            ?? undefined
+
+        const startedAt = performance.now()
+        try {
+            const data = await fetchVirtualBorehole(
+                { point: next, modelVersionId },
+                { signal: current.signal },
+            )
+            if (current.signal.aborted || mySeq !== requestSeq) {
+                requestInfo.dropped += 1
+                return false
+            }
+            result.value = data
+            requestInfo.applied += 1
+            requestInfo.lastLatencyMs = performance.now() - startedAt
+            return true
+        } catch (err) {
+            if (isAbortError(err)) {
+                requestInfo.aborted += 1
+                return false
+            }
+            if (mySeq !== requestSeq) {
+                requestInfo.dropped += 1
+                return false
+            }
+            error.value = err instanceof Error ? err.message : String(err)
+            return false
+        } finally {
+            if (mySeq === requestSeq) {
+                loading.value = false
+                controller = null
+            }
+        }
+    }
+
+    /** 取当前剖面线中点并请求（面板打开、拖动结束、点击重取样时使用） */
+    function sampleMidpoint(reason = 'midpoint') {
+        return sample(undefined, reason)
+    }
+
+    /** 注入测试 provider（远程控制桥用；不改产物默认行为） */
+    function setProvider(provider: VirtualBoreholeProvider | null) {
+        setVirtualBoreholeProviderOverride(provider)
+    }
+
+    /** 离开工作区时清空会话 */
+    function resetSession() {
+        controller?.abort()
+        controller = null
+        requestSeq += 1
+        result.value = null
+        loading.value = false
+        error.value = null
+        autoFollowLine.value = true
+        point.value = currentMidpoint()
+        requestInfo.issued = 0
+        requestInfo.applied = 0
+        requestInfo.aborted = 0
+        requestInfo.dropped = 0
+        requestInfo.lastReason = ''
+        requestInfo.lastLatencyMs = 0
+        setVirtualBoreholeProviderOverride(null)
+    }
+
+    return {
+        result,
+        loading,
+        error,
+        point,
+        autoFollowLine,
+        sourceInfo,
+        requestInfo,
+        sample,
+        sampleMidpoint,
+        currentMidpoint,
+        setProvider,
+        resetSession,
+    }
+})

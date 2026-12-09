@@ -5,8 +5,33 @@
         <!-- 工具箱:所有视口操作 + 沉陷对比统一收在此处(见 SceneToolbox.vue) -->
         <SceneToolbox :groups="toolGroups" :initial="initialToolGroup" @tool="onToolEvent" />
 
-        <div v-if="lastMeasurementDistance !== null" class="measure-chip">
-            最近测量 {{ lastMeasurementDistance.toFixed(2) }} m
+        <!-- 测距工程坐标读数：端点工程坐标 + 工程距离（式 5-2 口径） -->
+        <div v-if="lastMeasurement" class="measure-readout"
+            :class="{ 'with-settlement': settlementStore.enabled }">
+            <div class="mr-head">
+                <span>ENGINEERING READOUT</span>
+                <b>{{ measurementBasisLabel }}</b>
+                <button type="button" title="清空测量" @click="clearMeasurements">清空</button>
+            </div>
+            <div v-if="lastMeasurementEngineering" class="mr-points">
+                <div v-for="(point, index) in lastMeasurementEngineering.points" :key="index" class="mr-point">
+                    <i>P{{ index + 1 }}</i>
+                    <span>X {{ formatEngineeringValue(point.x) }}</span>
+                    <span>Y {{ formatEngineeringValue(point.y) }}</span>
+                    <span>Z {{ formatEngineeringValue(point.z) }}</span>
+                </div>
+            </div>
+            <div v-else class="mr-unlocated">未解析到工程原点：以下为场景局部坐标读数</div>
+            <div class="mr-distance">
+                <span>{{ lastMeasurementEngineering ? '工程距离 D' : '场景距离 D' }}</span>
+                <strong>{{ lastMeasurement.distance.toFixed(2) }} m</strong>
+                <small v-if="lastMeasurement.sceneDistance !== undefined">
+                    显示距离 {{ lastMeasurement.sceneDistance.toFixed(2) }} m（含 {{ verticalScale }}× 竖向显示）
+                </small>
+            </div>
+            <div class="mr-note">
+                式 (5-2)：端点由 BVH 射线拾取，反算为项目 CRS 工程坐标后取三维欧氏距离；显示倍率不进入距离。
+            </div>
         </div>
 
         <!-- 沉陷对比状态与位移色标(启用对比时显示) -->
@@ -96,16 +121,17 @@ import { StratumModelLoader } from '@/three/loaders/StratumModelLoader'
 import { BoreholeModelLoader } from '@/three/loaders/BoreholeModelLoader'
 import { WorkingFaceModelLoader } from '@/three/loaders/WorkingFaceModelLoader'
 import { ClipTool } from '@/three/tools/ClipTool'
-import { MeasureTool } from '@/three/tools/MeasureTool'
+import { MeasureTool, type EngineeringBasis } from '@/three/tools/MeasureTool'
 import { AnnotationTool } from '@/three/tools/AnnotationTool'
 import { StratumExplodeTool } from '@/three/tools/StratumExplodeTool'
 import { AxisGizmoTool } from '@/three/tools/AxisGizmoTool'
 import { BoundingBoxTool } from '@/three/tools/BoundingBoxTool'
 import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
+import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useSettlementStore } from '@/stores/settlementStore'
-import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult } from '@/types'
+import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
 import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
 
@@ -116,6 +142,7 @@ const boreholeStore = useBoreholeStore()
 const workspaceStore = useWorkspaceStore()
 const settlementStore = useSettlementStore()
 const sectionStore = useSectionStore()
+const virtualBoreholeStore = useVirtualBoreholeStore()
 const bookmarkStore = useBookmarkStore()
 
 const {
@@ -139,6 +166,32 @@ const canvasRef = ref<HTMLCanvasElement>()
 const fileInputRef = ref<HTMLInputElement>()
 const clipRange = ref({ min: -1000, max: 1000 })
 const clipStep = ref(1)
+
+/** 最近一条测距记录：视口左上角“工程坐标读数”面板直接消费 */
+const lastMeasurement = computed<MeasurementRecord | null>(() =>
+    measurements.value[measurements.value.length - 1] ?? null)
+
+/** 端点工程坐标（只有解析到项目/版本/夹具原点时才显示） */
+const lastMeasurementEngineering = computed(() => {
+    const record = lastMeasurement.value
+    if (!record?.startEngineering || !record.endEngineering) return null
+    return { points: [record.startEngineering, record.endEngineering] }
+})
+
+/** 读数基准标签：论文截图据此说明坐标来自哪一份原点 */
+const measurementBasisLabel = computed(() => {
+    switch (lastMeasurement.value?.basisSource) {
+        case 'project': return '项目原点'
+        case 'java': return 'JAVA 版本原点'
+        case 'fixture': return '夹具原点'
+        default: return '场景局部坐标'
+    }
+})
+
+/** 工程坐标读数统一保留两位小数（与式 5-2 的米制口径一致） */
+function formatEngineeringValue(value: number) {
+    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 
 // 剖切滑块操作的是场景局部坐标，标签换算回原始投影坐标显示：
 // 世界X=东向偏移、世界Y=20倍夸张高程偏移、世界Z=负的北向偏移
@@ -723,6 +776,42 @@ function refreshSelectionPickTargets() {
 // 场景/相机/拾取复用既有引擎，这里只负责构建、状态同步与释放。
 
 /**
+ * 解析测距读数的工程坐标基准，优先级与填充面定位一致：
+ * 1. 真实项目：项目 coordinateOrigin；
+ * 2. local 演示：剖面响应 provenance.originRestore（java=版本 originM，fixture=夹具原点）。
+ * 竖向倍率取“当前生效值”，保证用户调整 20× 后工程距离仍然稳定。
+ */
+function resolveEngineeringBasis(): EngineeringBasis | null {
+    const project = coordinateOrigin.value
+    if (project) {
+        return {
+            origin: {
+                x: project.x,
+                y: project.y,
+                z: project.z,
+                verticalScale: verticalScale.value,
+            },
+            rotationXEnabled: sceneManager?.isGeoRootRotationXEnabled() ?? rotateXAxisEnabled.value,
+            source: 'project',
+        }
+    }
+    const provenance = sectionStore.result?.provenance?.originRestore
+    if (provenance) {
+        return {
+            origin: {
+                x: provenance.x,
+                y: provenance.y,
+                z: provenance.z,
+                verticalScale: verticalScale.value,
+            },
+            rotationXEnabled: sceneManager?.isGeoRootRotationXEnabled() ?? rotateXAxisEnabled.value,
+            source: sectionStore.sourceInfo.source === 'java' ? 'java' : 'fixture',
+        }
+    }
+    return null
+}
+
+/**
  * 解析填充面定位基准，优先级（业主已确认）：
  * 1. 真实项目：一律用项目 coordinateOrigin（BREAKDOWN §3.2.7），
  *    这样填充面与同项目的模型、钻孔落在同一坐标系原点上；
@@ -1073,12 +1162,20 @@ function syncToolRuntimeState() {
     }
 
     if (toolState.value.measureEnabled) {
+        // 读数需要工程原点：local 演示尚未启用剖面时，预先拉取一次剖面响应，
+        // 用 provenance.originRestore 作为 java/fixture 两种模式的回退基准。
+        if (!resolveEngineeringBasis()) void sectionStore.ensureLoaded()
         measureTool.enable((result) => {
             sceneStore.addMeasurement({
                 id: result.id,
                 distance: result.distance,
+                sceneDistance: result.sceneDistance,
                 start: { x: result.start.x, y: result.start.y, z: result.start.z },
                 end: { x: result.end.x, y: result.end.y, z: result.end.z },
+                startEngineering: result.startEngineering,
+                endEngineering: result.endEngineering,
+                engineeringDistance: result.engineeringDistance,
+                basisSource: (result.basisSource as MeasurementRecord['basisSource']) ?? null,
             })
         })
     } else {
@@ -1313,16 +1410,17 @@ const toolGroups = computed<ToolGroup[]>(() => [
         controls: [
             { kind: 'switch', label: '启用测量', value: toolState.value.measureEnabled, event: 'measure' },
             {
-                kind: 'readout', label: '最近测量',
+                kind: 'readout', label: '最近工程距离',
                 value: lastMeasurementDistance.value === null
                     ? '—' : `${lastMeasurementDistance.value.toFixed(2)} m`
             },
+            { kind: 'readout', label: '坐标基准', value: measurementBasisLabel.value },
             { kind: 'readout', label: '历史记录', value: `${measurements.value.length} 条` },
             {
                 kind: 'action', label: '清空测量', icon: 'Delete', event: 'clear-measurements',
                 disabled: !measurements.value.length
             },
-            { kind: 'note', text: '开启后在场景中依次点击两点即可量距。' },
+            { kind: 'note', text: '开启后依次点击两点量距；端点工程坐标与工程距离显示在视口左上角（式 5-2 口径）。' },
         ],
     },
     {
@@ -1512,6 +1610,8 @@ async function initScene() {
         }
     )
     measureTool = new MeasureTool(sceneManager.scene, cameraManager.camera, canvasRef.value)
+    // 测距完成时按“当前项目/版本原点 + 当前竖向倍率”反算工程坐标（式 5-2）
+    measureTool.setEngineeringBasisProvider(resolveEngineeringBasis)
     annotationTool = new AnnotationTool(sceneManager.scene, cameraManager.camera, canvasRef.value)
     stratumExplodeTool = new StratumExplodeTool(modelManager, { gap: toolState.value.explodeGap })
 
@@ -1607,6 +1707,8 @@ async function initScene() {
         getSectionFillManager: () => sectionFillManager,
         getSectionLineManager: () => sectionLineManager,
         getBookmarkStore: () => bookmarkStore,
+        getMeasureTool: () => measureTool,
+        getVirtualBoreholeStore: () => virtualBoreholeStore,
         getBvhStats,
     })
 
@@ -1798,6 +1900,7 @@ onUnmounted(() => {
     bookmarkStore.detachViewBridge()
     disableSectionFill()
     sectionStore.resetSession()
+    virtualBoreholeStore.resetSession()
     settlementManager?.restoreBase()
     settlementManager?.detach()
     settlementManager = null
@@ -1839,17 +1942,130 @@ onUnmounted(() => {
 }
 
 
-.measure-chip {
+/* ── 测距工程坐标读数（图 5-5） ── */
+.measure-readout {
     position: absolute;
-    top: 64px;
-    right: 12px;
-    padding: 6px 10px;
-    border: 1px solid rgba(0, 200, 255, 0.35);
-    border-radius: 10px;
-    background: rgba(15, 36, 71, 0.85);
-    color: #dff8ff;
-    font-size: 12px;
-    backdrop-filter: blur(6px);
+    z-index: 10;
+    top: 14px;
+    left: 14px;
+    width: 392px;
+    padding: 9px 11px 10px;
+    border: 1px solid rgba(255, 167, 51, 0.5);
+    background: rgba(14, 18, 15, 0.92);
+    backdrop-filter: blur(8px);
+    color: #d8d9d2;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+    /* 读数面板不拦截画布点击，只有“清空”按钮可交互 */
+    pointer-events: none;
+}
+
+.measure-readout .mr-head button {
+    pointer-events: auto;
+}
+
+/* 与沉陷图例同屏时右移，避免遮挡 */
+.measure-readout.with-settlement {
+    left: 236px;
+}
+
+.measure-readout .mr-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.measure-readout .mr-head span {
+    font: 8px Bahnschrift, sans-serif;
+    letter-spacing: 0.14em;
+    color: #ffa733;
+}
+
+.measure-readout .mr-head b {
+    font-size: 10px;
+    color: #ffe9c4;
+}
+
+.measure-readout .mr-head button {
+    margin-left: auto;
+    padding: 1px 7px;
+    border: 1px solid #3b443c;
+    background: #1a211b;
+    color: #8d968d;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.measure-readout .mr-head button:hover {
+    color: #ffd9a0;
+    border-color: #735431;
+}
+
+.measure-readout .mr-points {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.measure-readout .mr-point {
+    display: grid;
+    grid-template-columns: 24px repeat(3, 1fr);
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 0;
+    border-top: 1px solid #2b322c;
+    font-size: 10px;
+    color: #b9beb7;
+}
+
+.measure-readout .mr-point i {
+    font: 9px Bahnschrift, sans-serif;
+    font-style: normal;
+    color: #ffc85e;
+}
+
+.measure-readout .mr-point span {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.measure-readout .mr-unlocated {
+    padding: 4px 0;
+    border-top: 1px solid #2b322c;
+    color: #8d968d;
+    font-size: 10px;
+}
+
+.measure-readout .mr-distance {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid #3b443c;
+}
+
+.measure-readout .mr-distance span {
+    font-size: 10px;
+    color: #9aa39b;
+}
+
+.measure-readout .mr-distance strong {
+    font: 20px Bahnschrift, sans-serif;
+    color: #ffc85e;
+}
+
+.measure-readout .mr-distance small {
+    margin-left: auto;
+    font-size: 8px;
+    color: #69736b;
+}
+
+.measure-readout .mr-note {
+    margin-top: 5px;
+    font-size: 8px;
+    line-height: 1.5;
+    color: #69736b;
 }
 
 /* ── 沉陷对比图例 ── */
@@ -1923,10 +2139,16 @@ onUnmounted(() => {
 
 @media (max-width: 900px) {
 
-    .measure-chip {
+    .measure-readout {
         top: auto;
         bottom: 56px;
-        right: 12px;
+        left: 12px;
+        width: min(392px, calc(100% - 24px));
+    }
+
+    .measure-readout.with-settlement {
+        left: 12px;
+        bottom: 210px;
     }
 
     .entity-hover-label {

@@ -1,11 +1,38 @@
 import * as THREE from 'three'
 import { PickRaycaster } from '@/three/core/bvh'
+import {
+  worldToEngineering,
+  type DisplayOrigin,
+  type EngineeringPoint3,
+} from '@/three/core/coordinateTransform'
+
+/** 测距读数的坐标基准（由 SceneCanvas 按项目/版本/夹具原点解析后注入） */
+export interface EngineeringBasis {
+  origin: DisplayOrigin
+  /** geoRoot 是否启用 -90° 旋转（X 轴旋转开关） */
+  rotationXEnabled: boolean
+  /** project | java | fixture，供面板标注读数来源 */
+  source: string
+}
 
 export interface MeasureResult {
   id: string
   start: THREE.Vector3
   end: THREE.Vector3
+  /**
+   * 测距结果（m）。有工程坐标基准时为工程距离（式 5-2 口径），
+   * 否则退回 Three.js 场景显示距离。
+   */
   distance: number
+  /** Three.js 场景显示距离（含竖向夸张，仅供对照） */
+  sceneDistance: number
+  /** 端点工程坐标（无基准时为 undefined） */
+  startEngineering?: EngineeringPoint3
+  endEngineering?: EngineeringPoint3
+  /** 工程距离（无基准时为 undefined） */
+  engineeringDistance?: number
+  /** 本次读数采用的基准来源 */
+  basisSource?: string
 }
 
 interface DynamicLabel {
@@ -37,6 +64,7 @@ export class MeasureTool {
   private group = new THREE.Group()
   private results: MeasureResult[] = []
   private onMeasure?: (result: MeasureResult) => void
+  private engineeringBasis?: () => EngineeringBasis | null
   private resources: Array<THREE.Material | THREE.BufferGeometry | THREE.Texture> = []
   private labels: DynamicLabel[] = []
 
@@ -94,6 +122,15 @@ export class MeasureTool {
     return this.enabled
   }
 
+  /**
+   * 注入工程坐标基准提供者。
+   * 基准可能随项目原点、版本 originM、竖向倍率或 X 轴旋转开关变化，
+   * 因此用回调而不是快照；每次完成测距时重新解析。
+   */
+  setEngineeringBasisProvider(provider: () => EngineeringBasis | null) {
+    this.engineeringBasis = provider
+  }
+
   // 获取当前测量结果快照。
   getResults() {
     return [...this.results]
@@ -140,12 +177,29 @@ export class MeasureTool {
 
   // 根据两点创建加粗测线、端点标记和线旁距离标签。
   private createMeasurement(start: THREE.Vector3, end: THREE.Vector3): MeasureResult {
-    const distance = start.distanceTo(end)
+    // 场景距离含 20× 竖向夸张；工程距离先把端点反算回真实坐标再取欧氏距离（式 5-2）。
+    const sceneDistance = start.distanceTo(end)
+    const basis = this.engineeringBasis?.() ?? null
+    const startEngineering = basis
+      ? worldToEngineering(start, basis.origin, basis.rotationXEnabled)
+      : undefined
+    const endEngineering = basis
+      ? worldToEngineering(end, basis.origin, basis.rotationXEnabled)
+      : undefined
+    const engineeringDistance = startEngineering && endEngineering
+      ? Math.hypot(
+        endEngineering.x - startEngineering.x,
+        endEngineering.y - startEngineering.y,
+        endEngineering.z - startEngineering.z,
+      )
+      : undefined
+    const distance = engineeringDistance ?? sceneDistance
     const id = `measure_${Date.now()}_${this.results.length + 1}`
     const renderOrder = 998
 
     // 用单位圆柱按两点方向摆放，形成有粗细的测线；半径随线长自适应。
-    const radius = THREE.MathUtils.clamp(distance * 0.004, 1.2, 60)
+    // 论文截图里测线需要压过地形纹理，下限与上限都比早期版本更粗一档。
+    const radius = THREE.MathUtils.clamp(sceneDistance * 0.008, 3, 90)
     const direction = end.clone().sub(start).normalize()
     const unitCylinder = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true)
     const lineMaterial = new THREE.MeshBasicMaterial({
@@ -155,7 +209,7 @@ export class MeasureTool {
       opacity: 0.95,
     })
     const line = new THREE.Mesh(unitCylinder, lineMaterial)
-    line.scale.set(radius, distance, radius)
+    line.scale.set(radius, sceneDistance, radius)
     line.position.copy(start).add(end).multiplyScalar(0.5)
     line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction)
     line.renderOrder = renderOrder
@@ -163,8 +217,8 @@ export class MeasureTool {
     this.group.add(line)
     this.resources.push(unitCylinder, lineMaterial)
 
-    this.addPointMarker(start, radius * 1.6)
-    this.addPointMarker(end, radius * 1.6)
+    this.addPointMarker(start, radius * 1.8)
+    this.addPointMarker(end, radius * 1.8)
 
     // 标签放在测线中点旁：沿测线水平法向偏移，避免遮住线体。
     const center = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5)
@@ -177,7 +231,11 @@ export class MeasureTool {
     const anchor = center.clone()
       .addScaledVector(perpendicular, radius * 4)
       .add(new THREE.Vector3(0, radius * 2, 0))
-    const { sprite, aspect } = this.createLabelSprite(`${distance.toFixed(2)} m`)
+    // 有工程基准时标签直接写工程距离，与视口读数面板保持同一口径
+    const labelText = engineeringDistance !== undefined
+      ? `工程 ${engineeringDistance.toFixed(2)} m`
+      : `${distance.toFixed(2)} m`
+    const { sprite, aspect } = this.createLabelSprite(labelText)
     sprite.position.copy(anchor)
     sprite.renderOrder = 999
     sprite.userData.measureHelper = true
@@ -189,6 +247,11 @@ export class MeasureTool {
       start: start.clone(),
       end: end.clone(),
       distance,
+      sceneDistance,
+      startEngineering,
+      endEngineering,
+      engineeringDistance,
+      basisSource: basis?.source,
     }
   }
 

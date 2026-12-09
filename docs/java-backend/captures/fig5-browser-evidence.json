@@ -1,0 +1,569 @@
+{
+  "capturedAt": "2026-12-09T19:30:14.480Z",
+  "page": "http://localhost:5178/workspace/local",
+  "java": {
+    "base": "http://127.0.0.1:18080/api/v1",
+    "projectId": "7",
+    "versionId": "7"
+  },
+  "measure": {
+    "clicks": {
+      "p1": {
+        "x": 801,
+        "y": 239
+      },
+      "p2": {
+        "x": 834,
+        "y": 314
+      }
+    },
+    "record": {
+      "id": "measure_1796844610319_1",
+      "distance": 8242.049705036225,
+      "sceneDistance": 8247.704436773858,
+      "start": {
+        "x": -5982.439258689543,
+        "y": 1085.8770848324423,
+        "z": -4765.154769123485
+      },
+      "end": {
+        "x": 913.4662224271124,
+        "y": 1391.6201684080102,
+        "z": -250.99513097042623
+      },
+      "startEngineering": {
+        "x": 37422090.04574132,
+        "y": 4304909.239769123,
+        "z": 1203.9523669491368
+      },
+      "endEngineering": {
+        "x": 37428985.951222435,
+        "y": 4300395.080130969,
+        "z": 1219.2395211279154
+      },
+      "engineeringDistance": 8242.049705036225,
+      "basisSource": "java"
+    },
+    "bvh": {
+      "liveGeometries": 8,
+      "liveTriangles": 692362
+    },
+    "provenance": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148,
+      "displayZScale": 20
+    },
+    "verticalScale": 20,
+    "readout": {
+      "text": "ENGINEERING READOUT\nJAVA 版本原点\n清空\nP1\nX 37,422,090.05\nY 4,304,909.24\nZ 1,203.95\nP2\nX 37,428,985.95\nY 4,300,395.08\nZ 1,219.24\n工程距离 D\n8242.05 m\n显示距离 8247.70 m（含 20× 竖向显示）\n式 (5-2)：端点由 BVH 射线拾取，反算为项目 CRS 工程坐标后取三维欧氏距离；显示倍率不进入距离。",
+      "points": [
+        "P1\nX 37,422,090.05\nY 4,304,909.24\nZ 1,203.95",
+        "P2\nX 37,428,985.95\nY 4,300,395.08\nZ 1,219.24"
+      ],
+      "basis": "JAVA 版本原点"
+    }
+  },
+  "virtualBorehole": {
+    "point": {
+      "x": 37428072.485,
+      "y": 4300144.085
+    },
+    "requestInfo": {
+      "issued": 1,
+      "applied": 1,
+      "aborted": 0,
+      "dropped": 0,
+      "lastReason": "panel-open",
+      "lastLatencyMs": 302.70000000298023
+    },
+    "source": {
+      "source": "java",
+      "label": "Java W4-03 虚拟孔接口",
+      "projectId": "7",
+      "versionId": "7",
+      "endpoint": "POST /java-api/v1/projects/7/analysis/virtual-borehole"
+    },
+    "modelVersionId": "7",
+    "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+    "usedNeighbors": 8,
+    "nearestDistanceM": 186.95,
+    "neighbors": [
+      {
+        "boreholeId": "45",
+        "code": "J707",
+        "distanceM": 186.95,
+        "sourceRef": "sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "44",
+        "code": "J607",
+        "distanceM": 937.47,
+        "sourceRef": "sqlite:boreholes/787a2b2d-7063-4c6b-b67a-344b07b3bfb6#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "46",
+        "code": "J807",
+        "distanceM": 1086.4,
+        "sourceRef": "sqlite:boreholes/482ad05d-e441-4f3f-81d3-d7ff437baed9#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "43",
+        "code": "J507",
+        "distanceM": 1931.46,
+        "sourceRef": "sqlite:boreholes/9102187d-79fc-487f-a168-d1af089a79eb#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "47",
+        "code": "J907",
+        "distanceM": 2059.91,
+        "sourceRef": "sqlite:boreholes/4b715097-8d9f-4f50-8ed8-1511f26cff54#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "42",
+        "code": "J407",
+        "distanceM": 2849.85,
+        "sourceRef": "sqlite:boreholes/ecb55677-620a-4d2a-ba54-4a0a9f527c3e#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "41",
+        "code": "J307",
+        "distanceM": 3932.01,
+        "sourceRef": "sqlite:boreholes/111d00c1-0111-4824-99f4-a73329f77ab0#J301-J1309钻孔地层统计.xlsx"
+      },
+      {
+        "boreholeId": "38",
+        "code": "J1107",
+        "distanceM": 4081.36,
+        "sourceRef": "sqlite:boreholes/dfa70585-4c38-4034-af19-3b3f6328e1d8#J301-J1309钻孔地层统计.xlsx"
+      }
+    ],
+    "keyLayer": {
+      "layerName": "煤3-1",
+      "topDepthM": 104.8,
+      "bottomDepthM": 108.04,
+      "thicknessM": 3.23,
+      "colorHex": "#30343b",
+      "sampleCount": 8,
+      "contributingNeighborCount": 8,
+      "sources": [
+        {
+          "boreholeId": "45",
+          "segmentId": "995",
+          "sourceRef": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac"
+        },
+        {
+          "boreholeId": "44",
+          "segmentId": "984",
+          "sourceRef": "sqlite:borehole_segments/09f8a2a7-d17f-41f9-9081-2ed70cc77d37"
+        },
+        {
+          "boreholeId": "46",
+          "segmentId": "1017",
+          "sourceRef": "sqlite:borehole_segments/3fe5caf9-1234-4867-8fa9-e26a0ce27d05"
+        },
+        {
+          "boreholeId": "43",
+          "segmentId": "972",
+          "sourceRef": "sqlite:borehole_segments/4e002273-6c00-4a40-bfde-e124bac1cc7f"
+        },
+        {
+          "boreholeId": "47",
+          "segmentId": "1044",
+          "sourceRef": "sqlite:borehole_segments/4479c248-4959-4972-b91a-bf033c3b9ffe"
+        },
+        {
+          "boreholeId": "42",
+          "segmentId": "952",
+          "sourceRef": "sqlite:borehole_segments/2c3611c7-dcca-45ee-8cfe-8e98f417a4f1"
+        },
+        {
+          "boreholeId": "41",
+          "segmentId": "931",
+          "sourceRef": "sqlite:borehole_segments/11bb0d6d-69c0-4fbf-82bf-78ba3e1e2e67"
+        },
+        {
+          "boreholeId": "38",
+          "segmentId": "850",
+          "sourceRef": "sqlite:borehole_segments/c4cae28a-7725-417d-bd0b-83a0b60220d0"
+        }
+      ]
+    },
+    "panel": {
+      "point": "取样点 · 剖面线中点\nX\n37428072.485\nY\n4300144.085\n重新取样",
+      "top": "104.80",
+      "bottom": "108.04",
+      "thickness": "3.23",
+      "neighborRows": [
+        {
+          "code": "J707",
+          "distance": "186.95 m"
+        },
+        {
+          "code": "J607",
+          "distance": "937.47 m"
+        },
+        {
+          "code": "J807",
+          "distance": "1086.40 m"
+        },
+        {
+          "code": "J507",
+          "distance": "1931.46 m"
+        },
+        {
+          "code": "J907",
+          "distance": "2059.91 m"
+        },
+        {
+          "code": "J407",
+          "distance": "2849.85 m"
+        },
+        {
+          "code": "J307",
+          "distance": "3932.01 m"
+        },
+        {
+          "code": "J1107",
+          "distance": "4081.36 m"
+        }
+      ],
+      "trace": [
+        "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac",
+        "sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx",
+        "algorithm:analysis_service.virtual_borehole@9bbdca6d"
+      ],
+      "dockHeight": 822,
+      "dockRow": "438px 384px"
+    },
+    "chart": {
+      "title": "虚拟孔层段厚度（m）",
+      "categories": [
+        "风积砂",
+        "黄土",
+        "含砾粗粒砂岩",
+        "粉砂质泥岩",
+        "粗粒砂岩",
+        "砾岩",
+        "2-2煤",
+        "砂质泥岩",
+        "中粒砂岩",
+        "泥岩",
+        "煤3-1",
+        "粉砂岩",
+        "无号1",
+        "砂质泥",
+        "细粒砂岩",
+        "中粒砂",
+        "细粒砂岩>",
+        "无号2",
+        "无号3",
+        "炭质泥岩"
+      ],
+      "barCount": 20,
+      "values": [
+        23.03,
+        19.45,
+        44.97,
+        31.82,
+        25.52,
+        0.41,
+        0.82,
+        2.38,
+        6.36,
+        1.12,
+        3.23,
+        11.04,
+        0.27,
+        0.4,
+        6.87,
+        19.8,
+        1.63,
+        0.15,
+        0.15,
+        0.1
+      ],
+      "colors": [
+        "#ead4aa",
+        "#ad7954",
+        "#e5b65a",
+        "#4a6f9c",
+        "#e5b65a",
+        "#e5b65a",
+        "#30343b",
+        "#4a6f9c",
+        "#e5b65a",
+        "#4a6f9c",
+        "#30343b",
+        "#59a8a0",
+        "#7f8788",
+        "#4a6f9c",
+        "#e5b65a",
+        "#e5b65a",
+        "#e5b65a",
+        "#7f8788",
+        "#7f8788",
+        "#4a6f9c"
+      ]
+    },
+    "network": [
+      {
+        "url": "http://localhost:5178/java-api/v1/projects/7/analysis/virtual-borehole",
+        "status": 200
+      }
+    ]
+  },
+  "section": {
+    "objectCount": 8,
+    "ringCount": 27,
+    "network": [
+      {
+        "url": "http://localhost:5178/java-api/v1/projects/7/analysis/section",
+        "status": 200
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "Java 虚拟孔期望值可读取（8 邻孔）",
+      "ok": true,
+      "detail": "usedNeighbors=8"
+    },
+    {
+      "name": "Java 煤3-1 顶/底/厚 = 104.80 / 108.04 / 3.23",
+      "ok": true,
+      "detail": "104.8 / 108.04 / 3.23"
+    },
+    {
+      "name": "远程控制桥就绪（java 模式）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切到「资源」页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Java 资产面板显示 8 个对象",
+      "ok": true,
+      "detail": "rows=8"
+    },
+    {
+      "name": "加载第 1/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 2/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 3/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 4/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 5/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 6/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 7/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "加载第 8/8 个资产",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "剖面数据源 = Java，版本 7",
+      "ok": true,
+      "detail": "source=java version=7"
+    },
+    {
+      "name": "剖面 8 对象 / 27 环（与图 5-4 同源）",
+      "ok": true,
+      "detail": "8 / 27"
+    },
+    {
+      "name": "工程原点回退 = Java 版本 originM（local 演示）",
+      "ok": true,
+      "detail": "37428072.48500001, 4300144.084999999, 1149.6585127075148"
+    },
+    {
+      "name": "真实鼠标两点拾取完成（BVH 路径）",
+      "ok": true,
+      "detail": "801,239 → 834,314"
+    },
+    {
+      "name": "测距读数包含端点工程坐标与工程距离",
+      "ok": true,
+      "detail": "basis=java D=8242.049705036225"
+    },
+    {
+      "name": "BVH 拾取路径生效（存活 BVH 几何 > 0）",
+      "ok": true,
+      "detail": "geometries=8 triangles=692362"
+    },
+    {
+      "name": "端点工程坐标 = 场景坐标按 originM + 竖向倍率反算（式 5-2）",
+      "ok": true,
+      "detail": "Δstart=0.00e+0 Δend=0.00e+0"
+    },
+    {
+      "name": "工程距离 = 反算端点三维欧氏距离",
+      "ok": true,
+      "detail": "read=8242.049705 expected=8242.049705"
+    },
+    {
+      "name": "工程距离与 20× 显示距离分开记录",
+      "ok": true,
+      "detail": "工程 8242.050 m / 显示 8247.704 m"
+    },
+    {
+      "name": "读数基准标注为 Java 版本原点",
+      "ok": true,
+      "detail": "java"
+    },
+    {
+      "name": "普通 Raycaster 复拾取与 BVH 路径命中点零差",
+      "ok": true,
+      "detail": "最大差 0.00e+0 m"
+    },
+    {
+      "name": "视口读数面板显示两个端点工程坐标",
+      "ok": true,
+      "detail": "P1\nX 37,422,090.05\nY 4,304,909.24\nZ 1,203.95 | P2\nX 37,428,985.95\nY 4,300,395.08\nZ 1,219.24"
+    },
+    {
+      "name": "视口读数面板显示工程距离与基准",
+      "ok": true,
+      "detail": "basis=JAVA 版本原点"
+    },
+    {
+      "name": "整页截图 fig5-5-measure-engineering",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-5-measure-engineering.png"
+    },
+    {
+      "name": "元素截图 fig5-5-measure-readout",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-5-measure-readout.png"
+    },
+    {
+      "name": "打开「虚拟钻孔」页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "虚拟孔 Java 响应到达（8 邻孔）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "取样点 = B—B′ 剖面中点",
+      "ok": true,
+      "detail": "37428072.485, 4300144.085"
+    },
+    {
+      "name": "虚拟孔使用同一模型版本",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "name": "最近 8 邻孔编码与距离 = Java 响应",
+      "ok": true,
+      "detail": "J707:186.95 J607:937.47 J807:1086.4 J507:1931.46 J907:2059.91 J407:2849.85 J307:3932.01 J1107:4081.36"
+    },
+    {
+      "name": "最近邻孔 J707 186.95 m",
+      "ok": true,
+      "detail": "J707 186.95"
+    },
+    {
+      "name": "煤3-1 顶/底/厚 = 104.80 / 108.04 / 3.23（浏览器响应）",
+      "ok": true,
+      "detail": "104.8 / 108.04 / 3.23"
+    },
+    {
+      "name": "煤3-1 保留逐段 sourceRef（可追溯）",
+      "ok": true,
+      "detail": "8 段，首段 sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac"
+    },
+    {
+      "name": "算法版本带虚拟孔标识",
+      "ok": true,
+      "detail": "analysis_service.virtual_borehole@9bbdca6d"
+    },
+    {
+      "name": "浏览器实际请求 Java 虚拟孔接口（HTTP 200）",
+      "ok": true,
+      "detail": "200 http://localhost:5178/java-api/v1/projects/7/analysis/virtual-borehole"
+    },
+    {
+      "name": "面板显示剖面中点坐标",
+      "ok": true,
+      "detail": "取样点 · 剖面线中点 X 37428072.485 Y 4300144.085 重新取样"
+    },
+    {
+      "name": "面板显示煤3-1 顶/底/厚三项数值",
+      "ok": true,
+      "detail": "104.80 / 108.04 / 3.23"
+    },
+    {
+      "name": "面板列出 8 个邻孔及距离",
+      "ok": true,
+      "detail": "J707:186.95 m J607:937.47 m J807:1086.40 m J507:1931.46 m J907:2059.91 m J407:2849.85 m J307:3932.01 m J1107:4081.36 m"
+    },
+    {
+      "name": "面板展示来源可追溯字段（sqlite + algorithm）",
+      "ok": true,
+      "detail": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac | sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx | algorithm:analysis_service.virtual_borehole@9bbdca6d"
+    },
+    {
+      "name": "虚拟孔 ECharts 实例可读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "柱状图层段数 = Java 响应层数",
+      "ok": true,
+      "detail": "20 / 20"
+    },
+    {
+      "name": "柱状图包含煤3-1 且厚度值正确",
+      "ok": true,
+      "detail": "煤3-1=3.23"
+    },
+    {
+      "name": "底部页签为虚拟钻孔加高（>= 360px）",
+      "ok": true,
+      "detail": "438px 384px"
+    },
+    {
+      "name": "整页截图 fig5-7-virtual-borehole-java",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-7-virtual-borehole-java.png"
+    },
+    {
+      "name": "元素截图 fig5-7-virtual-borehole-panel",
+      "ok": true,
+      "detail": "docs/java-backend/captures/fig5-7-virtual-borehole-panel.png"
+    }
+  ],
+  "failures": []
+}

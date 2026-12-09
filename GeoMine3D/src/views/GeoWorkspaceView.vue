@@ -28,7 +28,7 @@
         </header>
 
         <section class="workspace-grid"
-            :class="{ 'no-left': !leftVisible, 'no-right': !rightVisible, 'no-bottom': !bottomVisible }">
+            :class="{ 'no-left': !leftVisible, 'no-right': !rightVisible, 'no-bottom': !bottomVisible, 'virtual-dock': workspace.activeDock === 'virtual' }">
             <ResourceExplorer v-if="leftVisible" class="left-dock" />
             <div class="viewport-shell">
                 <div class="viewport-ruler top-ruler"></div>
@@ -262,6 +262,11 @@ onUnmounted(() => {
 .workspace-grid.no-left {
     grid-template-columns: minmax(0, 1fr) 300px;
     grid-template-areas: "viewport right" "bottom right"
+}
+
+/* 虚拟钻孔面板需要容纳邻孔列表 + 层段柱状图，单独加高底部页签 */
+.workspace-grid.virtual-dock:not(.no-bottom) {
+    grid-template-rows: minmax(0, 1fr) 384px;
 }
 
 .workspace-grid.no-right {

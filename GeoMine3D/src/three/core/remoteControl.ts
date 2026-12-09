@@ -30,6 +30,10 @@ export interface RemoteControlOptions {
     getSectionLineManager?: () => any
     /** F3 书签 store（保存/恢复/列表的取证入口） */
     getBookmarkStore?: () => any
+    /** 测距工具（图 5-5 工程坐标读数取证入口） */
+    getMeasureTool?: () => any
+    /** 虚拟钻孔 store（图 5-7 Java 接口结果取证入口） */
+    getVirtualBoreholeStore?: () => any
     /** 当前存活的 BVH 数量/三角形数（F2 拾取加速的释放校验用） */
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
 }
@@ -312,12 +316,21 @@ export function installRemoteControl(options: RemoteControlOptions) {
             if (!found) return null
             const mesh = found as unknown as THREE.Mesh
             const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
-            const p = center.clone().project(camera())
-            const size = rendererManager.renderer.getSize(new THREE.Vector2())
+            return api.projectWorld(center.toArray())
+        },
+
+        /**
+         * 世界坐标 → 页面像素坐标（CDP 派发真实鼠标事件用）。
+         * 与 section.endpointScreen 一致，已加上 canvas 在页面中的偏移。
+         */
+        projectWorld(point: number[]) {
+            const world = new THREE.Vector3(point[0], point[1], point[2])
+            const ndc = world.clone().project(camera())
+            const rect = rendererManager.renderer.domElement.getBoundingClientRect()
             return {
-                x: (p.x + 1) / 2 * size.x,
-                y: (1 - p.y) / 2 * size.y,
-                world: center.toArray(),
+                x: rect.left + ((ndc.x + 1) / 2) * rect.width,
+                y: rect.top + ((1 - ndc.y) / 2) * rect.height,
+                world: world.toArray(),
             }
         },
 
@@ -334,6 +347,8 @@ export function installRemoteControl(options: RemoteControlOptions) {
             get sectionFillManager() { return options.getSectionFillManager?.() },
             get sectionLineManager() { return options.getSectionLineManager?.() },
             get bookmarkStore() { return options.getBookmarkStore?.() },
+            get measureTool() { return options.getMeasureTool?.() },
+            get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
         },
 
         /** 沉陷位移场对比控制 */
@@ -364,6 +379,58 @@ export function installRemoteControl(options: RemoteControlOptions) {
                     appliedMaxDz: s.appliedMaxDz, loadError: s.loadError,
                     bindIssues: s.bindIssues,
                 }
+            },
+        },
+
+        /** 测距工具与最近一次工程坐标读数（图 5-5 取证用） */
+        measure: {
+            enable(on = true) {
+                store().activateTool(on ? 'measure' : null)
+                return { enabled: store().toolState.measureEnabled }
+            },
+            clear() {
+                options.getMeasureTool?.()?.clear()
+                store().clearMeasurements()
+                return { count: 0 }
+            },
+            info() {
+                const list = store().measurements || []
+                return {
+                    enabled: store().toolState.measureEnabled,
+                    count: list.length,
+                    lastDistance: store().lastMeasurementDistance,
+                    last: list.length ? { ...list[list.length - 1] } : null,
+                }
+            },
+        },
+
+        /** 虚拟钻孔（Java W4-03 接口结果，图 5-7 取证用） */
+        virtualBorehole: {
+            info() {
+                const s = options.getVirtualBoreholeStore?.()
+                if (!s) return { error: 'virtual borehole store not ready' }
+                return {
+                    loading: s.loading,
+                    error: s.error,
+                    point: { ...s.point },
+                    autoFollowLine: s.autoFollowLine,
+                    source: s.sourceInfo,
+                    requestInfo: { ...s.requestInfo },
+                    result: s.result,
+                }
+            },
+            async sample(point?: number[]) {
+                const s = options.getVirtualBoreholeStore?.()
+                if (!s) return { error: 'virtual borehole store not ready' }
+                const target = point ? { x: Number(point[0]), y: Number(point[1]) } : undefined
+                const ok = await s.sample(target, 'remote')
+                return { ok, ...api.virtualBorehole.info() }
+            },
+            setProvider(provider: any) {
+                const s = options.getVirtualBoreholeStore?.()
+                if (!s) return { error: 'virtual borehole store not ready' }
+                s.setProvider(typeof provider === 'function' ? provider : null)
+                return { hasCustomProvider: typeof provider === 'function' }
             },
         },
 
