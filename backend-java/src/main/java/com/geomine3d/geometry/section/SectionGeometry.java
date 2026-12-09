@@ -108,7 +108,8 @@ public final class SectionGeometry {
         // Python 只用网格键匹配端点，chain 中保留原始交点坐标；不能把
         // 代表点替换为网格中心，否则两位小数后的面积会发生可见差异。
         List<Segment> snapped = raw;
-        List<SectionRing> rings = polygonize(snapped, plane);
+        // 正式链路委托冻结 Python 逐行直译；其余 (s,z)、舍入、面积与嵌套管线保持 Java 实现。
+        List<SectionRing> rings = polygonizeLiteral(snapped, plane);
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
         discarded -= rings.size();
@@ -196,12 +197,25 @@ public final class SectionGeometry {
     }
     private static Coordinate c(SectionLine p) { return new Coordinate(p.s(), p.z()); }
 
+    private static List<SectionRing> polygonizeLiteral(List<Segment> segments, Plane plane) {
+        if (segments.isEmpty()) return List.of();
+        List<SectionChainLiteralPort.PortSegment> ports = segments.stream()
+                .map(s -> new SectionChainLiteralPort.PortSegment(s.first(), s.second())).toList();
+        List<SectionChainLiteralPort.Chain> chains = SectionChainLiteralPort.chain(ports);
+        List<List<SectionLine>> loops = chains.stream().map(SectionChainLiteralPort.Chain::points).toList();
+        return ringsFromLoops(loops);
+    }
+
     private static List<SectionRing> polygonize(List<Segment> segments, Plane plane) {
         if (segments.isEmpty()) return List.of();
         // 先按结点图拼接，避免 JTS Polygonizer 对正式壳非流形 cut-edge 的整体丢弃。
         // 每个闭合走线随后仍通过 JTS 做包含关系判定；JTS 仅负责二维拓扑语义。
         List<List<SectionLine>> loops = chainLoops(segments, plane);
         if (false && segments.size() > 200) System.out.println("loops=" + loops.size() + " segments=" + segments.size());
+        return ringsFromLoops(loops);
+    }
+
+    private static List<SectionRing> ringsFromLoops(List<List<SectionLine>> loops) {
         List<SectionRing> result = new ArrayList<>();
         for (List<SectionLine> vertices : loops) {
             // Python 参照在 (s,z) 各自 round(., 2) 后才做面积过滤；此处也必须

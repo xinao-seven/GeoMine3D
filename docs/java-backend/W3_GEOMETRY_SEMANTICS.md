@@ -16,6 +16,12 @@
 | 碎环 | 舍入后的 `(s,z)` 鞋带面积 `<1 m²` 丢弃 | 同样按舍入点计算鞋带面积 |
 | JTS | Python 参照没有 JTS，也没有二维线段相交结点化 | Java 不再在 Python 对照路径调用 JTS snap-rounding；JTS 仅保留为后续非流形/正式 API 诊断工具 |
 
+## 冻结直译合同
+
+正式拼链路径委托 `SectionChainLiteralPort`，这是 `section_service.py:158-197` 的逐行忠实直译，并在代码注释中保留 Python 原行号。Golden 合同要求位级可复现；即使某个 Java 重写“看起来等价”，其 Map 顺序、重复段消费或分支选择仍可能改变 U04F2 的 49 m² 链拆分，无法满足 1e-6 硬指标，因此不保留第二套半接线拼链实现。正式 U04F2 实测直译输出 11 链，非零且面积≥1 m² 的业务环恰为 7，与 Python 完全一致。
+
+VTU 独立原型尚未纳入本次提交；VTU 读取与逐对象差值仍是 W3-04 遗留项。
+
 ## 分支顶点遍历规则
 
 Python 邻接表的值不是无序邻居集合，而是按交段生成顺序追加的 `(segmentIndex, side)` 花序；`side=0/1` 表示键命中该段首/尾端。链尾到达分支键后，候选严格按该花序取第一条 `visited[segmentIndex] == false` 的 EdgeRef，消费整段并沿另一端继续；重复几何段若来自不同 segmentIndex 仍分别消费，不能用 Map 去重或按角度排序。Java 现保留 `EdgeRef(index, side)` 并复刻该选择规则，正式 Golden 使用原始 3D 端点的 `round(x/y/z × 1e4)` 键，合成夹具保持二维键。
