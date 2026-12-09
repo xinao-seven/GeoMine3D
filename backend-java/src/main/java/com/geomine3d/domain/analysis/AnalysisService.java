@@ -1,0 +1,221 @@
+package com.geomine3d.domain.analysis;
+
+import com.geomine3d.domain.analysis.AnalysisModels.*;
+import com.geomine3d.domain.borehole.Borehole;
+import com.geomine3d.domain.borehole.BoreholeSegment;
+import com.geomine3d.domain.common.DomainException;
+import com.geomine3d.domain.common.ErrorCode;
+import com.geomine3d.domain.model.ModelAsset;
+import com.geomine3d.domain.port.AssetRepository;
+import com.geomine3d.domain.port.BoreholeRepository;
+import com.geomine3d.domain.port.FileBlobRepository;
+import com.geomine3d.domain.port.ObjectStore;
+import com.geomine3d.domain.project.ModelVersion;
+import com.geomine3d.domain.project.Project;
+import com.geomine3d.domain.project.ProjectService;
+import com.geomine3d.domain.project.VersionService;
+import com.geomine3d.geometry.glb.GlbMesh;
+import com.geomine3d.geometry.glb.GlbReader;
+import com.geomine3d.geometry.glb.GlbSource;
+import com.geomine3d.geometry.section.Point3;
+import com.geomine3d.geometry.section.SectionGeometry;
+import com.geomine3d.geometry.section.SectionLine;
+import com.geomine3d.geometry.section.SectionRing;
+import org.springframework.stereotype.Service;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * W4 剖面、走廊钻孔、虚拟孔用例。版本先校验项目归属和 READY 状态，
+ * 然后只读资产/钻孔快照；真实工程坐标进入接口，20 倍显示倍率从不进入运算。
+ */
+@Service
+public class AnalysisService {
+    private static final String SECTION_ALGORITHM = "frozen-python-section-v1";
+    private static final String CORRIDOR_ALGORITHM = "corridor-projection-v1";
+    private static final String VIRTUAL_ALGORITHM = "analysis_service.virtual_borehole@9bbdca6d";
+    private final ProjectService projectService;
+    private final VersionService versionService;
+    private final AssetRepository assetRepository;
+    private final BoreholeRepository boreholeRepository;
+    private final FileBlobRepository fileBlobRepository;
+    private final ObjectStore objectStore;
+
+    public AnalysisService(ProjectService projectService, VersionService versionService,
+                           AssetRepository assetRepository, BoreholeRepository boreholeRepository,
+                           FileBlobRepository fileBlobRepository, ObjectStore objectStore) {
+        this.projectService = projectService;
+        this.versionService = versionService;
+        this.assetRepository = assetRepository;
+        this.boreholeRepository = boreholeRepository;
+        this.fileBlobRepository = fileBlobRepository;
+        this.objectStore = objectStore;
+    }
+
+    public SectionResult section(long projectId, SectionRequest request) {
+        Project project = projectService.get(projectId);
+        ModelVersion version = resolveReady(projectId, request.modelVersionId());
+        Input input = input(request.a(), request.b(), request.corridorHalfWidthM());
+        CorridorResult corridor = corridor(project, version, input);
+        List<ObjectResult> objects = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+        for (ModelAsset asset : assetRepository.findByVersionId(version.id())) {
+            try {
+                Path file = materialize(asset.shellSha256());
+                GlbMesh mesh = GlbReader.read(file, new GlbSource(asset.code(), "shells/" + asset.code() + "_shell.glb"));
+                double ox = version.originXm() == null ? 0.0 : version.originXm();
+                double oy = version.originYm() == null ? 0.0 : version.originYm();
+                // GLB 顶点是局部坐标，接口端点是工程真实坐标；只在几何核心入口减原点。
+                SectionGeometry.Plane plane = SectionGeometry.Plane.of(
+                        input.a.x() - ox, input.a.y() - oy,
+                        input.b.x() - ox, input.b.y() - oy);
+                SectionGeometry.Result result = SectionGeometry.intersect(mesh, plane, true,
+                        version.originZm() == null ? 0.0 : version.originZm());
+                List<Ring> rings = new ArrayList<>();
+                for (int i = 0; i < result.rings().size(); i++) {
+                    SectionRing ring = result.rings().get(i);
+                    List<List<Double>> vertices = ring.vertices().stream()
+                            .map(p -> List.of(p.s(), p.z())).toList();
+                    String parent = ring.parentIndex() == null ? null : asset.code() + "-r" + ring.parentIndex();
+                    rings.add(new Ring(asset.code() + "-r" + i, parent, ring.depth(),
+                            ring.hole() ? "HOLE" : "EXTERIOR", vertices,
+                            ring.hole() ? -1 : 1, ring.areaM2()));
+                }
+                Bounds bounds = bounds(result.rings());
+                objects.add(new ObjectResult(asset.code(), asset.layerIndex(), asset.name(), asset.colorHex(),
+                        result.netAreaM2(), bounds, rings));
+                Files.deleteIfExists(file);
+            } catch (RuntimeException | java.io.IOException e) {
+                skipped.add(asset.code() + ": " + e.getMessage());
+            }
+        }
+        objects.sort(Comparator.comparingInt(ObjectResult::layerIndex));
+        int ringCount = objects.stream().mapToInt(o -> o.rings().size()).sum();
+        double netArea = objects.stream().mapToDouble(ObjectResult::netAreaM2).sum();
+        double zMin = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.vertices().stream())
+                .mapToDouble(v -> v.get(1)).min().orElse(Double.NaN);
+        double zMax = objects.stream().flatMap(o -> o.rings().stream()).flatMap(r -> r.vertices().stream())
+                .mapToDouble(v -> v.get(1)).max().orElse(Double.NaN);
+        Plane responsePlane = new Plane(input.a, new AnalysisModels.Point3(-0.0, 1.0, 0.0), SectionGeometry.INTERSECTION_OFFSET_M);
+        return new SectionResult(Long.toString(version.id()), project.crsKey(), SECTION_ALGORITHM,
+                request.a(), request.b(), input.length, input.width, responsePlane, objects, objects.size(), ringCount,
+                List.of(zMin, zMax), netArea, skipped, corridor);
+    }
+
+    public CorridorResult corridor(long projectId, SectionRequest request) {
+        Project project = projectService.get(projectId);
+        ModelVersion version = resolveReady(projectId, request.modelVersionId());
+        return corridor(project, version, input(request.a(), request.b(), request.corridorHalfWidthM()));
+    }
+
+    public VirtualResult virtualBorehole(long projectId, VirtualRequest request) {
+        Project project = projectService.get(projectId);
+        ModelVersion version = resolveReady(projectId, request.modelVersionId());
+        validatePoint(request.point());
+        List<Borehole> holes = boreholeRepository.findByVersionId(version.id());
+        List<BoreholeDistance> nearest = holes.stream().map(h -> new BoreholeDistance(h,
+                        Math.hypot(h.xM() - request.point().x(), h.yM() - request.point().y())))
+                .sorted(Comparator.comparingDouble(BoreholeDistance::distance).thenComparing(v -> v.hole().code()))
+                .limit(8).toList();
+        List<Neighbor> neighbors = nearest.stream().map(v -> new Neighbor(Long.toString(v.hole().id()), v.hole().code(),
+                v.distance(), v.hole().sourceRef())).toList();
+        Map<String, List<WeightedSegment>> byLayer = new LinkedHashMap<>();
+        for (BoreholeDistance value : nearest) {
+            double weight = value.distance() == 0 ? Double.POSITIVE_INFINITY : 1.0 / Math.pow(value.distance(), 2);
+            for (BoreholeSegment segment : value.hole().segments()) {
+                byLayer.computeIfAbsent(segment.layerName(), ignored -> new ArrayList<>())
+                        .add(new WeightedSegment(value.hole(), segment, weight));
+            }
+        }
+        List<LayerSample> layers = new ArrayList<>();
+        for (var entry : byLayer.entrySet()) {
+            List<WeightedSegment> samples = entry.getValue();
+            double den = samples.stream().mapToDouble(WeightedSegment::weight).sum();
+            double top = samples.stream().mapToDouble(v -> v.segment().topDepthM() * v.weight()).sum() / den;
+            double bottom = samples.stream().mapToDouble(v -> v.segment().bottomDepthM() * v.weight()).sum() / den;
+            String color = samples.stream().map(v -> v.segment().colorHex()).filter(v -> v != null).findFirst().orElse(null);
+            List<Source> sources = samples.stream().map(v -> new Source(Long.toString(v.hole().id()),
+                    Long.toString(v.segment().id()), v.segment().sourceRef())).toList();
+            layers.add(new LayerSample(entry.getKey(), top, bottom, bottom - top, color, samples.size(),
+                    (int) samples.stream().map(v -> v.hole().id()).distinct().count(), sources));
+        }
+        return new VirtualResult(Long.toString(version.id()), project.crsKey(), VIRTUAL_ALGORITHM,
+                request.point(), 8, 2.0, nearest.size(), nearest.isEmpty() ? null : nearest.get(0).distance(), neighbors, layers);
+    }
+
+    private CorridorResult corridor(Project project, ModelVersion version, Input input) {
+        List<CorridorHole> result = new ArrayList<>();
+        for (Borehole hole : boreholeRepository.findByVersionId(version.id())) {
+            double dx = input.b.x() - input.a.x(), dy = input.b.y() - input.a.y();
+            double s = ((hole.xM() - input.a.x()) * dx + (hole.yM() - input.a.y()) * dy) / (input.length * input.length);
+            double projectedX = input.a.x() + s * dx, projectedY = input.a.y() + s * dy;
+            double offset = Math.hypot(hole.xM() - projectedX, hole.yM() - projectedY);
+            if (offset > input.width || s < 0 || s > 1) continue;
+            List<CorridorSegment> segments = hole.segments().stream().map(seg -> new CorridorSegment(
+                    Long.toString(seg.id()), seg.sequenceNo(), seg.layerName(), seg.topDepthM(), seg.bottomDepthM(),
+                    seg.bottomDepthM() - seg.topDepthM(), hole.collarZM() - seg.topDepthM(),
+                    hole.collarZM() - seg.bottomDepthM(), seg.colorHex(), seg.sourceRef())).toList();
+            result.add(new CorridorHole(Long.toString(hole.id()), hole.code(), hole.name(), hole.sourceRef(),
+                    new AnalysisModels.Point3(hole.xM(), hole.yM(), hole.collarZM()), hole.totalDepthM(),
+                    new Point2(projectedX, projectedY), s * input.length,
+                    offset, segments));
+        }
+        result.sort(Comparator.comparingDouble(CorridorHole::sM).thenComparing(CorridorHole::code));
+        return new CorridorResult(Long.toString(version.id()), project.crsKey(), CORRIDOR_ALGORITHM,
+                input.a, input.b, input.length, input.width, result.size(),
+                result.stream().mapToInt(h -> h.segments().size()).sum(), result);
+    }
+
+    private ModelVersion resolveReady(long projectId, Long versionId) {
+        ModelVersion version;
+        if (versionId != null) version = versionService.get(projectId, versionId);
+        else {
+            Project project = projectService.get(projectId);
+            if (project.activeVersionId() == null) throw new DomainException(ErrorCode.VERSION_NOT_READY, "项目没有当前生效版本");
+            version = versionService.get(projectId, project.activeVersionId());
+        }
+        if (version.draft()) throw new DomainException(ErrorCode.VERSION_NOT_READY, "分析只允许 READY/已发布版本");
+        return version;
+    }
+
+    private static Input input(Point2 a, Point2 b, Double width) {
+        validatePoint(a); validatePoint(b);
+        double length = Math.hypot(b.x() - a.x(), b.y() - a.y());
+        if (!(length > 1e-6) || !Double.isFinite(length)) throw DomainException.invalid("剖面端点必须不同且有限");
+        double w = width == null ? 300.0 : width;
+        if (!(w > 0) || !Double.isFinite(w)) throw DomainException.invalid("corridorHalfWidthM 必须为正且有限");
+        return new Input(a, b, length, w);
+    }
+    private static void validatePoint(Point2 point) {
+        if (point == null || !Double.isFinite(point.x()) || !Double.isFinite(point.y()))
+            throw DomainException.invalid("坐标必须是有限数值");
+    }
+    private static Bounds bounds(List<SectionRing> rings) {
+        if (rings.isEmpty()) return null;
+        return new Bounds(rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::s).min().orElse(0),
+                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::s).max().orElse(0),
+                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::z).min().orElse(0),
+                rings.stream().flatMap(r -> r.vertices().stream()).mapToDouble(SectionLine::z).max().orElse(0));
+    }
+    private Path materialize(byte[] hash) {
+        if (hash == null || fileBlobRepository.find(hash).isEmpty()) throw DomainException.notFound("资产文件元数据不存在");
+        try {
+            Path path = Files.createTempFile("geomine3d-analysis-", ".glb");
+            try (InputStream input = objectStore.get(com.geomine3d.domain.model.BlobKeys.objectKey(hash))) {
+                Files.copy(input, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            return path;
+        } catch (java.io.IOException e) { throw new DomainException(ErrorCode.INTERNAL_ERROR, "读取 GLB 临时文件失败"); }
+    }
+    private record Input(Point2 a, Point2 b, double length, double width) {}
+    private record BoreholeDistance(Borehole hole, double distance) {}
+    private record WeightedSegment(Borehole hole, BoreholeSegment segment, double weight) {}
+}

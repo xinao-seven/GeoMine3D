@@ -1,0 +1,41 @@
+package com.geomine3d.domain.analysis;
+
+import java.util.List;
+
+/** W4 分析领域 DTO；坐标均为项目 CRS 的真实米制坐标，显示倍率不参与计算。 */
+public final class AnalysisModels {
+    private AnalysisModels() {}
+    public record Point2(double x, double y) {}
+    public record Point3(double x, double y, double z) {}
+    public record SectionRequest(Long modelVersionId, Point2 a, Point2 b, Double corridorHalfWidthM) {}
+    public record VirtualRequest(Long modelVersionId, Point2 point) {}
+    public record Plane(Point2 anchor, Point3 normal, double intersectionOffsetM) {}
+    public record Bounds(double sMinM, double sMaxM, double zMinM, double zMaxM) {}
+    public record Ring(String ringId, String parentRingId, int depth, String role,
+                       List<List<Double>> vertices, int netSign, double areaM2) {}
+    public record ObjectResult(String objectCode, int layerIndex, String name, String colorHex,
+                               double netAreaM2, Bounds bounds, List<Ring> rings) {}
+    public record SectionResult(String modelVersionId, String crsKey, String algorithmVersion,
+                                Point2 a, Point2 b, double lengthM, double corridorHalfWidthM,
+                                Plane plane, List<ObjectResult> objects, int objectCount, int ringCount,
+                                List<Double> zRangeM, double netAreaM2, List<String> skipped,
+                                CorridorResult corridor) {}
+    public record CorridorSegment(String segmentId, int sequenceNo, String layerName,
+                                  double topDepthM, double bottomDepthM, double thicknessM,
+                                  double topElevationM, double bottomElevationM, String colorHex,
+                                  String sourceRef) {}
+    public record CorridorHole(String boreholeId, String code, String name, String sourceRef,
+                               Point3 collar, double totalDepthM, Point2 projected, double sM,
+                               double offsetM, List<CorridorSegment> segments) {}
+    public record CorridorResult(String modelVersionId, String crsKey, String algorithmVersion,
+                                 Point2 a, Point2 b, double lengthM, double corridorHalfWidthM,
+                                 int holeCount, int segmentCount, List<CorridorHole> holes) {}
+    public record Neighbor(String boreholeId, String code, double distanceM, String sourceRef) {}
+    public record LayerSample(String layerName, double topDepthM, double bottomDepthM,
+                              double thicknessM, String colorHex, int sampleCount,
+                              int contributingNeighborCount, List<Source> sources) {}
+    public record Source(String boreholeId, String segmentId, String sourceRef) {}
+    public record VirtualResult(String modelVersionId, String crsKey, String algorithmVersion,
+                                Point2 point, int maxNeighbors, double power, int usedNeighbors,
+                                Double nearestDistanceM, List<Neighbor> neighbors, List<LayerSample> layers) {}
+}
