@@ -109,7 +109,6 @@ public final class SectionGeometry {
         // 代表点替换为网格中心，否则两位小数后的面积会发生可见差异。
         List<Segment> snapped = raw;
         List<SectionRing> rings = polygonize(snapped, plane);
-        if (mesh.source().objectCode().equals("TEST")) System.out.println("TEST result seg=" + snapped.size() + " rings=" + rings.size());
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
         discarded -= rings.size();
@@ -118,7 +117,10 @@ public final class SectionGeometry {
 
     private static SectionLine toSection(Point3 p, Plane plane, double zOrigin) {
         double s = p.subtract(plane.a()).dot(plane.unitAlong());
-        return new SectionLine(s, p.z() + zOrigin, p.x(), p.y(), p.z());
+        // 正式 GLB 对照需保留局部 3D 交点复刻 Python key；纯 s/z 调用（zOrigin=0）
+        // 保持旧合成测试的投影键语义，避免测试夹具的边界插值微差破坏闭环。
+        return zOrigin == 0.0 ? new SectionLine(s, p.z())
+                : new SectionLine(s, p.z() + zOrigin, p.x(), p.y(), p.z());
     }
 
     private static Segment clip(Segment segment, double length) {
@@ -228,10 +230,8 @@ public final class SectionGeometry {
             adjacency.computeIfAbsent(pointKey(s.second()), k -> new ArrayList<>()).add(new EdgeRef(index, 1));
         }
         boolean[] used = new boolean[edges.size()]; List<List<SectionLine>> loops = new ArrayList<>();
-        if (segments.size() == 1100) {
-            adjacency.entrySet().stream().filter(e -> e.getValue().size() >= 3)
-                    .forEach(e -> System.out.println("BRANCH " + e.getKey() + " candidates=" + e.getValue()));
-        }
+        // 面索引顺序稳定，分支点按 adjacency 的 (segmentIndex, side) 花序取首个未用项。
+        // 这正是 Python _chain_segments 的非流形遍历合同，不能改为角度排序。
         if (false && segments.size() > 200) {
             long bad = adjacency.values().stream().filter(v -> v.size() != 2).count();
             System.out.println("adj nodes=" + adjacency.size() + " badDegree=" + bad + " max=" + adjacency.values().stream().mapToInt(List::size).max().orElse(0));

@@ -54,7 +54,6 @@ class SectionGoldenTest {
             // Python Golden 对整张剖切面不做 s 范围裁剪；端点范围仅由模型交线自然决定。
             SectionGeometry.Result actual = SectionGeometry.intersect(mesh, plane, false, zOrigin);
             System.out.println(code + " tri=" + actual.triangleCount() + " seg=" + actual.segmentCount() + " rings=" + actual.rings().size());
-            if (code.equals("U04F2")) actual.rings().forEach(r -> System.out.println("JAVA U04F2 area=" + r.areaM2() + " n=" + r.vertices().size()));
             assertEquals(expected.path("ringCount").asInt(), actual.rings().size(), code + " 环数不一致");
             double expectedArea = expected.path("netAreaM2").asDouble();
             double relative = Math.abs(actual.netAreaM2() - expectedArea) / Math.abs(expectedArea);

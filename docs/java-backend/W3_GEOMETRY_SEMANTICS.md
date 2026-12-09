@@ -16,6 +16,10 @@
 | 碎环 | 舍入后的 `(s,z)` 鞋带面积 `<1 m²` 丢弃 | 同样按舍入点计算鞋带面积 |
 | JTS | Python 参照没有 JTS，也没有二维线段相交结点化 | Java 不再在 Python 对照路径调用 JTS snap-rounding；JTS 仅保留为后续非流形/正式 API 诊断工具 |
 
+## 分支顶点遍历规则
+
+Python 邻接表的值不是无序邻居集合，而是按交段生成顺序追加的 `(segmentIndex, side)` 花序；`side=0/1` 表示键命中该段首/尾端。链尾到达分支键后，候选严格按该花序取第一条 `visited[segmentIndex] == false` 的 EdgeRef，消费整段并沿另一端继续；重复几何段若来自不同 segmentIndex 仍分别消费，不能用 Map 去重或按角度排序。Java 现保留 `EdgeRef(index, side)` 并复刻该选择规则，正式 Golden 使用原始 3D 端点的 `round(x/y/z × 1e4)` 键，合成夹具保持二维键。
+
 ## 当前实测诊断
 
 正式 L01 壳：Java `GlbReader` 读取 16,828 三角形，严格 crossing 后得到 258 条交段；端点格网有 259 个节点，其中两个节点度为 1：`(12800.0,1282.1359)` 与 `(12800.0,1293.3450)`，因此 Java 拼环得到 0 环。Python/trimesh 参照同一文件、同一平面得到 260 条交段、260 个节点且所有节点度为 2。
