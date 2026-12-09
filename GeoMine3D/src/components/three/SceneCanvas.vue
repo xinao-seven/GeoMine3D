@@ -80,7 +80,7 @@ import { HighlightManager } from '@/three/managers/HighlightManager'
 import { SelectionManager } from '@/three/managers/SelectionManager'
 import { SettlementManager } from '@/three/managers/SettlementManager'
 import type { SettlementIndex } from '@/three/managers/SettlementManager'
-import { SectionFillManager, type SectionFillOrigin } from '@/three/managers/SectionFillManager'
+import { SectionFillManager, type SectionFillOrigin, type SectionOriginSource } from '@/three/managers/SectionFillManager'
 import SceneToolbox from '@/components/three/SceneToolbox.vue'
 import type { ToolGroup } from '@/components/three/SceneToolbox.vue'
 import { StratumModelLoader } from '@/three/loaders/StratumModelLoader'
@@ -665,25 +665,34 @@ function refreshSelectionPickTargets() {
 }
 
 // ==================== Section Fill (剖面填充面) ====================
+// 把后端返回的 (s,z) 环在剖切平面上重建为带洞的填充网格；
+// 场景/相机/拾取复用既有引擎，这里只负责构建、状态同步与释放。
 
 /**
- * 剖面填充面：把后端返回的 (s,z) 环在剖切平面上重建为带洞的填充网格。
- * 场景/相机/拾取复用既有引擎，这里只负责构建、状态同步与释放。
+ * 解析填充面定位基准，优先级（业主已确认）：
+ * 1. 真实项目：一律用项目 coordinateOrigin（BREAKDOWN §3.2.7），
+ *    这样填充面与同项目的模型、钻孔落在同一坐标系原点上；
+ * 2. 仅 local 演示（无项目上下文）才退回夹具 provenance 的 origin_restore。
+ * 返回 source 供远程控制/验证脚本断言实际用了哪一份基准。
  */
-function resolveSectionOrigin(): SectionFillOrigin | null {
-    const provenance = sectionStore.result?.provenance?.originRestore
-    if (provenance) {
-        // 夹具数据自带交付包 origin_restore，保证与模型包同一基准
-        return { ...provenance }
-    }
+function resolveSectionOrigin(): { origin: SectionFillOrigin; source: SectionOriginSource } | null {
     const project = coordinateOrigin.value
     if (project) {
-        // 正式接口口径：项目 coordinateOrigin（BREAKDOWN §3.2.7）
-        return { x: project.x, y: project.y, z: project.z, displayZScale: project.verticalScale }
+        return {
+            origin: { x: project.x, y: project.y, z: project.z, displayZScale: project.verticalScale },
+            source: 'project',
+        }
+    }
+    const provenance = sectionStore.result?.provenance?.originRestore
+    if (provenance) {
+        // 夹具是 Java 剖面端点上线前的 B—B′ 论文口径开发夹具（不按 14 层包重新生成），
+        // 只有在 local 演示没有项目基准时才使用它自带的交付包 origin_restore。
+        return { origin: { ...provenance }, source: 'fixture' }
     }
     return null
 }
 
+/** 启用：拉取环数据 → 解析定位基准 → 重建网格并同步显隐/高亮 */
 async function enableSectionFill() {
     const ok = await sectionStore.ensureLoaded()
     // 等待数据期间用户可能已关掉开关：此时不能再把填充面建出来
@@ -691,17 +700,18 @@ async function enableSectionFill() {
     const result = sectionStore.result
     if (!ok || !result || !sceneManager) return
 
-    const origin = resolveSectionOrigin()
-    if (!origin) {
+    const resolved = resolveSectionOrigin()
+    if (!resolved) {
         sectionStore.loadError = '缺少工程原点：无法定位剖面填充面'
         sectionStore.enabled = false
         return
     }
+    const { origin, source } = resolved
     isLoading.value = true
     loadingText.value = '正在构建剖面填充面...'
     try {
         if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
-        sectionFillManager.build(result, origin)
+        sectionFillManager.build(result, origin, source)
         // 立即套用当前按对象显隐/透明度与高亮状态
         sectionFillManager.applyAllStates(sectionObjectStates.value)
         sectionFillManager.setHighlighted(sectionHighlighted.value)

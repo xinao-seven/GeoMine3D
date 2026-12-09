@@ -61,8 +61,14 @@ export interface SectionObject {
 
 /**
  * 夹具溯源信息（契约外可选字段，后端正式响应可缺省）。
- * 前端定位填充面需要工程原点：正式接口按 §3.2.7 用项目 coordinateOrigin，
- * 夹具数据则自带交付包 origin_restore，保证与模型包同一基准。
+ *
+ * 原点基准优先级（业主已确认）：
+ * 1. 真实项目一律用项目 coordinateOrigin（BREAKDOWN §3.2.7），
+ *    保证填充面与同项目模型/钻孔共用同一坐标系原点；
+ * 2. 仅 local 演示（无项目上下文）才退回本字段的 origin_restore。
+ *
+ * 附带说明：当前夹具是 Java 剖面端点上线前的 B—B′ 论文口径开发夹具
+ * （12-04 交付包，8 对象 / 27 环），不按 14 层细化包重新生成。
  */
 export interface SectionProvenance {
     note: string

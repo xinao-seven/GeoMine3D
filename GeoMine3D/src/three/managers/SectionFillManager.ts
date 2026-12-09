@@ -15,6 +15,13 @@ export interface SectionFillOrigin {
     displayZScale: number
 }
 
+/**
+ * 本次定位实际采用的基准来源：
+ * - project：真实项目的 coordinateOrigin（优先）；
+ * - fixture：仅 local 演示使用夹具 provenance 的 origin_restore。
+ */
+export type SectionOriginSource = 'project' | 'fixture'
+
 /** 单个剖面对象的场景登记项 */
 interface FillEntry {
     /** 对象级根节点：带业务 userData，供 SelectionManager 拾取回溯 */
@@ -52,6 +59,7 @@ export class SectionFillManager {
     private root: THREE.Group | null = null
     private entries = new Map<string, FillEntry>()
     private origin: SectionFillOrigin | null = null
+    private originSource: SectionOriginSource | null = null
     private planeU: THREE.Vector2 = new THREE.Vector2(1, 0)
     private anchor: THREE.Vector2 = new THREE.Vector2()
     private highlighted: string | null = null
@@ -69,10 +77,11 @@ export class SectionFillManager {
      * 按剖面结果重建全部填充面。
      * 重复调用前会先 dispose，保证切换数据源不泄漏。
      */
-    build(result: SectionResult, origin: SectionFillOrigin) {
+    build(result: SectionResult, origin: SectionFillOrigin, originSource: SectionOriginSource = 'project') {
         this.dispose()
 
         this.origin = origin
+        this.originSource = originSource
         const dx = result.b.x - result.a.x
         const dy = result.b.y - result.a.y
         const length = Math.hypot(dx, dy)
@@ -299,6 +308,9 @@ export class SectionFillManager {
             ringCount: rings,
             triangleCount: triangles,
             rootVisible: this.root?.visible ?? false,
+            /** 当前定位基准（project | fixture），供远程控制与验证脚本断言 */
+            originSource: this.originSource,
+            origin: this.origin ? { ...this.origin } : null,
         }
     }
 
@@ -318,6 +330,8 @@ export class SectionFillManager {
             this.root = null
         }
         this.entries.clear()
+        this.origin = null
+        this.originSource = null
         this.highlighted = null
     }
 }
