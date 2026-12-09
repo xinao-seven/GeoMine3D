@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * 期望值与实际值，前端可以定位到具体层。</p>
  */
 @Component
-public class DeliveryCatalogReader {
+public class JacksonDeliveryCatalogReader implements com.geomine3d.domain.packageimport.DeliveryCatalogReader {
 
     private static final Pattern SCHEMA_VERSION = Pattern.compile("^1\\.[0-9]+$");
     private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$");
@@ -41,10 +41,11 @@ public class DeliveryCatalogReader {
 
     private final ObjectMapper objectMapper;
 
-    public DeliveryCatalogReader(ObjectMapper objectMapper) {
+    public JacksonDeliveryCatalogReader(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    @Override
     public DeliveryCatalog read(byte[] bytes) {
         JsonNode root;
         try {
@@ -235,6 +236,11 @@ public class DeliveryCatalogReader {
         if (object != null && object.isObject()) {
             String path = text(object, "path");
             return path == null || path.isBlank() ? null : path;
+        }
+        if (object != null && object.isTextual()) {
+            // 旧方言把 glb 直接写成字符串，而不是 {path: ...}
+            throw error(code, field, objectKey + ".path 对象", object.asText(),
+                    oldDialectReason, "疑似旧目录方言：请使用 " + objectKey + ".path");
         }
         if (node.has(objectKey + "_path") || node.has("render_glb") || node.has("shell_glb_path")) {
             throw error(code, field, objectKey + ".path 对象", node.toString(),

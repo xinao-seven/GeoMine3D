@@ -9,6 +9,8 @@ package com.geomine3d.domain.identity;
 public enum Permission {
     PROJECT_READ,
     PROJECT_WRITE,
+    /** 归档项目（软删除）：W2 业主裁决收紧为仅 ADMIN。 */
+    PROJECT_ARCHIVE,
     VERSION_WRITE,
     ASSET_READ,
     ASSET_WRITE,

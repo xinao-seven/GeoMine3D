@@ -3,6 +3,7 @@ package com.geomine3d.api.asset;
 import com.geomine3d.api.asset.dto.AssetView;
 import com.geomine3d.api.asset.dto.AssetWriteRequest;
 import com.geomine3d.api.common.ApiResponse;
+import com.geomine3d.api.common.MultipartPendingUpload;
 import com.geomine3d.domain.model.AssetFile;
 import com.geomine3d.domain.model.AssetService;
 import com.geomine3d.domain.model.ModelAsset;

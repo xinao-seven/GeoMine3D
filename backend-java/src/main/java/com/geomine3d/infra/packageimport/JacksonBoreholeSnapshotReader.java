@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * 深度全部是自孔口向下的正米，标高由 {@code collar.z - depth} 派生，不写进快照。</p>
  */
 @Component
-public class BoreholeSnapshotReader {
+public class JacksonBoreholeSnapshotReader implements com.geomine3d.domain.packageimport.BoreholeSnapshotReader {
 
     private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$");
     private static final Pattern COLOR = Pattern.compile("^#[0-9A-Fa-f]{6}$");
@@ -34,10 +34,11 @@ public class BoreholeSnapshotReader {
 
     private final ObjectMapper objectMapper;
 
-    public BoreholeSnapshotReader(ObjectMapper objectMapper) {
+    public JacksonBoreholeSnapshotReader(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    @Override
     public BoreholeSnapshot read(byte[] bytes) {
         JsonNode root;
         try {

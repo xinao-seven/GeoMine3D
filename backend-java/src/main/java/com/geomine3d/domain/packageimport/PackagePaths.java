@@ -30,6 +30,10 @@ public final class PackagePaths {
             throw invalid(null, raw, "EMPTY_PATH");
         }
         String path = raw.trim().replace('\\', '/');
+        // 兼容部分工具生成的 "./x" 前缀；只剥离开头，内部的 ./ 仍按可疑路径拒绝
+        while (path.startsWith("./")) {
+            path = path.substring(2);
+        }
         if (path.startsWith("/")) {
             throw invalid(path, path, "ABSOLUTE_PATH");
         }

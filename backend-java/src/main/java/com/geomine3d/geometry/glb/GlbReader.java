@@ -764,6 +764,8 @@ public final class GlbReader {
             offset += read;
         }
         buffer.flip();
+        // GLB 头部、chunk 头、accessor 数据全部是小端
+        buffer.order(ByteOrder.LITTLE_ENDIAN);
         return buffer;
     }
 

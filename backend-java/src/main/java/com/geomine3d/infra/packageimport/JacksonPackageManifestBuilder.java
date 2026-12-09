@@ -22,14 +22,15 @@ import java.util.List;
  * 能覆盖目录清单中的可选文件；但只有 catalog 引用的渲染轨/闭合壳会被登记为资产。</p>
  */
 @Component
-public class PackageManifestBuilder {
+public class JacksonPackageManifestBuilder implements com.geomine3d.domain.packageimport.PackageManifestBuilder {
 
     private final ObjectMapper objectMapper;
 
-    public PackageManifestBuilder(ObjectMapper objectMapper) {
+    public JacksonPackageManifestBuilder(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
+    @Override
     public byte[] build(List<StagedPackageFile> files, String catalogSha256,
                         String boreholeSnapshotSha256) {
         ObjectNode root = objectMapper.createObjectNode();
