@@ -48,8 +48,7 @@ import type { SectionObject } from '@/types'
  * 与三维填充面共用 sectionStore 里的同一份 SectionResult 环数据：
  * - 环的绕向已由后端 DTO 归一（外环逆时针、洞顺时针），这里把同一对象的
  *   全部环拼成一条复合 SVG path，用非零环绕规则让洞自然透出；
- * - 坐标直接取后端 `vertices`（与三维重建同源）。夹具为全精度，
- *   Java W4-01 当前返回两位小数顶点；两种模式下二维与三维始终同源；
+ * - 坐标直接取后端全精度 `vertices`（与三维重建同源）；
  * - 按对象显隐/透明度/高亮直接读 store，与三维侧双向同步。
  */
 const sectionStore = useSectionStore()

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-09T16:58:56.209Z",
+  "capturedAt": "2026-12-09T17:17:12.123Z",
   "page": "http://localhost:5178/workspace/local",
   "expected": {
     "modelVersionId": "7",
@@ -92,7 +92,7 @@
     "built": {
       "objectCount": 8,
       "ringCount": 27,
-      "triangleCount": 2625,
+      "triangleCount": 5084,
       "rootVisible": true,
       "originSource": "java",
       "origin": {
@@ -103,12 +103,72 @@
       }
     }
   },
+  "precision": {
+    "maxFullVsGolden": 0,
+    "maxRoundedVsGolden": 0,
+    "maxFullVsRounded": 0.0049967989561992,
+    "different": 5474,
+    "total": 5474,
+    "roundedMissing": 0,
+    "l01Different": 261,
+    "l01Total": 261
+  },
+  "meshAreaDiffs": [
+    {
+      "code": "L01",
+      "value": 326779.16143861256,
+      "diff": 6.161438613082282,
+      "tolerance": 980.3189999999985
+    },
+    {
+      "code": "L02",
+      "value": 219782.8748163427,
+      "diff": -16.125183654861758,
+      "tolerance": 659.3969999999927
+    },
+    {
+      "code": "U04F1",
+      "value": 391324.21666284825,
+      "diff": 110.4118128438713,
+      "tolerance": 1173.6414145500132
+    },
+    {
+      "code": "U04F2",
+      "value": 170994.6311666397,
+      "diff": 33.15141663674149,
+      "tolerance": 512.8844392500089
+    },
+    {
+      "code": "U04F3",
+      "value": 182877.921783885,
+      "diff": 0.018633895961102098,
+      "tolerance": 548.6337094499671
+    },
+    {
+      "code": "C22",
+      "value": 8119.672137423324,
+      "diff": 10.672137423542154,
+      "tolerance": 24.326999999999344
+    },
+    {
+      "code": "L06",
+      "value": 42691.47425077994,
+      "diff": -6.525749219596037,
+      "tolerance": 128.0939999999986
+    },
+    {
+      "code": "L07",
+      "value": 920458.3577763555,
+      "diff": 10.357776355464011,
+      "tolerance": 2761.344
+    }
+  ],
   "network": {
     "url": "http://localhost:5178/java-api/v1/projects/7/analysis/section",
     "method": "POST",
     "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
     "status": 200,
-    "traceId": "b5dab1f7e6e54980acf47f1914fe0878"
+    "traceId": "fbe9ddaf444140df9718897af3c8f839"
   },
   "checks": [
     {
@@ -169,12 +229,32 @@
     {
       "name": "三角化产出非空",
       "ok": true,
-      "detail": "triangles=2625"
+      "detail": "triangles=5084"
     },
     {
       "name": "逐对象三角化面积 = Java 净面积（洞真实扣除）",
       "ok": true,
-      "detail": "L01:0.00 L02:-0.00 U04F1:0.00 U04F2:0.01 U04F3:4.99 C22:0.00 L06:0.00 L07:0.04"
+      "detail": "L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36"
+    },
+    {
+      "name": "浏览器 vertices = 论文 Golden 全精度（逐位一致）",
+      "ok": true,
+      "detail": "maxDiff=0"
+    },
+    {
+      "name": "浏览器 verticesRounded = Golden 两位小数（逐点一致）",
+      "ok": true,
+      "detail": "maxDiff=0 missing=0"
+    },
+    {
+      "name": "全精度与两位小数确为两套值（L01 261/261 不同）",
+      "ok": true,
+      "detail": "L01 261/261，全部 5474/5474"
+    },
+    {
+      "name": "全精度≠两位小数最大偏差 ≈ 0.005 m",
+      "ok": true,
+      "detail": "max=0.0049967989561992"
     },
     {
       "name": "local 演示定位基准 = Java 版本原点",
@@ -209,7 +289,7 @@
     {
       "name": "响应 HTTP 200 且带 X-Trace-Id",
       "ok": true,
-      "detail": "HTTP 200 traceId=b5dab1f7e6e54980acf47f1914fe0878"
+      "detail": "HTTP 200 traceId=fbe9ddaf444140df9718897af3c8f839"
     },
     {
       "name": "浏览器收到的响应 = 8 对象 / 27 环",

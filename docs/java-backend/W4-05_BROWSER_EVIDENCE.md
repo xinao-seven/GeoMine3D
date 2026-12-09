@@ -8,7 +8,7 @@
 - 前端分支：`xinao-seven/gemine3d-w4-05-java-integration`（基于 F1 剖面填充分支）
 - Java 分支：`xinao-seven/java-backend-w4-interfaces`，HEAD `416c18a`（未修改其代码）
 - 浏览器：Chrome headless（CDP 真实驱动，不是静态截图伪造）
-- 证据脚本：`tools/verify-w405-java-section.mjs`（34 项断言，本次全部通过）
+- 证据脚本：`tools/verify-w405-java-section.mjs`（38 项断言，本次全部通过）
 
 ## 0. 结论摘要
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | G0 工程前置 | **通过** | Compose 三容器 healthy；liveness/readiness 均 UP（schema v2）；JWT 登录 200 |
 | G1 导入与版本 | **通过** | project **7** / version **7**；import run 7 `SUCCESS`；三哈希与 W4 验收一致；8 资产 / 12 孔 268 段；发布记录 id 7 |
-| G2 剖面 | **通过（附顶点精度偏差）** | 12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m / `skipped=[]`；逐对象面积相对差 ≤ 1.72e-8；但 Java `vertices` 是 0.01 m 口径（见 §9.1） |
+| G2 剖面 | **通过（全精度）** | 12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m / `skipped=[]`；逐对象面积相对差 ≤ 1.72e-8；浏览器 `vertices` 与 Golden 全精度逐位一致、`verticesRounded` 两位小数逐点一致（后端修复后复验，见 §4） |
 | G3 走廊 | **通过** | ±300 m 内 12 孔 / 268 段；绝对偏距 113.96–293.57 m |
 | G4 虚拟孔 | **通过** | 中点最近 8 孔；J707 186.95 m；煤3-1 顶/底/厚 104.80 / 108.04 / 3.23 m |
 | G5 独立几何证据 | **通过（引用 W3 报告）** | Java 独立 VTU 切片八对象与 QA JSON 逐行一致；合计 VTU 2 262 887.347 / 壳 2 262 880.188 m²，相对差 −3.167×10⁻⁶；见 `docs/java-backend/W3_ACCEPTANCE_REPORT.md` 与 `VtuSliceGoldenTest`（`xinao-seven/java-backend-w3-geometry`，087b02f） |
@@ -25,7 +25,9 @@
 **总体判断**：浏览器接入与 G0–G6 的取证已完成，满足“同一版本、同一端点、同一响应”
 的同线要求。G5 的 Java 独立重算已在 `xinao-seven/java-backend-w3-geometry` 交付
 （本文件引用其验收报告）；Q01 已由业主确认 W4 闸门不要求书签恢复与填充面前置，
-两项均不阻塞。剩余需裁决的是 §9.1 的顶点精度契约（Q04 类）；本文件不代替签收。
+两项均不阻塞。§9.1 的顶点精度已由后端修复并在浏览器复验通过（`vertices` 全精度
+逐位到达、`verticesRounded` 两位小数一致），不再构成阻塞；G0–G6 均有通过证据，
+论文是否切换由业主最终签收。
 
 ---
 
@@ -194,7 +196,8 @@ Content-Type: application/json
  "corridorHalfWidthM":300}
 ```
 
-响应 HTTP 200，179,696 字节（`traceId=b5dab1f7e6e54980acf47f1914fe0878` 为浏览器那一次）：
+响应 HTTP 200，**393,658 字节**（全精度修复后；修复前为 179,696 字节。
+`traceId=fbe9ddaf444140df9718897af3c8f839` 为浏览器复验那一次）：
 
 ```json
 {"data":{
@@ -225,20 +228,36 @@ Content-Type: application/json
 - 对象数 8、环数 27、`zRangeM [1041.0, 1293.34]`、`skipped=[]` 全部与 Golden 一致。
 - 逐对象相对差最大 **1.72e-8**，优于 1e-6 目标（也远优于 1e-4 上限）。
 - 孔洞结构保留：U04F3 唯一 HOLE 环 `U04F3-r0`（parent `U04F3-r2`，depth=1，netSign=−1，
-  面积 2330.215 m²），浏览器三角化后该对象面积为 182 882.89 m²，与 Java 净面积差 +4.99 m²
-  （2.7e-5），证明洞没有被填平。
+  面积 2330.215 m²），浏览器全精度三角化后该对象面积为 182 877.92 m²，与 Java 净面积差
+  +0.02 m²，证明洞没有被填平。
 - 剖面响应内联 `corridor`：12 孔 / 268 段，与独立走廊接口一致。
 
-**顶点精度偏差（重要）**：Java `SectionRing.vertices` 是 0.01 m 舍入后的坐标，
-不是 Golden README §4.1(5) 约定的全精度顶点，也没有返回 `verticesRounded`。
-实测 27 环逐顶点：
+**顶点精度复验（2026-12-10，全精度修复后）**
 
-- `max |Java.vertices − Golden.vertices|` = **0.0049968 m**（≤ 0.005 m）；
-- `max |Java.vertices − Golden.verticesRounded|` = **0**（逐点完全相等）；
-- 27 个 `ringId` 全部与 Golden 不同格式（Java `L01-r0` vs Golden `L01:0`）。
+Java 后端在 `fee2c1e`（返回全精度 + `verticesRounded`）与 `f485218`（逐环逐点测试）
+之后，`SectionRing` 同时携带两套同序顶点；根因、修复点与 `mvn test` 84 绿见
+`W4-ACCEPTANCE.md §8`。本次浏览器复验：
 
-因此三维填充面与二维剖面在 Java 模式下使用的是 **1 cm 量化**后的同一份顶点；
-拓扑、环数、面积与论文口径仍一致，但“全精度几何”契约未落实。见 §9.1。
+| 断言 | 实测 |
+|---|---|
+| 响应含 `vertices` 与 `verticesRounded` 两套同序顶点 | 27 环全部具备 |
+| 浏览器 `vertices` vs Golden 全精度 `vertices` | 绝对差 **0（逐位一致）** |
+| 浏览器 `verticesRounded` vs Golden `verticesRounded` | **0（逐点一致）** |
+| `vertices` 与 `verticesRounded` 确为两套值 | 27 环 **5474/5474** 点不同；L01 单环 **261/261** |
+| 全精度与两位小数的最大差 | **0.0049967989561992 m**（≈5 mm，符合 0.01 m 舍入上界） |
+
+新旧对比：
+
+| 项 | 修复前（上一次取证） | 修复后（本次复验） |
+|---|---|---|
+| `vertices` 精度 | 0.01 m 舍入值 | 全精度（与 Golden 逐位一致） |
+| `verticesRounded` | 未返回 | 两位小数，与 ties-to-even 一致 |
+| 浏览器三维三角形数 | 2 625 | **5 084**（与夹具全精度口径一致） |
+| U04F3 洞的面积误差 | +4.99 m² | **+0.02 m²** |
+| HTTP 响应体积 | 179,696 字节 | 393,658 字节 |
+
+- `ringId` 仍为 Java `<code>-r<index>` 格式（与 Golden `<code>:<index>` 不同），
+  同一版本内稳定，跨文档引用需转换（见 §9.8）。
 
 ---
 
@@ -341,7 +360,7 @@ node tools/verify-w405-java-section.mjs
 页面：`http://localhost:5178/workspace/local`。local 演示没有 Python 项目上下文，
 填充面定位使用 Java 版本 `originM`（`originSource=java`）；真实项目页仍优先项目原点。
 
-### 8.2 断言结果：34 / 34 通过
+### 8.2 断言结果：38 / 38 通过
 
 脚本同时读取页面 store、场景网格、ECharts 实例与 CDP 网络事件，关键断言：
 
@@ -350,10 +369,11 @@ node tools/verify-w405-java-section.mjs
 | 数据源 | `java`，project 7 / version 7 |
 | 浏览器实际请求 | `POST http://localhost:5178/java-api/v1/projects/7/analysis/section` |
 | 请求端点 | A/B 为 B—B′ 精确值，`corridorHalfWidthM=300`，`modelVersionId=7` |
-| HTTP | 200，`X-Trace-Id=b5dab1f7e6e54980acf47f1914fe0878` |
-| 响应 | 8 对象 / 27 环 / `skipped=[]`，与 curl 响应 JSON 归一后完全相等 |
-| 三维填充面 | 8 对象、27 环全部重建，三角形 2 625 个 |
-| 逐对象三角化面积 | 与 Java 净面积差：L01 0.00、L02 −0.00、U04F1 0.00、U04F2 +0.01、U04F3 +4.99、C22 0.00、L06 0.00、L07 +0.04 m² |
+| HTTP | 200，`X-Trace-Id=fbe9ddaf444140df9718897af3c8f839` |
+| 响应 | 8 对象 / 27 环 / `skipped=[]`，393,658 字节，与 curl 响应 JSON 归一后完全相等 |
+| 三维填充面 | 8 对象、27 环全部重建，三角形 **5 084** 个 |
+| 逐对象三角化面积 | 与 Java 净面积差：L01 +6.16、L02 −16.13、U04F1 +110.41、U04F2 +33.15、U04F3 +0.02、C22 +10.67、L06 −6.53、L07 +10.36 m²（均 < 0.3%） |
+| 顶点精度 | 浏览器 `vertices` = Golden 全精度（绝对差 0）；`verticesRounded` = Golden 两位小数（差 0）；5474/5474 点两套值不同 |
 | 定位原点 | 版本 `originM` + `displayZScale=20` |
 | 二维剖面 | 8 个对象序列、名称与 Java 响应一致；27 条 path 子路径（1,2,8,7,5,2,1,1） |
 | 二维/三维同源 | 每个对象二维首点 = store 中该对象首环首顶点 |
@@ -373,7 +393,7 @@ node tools/verify-w405-java-section.mjs
 | `docs/java-backend/captures/w405-3d-highlight-u04f3.png` | 三维高亮 U04F3（对象级交互基于 Java 环数据） |
 | `docs/java-backend/captures/w405-2d-profile-java.png` | 「剖面填充」二维页签，8 对象面积列表 + 27 环轮廓 |
 | `docs/java-backend/captures/w405-3d-and-2d-java.png` | 三维 + 二维并排，U04F3 双向高亮 |
-| `docs/java-backend/captures/w405-browser-evidence.json` | 34 项断言、网络请求/响应摘要、期望值 |
+| `docs/java-backend/captures/w405-browser-evidence.json` | 38 项断言、顶点精度对比、网络请求/响应摘要、期望值 |
 
 ---
 
@@ -381,20 +401,19 @@ node tools/verify-w405-java-section.mjs
 
 以下问题均不在本任务内自行决定；Java 后端代码未做任何修改。
 
-### 9.1 Q-W405-1（阻断论文口径，需裁决）Java 剖面顶点精度与契约不一致
+### 9.1 Q-W405-1（已修复，关闭）Java 剖面顶点精度
 
-- 现状：Java `SectionRing.vertices` 返回 0.01 m 舍入值，未返回 `verticesRounded`；
-  实测与 Golden 的 `verticesRounded` 逐点相等，与 Golden 全精度 `vertices`
-  最大差 0.0049968 m。
-- 契约：BREAKDOWN §2.3 与 Golden README §4.1(5) 均写明 `vertices` 是全精度、
-  `verticesRounded` 是 0.01 m 口径；W4-ACCEPTANCE §3.1 也称“环内含全精度顶点”。
-- 影响：浏览器三维填充与二维图在 Java 模式下是 1 cm 量化几何。面积与拓扑不受影响
-  （本次逐对象面积差 ≤4.99 m²，相对 2.7e-5），但若论文/后续书签要求全精度顶点，
-  当前响应不满足。
-- 待决：由 Java 侧修正（`SectionGeometry` 保留全精度顶点，另出 `verticesRounded`），
-  还是修改契约接受 0.01 m 单一顶点？本任务不能改 Java 代码，故记录待办。
-- **状态（2026-12-10）**：Java 后端正在 `java-backend-w4-interfaces` 修复该缺陷；
-  修复版本可用后，W4-05 将复跑浏览器端到端，确认全精度 `vertices` 到达后更新 §4/G2 证据。
+- 背景：修复前 Java `SectionRing.vertices` 返回 0.01 m 舍入值、未返回
+  `verticesRounded`，与 Golden README §4.1(5) 的全精度契约不符；浏览器只收到
+  1 cm 量化几何。
+- 修复：Java 后端 `fee2c1e`（`SectionRing` 同带 `vertices` 全精度与
+  `roundedVertices`，DTO 双字段返回）与 `f485218`（`AnalysisGoldenApiIT` 逐环逐点断言
+  全精度/舍入双口径）；根因与回归见 `W4-ACCEPTANCE.md §8`，`mvn test` 84 全绿。
+- 复验（2026-12-10）：浏览器端到端 **38/38** 通过；`vertices` 与 Golden 全精度
+  **绝对差 0（逐位一致）**，`verticesRounded` 与 Golden/tie-to-even **逐点一致**；
+  L01 单环 261/261、全量 5474/5474 点两套值不同；三维三角形 2 625 → **5 084**，
+  U04F3 洞面积误差 +4.99 → **+0.02 m²**。详见 §4 与 §8.2。
+- 结论：**关闭**。G2 已更新为“通过（全精度）”，不再阻塞论文口径。
 
 ### 9.2 Q-W405-2 分析路由形态
 

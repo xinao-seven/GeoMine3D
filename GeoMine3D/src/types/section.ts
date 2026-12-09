@@ -2,9 +2,9 @@
  * 剖面分析 DTO 类型 —— 与 Java 后端契约 BREAKDOWN.md §2.3 (SectionResult) 对齐。
  *
  * 关键约定（已确认决策）：
- * - 环坐标以 `vertices` 为前端几何唯一来源；夹具另带 `verticesRounded`
- *   （两位小数论文核验口径），Java 接口目前只返回一份两位小数顶点，
- *   因此 `verticesRounded` 设为可选，消费方不得依赖它；
+ * - 环坐标以全精度 `vertices` 为前端几何唯一来源；`verticesRounded` 是同一环的
+ *   两位小数论文核验口径（Java 顶点精度修复后两者同时返回、同序同点数；
+ *   字段保持可选，以兼容未提供该字段的历史响应）；
  * - `areaM2` 为环的正面积（幅值），洞的扣除由 `netSign` 表达；
  * - `depth`/`role`/`parentRingId` 由后端算好：偶数深度为离散外轮廓
  *   (EXTERIOR)，奇数深度为洞 (HOLE)，深度 ≥2 的洞中岛重新计入；
@@ -34,11 +34,11 @@ export interface SectionRing {
     depth: number
     role: SectionRingRole
     /**
-     * 环顶点（几何重建一律用这份）。夹具为 GLB 求交后的全精度值；
-     * Java 接口当前输出两位小数（后端 SectionGeometry 的论文口径舍入）。
+     * 环顶点（几何重建一律用这份）。夹具与修复后的 Java W4-01 均为 GLB 求交后的
+     * 全精度值（Java 修复见 W4-ACCEPTANCE §8）。
      */
     vertices: number[][]
-    /** 两位小数展示/论文核验口径（夹具提供；Java 接口暂不返回） */
+    /** 同一环的两位小数展示/论文核验口径（与 vertices 同序同点数） */
     verticesRounded?: number[][]
     netSign: 1 | -1
     /** 环的正面积（m²） */

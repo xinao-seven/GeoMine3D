@@ -207,6 +207,51 @@ try {
         areaDiffs.every(item => Math.abs(item.diff) < item.tolerance),
         areaDiffs.map(item => `${item.code}:${item.diff.toFixed(2)}`).join(' '))
 
+    // ---------- 全精度顶点：浏览器 store vs 论文夹具（修复前为 0.01 m 口径） ----------
+    const precisionJson = await evaluate(`(async () => {
+        const fixture = await (await fetch('/fixtures/section-bb-prime.json')).json()
+        const result = __geomine.handles.sectionStore.result
+        const fm = Object.fromEntries(fixture.objects.map(o => [o.objectCode, o]))
+        let maxFullVsGolden = 0, maxRoundedVsGolden = 0, maxFullVsRounded = 0
+        let different = 0, total = 0, roundedMissing = 0, l01Different = 0, l01Total = 0
+        for (const o of result.objects) {
+            const f = fm[o.objectCode]
+            o.rings.forEach((ring, index) => {
+                const gr = f.rings[index]
+                if (!Array.isArray(ring.verticesRounded)) { roundedMissing++; return }
+                ring.vertices.forEach((v, i) => {
+                    const full = gr.vertices[i], rounded = gr.verticesRounded[i]
+                    maxFullVsGolden = Math.max(maxFullVsGolden, Math.abs(v[0] - full[0]), Math.abs(v[1] - full[1]))
+                    maxRoundedVsGolden = Math.max(maxRoundedVsGolden,
+                        Math.abs(ring.verticesRounded[i][0] - rounded[0]),
+                        Math.abs(ring.verticesRounded[i][1] - rounded[1]))
+                    maxFullVsRounded = Math.max(maxFullVsRounded,
+                        Math.abs(v[0] - rounded[0]), Math.abs(v[1] - rounded[1]))
+                    total++
+                    if (v[0] !== rounded[0] || v[1] !== rounded[1]) {
+                        different++
+                        if (o.objectCode === 'L01') l01Different++
+                    }
+                    if (o.objectCode === 'L01') l01Total++
+                })
+            })
+        }
+        return JSON.stringify({ maxFullVsGolden, maxRoundedVsGolden, maxFullVsRounded,
+            different, total, roundedMissing, l01Different, l01Total })
+    })()`)
+    const precision = precisionJson ? JSON.parse(precisionJson) : null
+    check('浏览器 vertices = 论文 Golden 全精度（逐位一致）',
+        precision?.maxFullVsGolden === 0, `maxDiff=${precision?.maxFullVsGolden}`)
+    check('浏览器 verticesRounded = Golden 两位小数（逐点一致）',
+        precision?.maxRoundedVsGolden === 0 && precision?.roundedMissing === 0,
+        `maxDiff=${precision?.maxRoundedVsGolden} missing=${precision?.roundedMissing}`)
+    check('全精度与两位小数确为两套值（L01 261/261 不同）',
+        precision?.l01Different === 261 && precision?.l01Total === 261 && precision?.different === precision?.total,
+        `L01 ${precision?.l01Different}/${precision?.l01Total}，全部 ${precision?.different}/${precision?.total}`)
+    check('全精度≠两位小数最大偏差 ≈ 0.005 m',
+        precision?.maxFullVsRounded > 0.0049 && precision?.maxFullVsRounded < 0.0051,
+        `max=${precision?.maxFullVsRounded}`)
+
     // local 演示无项目上下文：定位基准应来自 Java 版本 originM
     check('local 演示定位基准 = Java 版本原点', info.built.originSource === 'java', `originSource=${info.built.originSource}`)
     check('原点数值 = 版本 originM / displayZScale=20',
@@ -326,6 +371,8 @@ try {
         page: PAGE,
         expected: EXPECTED,
         section: info,
+        precision,
+        meshAreaDiffs: areaDiffs,
         network: network.analysis ? {
             url: network.analysis.url,
             method: network.analysis.method,

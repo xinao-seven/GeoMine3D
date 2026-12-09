@@ -46,8 +46,7 @@ interface FillEntry {
  * “把后端返回的 (s,z) 环重建为剖切平面上的填充面”这一能力。
  *
  * 关键实现约定：
- * - 几何一律用环的 `vertices`（夹具为全精度，Java W4-01 当前为两位小数；
- *   两者都是后端同一份顶点，二维图与三维面因此严格同源）；
+ * - 几何一律用环的全精度 `vertices`（`verticesRounded` 仅作论文核验展示）；
  * - 环的嵌套层级（外环/洞）由后端 DTO 的 depth/parentRingId 给定，前端不重算；
  * - 几何按真实标高构建，20× 竖向倍率只乘在显示根节点（与 catalog
  *   display_recommendation 一致），不进几何；
