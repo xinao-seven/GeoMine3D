@@ -18,10 +18,10 @@
                         <Operation />
                     </el-icon></button>
                 <span class="tool-divider"></span>
-                <button title="保存场景"><el-icon>
+                <button title="保存场景 / 视角书签" @click="openSceneManager"><el-icon>
                         <Collection />
                     </el-icon></button>
-                <button class="export-button"><el-icon>
+                <button class="export-button" @click="takeSnapshot"><el-icon>
                         <Camera />
                     </el-icon> 快照</button>
             </div>
@@ -33,7 +33,7 @@
             <div class="viewport-shell">
                 <div class="viewport-ruler top-ruler"></div>
                 <div class="viewport-ruler left-ruler"></div>
-                <SceneCanvas />
+                <SceneCanvas ref="sceneCanvasRef" />
                 <div class="viewport-badge"><i></i> WEBGL / PERSPECTIVE</div>
             </div>
             <InspectorPanel v-if="rightVisible" class="right-dock" />
@@ -42,10 +42,45 @@
 
         <footer class="status-bar">
             <span><i class="online"></i> ENGINE READY</span><span>CRS {{ project?.coordinate_system || 'LOCAL' }}</span>
-            <span>X — &nbsp; Y — &nbsp; Z —</span><span class="status-spacer"></span><span>FPS {{ performance.fps
+            <span class="cursor-coords">{{ cursorText }}</span><span class="status-spacer"></span><span>FPS {{ performance.fps
                 }}</span><span>CALLS {{ performance.calls }}</span><span>TRI {{ compactNumber(performance.triangles)
                 }}</span>
         </footer>
+
+        <el-dialog v-model="sceneDialogVisible" title="场景管理" width="500px" class="scene-dialog" append-to-body>
+            <div class="scene-save-row">
+                <el-input v-model="sceneName" placeholder="场景名称，例如：3号勘探线视角" maxlength="60"
+                    @keyup.enter="saveScene" />
+                <el-button type="primary" :loading="sceneSaving" :disabled="isLocal" @click="saveScene">保存当前视角</el-button>
+            </div>
+            <p v-if="isLocal" class="scene-hint">本地演示模式不连接数据服务，无法保存场景；视角仍可在会话内切换。</p>
+            <div class="scene-list">
+                <div v-for="item in scenes" :key="item.id" class="scene-item">
+                    <div class="scene-item-info">
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ formatSceneTime(item.updated_at) }}</small>
+                    </div>
+                    <div class="scene-item-actions">
+                        <el-button size="small" @click="applyScene(item)">载入</el-button>
+                        <el-button size="small" type="danger" plain @click="removeScene(item)">删除</el-button>
+                    </div>
+                </div>
+                <div v-if="!scenes.length" class="scene-hint">暂无已保存场景</div>
+            </div>
+        </el-dialog>
+
+        <el-dialog v-model="workspace.sectionDialogVisible" title="勘探线剖面图（分层模型剖面 + 沿线钻孔投影）"
+            width="min(1100px, 94vw)" append-to-body class="section-dialog" @opened="renderSectionChart"
+            @closed="disposeSectionChart">
+            <div class="section-toolbar">
+                <span class="section-meta">{{ sectionMetaText }}</span>
+                <el-button size="small" :disabled="!sectionHasContent" @click="exportSectionChart">导出 PNG</el-button>
+            </div>
+            <div v-loading="sectionProfileLoading" ref="sectionChartRef" class="section-chart"></div>
+            <p v-if="!sectionHasContent" class="section-empty">
+                暂无可绘制内容——剖面线走廊（±300m）内没有已加载分层数据的钻孔，或项目缺少分层模型。
+            </p>
+        </el-dialog>
 
         <el-dialog v-model="workspace.commandPaletteVisible" width="560px" :show-close="false" class="command-dialog">
             <el-input v-model="command" size="large" placeholder="输入命令，例如“启用剖切”" @keyup.enter="executeCommand"><template
@@ -62,21 +97,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import SceneCanvas from '@/components/three/SceneCanvas.vue'
 import ResourceExplorer from '@/components/workspace/ResourceExplorer.vue'
 import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
 import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
-import { workspaceApi, type ProjectRecord } from '@/api/workspace'
-import { useSceneStore, useWorkspaceStore } from '@/stores'
+import { workspaceApi, type ProjectRecord, type SceneRecord, type SectionProfileResponse } from '@/api/workspace'
+import { useSceneStore, useWorkspaceStore, useBoreholeStore } from '@/stores'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
+import type { SceneSnapshot } from '@/stores/sceneStore'
+import { boreholeLayerColor } from '@/constants/strataColors'
+import type { BoreholeLayer } from '@/types'
 
-const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore()
+const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore(); const boreholeStore = useBoreholeStore()
 const bookmarkStore = useBookmarkStore()
-const { leftVisible, rightVisible, bottomVisible, performance } = storeToRefs(workspace); const project = ref<ProjectRecord | null>(null); const command = ref('')
+const { leftVisible, rightVisible, bottomVisible, performance, cursorCoordinate } = storeToRefs(workspace); const project = ref<ProjectRecord | null>(null); const command = ref('')
 const projectName = computed(() => project.value?.name || (route.params.projectId === 'local' ? '本地演示工作区' : '三维地质项目'))
+const isLocal = computed(() => String(route.params.projectId) === 'local')
 const commands = [
     { name: '启用三轴剖切', icon: 'Crop', shortcut: 'C', run: () => sceneStore.activateTool('clip') },
     { name: '开始距离测量', icon: 'ScaleToOriginal', shortcut: 'M', run: () => sceneStore.activateTool('measure') },
@@ -88,6 +128,417 @@ const filteredCommands = computed(() => commands.filter(item => item.name.includ
 function runCommand(item: typeof commands[number]) { item.run(); workspace.commandPaletteVisible = false; command.value = '' }
 function executeCommand() { if (filteredCommands.value[0]) runCommand(filteredCommands.value[0]) }
 function compactNumber(value: number) { return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value) }
+
+// ==================== 快照与场景管理 ====================
+
+const sceneCanvasRef = ref<InstanceType<typeof SceneCanvas> | null>(null)
+const sceneDialogVisible = ref(false)
+const sceneName = ref('')
+const sceneSaving = ref(false)
+const scenes = ref<SceneRecord[]>([])
+
+const cursorText = computed(() => {
+    const c = cursorCoordinate.value
+    if (!c) return 'X —   Y —   高程 —'
+    const zText = c.z === null ? '—' : c.z.toFixed(2)
+    return `X ${c.x.toFixed(2)}   Y ${c.y.toFixed(2)}   高程 ${zText}`
+})
+
+function takeSnapshot() {
+    const dataUrl = sceneCanvasRef.value?.captureImage()
+    if (!dataUrl) {
+        ElMessage.warning('场景尚未就绪，无法截图')
+        return
+    }
+    const link = document.createElement('a')
+    link.href = dataUrl
+    link.download = `geomine-snapshot-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`
+    link.click()
+    ElMessage.success('快照已导出为 PNG')
+}
+
+async function openSceneManager() {
+    sceneDialogVisible.value = true
+    if (isLocal.value) return
+    try {
+        scenes.value = await workspaceApi.listScenes(String(route.params.projectId))
+    } catch { /* 列表加载失败时保留空态 */ }
+}
+
+function buildScenePayload(name: string) {
+    const state = sceneCanvasRef.value?.getSceneState()
+    return {
+        name,
+        camera_json: state?.camera ?? {},
+        layers_json: state?.layers ?? [],
+        clipping_json: state?.clip ?? {},
+        explode_json: state?.explode ?? {},
+        render_settings_json: {
+            verticalScale: state?.verticalScale,
+            showEdges: state?.showEdges,
+            sceneBackground: state?.sceneBackground,
+        },
+    }
+}
+
+async function saveScene() {
+    const name = sceneName.value.trim()
+    if (!name) {
+        ElMessage.warning('请输入场景名称')
+        return
+    }
+    if (isLocal.value || !sceneCanvasRef.value) return
+    sceneSaving.value = true
+    try {
+        const existing = scenes.value.find(item => item.name === name)
+        if (existing) {
+            const updated = await workspaceApi.updateScene(existing.id, buildScenePayload(name))
+            const index = scenes.value.findIndex(item => item.id === existing.id)
+            if (index >= 0 && updated) scenes.value[index] = updated
+            ElMessage.success(`场景「${name}」已更新`)
+        } else {
+            const created = await workspaceApi.createScene(String(route.params.projectId), buildScenePayload(name))
+            if (created) scenes.value.unshift(created)
+            ElMessage.success(`场景「${name}」已保存`)
+        }
+        sceneName.value = ''
+    } catch {
+        ElMessage.error('场景保存失败')
+    } finally {
+        sceneSaving.value = false
+    }
+}
+
+function sceneToSnapshot(record: SceneRecord): SceneSnapshot {
+    return {
+        camera: (record.camera_json || {}) as SceneSnapshot['camera'],
+        layers: (record.layers_json || []) as SceneSnapshot['layers'],
+        showEdges: record.render_settings_json?.showEdges,
+        verticalScale: record.render_settings_json?.verticalScale,
+        sceneBackground: record.render_settings_json?.sceneBackground,
+        clip: (record.clipping_json || {}) as SceneSnapshot['clip'],
+        explode: (record.explode_json || {}) as SceneSnapshot['explode'],
+    }
+}
+
+function applyScene(item: SceneRecord) {
+    sceneCanvasRef.value?.applySceneState(sceneToSnapshot(item))
+    sceneDialogVisible.value = false
+    ElMessage.success(`已载入场景「${item.name}」`)
+}
+
+async function removeScene(item: SceneRecord) {
+    try {
+        await workspaceApi.deleteScene(item.id)
+        scenes.value = scenes.value.filter(s => s.id !== item.id)
+    } catch {
+        ElMessage.error('场景删除失败')
+    }
+}
+
+function formatSceneTime(value: string) {
+    return new Date(value).toLocaleString('zh-CN', { hour12: false })
+}
+
+// ==================== 勘探线剖面图 ====================
+
+const SECTION_CORRIDOR_M = 300
+
+interface SectionHole {
+    name: string
+    s: number
+    t: number
+    collarElevation: number
+    layers: BoreholeLayer[]
+}
+
+interface SectionPolygon {
+    name: string
+    color: string
+    points: number[][]
+}
+
+const sectionChartRef = ref<HTMLDivElement>()
+let sectionChart: import('echarts').ECharts | null = null
+const boreholesInSection = ref<SectionHole[]>([])
+const sectionProfile = ref<SectionProfileResponse | null>(null)
+const sectionProfileLoading = ref(false)
+const sectionProfileError = ref('')
+
+const sectionHasContent = computed(() =>
+    Boolean(boreholesInSection.value.length || sectionProfile.value?.layers.length))
+
+const sectionMetaText = computed(() => {
+    const a = sceneStore.sectionState.pointA
+    const b = sceneStore.sectionState.pointB
+    if (!a || !b) return '剖面线未定义'
+    const length = Math.hypot(b.x - a.x, b.y - a.y)
+    const bearing = (Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI + 360) % 360
+    const parts = [
+        `方位角 ${bearing.toFixed(1)}°`,
+        `长度 ${length.toFixed(0)} m`,
+        `沿线钻孔 ${boreholesInSection.value.length} 个（走廊 ±${SECTION_CORRIDOR_M}m）`,
+    ]
+    if (sectionProfile.value) {
+        parts.push(`模型剖面 ${sectionProfile.value.layer_count} 层`)
+    } else if (sectionProfileError.value) {
+        parts.push('模型剖面不可用（仅钻孔投影）')
+    } else if (sectionProfileLoading.value) {
+        parts.push('模型剖面计算中…')
+    }
+    return parts.join(' · ')
+})
+
+/** 把剖面线走廊内的钻孔投影到剖面线坐标系（s=沿线距离, t=偏距），并换算孔口标高 */
+function computeSectionHoles(): SectionHole[] {
+    const a = sceneStore.sectionState.pointA
+    const b = sceneStore.sectionState.pointB
+    if (!a || !b) return []
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const length = Math.hypot(dx, dy)
+    if (length < 1) return []
+    const ux = dx / length
+    const uy = dy / length
+    const holes: SectionHole[] = []
+    for (const item of boreholeStore.list) {
+        if (!item.location || !item.layers?.length) continue
+        const vx = item.location.x - a.x
+        const vy = item.location.y - a.y
+        const s = vx * ux + vy * uy
+        if (s < -50 || s > length + 50) continue
+        const t = Math.abs(vx * uy - vy * ux)
+        if (t > SECTION_CORRIDOR_M) continue
+        holes.push({ name: item.name, s, t, collarElevation: item.location.z, layers: item.layers })
+    }
+    holes.sort((x, y) => x.s - y.s)
+    return holes
+}
+
+/** 拉取后端分层模型剖面（剖线 × 分层 GLB 闭合壳求交） */
+async function loadSectionProfile() {
+    const projectId = String(route.params.projectId)
+    const a = sceneStore.sectionState.pointA
+    const b = sceneStore.sectionState.pointB
+    sectionProfile.value = null
+    sectionProfileError.value = ''
+    if (projectId === 'local' || !a || !b) return
+    sectionProfileLoading.value = true
+    try {
+        sectionProfile.value = await workspaceApi.getSectionProfile(projectId, {
+            ax: a.x, ay: a.y, bx: b.x, by: b.y,
+        })
+    } catch {
+        sectionProfileError.value = 'unavailable'
+    } finally {
+        sectionProfileLoading.value = false
+    }
+}
+
+function buildSectionOption(holes: SectionHole[], profile: SectionProfileResponse | null) {
+    // 剖面多边形：(s, 标高) 闭环，绘制顺序自下而上，后画的层覆盖在上面
+    const polygons: SectionPolygon[] = (profile?.layers ?? [])
+        .flatMap(layer => layer.loops.map(points => ({ name: layer.name, color: layer.color, points })))
+
+    const elevations: number[] = []
+    for (const poly of polygons) {
+        for (const [, z] of poly.points) elevations.push(z)
+    }
+    for (const hole of holes) {
+        elevations.push(hole.collarElevation)
+        for (const layer of hole.layers) elevations.push(hole.collarElevation - layer.bottomDepth)
+    }
+    const length = profile?.length_m
+        ?? Math.ceil(Math.max(1, holes.length ? holes[holes.length - 1].s : 1))
+    const zMin = elevations.length ? Math.min(...elevations) : 0
+    const zMax = elevations.length ? Math.max(...elevations) : 100
+    const zPad = Math.max(10, (zMax - zMin) * 0.06)
+
+    // 柱宽取相邻孔距中位数的 45%，夹在 8~40
+    const gaps: number[] = []
+    for (let i = 1; i < holes.length; i += 1) gaps.push(holes[i].s - holes[i - 1].s)
+    gaps.sort((x, y) => x - y)
+    const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 120
+    const barWidth = Math.min(40, Math.max(8, medianGap * 0.45))
+
+    const barData = holes.flatMap(hole =>
+        hole.layers.map((layer, layerIndex) => ({
+            value: [hole.s, hole.collarElevation - layer.topDepth],
+            holeIndex: holes.indexOf(hole),
+            layerIndex,
+            layer,
+        })))
+
+    const series: Record<string, any>[] = [
+        {
+            name: '地层剖面',
+            type: 'custom',
+            renderItem: (params: any, api: any) => {
+                const poly = polygons[params.dataIndex]
+                if (!poly || poly.points.length < 3) return null
+                const shape = {
+                    points: poly.points.map(([s, z]) => {
+                        const c = api.coord([s, z])
+                        return { x: c[0], y: c[1] }
+                    }),
+                }
+                return {
+                    type: 'polygon',
+                    shape,
+                    style: {
+                        fill: poly.color,
+                        opacity: 0.92,
+                        stroke: 'rgba(0,0,0,0.4)',
+                        lineWidth: 0.6,
+                    },
+                }
+            },
+            data: polygons.map((_, index) => index),
+            encode: { x: 0, y: 1 },
+            clip: true,
+            z: 2,
+            tooltip: {
+                formatter: (params: any) => {
+                    const poly = polygons[params.dataIndex]
+                    if (!poly) return ''
+                    return `<b>${poly.name}</b>`
+                },
+            },
+        },
+        {
+            name: '钻孔柱状',
+            type: 'custom',
+            renderItem: (params: any, api: any) => {
+                const bar = barData[params.dataIndex]
+                const hole = holes[bar.holeIndex]
+                const layer = bar.layer
+                const topElev = hole.collarElevation - layer.topDepth
+                const bottomElev = hole.collarElevation - layer.bottomDepth
+                const x0 = api.coord([hole.s - barWidth / 2, topElev])
+                const x1 = api.coord([hole.s + barWidth / 2, topElev])
+                const y1 = api.coord([hole.s, bottomElev])
+                return {
+                    type: 'rect',
+                    shape: {
+                        x: x0[0],
+                        y: x0[1],
+                        width: Math.max(2, x1[0] - x0[0]),
+                        height: Math.max(1, y1[1] - x0[1]),
+                    },
+                    style: {
+                        fill: boreholeLayerColor(layer.color, bar.holeIndex),
+                        opacity: 0.95,
+                        stroke: 'rgba(255,255,255,0.25)',
+                        lineWidth: 0.5,
+                    },
+                }
+            },
+            data: barData,
+            encode: { x: 0, y: 1 },
+            clip: true,
+            z: 3,
+            tooltip: {
+                formatter: (params: any) => {
+                    const bar = barData[params.dataIndex]
+                    if (!bar) return ''
+                    const hole = holes[bar.holeIndex]
+                    const layer = bar.layer
+                    return `<b>${hole.name}</b><br/>${layer.layerName}<br/>顶深 ${layer.topDepth} m · 底深 ${layer.bottomDepth} m<br/>偏距 ${hole.t.toFixed(0)} m`
+                },
+            },
+        },
+        {
+            name: '孔口标注',
+            type: 'custom',
+            renderItem: (params: any, api: any) => {
+                const hole = holes[params.dataIndex]
+                if (!hole) return null
+                const point = api.coord([hole.s, hole.collarElevation])
+                return {
+                    type: 'text',
+                    style: {
+                        text: hole.name,
+                        x: point[0],
+                        y: point[1] - 4,
+                        fill: '#9aa39a',
+                        fontSize: 9,
+                        align: 'center',
+                    },
+                }
+            },
+            data: holes.map((_, index) => index),
+            z: 4,
+            silent: true,
+        },
+    ]
+
+    return {
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item' },
+        grid: { left: 56, right: 24, top: 30, bottom: 34 },
+        xAxis: {
+            type: 'value',
+            name: '沿线距离 m',
+            nameTextStyle: { color: '#77807a', fontSize: 10 },
+            min: 0,
+            max: length,
+            axisLabel: { color: '#8b948c', fontSize: 10 },
+            splitLine: { lineStyle: { color: '#1f251f' } },
+        },
+        yAxis: {
+            type: 'value',
+            name: '标高 m',
+            nameTextStyle: { color: '#77807a', fontSize: 10 },
+            min: Math.floor(zMin - zPad),
+            max: Math.ceil(zMax + zPad),
+            axisLabel: { color: '#8b948c', fontSize: 10 },
+            splitLine: { lineStyle: { color: '#1f251f' } },
+        },
+        series,
+    }
+}
+
+async function renderSectionChart() {
+    boreholesInSection.value = computeSectionHoles()
+    if (!sectionProfile.value && !sectionProfileError.value) {
+        await loadSectionProfile()
+    }
+    if (!sectionChartRef.value) return
+    const echarts = await import('echarts')
+    if (!sectionChartRef.value) return
+    if (!sectionChart) sectionChart = echarts.init(sectionChartRef.value)
+    if (!sectionHasContent.value) {
+        sectionChart.clear()
+        return
+    }
+    sectionChart.setOption(buildSectionOption(boreholesInSection.value, sectionProfile.value), true)
+}
+
+function disposeSectionChart() {
+    sectionChart?.dispose()
+    sectionChart = null
+}
+
+function exportSectionChart() {
+    if (!sectionChart) return
+    const url = sectionChart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#101411' })
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `section-${Date.now()}.png`
+    link.click()
+}
+
+// 剖面线第二点落定后自动打开剖面图
+watch(() => sceneStore.sectionState.pointB, (pointB) => {
+    if (pointB) {
+        sectionProfile.value = null
+        sectionProfileError.value = ''
+        workspace.openSectionDialog()
+    }
+})
+watch(() => workspace.sectionDialogVisible, (visible) => {
+    if (visible) void renderSectionChart()
+})
 function onGlobalKeydown(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
@@ -325,29 +776,6 @@ onUnmounted(() => {
     box-shadow: inset 0 0 80px rgba(0, 0, 0, .35)
 }
 
-.viewport-shell :deep(.tools-bar) {
-    top: 14px !important;
-    bottom: auto !important;
-    right: 16px;
-    max-width: calc(100% - 32px);
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-radius: 2px;
-    background: rgba(16, 21, 17, .9);
-    border-color: #3b443c;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .35)
-}
-
-.viewport-shell :deep(.tools-group) {
-    flex-shrink: 0
-}
-
-.viewport-shell :deep(.tool-btn) {
-    border-radius: 1px;
-    background: #1a211b;
-    border-color: #374038
-}
-
 .viewport-ruler {
     position: absolute;
     z-index: 3;
@@ -414,6 +842,79 @@ onUnmounted(() => {
 
 .status-bar i.online {
     background: #6c9672
+}
+
+.cursor-coords {
+    color: #9aa39a;
+    font-family: Consolas, monospace;
+    letter-spacing: .02em
+}
+
+.scene-save-row {
+    display: flex;
+    gap: 10px
+}
+
+.scene-hint {
+    margin: 10px 0 0;
+    color: #8a938a;
+    font-size: 12px
+}
+
+.scene-list {
+    margin-top: 14px;
+    max-height: 320px;
+    overflow: auto;
+    border-top: 1px solid #ebeef5
+}
+
+.scene-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 2px;
+    border-bottom: 1px solid #f0f2f5
+}
+
+.scene-item-info strong {
+    display: block;
+    font-size: 13px;
+    color: #303133
+}
+
+.scene-item-info small {
+    color: #909399;
+    font-size: 11px
+}
+
+.scene-item-actions {
+    display: flex;
+    gap: 6px
+}
+
+.section-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px
+}
+
+.section-meta {
+    flex: 1;
+    color: #606266;
+    font-size: 12px
+}
+
+.section-chart {
+    width: 100%;
+    height: 460px;
+    background: #101411
+}
+
+.section-empty {
+    margin: 6px 0 0;
+    color: #909399;
+    font-size: 12px
 }
 
 .status-spacer {

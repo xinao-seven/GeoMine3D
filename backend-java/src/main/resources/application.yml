@@ -1,0 +1,119 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: geomine3d-java-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/geomine3d?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:geomine3d}
+    password: ${DB_PASSWORD:geomine3d}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 5000
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # 空库自动迁移；重复启动只校验、不重复应用（schema_history 记录已应用版本）
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+      connect-timeout: 2s
+  servlet:
+    multipart:
+      # W2 交付包上限 10 GB / 500 文件；multipart 只负责把请求落到磁盘，
+      # 真正的限额与路径安全由 infra 暂存器（PackageStager）流式执行。
+      max-file-size: ${MAX_FILE_SIZE:10GB}
+      max-request-size: ${MAX_REQUEST_SIZE:11GB}
+      # 0 表示超过该阈值立即写磁盘，避免 4 GB 级包在内存里堆积
+      file-size-threshold: 0
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          # 就绪 = 进程可服务 + MySQL + Redis + MinIO 桶可用 + Flyway 无待应用迁移
+          include: readinessState,db,redis,objectStore,schema
+  health:
+    redis:
+      enabled: true
+
+app:
+  security:
+    jwt:
+      # 生产必须通过环境变量覆盖；至少 32 字节（HS256 要求）
+      secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+      # W1 业主决策：24 小时有效，不续期
+      ttl: 24h
+  bootstrap:
+    admin:
+      enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
+      username: ${ADMIN_USERNAME:admin}
+      password: ${ADMIN_PASSWORD:Admin@12345}
+  object-store:
+    # minio（默认，生产/Compose）或 memory（单元/契约测试）
+    type: ${OBJECT_STORE_TYPE:minio}
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:geomine3d}
+  package-import:
+    # BREAKDOWN §2.4：导入包总上限 10 GB、文件数上限 500
+    max-bytes: ${PACKAGE_MAX_BYTES:10737418240}
+    max-files: ${PACKAGE_MAX_FILES:500}
+  analysis-cache:
+    # W4-04：Redis 热层 + section_results 冷层；关闭后直接计算。
+    # Redis 由 spring.data.redis 配置；这里只控制缓存行为。
+    enabled: ${ANALYSIS_CACHE_ENABLED:true}
+    db-enabled: ${ANALYSIS_CACHE_DB_ENABLED:true}
+    ttl: ${ANALYSIS_CACHE_TTL:1h}
+    # Redis 故障后暂停访问的时间窗，避免每个请求都等连接超时。
+    failure-backoff: ${ANALYSIS_CACHE_FAILURE_BACKOFF:10s}
+    key-prefix: ${ANALYSIS_CACHE_KEY_PREFIX:geomine3d}
+  jobs:
+    # W7-02 异步导入：执行线程数、等待队列、SSE 轮询与重启补偿阈值。
+    executor-threads: ${IMPORT_JOB_THREADS:2}
+    queue-capacity: ${IMPORT_JOB_QUEUE:16}
+    sse-timeout: ${IMPORT_SSE_TIMEOUT:3m}
+    sse-poll-interval: ${IMPORT_SSE_POLL:300ms}
+    # 超过该时长仍为 PENDING/RUNNING 的任务在启动时标记 FAILED（可重新上传重试）。
+    stale-timeout: ${IMPORT_JOB_STALE_TIMEOUT:10m}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-}] %logger{40} - %msg%n"
+  level:
+    com.geomine3d: INFO
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

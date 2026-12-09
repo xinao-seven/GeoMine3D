@@ -1,0 +1,175 @@
+package com.geomine3d.borehole;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.geomine3d.support.AbstractApiTest;
+import com.geomine3d.support.PackageFixtures;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * W2-03 验收：12-04 冻结 SQLite 导出的 12 孔、268 段快照导入、版本绑定、
+ * 重导同快照复用、无钻孔 READY 版本（Q03）、CRS/深度校验。
+ *
+ * <p>夹具由 {@code scripts/export_borehole_snapshot.py} 从只读 QA SQLite 生成，
+ * SQLite 原始摘要 {@code 5f8649f9...} 与 BREAKDOWN §3.5 一致。</p>
+ */
+class BoreholeSnapshotApiTest extends AbstractApiTest {
+
+    private static final String SNAPSHOT_PATH =
+            "boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json";
+
+    @Test
+    void importsTwelveHolesAnd268SegmentsBoundToVersion() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "borehole-basic", "Gauss-Kruger")
+                .path("id").asText();
+        byte[] snapshot = snapshot();
+
+        MvcResult result = importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 1, true), snapshot);
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
+        JsonNode version = json(result).path("data").path("version");
+        assertThat(version.path("state").asText()).isEqualTo("READY");
+        assertThat(version.path("boreholeSnapshotSha256").asText())
+                .isEqualTo(sha256Hex(snapshot));
+
+        JsonNode holes = getJson("/api/v1/projects/{p}/versions/{v}/boreholes",
+                admin, projectId, version.path("id").asText()).path("data");
+        assertThat(holes).hasSize(12);
+        int segments = 0;
+        for (JsonNode hole : holes) {
+            segments += hole.path("segments").size();
+        }
+        assertThat(segments).isEqualTo(268);
+
+        JsonNode j107 = findHole(holes, "J107");
+        assertThat(j107.path("totalDepthM").asDouble()).isEqualTo(242.8d);
+        assertThat(j107.path("collarZM").asDouble()).isEqualTo(1276.46d);
+        assertThat(j107.path("sourceRef").asText()).startsWith("sqlite:boreholes/");
+        assertThat(j107.path("segments")).hasSize(36);
+
+        JsonNode first = j107.path("segments").get(0);
+        assertThat(first.path("sequenceNo").asInt()).isEqualTo(1);
+        assertThat(first.path("layerName").asText()).isEqualTo("风积砂");
+        assertThat(first.path("topDepthM").asDouble()).isEqualTo(0.0d);
+        assertThat(first.path("bottomDepthM").asDouble()).isEqualTo(7.88d);
+        assertThat(first.path("topElevationM").asDouble()).isEqualTo(1276.46d);
+        assertThat(first.path("bottomElevationM").asDouble()).isEqualTo(1268.58d);
+        assertThat(first.path("colorHex").asText()).isEqualTo("#ead4aa");
+        assertThat(first.path("sourceRef").asText()).startsWith("sqlite:borehole_segments/");
+    }
+
+    @Test
+    void reimportSameSnapshotReusesVersion() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "borehole-reuse", "Gauss-Kruger")
+                .path("id").asText();
+        byte[] snapshot = snapshot();
+
+        JsonNode first = json(importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 2, true), snapshot)).path("data");
+        MvcResult secondResult = importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 2, true), snapshot);
+        assertThat(secondResult.getResponse().getStatus()).isEqualTo(200);
+        JsonNode second = json(secondResult).path("data");
+
+        assertThat(second.path("reused").asBoolean()).isTrue();
+        assertThat(second.path("version").path("id").asText())
+                .isEqualTo(first.path("version").path("id").asText());
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isEqualTo(1);
+        assertThat(count("SELECT COUNT(*) FROM boreholes WHERE model_version_id = ?",
+                first.path("version").path("id").asLong())).isEqualTo(12);
+        assertThat(count("SELECT COUNT(*) FROM borehole_segments s "
+                        + "JOIN boreholes b ON b.id = s.borehole_id WHERE b.model_version_id = ?",
+                first.path("version").path("id").asLong())).isEqualTo(268);
+    }
+
+    @Test
+    void acceptsReadyVersionWithoutBoreholes() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "borehole-empty", "Gauss-Kruger")
+                .path("id").asText();
+
+        JsonNode withSnapshot = json(importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 3, true), snapshot())).path("data");
+        JsonNode withoutSnapshot = json(importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 3, true), null)).path("data");
+
+        assertThat(withoutSnapshot.path("version").path("state").asText()).isEqualTo("READY");
+        assertThat(withoutSnapshot.path("version").path("id").asText())
+                .isNotEqualTo(withSnapshot.path("version").path("id").asText());
+        assertThat(withoutSnapshot.path("version").path("boreholeSnapshotSha256").asText())
+                .isNotEqualTo(withSnapshot.path("version").path("boreholeSnapshotSha256").asText());
+        JsonNode holes = getJson("/api/v1/projects/{p}/versions/{v}/boreholes", admin, projectId,
+                withoutSnapshot.path("version").path("id").asText()).path("data");
+        assertThat(holes).isEmpty();
+    }
+
+    @Test
+    void rejectsSnapshotCrsMismatch() throws Exception {
+        String admin = adminToken();
+        // 项目 CRS 与快照 crsKey=Gauss-Kruger 不一致
+        String projectId = createProject(admin, "borehole-crs", "EPSG:4545").path("id").asText();
+
+        MvcResult result = importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 4, true), snapshot());
+        assertThat(result.getResponse().getStatus()).isEqualTo(422);
+        assertThat(json(result).toString()).contains("SNAPSHOT_CRS_MISMATCH");
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isZero();
+    }
+
+    @Test
+    void rejectsInvalidDepthRange() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "borehole-depth", "Gauss-Kruger")
+                .path("id").asText();
+        ObjectNode root = (ObjectNode) objectMapper.readTree(snapshot());
+        ObjectNode firstSegment = (ObjectNode) root.path("holes").get(0)
+                .path("segments").get(0);
+        firstSegment.put("topDepthM", 999.0d);
+        firstSegment.put("bottomDepthM", 1000.0d);
+
+        MvcResult result = importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 5, true),
+                objectMapper.writeValueAsBytes(root));
+        assertThat(result.getResponse().getStatus()).isEqualTo(422);
+        assertThat(json(result).toString()).contains("DEPTH_RANGE_INVALID");
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isZero();
+    }
+
+    // ------------------------------------------------------------------
+
+    private byte[] snapshot() throws Exception {
+        try (InputStream in = new ClassPathResource(SNAPSHOT_PATH).getInputStream()) {
+            return in.readAllBytes();
+        }
+    }
+
+    private static JsonNode findHole(JsonNode holes, String code) {
+        for (JsonNode hole : holes) {
+            if (code.equals(hole.path("code").asText())) {
+                return hole;
+            }
+        }
+        throw new AssertionError("未找到钻孔 " + code);
+    }
+
+    private static String sha256Hex(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+}

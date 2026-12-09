@@ -1,0 +1,105 @@
+name: geomine3d-java
+
+# W1 依赖一键启动：MySQL 8 / Redis 7 / MinIO
+#   docker compose up -d
+# 应用本身用 `mvn spring-boot:run` 启动；全栈一键启动（含健康等待）：
+#   docker compose --profile app up -d --build --wait
+#
+# 并行验证时可用 GEOMINE_PREFIX / *_PORT 覆盖容器名与宿主机端口，避免与其它工作区冲突：
+#   GEOMINE_PREFIX=geomine3d-w7 MYSQL_PORT=13306 REDIS_PORT=16379 \
+#   MINIO_PORT=19000 MINIO_CONSOLE_PORT=19001 APP_PORT=18080 \
+#   docker compose -p w7-verify --profile app up -d --build --wait
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ${GEOMINE_PREFIX:-geomine3d-java}-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: geomine3d
+      MYSQL_USER: geomine3d
+      MYSQL_PASSWORD: geomine3d
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ${GEOMINE_PREFIX:-geomine3d-java}-redis
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    # 官方 minio/minio Docker Hub 仓库在本环境不可拉取；使用同源 MinIO 发行版的社区镜像。
+    # 接口与 S3/MinIO SDK 完全兼容，应用侧无需改动。
+    image: elestio/minio:latest
+    container_name: ${GEOMINE_PREFIX:-geomine3d-java}-minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      # MinIO 镜像自带 curl；用官方 live 探针
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${GEOMINE_PREFIX:-geomine3d-java}-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/geomine3d?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: geomine3d
+      DB_PASSWORD: geomine3d
+      REDIS_HOST: redis
+      MINIO_ENDPOINT: http://minio:9000
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      # readiness = MySQL + Redis + MinIO 桶 + Flyway 全部就绪；--wait 会等到这里变 healthy
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health/readiness > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    stop_grace_period: 30s
+
+volumes:
+  mysql-data:
+  minio-data:

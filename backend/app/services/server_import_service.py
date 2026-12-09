@@ -1,3 +1,14 @@
+"""server/data 全量导入服务：把钻孔 Excel、工作面 JSON 与锦界交付包 catalog 一次性入库。
+
+入口是 ``scripts/import_server_data.py`` 调用的 ``ServerDataImportService.run()``。
+两个关键幂等约定：
+
+- 重跑不会重复建行：钻孔按 code、资产按 source_file、工作面按 code 做 upsert，
+  且已从源数据消失的“server/data 来源”钻孔会被清掉（手工创建与建模产物不动）；
+- 重名项目若含建模内容（``metadata.source=="modeling"`` 或有建模任务）则不劫持，
+  另建新项目，避免 import 脚本覆盖上传建模项目的原点与交付包。
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -17,7 +28,7 @@ from app.models.asset import ModelAsset, ModelVersion
 from app.models.borehole import Borehole, BoreholeSegment
 from app.models.project import Project
 from app.models.workspace import ImportRun, WorkingFace
-
+from app.services.model_paths import combined_variant_metadata, variant_metadata
 
 # 分层配色:与当前分层表(地层汇总14层.xlsx)的 14 个层位一一对应。
 # 选取标准:相邻与任意两层在色相/明度上可区分(最小 RGB 距离 33、色相差 ≥ 25°),
@@ -50,20 +61,24 @@ STRATA_TOP_BOTTOM = "top_bottom"
 
 
 def normalize_match_key(value: Any) -> str:
+    """钻孔名匹配键：去空白、转大写、只留字母数字（吸收全半角/空格差异）。"""
     return "".join(char for char in str(value or "").strip().upper() if char.isalnum())
 
 
 def canonical_code(value: Any) -> str:
+    """展示用孔号：仅去空白并转大写（保留中文与连字符）。"""
     return re.sub(r"\s+", "", str(value or "")).upper()
 
 
 def as_float(value: Any, default: float = 0) -> float:
+    """Excel 单元格 → float，空值给默认值。"""
     if value in (None, ""):
         return default
     return float(value)
 
 
 def rows_as_dicts(path: Path) -> list[dict[str, Any]]:
+    """读取首个工作表为字典行列表（首行作表头，跳过全空行）。"""
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
         sheet = workbook.active
@@ -94,6 +109,7 @@ def detect_strata_convention(rows: list[dict[str, Any]]) -> str:
 
 
 def file_sha256(path: Path) -> str:
+    """流式计算文件 sha256（用于版本 content_hash 与幂等比对）。"""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -102,6 +118,12 @@ def file_sha256(path: Path) -> str:
 
 
 class ServerDataImportService:
+    """server/data → MySQL 的全量导入（项目/钻孔/模型资产/工作面）。
+
+    ``run()`` 按顺序执行：校验源文件 → 读三份源数据 → upsert 项目 → upsert
+    钻孔与分层 → upsert 模型资产 → upsert 工作面 → 写 ImportRun 流水并提交。
+    """
+
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.data_root = settings.source_data_path
@@ -111,6 +133,7 @@ class ServerDataImportService:
         self.model_catalog_path = settings.source_model_catalog_path
 
     async def run(self, project_name: str) -> dict[str, Any]:
+        """执行一次全量导入，返回写入统计（钻孔/分层/资产/工作面数量等）。"""
         self._validate_sources()
         locations = self._read_locations()
         strata = self._read_strata()
@@ -137,7 +160,24 @@ class ServerDataImportService:
         await self.session.commit()
         return summary
 
+    async def _has_modeling_content(self, project: Project) -> bool:
+        """项目是否包含上传建模的产物（建模任务或 modeling 来源资产）。"""
+        from sqlalchemy import func
+
+        from app.models.modeling import ModelingJob
+
+        jobs = await self.session.scalar(
+            select(func.count()).select_from(ModelingJob).where(ModelingJob.project_id == project.id)
+        )
+        if jobs:
+            return True
+        assets = await self.session.scalars(
+            select(ModelAsset.metadata_json).where(ModelAsset.project_id == project.id)
+        )
+        return any((meta or {}).get("source") == "modeling" for meta in assets)
+
     def _validate_sources(self) -> None:
+        """校验四份必需源数据存在（位置表/分层表/工作面 JSON/catalog）。"""
         required = (
             self.location_path,
             self.strata_path,
@@ -149,6 +189,7 @@ class ServerDataImportService:
             raise AppError("IMPORT_SOURCE_MISSING", f"数据源不存在: {', '.join(missing)}")
 
     def _read_locations(self) -> dict[str, dict[str, Any]]:
+        """读钻孔位置表为 ``匹配键 → {code,x,y,z}``（缺失坐标的孔 x/y/z 记 0）。"""
         path = self.location_path
         result: dict[str, dict[str, Any]] = {}
         for row in rows_as_dicts(path):
@@ -213,6 +254,7 @@ class ServerDataImportService:
         return grouped
 
     def _read_model_catalog(self) -> dict[str, Any]:
+        """读锦界交付包 catalog.json。"""
         return json.loads(self.model_catalog_path.read_text(encoding="utf-8"))
 
     async def _upsert_project(
@@ -221,7 +263,15 @@ class ServerDataImportService:
         locations: dict[str, dict[str, Any]],
         catalog: dict[str, Any],
     ) -> Project:
+        """按名称 upsert 项目；原点与垂向比例优先取 catalog ``origin_restore``。
+
+        catalog 未提供时回退为孔口坐标均值。重名项目若含建模内容则放弃复用
+        （避免覆盖），由调用方拿到新项目行。
+        """
         project = await self.session.scalar(select(Project).where(Project.name == project_name))
+        if project is not None and await self._has_modeling_content(project):
+            # 重名但属于“上传钻孔建模”的项目:不要劫持(会覆盖原点并混入交付包数据),另建新项目。
+            project = None
         # 场景基准优先采用模型交付包的 origin_restore,保证钻孔与模型在同一坐标系原点上。
         restore = catalog.get("origin_restore") or {}
         if restore.get("x_origin_m") is not None:
@@ -255,6 +305,10 @@ class ServerDataImportService:
         locations: dict[str, dict[str, Any]],
         strata: dict[str, list[dict[str, Any]]],
     ) -> dict[str, int]:
+        """upsert 钻孔与分层段（整表重建 segments），并清理已从分层表移除的旧孔。
+
+        只导入分层表里有的孔；颜色按 ``sequence`` 取 ``LAYER_COLORS`` 配色表。
+        """
         existing_rows = await self.session.scalars(
             select(Borehole).where(Borehole.project_id == project.id)
         )
@@ -320,6 +374,16 @@ class ServerDataImportService:
             "removed_stale_boreholes": removed,
         }
 
+    async def upsert_models_from_catalog(
+        self, project: Project, catalog: dict[str, Any]
+    ) -> int:
+        """按交付包 catalog 注册/更新模型资产(导入与交付包重建脚本共用)。
+
+        catalog 必须是 ``settings.source_model_catalog_path`` 所在目录的交付包;
+        旧资产不入 catalog 的会被清除(建模任务产物除外)。
+        """
+        return await self._upsert_models(project, catalog)
+
     async def _upsert_models(self, project: Project, catalog: dict[str, Any]) -> int:
         """按交付包 catalog.json 逐层注册模型资产,不在 catalog 中的旧资产一并清除。"""
         package_dir = self.model_catalog_path.parent
@@ -358,6 +422,8 @@ class ServerDataImportService:
             asset.name = layer.get("name_cn") or code
             asset.model_type = "stratum"
             asset.status = "ready"
+            # 双轨产物:渲染轨(含内部棱柱壁)+ 分析轨(闭合壳)。见 model_paths。
+            variants = variant_metadata(package_dir, code, layer)
             asset.metadata_json = {
                 "source": package_name,
                 "source_file": relative_path,
@@ -368,6 +434,7 @@ class ServerDataImportService:
                 "bbox": layer.get("bounds_local"),
                 "stats": layer.get("stats"),
                 "lods": layer.get("lods") or [],
+                **variants,
                 "local_coordinates": True,
                 "vertical_scale": vertical_scale,
             }
@@ -403,6 +470,8 @@ class ServerDataImportService:
                 "layer_colors": layer_colors,
                 "layer_names": layer_names,
                 "format": "glb",
+                # 合并场景也有双轨:model_combined.glb(含壁) / model_combined_shell.glb(壳)
+                **combined_variant_metadata(package_dir),
                 "local_coordinates": True,
                 "vertical_scale": vertical_scale,
             }
@@ -410,13 +479,16 @@ class ServerDataImportService:
             await self._assign_asset_version(asset, combined_path, relative_path)
 
         # 井巷工程模型(巷道 + 工作面),与地层同一局部坐标系,注册为独立可加载资源。
+        # 兼容两种 catalog 写法:旧包 workings_glb(文件名直接作键)与建模引擎的
+        # workings(roadways/working_faces 分节)。
         workings = catalog.get("workings") or {}
+        workings_glb = catalog.get("workings_glb") or {}
         workings_specs = (
             ("roadways", "巷道模型", "roadway"),
             ("working_faces", "工作面模型", "working_face"),
         )
         for section, asset_name, model_type in workings_specs:
-            info = workings.get(section) or {}
+            info = workings.get(section) or workings_glb.get(f"{section}.glb") or {}
             file_name = str(info.get("file") or f"{section}.glb")
             glb_path = package_dir / file_name
             if not glb_path.is_file():
@@ -448,12 +520,16 @@ class ServerDataImportService:
             await self._assign_asset_version(asset, glb_path, relative_path)
 
         for source_file, asset in existing.items():
+            # 建模任务(modeling_service)生成的资产不属于本交付包,跳过不删。
+            if (asset.metadata_json or {}).get("source") == "modeling":
+                continue
             if source_file not in catalog_rel_paths:
                 await self.session.delete(asset)
 
         return len(catalog_rel_paths)
 
     def _package_relative_path(self, glb_path: Path) -> str:
+        """文件绝对路径 → 相对模型根目录的 posix 相对路径（越界即报错）。"""
         try:
             return glb_path.relative_to(self.model_root).as_posix()
         except ValueError as exc:
@@ -466,6 +542,7 @@ class ServerDataImportService:
     async def _assign_asset_version(
         self, asset: ModelAsset, glb_path: Path, relative_path: str
     ) -> None:
+        """把文件登记为资产的 v1 版本（已存在则原地更新路径/大小/哈希后重新指向）。"""
         version = await self.session.scalar(
             select(ModelVersion).where(
                 ModelVersion.model_id == asset.id,
@@ -484,6 +561,7 @@ class ServerDataImportService:
         asset.current_version_id = version.id
 
     async def _upsert_working_faces(self, project: Project) -> int:
+        """按 workingfaces.json upsert 工作面（code 匹配，字段整体刷新）。"""
         rows = json.loads((self.data_root / "workingfaces.json").read_text(encoding="utf-8"))
         existing_rows = await self.session.scalars(
             select(WorkingFace).where(WorkingFace.project_id == project.id)

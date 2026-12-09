@@ -37,6 +37,15 @@ export class SceneManager {
         this.scene.remove(this.grid)
     }
 
+    /**
+     * 设置场景背景色(#rrggbb 等可被 THREE.Color 解析的格式)。
+     * 传 null 时取消背景(露出画布透明底);注意颜色会经过色调映射,
+     * 亮色渲染后略有偏移,与 remoteControl.setBackground 行为一致。
+     */
+    setBackground(hex: string | null) {
+        this.scene.background = hex ? new THREE.Color(hex) : null
+    }
+
     // 将对象添加到地学根节点，统一受坐标映射控制。
     addObject(obj: THREE.Object3D) {
         this.geoRoot.add(obj)

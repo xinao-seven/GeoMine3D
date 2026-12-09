@@ -72,6 +72,9 @@ export class StratumModelLoader {
     /** 统一注入配色、层名、边缘线与元数据；两种加载路径共用 */
     private decorate(group: THREE.Group, model: ModelItem): THREE.Group {
         const meta: Record<string, any> = model.metadata ?? {}
+        // 双轨几何:shell = 闭合壳(空心版本),图层名/节点名加后缀以区分,并跳过 LOD
+        const isShellVariant = meta.geometry_variant === 'shell'
+        const variantLabel = isShellVariant ? '（空心壳）' : ''
         const catalogColor = typeof meta.color_hex === 'string' && meta.color_hex
             ? new THREE.Color(meta.color_hex)
             : null
@@ -107,7 +110,7 @@ export class StratumModelLoader {
             const lambertMaterial = new THREE.MeshLambertMaterial({
                 color: layerColor,
                 transparent: true,
-                opacity: 0.95,
+                opacity: 1,
                 side: THREE.DoubleSide,
                 emissive: 0x0d121f,
                 emissiveIntensity: 0.08,
@@ -132,10 +135,14 @@ export class StratumModelLoader {
             edgeLines.visible = false
             mesh.add(edgeLines)
 
-            const layerName = layerNames[meshCode]
+            const baseLayerName = layerNames[meshCode]
                 || (meshes.length === 1
                     ? model.name
                     : (mesh.name?.trim() || `${model.name}_layer_${meshIndex + 1}`))
+            // 双轨几何：空心壳版本的图层名追加后缀，避免与含壁版在图层树里重名
+            const layerName = variantLabel && !baseLayerName.endsWith(variantLabel)
+                ? `${baseLayerName}${variantLabel}`
+                : baseLayerName
             mesh.userData = {
                 id: `${model.id}::${meshIndex}`,
                 name: layerName,

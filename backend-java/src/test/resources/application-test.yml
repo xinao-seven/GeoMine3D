@@ -1,0 +1,52 @@
+# Testcontainers MySQL 提供连接信息（见 MySqlTestContainer），此处只覆盖与测试相关的行为。
+spring:
+  flyway:
+    clean-disabled: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+management:
+  health:
+    redis:
+      # W1 测试只要求 MySQL Testcontainers；Redis 健康探针在测试环境关闭
+      enabled: false
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db,objectStore,schema
+
+app:
+  object-store:
+    type: memory
+  package-import:
+    max-bytes: 10737418240
+    max-files: 500
+  analysis-cache:
+    # 默认关闭：绝大多数契约测试不需要 Redis；缓存专项测试用
+    # @TestPropertySource 打开并指向 Testcontainers Redis 或不可达端口。
+    enabled: false
+    db-enabled: false
+  jobs:
+    executor-threads: 2
+    queue-capacity: 4
+    # 测试把 SSE 轮询调快、超时调短，避免等待。
+    sse-timeout: 30s
+    sse-poll-interval: 100ms
+    stale-timeout: 10m
+  bootstrap:
+    admin:
+      enabled: true
+      username: admin
+      password: Admin@12345
+  security:
+    jwt:
+      secret: test-only-secret-change-me-0123456789abcdef
+      ttl: 24h
+
+logging:
+  level:
+    root: WARN
+    com.geomine3d: INFO

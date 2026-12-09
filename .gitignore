@@ -28,8 +28,17 @@ __pycache__/
 .venv/
 backend/uploads/
 backend/pytest-cache-files-*/
+backend/.coverage
+backend/htmlcov/
+
+# 运行期生成的模型交付包与手动上传版本(与锦界交付包同在 server/static/models 下)
+server/static/models/projects/
+server/static/models/user_uploads/
 
 # Interview prep notes (local only)
 WebGIS面试题与项目难点总结.md
 archive/
 
+
+# 交付包替换前的本地备份（体积大，仅留本机回滚用）
+server/static/models/_backup_web_package_*/

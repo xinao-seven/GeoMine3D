@@ -1,0 +1,11 @@
+# 构建上下文只保留 Dockerfile 需要的 pom.xml / src。
+target/
+.git/
+.gitignore
+.env
+*.log
+logs/
+.idea/
+*.iml
+README.md
+docs/

@@ -1,10 +1,11 @@
+"""场景配置端点：视角/图层/剖切/炸开快照的保存与恢复。"""
+
 from fastapi import APIRouter, Response, status
 
 from app.api.dependencies import DbSession
 from app.schemas.common import DataResponse
 from app.schemas.scene import SceneConfigCreate, SceneConfigRead, SceneConfigUpdate
 from app.services.workspace_service import SceneService
-
 
 router = APIRouter()
 
