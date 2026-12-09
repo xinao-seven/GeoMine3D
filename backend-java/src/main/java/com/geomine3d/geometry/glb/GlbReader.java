@@ -118,7 +118,9 @@ public final class GlbReader {
                 if (fileSize < 20) {
                     throw parseError(source, "GLB 文件过短：" + fileSize + " 字节");
                 }
-                ByteBuffer header = readBytesBuffer(channel, 12, 0);
+                // GLB 头与 chunk 头均按 glTF 规范使用 little-endian；不能沿用
+                // ByteBuffer 默认的大端序，否则所有正式文件都会被误报为错误魔数。
+                ByteBuffer header = readBytesBuffer(channel, 12, 0).order(ByteOrder.LITTLE_ENDIAN);
                 int magic = header.getInt(0);
                 int version = header.getInt(4);
                 long declaredLength = Integer.toUnsignedLong(header.getInt(8));
@@ -146,7 +148,7 @@ public final class GlbReader {
                     if (declaredLength - position < 8) {
                         throw parseError(source, "GLB chunk 头被截断");
                     }
-                    ByteBuffer chunkHeader = readBytesBuffer(channel, 8, position);
+                    ByteBuffer chunkHeader = readBytesBuffer(channel, 8, position).order(ByteOrder.LITTLE_ENDIAN);
                     long chunkLength = Integer.toUnsignedLong(chunkHeader.getInt(0));
                     int chunkType = chunkHeader.getInt(4);
                     long dataOffset = position + 8;

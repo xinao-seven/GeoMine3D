@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * W3 竖直剖面纯计算核心。
@@ -55,6 +56,14 @@ public final class SectionGeometry {
 
     /** 计算一个已 materialize 的 GLB 壳与竖直平面的交线和环。 */
     public static Result intersect(GlbMesh mesh, Plane plane, boolean clipToEndpoints) {
+        return intersect(mesh, plane, clipToEndpoints, 0.0);
+    }
+
+    /**
+     * 与上一个入口相同，但将 GLB 局部 z 恢复为真实工程标高。
+     * GLB 顶点始终保持局部坐标；只有剖面结果在最后一步加回 zOrigin。
+     */
+    public static Result intersect(GlbMesh mesh, Plane plane, boolean clipToEndpoints, double zOrigin) {
         List<Segment> raw = new ArrayList<>();
         int triangles = 0, touches = 0, degenerate = 0;
         for (GlbPrimitive primitive : mesh.primitives()) {
@@ -80,7 +89,7 @@ public final class SectionGeometry {
                     hits.add(v[k].add(v[j].subtract(v[k]).multiply(t)));
                 }
                 if (hits.size() != 2) continue;
-                SectionLine a = toSection(hits.get(0), plane), b = toSection(hits.get(1), plane);
+                SectionLine a = toSection(hits.get(0), plane, zOrigin), b = toSection(hits.get(1), plane, zOrigin);
                 if (clipToEndpoints) {
                     // 任意线按确认口径截取 0≤s≤L；边与端点的交点按线性插值裁剪。
                     Segment clipped = clip(new Segment(a, b), plane.lengthM());
@@ -92,6 +101,9 @@ public final class SectionGeometry {
             }
         }
         List<Segment> snapped = snapAndNode(raw);
+        // 同一壳的相邻三角形共享交线时会产生重复段。若把重复段直接交给
+        // Polygonizer，节点度数会被翻倍而被判作非流形，故按无向端点键去重。
+        snapped = deduplicate(snapped);
         List<SectionRing> rings = polygonize(snapped);
         int discarded = rings.size();
         rings = rings.stream().filter(r -> r.areaM2() >= AREA_FILTER_M2).toList();
@@ -99,9 +111,9 @@ public final class SectionGeometry {
         return new Result(rings, triangles, snapped.size(), touches, degenerate, discarded);
     }
 
-    private static SectionLine toSection(Point3 p, Plane plane) {
+    private static SectionLine toSection(Point3 p, Plane plane, double zOrigin) {
         double s = p.subtract(plane.a()).dot(plane.unitAlong());
-        return new SectionLine(s, p.z());
+        return new SectionLine(s, p.z() + zOrigin);
     }
 
     private static Segment clip(Segment segment, double length) {
@@ -135,7 +147,8 @@ public final class SectionGeometry {
         for (Segment s : canonical) strings.add(new NodedSegmentString(new Coordinate[]{c(s.first()), c(s.second())}, null));
         MCIndexSnapRounder rounder = new MCIndexSnapRounder(new PrecisionModel(1.0 / ENDPOINT_GRID_M));
         rounder.computeNodes(strings);
-        List<SegmentString> noded = NodedSegmentString.getNodedSubstrings(strings);
+        List<SegmentString> noded = new ArrayList<>();
+        for (Object value : rounder.getNodedSubstrings()) noded.add((SegmentString) value);
         List<Segment> out = new ArrayList<>();
         for (SegmentString ss : noded) {
             Coordinate[] nodes = ss.getCoordinates();
@@ -147,6 +160,17 @@ public final class SectionGeometry {
         return out;
     }
 
+    private static List<Segment> deduplicate(List<Segment> input) {
+        Map<String, Segment> unique = new java.util.LinkedHashMap<>();
+        for (Segment s : input) {
+            String a = Math.rint(s.first().s() / ENDPOINT_GRID_M) + ":" + Math.rint(s.first().z() / ENDPOINT_GRID_M);
+            String b = Math.rint(s.second().s() / ENDPOINT_GRID_M) + ":" + Math.rint(s.second().z() / ENDPOINT_GRID_M);
+            String key = a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
+            unique.putIfAbsent(key, s);
+        }
+        return new ArrayList<>(unique.values());
+    }
+
     private static SectionLine snap(SectionLine p) {
         return new SectionLine(Math.rint(p.s() / ENDPOINT_GRID_M) * ENDPOINT_GRID_M,
                 Math.rint(p.z() / ENDPOINT_GRID_M) * ENDPOINT_GRID_M);
@@ -155,30 +179,50 @@ public final class SectionGeometry {
 
     private static List<SectionRing> polygonize(List<Segment> segments) {
         if (segments.isEmpty()) return List.of();
-        Polygonizer polygonizer = new Polygonizer(true);
-        for (Segment s : segments) polygonizer.add(FACTORY.createLineString(new Coordinate[]{c(s.first()), c(s.second())}));
-        @SuppressWarnings("unchecked")
-        Collection<org.locationtech.jts.geom.Polygon> polygons = polygonizer.getPolygons();
-        List<org.locationtech.jts.geom.Polygon> sorted = new ArrayList<>(polygons);
-        sorted.removeIf(p -> p.getArea() < AREA_FILTER_M2);
-        sorted.sort(Comparator.comparingDouble(p -> p.getEnvelopeInternal().getMinX()));
+        // 先按结点图拼接，避免 JTS Polygonizer 对正式壳非流形 cut-edge 的整体丢弃。
+        // 每个闭合走线随后仍通过 JTS 做包含关系判定；JTS 仅负责二维拓扑语义。
+        List<List<SectionLine>> loops = chainLoops(segments);
         List<SectionRing> result = new ArrayList<>();
-        for (org.locationtech.jts.geom.Polygon polygon : sorted) {
-            Coordinate[] cs = polygon.getExteriorRing().getCoordinates();
-            List<SectionLine> vertices = new ArrayList<>();
-            for (Coordinate point : cs) vertices.add(new SectionLine(point.x, point.y));
-            // Polygonizer 外环方向通常为 CCW；统一按 signed area，嵌套层级再由包含关系修正。
+        for (List<SectionLine> vertices : loops) {
             double signed = signedArea(vertices);
-            if (signed < 0) { java.util.Collections.reverse(vertices); }
-            result.add(new SectionRing(vertices, Math.abs(signed), 0, null, false));
-            for (int h = 0; h < polygon.getNumInteriorRing(); h++) {
-                Coordinate[] hc = polygon.getInteriorRingN(h).getCoordinates();
-                List<SectionLine> hole = new ArrayList<>(); for (Coordinate point : hc) hole.add(new SectionLine(point.x, point.y));
-                double hs = signedArea(hole); if (hs > 0) java.util.Collections.reverse(hole);
-                result.add(new SectionRing(hole, Math.abs(hs), 1, result.size() - 1, true));
-            }
+            if (Math.abs(signed) >= AREA_FILTER_M2) result.add(new SectionRing(vertices, Math.abs(signed), 0, null, false));
         }
         return classifyNested(result);
+    }
+
+    private static List<List<SectionLine>> chainLoops(List<Segment> segments) {
+        record Edge(SectionLine a, SectionLine b) {}
+        List<Edge> edges = new ArrayList<>();
+        Map<String, List<Integer>> adjacency = new java.util.HashMap<>();
+        for (Segment s : segments) {
+            int index = edges.size(); edges.add(new Edge(s.first(), s.second()));
+            adjacency.computeIfAbsent(pointKey(s.first()), k -> new ArrayList<>()).add(index);
+            adjacency.computeIfAbsent(pointKey(s.second()), k -> new ArrayList<>()).add(index);
+        }
+        boolean[] used = new boolean[edges.size()]; List<List<SectionLine>> loops = new ArrayList<>();
+        for (int start = 0; start < edges.size(); start++) if (!used[start]) {
+            Edge edge = edges.get(start); List<SectionLine> path = new ArrayList<>();
+            path.add(edge.a()); path.add(edge.b()); used[start] = true;
+            String first = pointKey(edge.a()), current = pointKey(edge.b());
+            int previous = start;
+            while (!current.equals(first)) {
+                Integer next = adjacency.getOrDefault(current, List.of()).stream()
+                        .filter(i -> !used[i]).min(Integer::compareTo).orElse(null);
+                if (next == null) { path.clear(); break; }
+                Edge e = edges.get(next); used[next] = true;
+                SectionLine nextPoint = pointKey(e.a()).equals(current) ? e.b() : e.a();
+                path.add(nextPoint); current = pointKey(nextPoint); previous = next;
+            }
+            if (path.size() >= 4 && current.equals(first)) {
+                // 首尾同一点闭合；小于三边的退化环不会进入面积结果。
+                loops.add(path);
+            }
+        }
+        return loops;
+    }
+
+    private static String pointKey(SectionLine p) {
+        return Math.round(p.s() / ENDPOINT_GRID_M) + ":" + Math.round(p.z() / ENDPOINT_GRID_M);
     }
 
     private static List<SectionRing> classifyNested(List<SectionRing> rings) {
