@@ -122,6 +122,29 @@ public abstract class AbstractApiTest {
         return new MockMultipartFile(name, filename, MediaType.APPLICATION_OCTET_STREAM_VALUE, bytes);
     }
 
+    /** 交付包导入的 multipart 帮助方法：files[] + 可选 boreholeSnapshot。 */
+    protected org.springframework.test.web.servlet.MvcResult importPackage(
+            String token, String projectId, com.geomine3d.support.PackageFixtures.SyntheticPackage pkg,
+            byte[] snapshot) throws Exception {
+        org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder builder =
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(
+                        "/api/v1/projects/{p}/package-imports", projectId);
+        for (MockMultipartFile file : pkg.multipartFiles()) {
+            builder.file(file);
+        }
+        if (snapshot != null) {
+            builder.file(new MockMultipartFile("boreholeSnapshot", "snapshot.json",
+                    MediaType.APPLICATION_JSON_VALUE, snapshot));
+        }
+        return mockMvc.perform(builder.header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andReturn();
+    }
+
+    protected long count(String sql, Object... args) {
+        Long value = jdbcTemplate.queryForObject(sql, Long.class, args);
+        return value == null ? 0 : value;
+    }
+
     protected JsonNode getJson(String url, String token, Object... uriVars) throws Exception {
         MvcResult result = mockMvc.perform(get(url, uriVars)
                         .header(HttpHeaders.AUTHORIZATION, bearer(token)))

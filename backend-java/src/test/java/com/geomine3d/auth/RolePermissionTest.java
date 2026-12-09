@@ -24,6 +24,8 @@ class RolePermissionTest {
         assertThat(Role.EDITOR.allows(Permission.ROLLBACK)).isTrue();
         assertThat(Role.EDITOR.allows(Permission.BOOKMARK_WRITE)).isTrue();
         assertThat(Role.EDITOR.allows(Permission.USER_MANAGE)).isFalse();
+        // W2 业主裁决：归档权限收紧为仅 ADMIN
+        assertThat(Role.EDITOR.allows(Permission.PROJECT_ARCHIVE)).isFalse();
     }
 
     @Test
@@ -36,5 +38,6 @@ class RolePermissionTest {
         assertThat(Role.VIEWER.allows(Permission.PUBLISH)).isFalse();
         assertThat(Role.VIEWER.allows(Permission.BOOKMARK_WRITE)).isFalse();
         assertThat(Role.VIEWER.allows(Permission.USER_MANAGE)).isFalse();
+        assertThat(Role.VIEWER.allows(Permission.PROJECT_ARCHIVE)).isFalse();
     }
 }

@@ -192,4 +192,26 @@ class ProjectApiTest extends AbstractApiTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
+
+    /** W2 业主裁决：EDITOR 不能再归档项目，只有 ADMIN 有 PROJECT_ARCHIVE。 */
+    @Test
+    void editorCannotArchiveProject() throws Exception {
+        String admin = adminToken();
+        JsonNode project = createProject(admin, "P6-archive", "EPSG:4545");
+        String projectId = project.path("id").asText();
+        createUser(admin, "archive-editor", "Editor@12345", "EDITOR");
+        String editor = login("archive-editor", "Editor@12345");
+
+        mockMvc.perform(delete("/api/v1/projects/{p}", projectId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(editor))
+                        .header("If-Match", "\"0\""))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+
+        // 项目仍可被 ADMIN 归档
+        mockMvc.perform(delete("/api/v1/projects/{p}", projectId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin))
+                        .header("If-Match", "\"0\""))
+                .andExpect(status().isNoContent());
+    }
 }

@@ -1,7 +1,9 @@
-# GeoMine3D Java 后端（W1）
+# GeoMine3D Java 后端（W1 + W2）
 
 本模块是 `backend-java/`，按 `docs/java-backend/BREAKDOWN.md` 与《方案》第五章实现。
 W1 交付范围：**骨架与启动、Flyway 基础迁移、JWT + RBAC、项目/版本/资产 CRUD 与文件读取**。
+W2 交付范围：**交付包导入与契约校验（W2-01）、版本发布/回滚（W2-02）、
+钻孔快照（W2-03）、审计（W2-04）**，并把归档权限收紧为仅 ADMIN。
 现有 Python 后端与前端代码未改动，Python 后端继续作为核验参照。
 
 > 数据库只保存真实工程坐标；`display_z_scale`（正式包 20）仅是显示属性，
@@ -107,24 +109,29 @@ backend-java/
   src/main/java/com/geomine3d/
     api/
       auth/ project/ version/ asset/          # Controller + HTTP DTO
+      packageimport/ borehole/ audit/         # W2 导入、钻孔、审计 HTTP 入口
       common/                                 # 响应包装、错误映射、traceId、OpenAPI、If-Match
     domain/
       common/                                 # 错误码、领域异常、校验、分页
       identity/                               # AppUser/Role/Permission、登录与账户用例
-      project/ model/                         # 项目、版本、资产领域对象与用例
-      port/                                   # 仓储、对象存储、事务、JWT 签发端口
-    geometry/                                 # W3/W4 几何算法（W1 仅建立坐标约定说明）
+      project/ model/                         # 项目、版本、资产、发布/回滚用例
+      packageimport/ borehole/ audit/         # W2 领域值对象与用例
+      port/                                   # 仓储、对象存储、事务、JWT、traceId 端口
+    geometry/
+      glb/                                    # W2 最小 GLB 解析器（W3 复用）
+      package-info.java                       # W3/W4 坐标约定
     infra/
       persistence/                            # MyBatis-Plus DO、Mapper、仓储适配、UTC 时间
       objectstore/                            # MinIO 与内存实现
+      packageimport/                          # catalog/快照 Jackson 读取、流式暂存、包清单
       security/                               # JWT 过滤器、Security 配置、权限判定、ADMIN 初始化
-      config/                                 # 配置属性、时钟、MyBatis-Plus、健康指标
+      config/                                 # 配置属性、时钟、MyBatis-Plus、健康指标、traceId
   src/main/resources/db/migration/            # Flyway 迁移
   src/test/                                   # 单元 + Testcontainers + HTTP 契约测试
 ```
 
-依赖方向：`api → domain`，`infra → domain`（实现端口），`domain → geometry`（后续里程碑）。
-HTTP DTO 与持久化 DO 相互独立。
+依赖方向：`api → domain`，`infra → domain`（实现端口），`domain → geometry`（GLB 解析）。
+HTTP DTO 与持久化 DO 相互独立；catalog/快照的 Jackson 方言留在 infra，domain 只接收已校验值对象。
 
 ---
 
@@ -138,6 +145,8 @@ HTTP DTO 与持久化 DO 相互独立。
 - 空库启动自动迁移；重启只校验，不重复应用（`flyway_schema_history`）。
 - V1 中的 `projects.active_version_id` 复合外键在 `model_versions` 建表后通过 `ALTER TABLE` 添加。
 - 已提交的迁移文件不可修改；后续字段变更追加新版本（P1 表在对应工作项启动时按需演进）。
+- **W2 未新增迁移**：导入（`import_runs`）、审计（`audit_events`）与发布履历
+  （`version_publications`）均复用 V1/V2 已建表；钻孔复用 `boreholes` / `borehole_segments`。
 
 ---
 
@@ -210,7 +219,119 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
 # Content-Type: model/gltf-binary
 ```
 
-### 6.4 健康与文档
+### 6.4 交付包导入（W2-01 / W2-03）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/api/v1/projects/{p}/package-imports` | `VERSION_WRITE` | multipart；新建 `201`，已登记内容复用 `200` |
+| GET | `/api/v1/projects/{p}/package-imports/{id}` | `PROJECT_READ` | 导入记录（失败记录含可定位 `errors[]`） |
+
+请求形式（二选一）：
+
+- **文件夹 multipart**：重复的 `files` 部分，每个部分的 filename 是包内相对路径
+  （浏览器 `webkitdirectory` 天然满足）；包根目录必须有 `catalog.json`。
+- **ZIP**：`archive` 部分（`application/zip`），或 `files` 中唯一的 `*.zip`。
+- 可选 `boreholeSnapshot`：W2-03 的钻孔快照 JSON，未提供时按 Q03 裁决密封
+  “真正无钻孔”的 READY 版本（固定空集合摘要）。
+- 可选 `label`：版本标签，缺省用 catalog 的 `variant`。
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'label=12-04 正式融合包' \
+  -F 'files=@catalog.json;filename=catalog.json' \
+  -F 'files=@L01.glb;filename=L01.glb' \
+  -F 'files=@L01_shell.glb;filename=shells/L01_shell.glb' \
+  -F 'boreholeSnapshot=@snapshot.json;type=application/json'
+```
+
+成功响应：
+
+```json
+{"data":{"id":"1","projectId":"1","status":"SUCCESS",
+  "version":{"id":"3","state":"READY","versionNo":1,"displayZScale":20,
+    "originM":{"x":37428072.485,"y":4300144.085,"z":1149.6585127075148},
+    "catalogSha256":"0f335cc8...","packageManifestSha256":"d77eba15...",
+    "boreholeSnapshotSha256":"dafb5334..."},
+  "reused":false,
+  "warnings":["L01: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）"],
+  "errors":[],"createdAt":"...","completedAt":"...","traceId":"..."}}
+```
+
+包契约与限额（BREAKDOWN §2.4、Q02 裁决）：
+
+| 项 | 规则 |
+|---|---|
+| 入口 | 包根 `catalog.json`；允许唯一的包装目录（如 `hybrid/`）并自动剥前缀 |
+| catalog | `schema_version=1.x`；`code` 唯一、层序从 1 连续、`color_hex=#RRGGBB`；`origin_restore` 三原点齐全有限；`z_scale∈[0.01,1000]` |
+| 渲染轨 | `glb.path` 存在、扩展名 `.glb`、可被最小解析器读取 |
+| 闭合壳 | 必须遵循 `shells/<code>_shell.glb`，存在且可解析 |
+| accessor | 仅 `POSITION float32 VEC3`、`COLOR_0 normalized ubyte4 VEC4`、`indices uint32 SCALAR`；节点不得有变换；仅 indexed TRIANGLES |
+| 首版不接收 | catalog 引用 VTU、`z20/`、`model_combined.glb` 或旧目录方言时返回可定位 422；未引用的同名辅助文件只计入包清单并给出提示 |
+| 内容寻址 | catalog、渲染轨、壳、包清单、钻孔快照均按 SHA-256 写 MinIO；渲染轨与壳同哈希时共用对象并提示 `shared_geometry=true` |
+| 限额 | 总 10 GB / 500 文件；流式暂存（64 KB 缓冲），路径穿越/绝对路径/盘符/UNC/重复路径拒绝 |
+| 去重 | 版本唯一键 `(project_id, package_manifest_sha256, borehole_snapshot_sha256)`；同包并发由唯一约束收敛，失败方回滚后复用 |
+| 失败 | 不产生可见版本/资产；回滚后单独持久化 FAILED 导入记录与审计 |
+
+错误码：`422 PACKAGE_INVALID`（目录/字段/文件）、`422 GLB_UNSUPPORTED`（超出最小解析器）、
+`413 PACKAGE_TOO_LARGE`（包量限）。`details[]` 带 `objectCode/field/path/expected/actual/reason`。
+
+### 6.5 版本发布与回滚（W2-02）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| POST | `/api/v1/projects/{p}/versions/{v}/publish` | `PUBLISH` | `{expectedRevision}` → `200 Publication` |
+| POST | `/api/v1/projects/{p}/versions/{v}/rollback` | `ROLLBACK` | `{expectedRevision}` → `200 Publication` |
+| GET | `/api/v1/projects/{p}/version-publications` | `PROJECT_READ` | 发布/回滚履历，按时间倒序 |
+
+- 目标版本必须属于项目且为 `READY`；回滚目标还必须在既往发布履历中出现过。
+- `expectedRevision` 是项目级乐观锁；指针移动、履历与审计在同一事务提交。
+- 重复设置当前生效版本、修订号过期、目标非 READY 均返回 `409`
+  （`CONFLICT` / `REVISION_CONFLICT` / `VERSION_NOT_READY` / `ROLLBACK_TARGET_INVALID`）。
+- READY 版本数据不可变：对 READY 版本写资产返回 `409 VERSION_IMMUTABLE`。
+- 归档项目停止发布/回滚（`409 PROJECT_ARCHIVED`）。
+
+### 6.6 钻孔快照（W2-03）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/api/v1/projects/{p}/versions/{v}/boreholes` | `PROJECT_READ` | 返回孔口、孔深、逐层段深度/标高/来源 |
+
+快照契约（`BoreholeSnapshot`）：
+
+```json
+{"sourceRef":"sqlite:geomine3d_capture.sqlite","crsKey":"Gauss-Kruger",
+ "holes":[{"code":"J107","name":"J107","collar":{"x":37433998.83,"y":4299994.49,"z":1276.46},
+   "totalDepthM":242.8,"sourceRef":"sqlite:boreholes/...",
+   "segments":[{"sequenceNo":1,"layerName":"风积砂","topDepthM":0.0,
+     "bottomDepthM":7.88,"colorHex":"#ead4aa","sourceRef":"sqlite:borehole_segments/..."}]}]}
+```
+
+- 深度为自孔口向下的正米；标高由 `collar.z - depth` 派生，数据库只存真实工程坐标与深度。
+- 孔编码快照内唯一，层段序号孔内唯一；同名层可重复、允许零厚层段。
+- 12-04 冻结快照由 `scripts/export_borehole_snapshot.py` 只读导出（12 孔 / 268 段，
+  SQLite 原始摘要 `5f8649f9...`）；同一份快照重复导入复用既有版本。
+
+导出命令：
+
+```bash
+python scripts/export_borehole_snapshot.py \
+  --sqlite E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/geomine3d_capture.sqlite \
+  --out src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json \
+  --expect-holes 12 --expect-segments 268
+```
+
+### 6.7 审计（W2-04）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/api/v1/projects/{p}/audit-events?action=&limit=` | `PROJECT_READ` | 按项目查询导入/发布/回滚审计 |
+
+- 动作：`PACKAGE_IMPORT`、`VERSION_PUBLISH`、`VERSION_ROLLBACK`；结果 `SUCCESS` / `FAILED`。
+- 成功审计与业务变更同事务；失败审计在回滚后单独写入，且不得覆盖原始错误（Q07：不作闸门）。
+- `traceId` 与响应头 `X-Trace-Id`、日志 MDC 使用同一个 ID；可按项目核验。
+
+### 6.8 健康与文档
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -224,10 +345,14 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
 
 | 权限点 | ADMIN | EDITOR | VIEWER |
 |---|:---:|:---:|:---:|
-| 读项目/版本/资产/文件 | ✓ | ✓ | ✓ |
+| 读项目/版本/资产/文件/钻孔/审计 | ✓ | ✓ | ✓ |
 | 项目与草稿编辑、资产写 | ✓ | ✓ | — |
-| 导入 / 发布 / 回滚 / 书签（W2/W6 接口） | ✓ | ✓ | — |
+| 导入（`VERSION_WRITE`）/ 发布 / 回滚 / 书签 | ✓ | ✓ | — |
+| 归档项目（`PROJECT_ARCHIVE`） | ✓ | — | — |
 | 账户管理 | ✓ | — | — |
+
+> W2 业主裁决：EDITOR 归档权限收紧为仅 ADMIN（`Permission.PROJECT_ARCHIVE`），
+> 权限矩阵测试与 HTTP 403 用例同步覆盖。
 
 - 角色到权限的映射集中在 `domain/identity/Role`；接口用
   `@PreAuthorize("@authz.has('ASSET_WRITE')")` 声明所需权限点。
@@ -262,29 +387,68 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
   因此不是按用户隔离项目。
 - `colorHex` 统一归一化为小写。
 
+### 8.2 W2 实现要点（业主裁决 Q03–Q09）
+
+1. **导入是同步的**：`POST package-imports` 一次完成暂存、校验、内容寻址与登记；
+   异步导入/SSE 留给 W7-02（Q07）。
+2. **首版不消费 VTU/z20/合并场景**：catalog *引用*它们时返回可定位 422；
+   *未引用*的同名辅助文件只计入包清单并给出 warning，因此 12-04 正式 hybrid 目录
+   （含 `vtu/`、`z20/`、`model_combined.glb`）可以整体导入，但只登记渲染轨与闭合壳。
+   VTU 轨迹列保持 `null`，W3/W4 的 VTU 对照走独立 QA 路径（Q09）。
+3. **最小解析器边界**：只支持正式包 accessor 组合与无变换 indexed TRIANGLES；
+   其它组合报 `GLB_UNSUPPORTED`。`GlbReader.validate()` 流式校验供导入，
+   `read()` 物化三角形供 W3 求交，避免大包把堆打满。
+4. **空/无钻孔快照**：未提供 `boreholeSnapshot` 时使用固定空集合摘要
+   `{"sourceRef":"none","holes":[]}`，接受真正无钻孔的 READY 版本（Q03）；
+   非空快照要求 `crsKey` 与项目一致。
+5. **同包并发**：版本唯一键收敛；失败方事务回滚后重新查询并复用，另记一条 SUCCESS 导入记录。
+   `PackageImportConcurrencyTest` 用真实并发事务验证。
+6. **发布/回滚**：`expectedRevision` + 条件 UPDATE 是并发闸门；指针、履历、审计同事务；
+   版本/资产行在 READY 后不再修改。
+7. **审计不作闸门**：成功审计与业务同事务；失败审计单独事务、异常吞掉，不覆盖原始错误（Q07）。
+8. **归档权限**：`PROJECT_ARCHIVE` 仅 ADMIN；EDITOR 归档返回 403。
+9. **数据库只存真实工程坐标**：版本原点、钻孔孔口/深度都是工程值；
+   `display_z_scale`（正式包 20）只写版本显示属性，不进入任何几何计算。
+
 ---
 
 ## 9. 测试覆盖摘要
 
+当前 `mvn test` 共 **80** 个测试全绿（含 Testcontainers MySQL 与真实 12-04 包导入）。
+
 | 测试类 | 覆盖 |
 |---|---|
 | `JwtServiceTest` | 签发/解析、24h、过期、错误签名、弱密钥 |
-| `RolePermissionTest` | ADMIN/EDITOR/VIEWER 权限矩阵 |
+| `RolePermissionTest` | ADMIN/EDITOR/VIEWER 权限矩阵（含归档仅 ADMIN） |
 | `SchemaHealthIndicatorTest` | Flyway 无迁移/待迁移 → DOWN；正常 → UP |
 | `FlywayMigrationTest` | 空库迁移 2 个版本、重启不重复、validate、13 张表齐全 |
 | `SchemaConstraintTest` | 用户名唯一、项目归属复合外键、版本/资产唯一、READY CHECK、钻孔 CHECK/FK |
 | `AuthApiTest` | 登录、`/me`、错误密码、过期/错误签名、禁用账号、VIEWER 只读、ADMIN 账户管理、traceId 透传 |
-| `ProjectApiTest` | 项目 CRUD、修订号冲突、归档、草稿版本编号、跨项目 404 |
+| `ProjectApiTest` | 项目 CRUD、修订号冲突、归档、草稿版本编号、跨项目 404、EDITOR 归档 403 |
 | `AssetApiTest` | 资产 CRUD、multipart 校验、文件下载/ETag、内容寻址共享、删除回收、READY 不可变、跨项目 404、VIEWER 权限 |
+| `GlbReaderTest` | 正式 accessor 组合、截断/坏魔数、索引越界、未支持 accessor/属性/sparse、节点变换、非索引、Draco、外部 buffer；真实 L01 壳 8403 顶点/16828 三角形 |
+| `PackageImportApiTest` | 文件夹/ZIP/包装目录导入、8 对象登记（合成包）、shared_geometry 提示、未消费 VTU/z20 提示、同包复用、缺文件/坏 GLB/颜色/层序/z20/旧方言/VTU/路径穿越的可定位 422、失败不留版本、VIEWER/EDITOR 权限 |
+| `PackageImportConcurrencyTest` | 两线程并发同包 → 唯一版本 + 一方复用（真实事务提交/回滚，无 `@Transactional`） |
+| `PackageLimitApiTest` | 文件数超限/总体积超限 → `413 PACKAGE_TOO_LARGE` |
+| `RealPackageImportIT` | 12-04 正式 hybrid 包（35 文件）实机导入：8 对象、八对 shared_geometry、12 孔 268 段、发布、审计 |
+| `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
+| `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验 |
+| `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
 | `HealthApiTest` | liveness/readiness 及 db/schema/objectStore 组件 |
 
 ---
 
 ## 10. 已知限制与后续衔接
 
-- W1 不包含导入、发布/回滚、剖面、钻孔、书签接口；对应表已建，权限点已就位。
-- 资产上传暂未做 GLB 结构校验，W2-01 会复用最小 GLB 解析器补齐。
-- 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用）。
-- 上传大小限制目前为 512MB/2GB（`spring.servlet.multipart`），W2 按 BREAKDOWN §2.4 收紧并改为流式暂存。
-- MinIO 孤儿对象在主流程中不产生（先写对象后写 DB 的顺序下，DB 失败会留下孤儿）；
-  W2 的引用检查/在途上传保护与回收任务会统一处理。
+- W2 仍不包含剖面、虚拟孔、书签接口（W3/W4/W6）与异步任务/SSE（W7-02）。
+- 旧资产单文件上传接口（`POST/PATCH .../assets`）仍未接 GLB 结构校验；
+  W2-01 的最小解析器目前只用于交付包导入，W3-02 会抽取为共用解析核心。
+- VTU 首版不登记；包内 `vtu/` 只计入包清单并提示，W3-04 的 VTU 对照走离线 QA。
+- 包清单包含全部包内文件（含未消费辅助文件），因此“同一目录多/少一个 VTU”会得到不同版本；
+  这是“包清单哈希”的预期语义，需要复用时请保持包内容一致。
+- 发布履历列表的 `projectRevision` 为 `null`（表不保存历史修订号）；发布/回滚响应会返回操作后修订号。
+- MinIO 先写对象后写 DB：DB 回滚会留下孤儿对象；W2 的导入失败不会产生可见版本，
+  但对象回收/在途上传保护仍留给 W7 工程化收口（W1 README 已记录同一限制）。
+- 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用），列入 W7 收口清单。
+- 交付包限额在应用层（10 GB / 500 文件）执行；单文件没有独立上限，只有包级总量。
+  生产反向代理/网关还需配置等价的请求体上限。

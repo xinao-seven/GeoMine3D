@@ -76,9 +76,9 @@ public class ProjectController {
         return ApiResponse.of(ProjectView.from(project));
     }
 
-    /** 归档（软删除）；修订号通过 If-Match 传入。 */
+    /** 归档（软删除）；修订号通过 If-Match 传入。W2 起仅 ADMIN 可归档。 */
     @DeleteMapping("/{projectId}")
-    @PreAuthorize("@authz.has('PROJECT_WRITE')")
+    @PreAuthorize("@authz.has('PROJECT_ARCHIVE')")
     public ResponseEntity<Void> archive(@PathVariable long projectId,
                                         @RequestHeader(value = "If-Match", required = false) String ifMatch) {
         projectService.archive(projectId, IfMatchHeader.parseRevision(ifMatch));
