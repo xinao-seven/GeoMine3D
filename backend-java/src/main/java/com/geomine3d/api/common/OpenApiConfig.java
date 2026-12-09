@@ -1,0 +1,29 @@
+package com.geomine3d.api.common;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** OpenAPI 文档入口：/v3/api-docs，Swagger UI：/swagger-ui.html。 */
+@Configuration
+public class OpenApiConfig {
+
+    @Bean
+    public OpenAPI geoMineOpenApi() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("GeoMine3D Java Backend")
+                        .version("W1")
+                        .description("项目、模型版本、资产、JWT/RBAC；剖面与钻孔接口在后续里程碑提供"))
+                .components(new Components().addSecuritySchemes("bearerAuth",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+    }
+}
