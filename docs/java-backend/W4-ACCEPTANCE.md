@@ -264,7 +264,7 @@ OpenAPI 版本标记已更新为 `W4`，描述明确“分析要求显式 modelV
 `AnalysisGoldenApiIT` 在原有 8 对象 / 27 环 / 面积相对差断言之外新增：
 
 - 逐环逐点比对响应 `vertices` 与 Golden `vertices`（s、z 相对差 ≤1e-9，实测逐位一致）；
-- 断言 `verticesRounded` 等于全精度点的 ties-to-even 两位小数；
+- 断言 `verticesRounded` 等于全精度点的 ties-to-even 两位小数，并等于 Golden 的 `verticesRounded`；
 - 断言存在大量“全精度 ≠ 两位小数”的点（实测 L01 单环 261/261 点均不同），
   防止 `vertices` 再次被悄悄舍入。
 

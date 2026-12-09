@@ -110,11 +110,16 @@ class AnalysisGoldenApiIT extends AbstractApiTest {
                     assertThat(relativeDiff(actualZ, expectedZ))
                             .as("%s ring %d point %d z full precision", code, ringIndex, pointIndex)
                             .isLessThanOrEqualTo(1e-9);
-                    // 两位小数副本必须由全精度点 ties-to-even 舍入得到。
+                    // 两位小数副本必须由全精度点 ties-to-even 舍入得到，且与 Golden 的
+                    // verticesRounded 同值（同一批点、同一舍入口径）。
                     assertThat(roundedVertices.get(pointIndex).get(0).asDouble())
-                            .isEqualTo(Math.rint(actualS * 100.0) / 100.0);
+                            .isEqualTo(Math.rint(actualS * 100.0) / 100.0)
+                            .isEqualTo(expectedRings.get(ringIndex).path("verticesRounded")
+                                    .get(pointIndex).get(0).asDouble());
                     assertThat(roundedVertices.get(pointIndex).get(1).asDouble())
-                            .isEqualTo(Math.rint(actualZ * 100.0) / 100.0);
+                            .isEqualTo(Math.rint(actualZ * 100.0) / 100.0)
+                            .isEqualTo(expectedRings.get(ringIndex).path("verticesRounded")
+                                    .get(pointIndex).get(1).asDouble());
                     if (roundedVertices.get(pointIndex).get(0).asDouble() != actualS
                             || roundedVertices.get(pointIndex).get(1).asDouble() != actualZ) {
                         roundedDifferingPoints++;
