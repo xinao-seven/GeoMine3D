@@ -53,7 +53,7 @@
 
 替换段落（可直接粘入 5.2.1 第一段）：
 
-> GeoMine3D 采用浏览器/服务器架构，浏览器端、服务端和数据资源之间的关系见图 5-3，各组件的技术分工见表 5-2。前端以 Vue 3 组织页面，TypeScript 约束对象与分析结果的数据结构，Pinia 承载跨页面的选择、剖面与图层状态，Axios 完成接口通信。三维场景由 Three.js 驱动，负责 GLB 加载、剖面线、裁剪平面、BVH 拾取与相机控制；二维剖面与柱状图由 ECharts 绘制。后端以 Java 21 与 Spring Boot 3 提供 REST 接口，Spring Security + JJWT 完成 JWT 与 RBAC，MyBatis-Plus 完成关系数据访问，Flyway 管理 MySQL 8 库结构，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照。剖面几何由 Java 原生完成：自写最小 GLB 解析器读取逐层闭合壳，竖直平面求交后按 1e-4 m 端点键合拼环，按嵌套深度交替定向并扣除孔洞；走廊投影与虚拟钻孔 IDW 由分析用例实现。JTS 仅用于二维包含判定与备用结点化，不承担三维求交。Redis 用于 W4-04 分析结果指纹缓存、W7-02 任务状态与 readiness 健康探针：缓存键含模型版本、有序端点、走廊半宽与算法版本，版本发布不失效旧键，Redis 不可用时静默降级直算；异步导入与 SSE 已交付，剖面异步任务入口仍未提供。VTU 切片只用于离线 QA，不进入生产导入。
+> GeoMine3D 采用浏览器/服务器架构，浏览器端、服务端和数据资源之间的关系见图 5-3，各组件的技术分工见表 5-2。前端以 Vue 3 组织页面，TypeScript 约束对象与分析结果的数据结构，Pinia 承载跨页面的选择、剖面与图层状态，Axios 完成接口通信。三维场景由 Three.js 驱动，负责 GLB 加载、剖面线、裁剪平面、BVH 拾取与相机控制；二维剖面与柱状图由 ECharts 绘制。后端以 Java 21 与 Spring Boot 3 提供 REST 接口，Spring Security + JJWT 完成 JWT 与 RBAC，MyBatis-Plus 完成关系数据访问，Flyway 管理 MySQL 8 库结构，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照。剖面几何由 Java 原生完成：自写最小 GLB 解析器读取逐层闭合壳，竖直平面求交后按 1e-4 m 端点键合拼环，按嵌套深度交替定向并扣除孔洞；走廊投影与虚拟钻孔 IDW 由分析用例实现。JTS 仅用于二维包含判定与备用结点化，不承担三维求交。Redis 用于 W4-04 分析结果指纹缓存与 readiness 健康探针；W7-02 任务状态由 `import_runs` 持久化，SSE 从数据库读快照。缓存键含模型版本、有序端点、走廊半宽与算法版本，版本发布不失效旧键，Redis 不可用时静默降级直算；异步导入与 SSE 已交付，剖面异步任务入口仍未提供。VTU 切片只用于离线 QA，不进入生产导入。
 
 替换表 5-2：
 
@@ -66,7 +66,7 @@
 | 接口与安全层 | Spring Boot 3.3.5（Java 21）、Spring Security + JJWT 0.12.6、springdoc OpenAPI | REST 接口、JWT/RBAC、统一错误信封、OpenAPI 文档 |
 | 领域服务层 | MyBatis-Plus 3.5.7 | 项目、版本、资产、导入、分析、书签用例与持久化 |
 | 几何计算层 | 自写 GLB 解析器、JTS | 平面求交、拼环、孔洞扣除、走廊投影、IDW、VTU 离线 QA |
-| 数据资源层 | MySQL 8、Flyway 10、MinIO（Java SDK 8.5.12）；Redis 7（W4-04 缓存 / W7-02 任务状态 / 健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；分析结果热缓存与任务状态 |
+| 数据资源层 | MySQL 8、Flyway 10、MinIO（Java SDK 8.5.12）；Redis 7（W4-04 缓存 / 健康探针） | 元数据、版本、钻孔与书签；内容寻址模型文件；分析结果热缓存 |
 | 测试与交付 | JUnit 5、Testcontainers 1.21.4（MySQL 8）、Docker Compose | 单元/契约/集成回归；一键启动与健康检查 |
 
 **证据路径**：
@@ -77,7 +77,7 @@
 | Docker、Flyway、readiness、OpenAPI 25 paths | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` |
 | 几何实现与 Golden 口径 | `docs/java-backend/W3_GEOMETRY_SEMANTICS.md`；`docs/java-backend/W4-ACCEPTANCE.md` §3.1、§5 |
 | JTS 实际角色 | `backend-java/src/main/java/com/geomine3d/geometry/section/SectionGeometry.java`（`contains` 使用 JTS；`snapAndNode`/`polygonize` 为备用实现） |
-| Redis 缓存/任务状态/健康探针；缓存与异步导入已交付 | `W4-04_CACHE.md` §1–§3；`W7-02_ASYNC_SSE.md` §1–§3；`backend-java/README.md` §10.2 |
+| Redis 缓存/健康探针；任务状态在 MySQL；缓存与异步导入已交付 | `W4-04_CACHE.md` §1–§3；`W7-02_ASYNC_SSE.md` §1–§3；`backend-java/README.md` §10.2 |
 
 **复跑命令**：
 
@@ -153,7 +153,7 @@ node tools/verify-java-assets.mjs
 
 替换开头段：
 
-> 本次核验在 Windows 桌面环境完成，前后端服务在本机启动；项目库使用 MySQL 8（Docker Compose，Flyway V1/V2 建库），模型文件写入 MinIO 内容寻址桶，Redis 用于 W4-04 分析缓存、W7-02 任务状态与健康探针。系统截图按 1920 × 1080 导出。正式交付包通过 Java 导入接口注册 8 个对象并发布为 READY 版本，工程对象按既有配准记录叠加，B—B′ 剖面由 Java 原生求交与钻孔投影生成。表 5-3 汇总各核验项的输入、方式与结果；标注“旧包证据”的行只对应 2026 年 10 月旧标签基线包，不随 Java 版切换。
+> 本次核验在 Windows 桌面环境完成，前后端服务在本机启动；项目库使用 MySQL 8（Docker Compose，Flyway V1/V2 建库），模型文件写入 MinIO 内容寻址桶，Redis 用于 W4-04 分析缓存与健康探针；W7-02 任务状态在 MySQL 的 `import_runs`。系统截图按 1920 × 1080 导出。正式交付包通过 Java 导入接口注册 8 个对象并发布为 READY 版本，工程对象按既有配准记录叠加，B—B′ 剖面由 Java 原生求交与钻孔投影生成。表 5-3 汇总各核验项的输入、方式与结果；标注“旧包证据”的行只对应 2026 年 10 月旧标签基线包，不随 Java 版切换。
 
 替换表 5-3：
 
@@ -254,7 +254,7 @@ python backend-java/tools/e2e/main_chain.py --base-url http://localhost:8080 --b
 
 - 浏览器端复用 Three.js 引擎，新增剖面填充面、BVH 拾取、剖面线/书签；
 - 后端为 Spring Boot 3 / Java 21，分 `api / domain / geometry / infra` 四层；
-- MySQL 8 存元数据，MinIO 存内容寻址 GLB，Redis 承担 W4-04 分析缓存、W7-02 任务状态与健康探针；
+- MySQL 8 存元数据与任务状态，MinIO 存内容寻址 GLB，Redis 承担 W4-04 分析缓存与健康探针；
 - 分析接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用；
 - Python/FastAPI 不再出现在运行架构中，只在图外注“离线 Golden 参照”。
 
@@ -370,7 +370,7 @@ flowchart TB
 
   DB[("MySQL 8：项目 / 版本 / 资产 / 钻孔 / 书签 / 审计")]
   OBJ[("MinIO：sha256 内容寻址 GLB / 包清单 / 快照")]
-  REDIS[("Redis 7：W4-04 分析缓存 / W7-02 任务状态 / 健康探针")]
+  REDIS[("Redis 7：W4-04 分析缓存 / 健康探针")]
 
   B -->|"REST / JSON（JWT，X-Trace-Id）"| API
   API --> DOM
@@ -378,7 +378,7 @@ flowchart TB
   DOM --> INFRA
   INFRA --> DB
   INFRA --> OBJ
-  INFRA -->|"缓存 / 任务状态"| REDIS
+  INFRA -->|"缓存 / 健康探针"| REDIS
   GEO -->|"SectionResult：8 对象 / 27 环 / 全精度 + 两位小数"| FILL
   GEO -->|"CorridorResult / VirtualBoreholeResult"| ECHARTS
   FILL --> ECHARTS
@@ -386,7 +386,7 @@ flowchart TB
 
 ### 2.2 文字说明（可作 5.2.1 图后说明）
 
-> 图 5-3 按“浏览器端—Java 服务端—数据资源”三层组织。浏览器端复用 GeoMine3D 既有 Three.js 引擎（场景、相机、渲染、GLTF 加载、图层与选择框架），新增剖面填充面、剖面线/裁剪、BVH 拾取与书签联动；二维剖面与柱状图由 ECharts 绘制。服务端为 Spring Boot 3（Java 21），按依赖方向分为 `api → domain → geometry` 与 `infra → domain`：`api` 只做鉴权、DTO 校验与响应映射；`domain` 编排项目、版本、资产、导入、分析与书签用例；`geometry` 自写最小 GLB 解析器并完成竖直平面求交、1e-4 m 端点键合、拼环、嵌套定向与孔洞扣除，走廊投影与 IDW 在分析用例中实现；`infra` 提供 MyBatis-Plus、MinIO、Flyway、JWT、traceId 与健康检查。MySQL 8 保存业务元数据与真实工程坐标，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照，Redis 承担 W4-04 分析缓存、W7-02 任务状态与 readiness 健康探针。剖面接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用，保证两种视图看到的是同一组数字。Python/FastAPI 不在运行架构中，只作为离线 Golden 参照。
+> 图 5-3 按“浏览器端—Java 服务端—数据资源”三层组织。浏览器端复用 GeoMine3D 既有 Three.js 引擎（场景、相机、渲染、GLTF 加载、图层与选择框架），新增剖面填充面、剖面线/裁剪、BVH 拾取与书签联动；二维剖面与柱状图由 ECharts 绘制。服务端为 Spring Boot 3（Java 21），按依赖方向分为 `api → domain → geometry` 与 `infra → domain`：`api` 只做鉴权、DTO 校验与响应映射；`domain` 编排项目、版本、资产、导入、分析与书签用例；`geometry` 自写最小 GLB 解析器并完成竖直平面求交、1e-4 m 端点键合、拼环、嵌套定向与孔洞扣除，走廊投影与 IDW 在分析用例中实现；`infra` 提供 MyBatis-Plus、MinIO、Flyway、JWT、traceId 与健康检查。MySQL 8 保存业务元数据与真实工程坐标，MinIO 按 SHA-256 内容寻址保存 GLB、包清单与钻孔快照，Redis 承担 W4-04 分析缓存与 readiness 健康探针；W7-02 任务状态由 MySQL 的 `import_runs` 持久化。剖面接口返回的 `(s,z)` 环同时供三维填充面与二维 ECharts 使用，保证两种视图看到的是同一组数字。Python/FastAPI 不在运行架构中，只作为离线 Golden 参照。
 
 ### 2.3 与旧图 5-3 的差异
 
