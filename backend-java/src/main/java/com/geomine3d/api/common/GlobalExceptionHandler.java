@@ -29,8 +29,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.List;
 
 /**
- * 统一异常映射：所有错误都返回 {@code {code, message, details, traceId}}，
- * 并回写 X-Trace-Id 响应头，与日志 {@code %X{traceId}} 对应。
+ * 统一异常映射：所有错误都返回 {@code {code, message, details, traceId}}。
+ * {@code X-Trace-Id} 响应头由 {@link TraceIdFilter} 统一写入（setHeader），
+ * 这里不再重复 append，避免错误响应出现两个同名头。
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -164,11 +165,8 @@ public class GlobalExceptionHandler {
                 .map(issue -> new ErrorDetail(issue.objectCode(), issue.field(), issue.path(),
                         issue.expected(), issue.actual(), issue.reason()))
                 .toList();
-        ResponseEntity.BodyBuilder builder = ResponseEntity.status(status);
-        if (traceId != null) {
-            builder.header(TraceIdFilter.TRACE_HEADER, traceId);
-        }
-        return builder.body(new ApiError(code, message, details, traceId));
+        return ResponseEntity.status(status)
+                .body(new ApiError(code, message, details, traceId));
     }
 
     private static HttpStatus statusOf(ErrorCode code) {
