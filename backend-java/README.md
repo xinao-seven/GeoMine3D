@@ -18,7 +18,7 @@ W1 交付范围：**骨架与启动、Flyway 基础迁移、JWT + RBAC、项目/
 | 认证 | Spring Security + JJWT 0.12.6（HS256，24h，不续期） |
 | 对象存储 | MinIO 8.5.12，内容寻址 `sha256/<前两位>/<64位十六进制>` |
 | 可观测 | Actuator liveness/readiness、traceId（Filter + MDC）、springdoc OpenAPI |
-| 测试 | JUnit 5、Testcontainers（MySQL 8）、MockMvc |
+| 测试 | JUnit 5、Testcontainers 1.21.4（MySQL 8）、MockMvc |
 
 ---
 
@@ -83,6 +83,8 @@ mvn test
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
+| `SERVER_PORT` | `8080` | 应用 HTTP 端口（本地可用 `SERVER_PORT=18080` 避开占用） |
+| `APP_PORT` | `8080` | `docker compose --profile app` 时映射到宿主机的端口 |
 | `DB_URL` | `jdbc:mysql://localhost:3306/geomine3d?...serverTimezone=UTC` | MySQL 连接 |
 | `DB_USERNAME` / `DB_PASSWORD` | `geomine3d` / `geomine3d` | 数据库账号 |
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（W1 仅健康探针） |
@@ -195,6 +197,9 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/versions/1/assets" \
   -F 'vtu=@L01.vtu;type=application/octet-stream'
 ```
 
+> Windows Git Bash 的 curl 对 `;type=` 与盘符路径的组合存在兼容问题；以上示例在 Linux/macOS/WSL
+> 可直接执行，Windows 下可用 Python `requests` 或 WSL 复现。同一链路已由 MockMvc 契约测试覆盖。
+
 下载示例：
 
 ```bash
@@ -246,6 +251,16 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
 6. **跨项目/跨版本**：所有嵌套路由都按 `(project_id, version_id)`、`(version_id, asset_id)` 查询，
    不匹配统一返回 `404 NOT_FOUND`，不泄露资源是否存在。
 7. **坐标**：数据库/接口只用真实工程坐标；`displayZScale` 只是显示属性。
+
+### 8.1 与 BREAKDOWN 契约的补充说明
+
+- 登录成功响应按 §2.1 的统一约定包在 `{data}` 中。
+- `Project` 额外返回 `archivedAt`；归档项目 `GET` 仍可读，列表默认排除，`includeArchived=true` 包含。
+- 新增两个 409 错误码：`ASSET_CONFLICT`（资产编码/层序冲突）、`PROJECT_ARCHIVED`（归档项目写操作）。
+- 资产 PATCH 不支持清空已登记 VTU；若后续需要，请在 W2 资产契约中确认。
+- “跨项目”指嵌套资源归属校验（project → version → asset 必须同链）；DDL 没有用户级项目 owner 字段，
+  因此不是按用户隔离项目。
+- `colorHex` 统一归一化为小写。
 
 ---
 
