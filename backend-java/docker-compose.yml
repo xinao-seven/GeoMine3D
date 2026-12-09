@@ -1,0 +1,90 @@
+name: geomine3d-java
+
+# W1 依赖一键启动：MySQL 8 / Redis 7 / MinIO
+#   docker compose up -d
+# 应用本身用 `mvn spring-boot:run` 启动；也可 `docker compose --profile app up -d --build` 全栈启动。
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: geomine3d-java-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: geomine3d
+      MYSQL_USER: geomine3d
+      MYSQL_PASSWORD: geomine3d
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: geomine3d-java-redis
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    # 官方 minio/minio Docker Hub 仓库在本环境不可拉取；使用同源 MinIO 发行版的社区镜像。
+    # 接口与 S3/MinIO SDK 完全兼容，应用侧无需改动。
+    image: elestio/minio:latest
+    container_name: geomine3d-java-minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      # MinIO 镜像自带 curl；用官方 live 探针
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: geomine3d-java
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/geomine3d?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: geomine3d
+      DB_PASSWORD: geomine3d
+      REDIS_HOST: redis
+      MINIO_ENDPOINT: http://minio:9000
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:
+  minio-data:
