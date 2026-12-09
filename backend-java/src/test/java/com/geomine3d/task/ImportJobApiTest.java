@@ -80,14 +80,23 @@ class ImportJobApiTest extends AbstractWebTest {
     }
 
     @Test
-    void sseForUnknownOrForeignJobIs404() throws Exception {
+    void sseForUnknownOrForeignJobStreamsErrorEvent() throws Exception {
         String admin = adminToken();
         String projectId = createProject(admin, "async-import-404", "Gauss-Kruger")
                 .path("id").asText();
 
-        mockMvc.perform(get("/api/v1/projects/{p}/package-imports/{id}/events", projectId, 999999)
-                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
-                .andExpect(status().isNotFound());
+        // EventSource 只接受 text/event-stream；此时不能期望 JSON 404（会协商失败），
+        // 契约是 200 事件流 + event:error，随后关闭。
+        MvcResult result = mockMvc.perform(
+                        get("/api/v1/projects/{p}/package-imports/{id}/events", projectId, 999999)
+                                .header(HttpHeaders.AUTHORIZATION, bearer(admin))
+                                .accept(org.springframework.http.MediaType.TEXT_EVENT_STREAM))
+                .andExpect(status().isOk())
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        result.getAsyncResult(20_000L);
+        assertThat(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("event:error");
     }
 
     // ------------------------------------------------------------------

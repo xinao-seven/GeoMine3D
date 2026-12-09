@@ -118,12 +118,15 @@ public class PackageImportController {
     /**
      * 简单 SSE：先推送当前快照，状态变化时继续推送，终态发送 {@code done}/{@code failed}
      * 后关闭。断线重连再次调用本接口即可，服务端不需要持久事件流。
+     *
+     * <p>这里不做同步 404 预检：EventSource 只接受 {@code text/event-stream}，
+     * 抛业务异常会因错误信封（JSON）与 Accept 不匹配而变成 500。任务不存在或
+     * 不属于该项目时，事件流直接发送 {@code event:error} 后关闭；JSON 详情接口
+     * 仍严格返回 404。</p>
      */
     @GetMapping(value = "/{importRunId}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @PreAuthorize("@authz.has('PROJECT_READ')")
     public SseEmitter events(@PathVariable long projectId, @PathVariable long importRunId) {
-        // 复用详情用例做存在性与项目归属校验；404 仍走统一错误信封。
-        packageImportService.getImportRun(projectId, importRunId);
         return importJobEventStreamer.stream(projectId, importRunId);
     }
 

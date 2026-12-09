@@ -129,7 +129,7 @@ public class ImportJobService {
             packageImportService.importStaged(prepared.projectId(), prepared.label(),
                     prepared.stagedPackage(), prepared.snapshotBytes(), prepared.actorId(),
                     prepared.traceId(), jobId, listener);
-        } catch (com.geomine3d.domain.common.DomainException e) {
+        } catch (DomainException e) {
             // 校验失败属于可预期的业务结果，诊断已写入任务行；只记一行摘要避免刷栈。
             log.warn("异步导入任务 {} 失败：{}", jobId, e.getMessage());
             if (claimed) {

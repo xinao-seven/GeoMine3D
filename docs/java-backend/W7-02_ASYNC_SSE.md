@@ -82,7 +82,10 @@ data:{"id":"12","status":"SUCCESS","progress":100,"stage":"SUCCESS","versionId":
 ```
 
 - 事件名：`progress`（状态快照变化）、`done`（SUCCESS）、`failed`（FAILED/CANCELED）、
-  `error`（流内任务被删除，正常 404 在建立连接前返回）。
+  `error`（任务不存在、不属于该项目或在流中被删除）。
+- 为什么未知任务不是 404：EventSource 只接受 `text/event-stream`，若在建立连接前抛业务异常，
+  统一 JSON 错误信封会因内容协商失败变成 500。因此 SSE 端点对未知/越权任务返回
+  `200` + `event:error` 后关闭；JSON 详情接口 `GET .../{id}` 仍严格返回 404。
 - **断线重连**：再次请求同一 URL 即可。服务端先发当前快照；若已终态，
   紧接着发终态事件并关闭。不需要 `Last-Event-ID`，也没有持久事件流。
 - 连接最长 3 分钟（`app.jobs.sse-timeout`），到期正常关闭；客户端重连即可。
@@ -132,7 +135,7 @@ UPDATE import_runs
 | `ImportJobApiTest`（3，真实 MySQL + MockMvc SSE） | 异步导入 202 → SUCCESS（version READY、progress=100）；坏包 → FAILED 且 errors 含 `MISSING_FILE`、无版本残留；SSE 收到 `event:done` / `event:failed`；未知任务 SSE 返回 404 |
 | `OpenApiDocumentationTest` | 新增路径出现在 `/v3/api-docs`，错误信封与 `X-Trace-Id` 文档完整 |
 
-回归：`mvn test` 全绿（142 tests，0 failures）。
+回归：`mvn test` 全绿（143 tests，0 failures；其中性能取证默认跳过）。
 
 ## 7. 已知限制 / OPEN QUESTIONS
 
