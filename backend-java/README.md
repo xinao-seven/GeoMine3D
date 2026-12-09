@@ -136,7 +136,12 @@ W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java
 | `MINIO_PORT` / `MINIO_CONSOLE_PORT` | `9000` / `9001` | MinIO API / 控制台宿主机端口 |
 | `DB_URL` | `jdbc:mysql://localhost:3306/geomine3d?...serverTimezone=UTC` | MySQL 连接 |
 | `DB_USERNAME` / `DB_PASSWORD` | `geomine3d` / `geomine3d` | 数据库账号 |
-| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（健康探针与 P1 缓存预留） |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（W4-04 分析缓存、W7-02 任务状态查询与健康探针） |
+| `ANALYSIS_CACHE_ENABLED` / `ANALYSIS_CACHE_DB_ENABLED` | `true` / `true` | 分析结果 Redis 热层 / `section_results` 冷层开关；关闭后直算 |
+| `ANALYSIS_CACHE_TTL` / `ANALYSIS_CACHE_FAILURE_BACKOFF` | `1h` / `10s` | Redis 结果 TTL；Redis 故障后的重试抑制窗口 |
+| `IMPORT_JOB_THREADS` / `IMPORT_JOB_QUEUE` | `2` / `16` | W7-02 异步导入执行线程与等待队列；队列满返回 503 |
+| `IMPORT_SSE_TIMEOUT` / `IMPORT_SSE_POLL` | `3m` / `300ms` | SSE 连接最长存活时间与数据库轮询间隔 |
+| `IMPORT_JOB_STALE_TIMEOUT` | `10m` | 启动补偿阈值：超时仍 PENDING/RUNNING 的任务标记 FAILED |
 | `MINIO_ENDPOINT` | `http://localhost:9000` | MinIO 地址 |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `minioadmin` / `minioadmin` | MinIO 凭据 |
 | `MINIO_BUCKET` | `geomine3d` | 桶名，首次使用时惰性创建 |
@@ -314,8 +319,10 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| POST | `/api/v1/projects/{p}/package-imports` | `VERSION_WRITE` | multipart；新建 `201`，已登记内容复用 `200` |
-| GET | `/api/v1/projects/{p}/package-imports/{id}` | `PROJECT_READ` | 导入记录（失败记录含可定位 `errors[]`） |
+| POST | `/api/v1/projects/{p}/package-imports` | `VERSION_WRITE` | 同步 multipart；新建 `201`，已登记内容复用 `200` |
+| POST | `/api/v1/projects/{p}/package-imports/async` | `VERSION_WRITE` | W7-02 异步 multipart；`202` 返回 `PENDING` 任务 |
+| GET | `/api/v1/projects/{p}/package-imports/{id}` | `PROJECT_READ` | 导入记录/任务详情（含 `status`、`progress`、`stage`、可定位 `errors[]`） |
+| GET | `/api/v1/projects/{p}/package-imports/{id}/events` | `PROJECT_READ` | SSE：`progress`/`done`/`failed` 事件；断线重连重发当前状态 |
 
 请求形式（二选一）：
 
@@ -366,6 +373,31 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports" \
 
 错误码：`422 PACKAGE_INVALID`（目录/字段/文件）、`422 GLB_UNSUPPORTED`（超出最小解析器）、
 `413 PACKAGE_TOO_LARGE`（包量限）。`details[]` 带 `objectCode/field/path/expected/actual/reason`。
+
+异步导入与进度（W7-02）：
+
+```bash
+# 提交：上传成功后立即返回 202 与 PENDING 任务
+curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports/async" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'files=@catalog.json;filename=catalog.json' \
+  -F 'files=@L01.glb;filename=L01.glb' \
+  -F 'files=@L01_shell.glb;filename=shells/L01_shell.glb'
+
+# 详情（断线后也能查）：status/progress/stage/errors/version
+curl -s "http://localhost:8080/api/v1/projects/1/package-imports/12" \
+  -H "Authorization: Bearer $TOKEN"
+
+# SSE：先发当前快照，终态发 done/failed 后关闭；断线重连同一 URL 即可
+curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+任务在 `import_runs` 上走 `PENDING → RUNNING → SUCCESS/FAILED`，认领使用
+`UPDATE ... WHERE status='PENDING'` CAS；进度写入 `diagnostics.progress/stage`。
+重启时超过 `IMPORT_JOB_STALE_TIMEOUT` 仍为 PENDING/RUNNING 的任务标记 FAILED
+（临时上传目录不跨进程，重新上传即可）。完整契约与取舍见
+`docs/java-backend/W7-02_ASYNC_SSE.md`。
 
 ### 6.5 版本发布与回滚（W2-02）
 
@@ -433,7 +465,7 @@ python scripts/export_borehole_snapshot.py \
 OpenAPI 由 springdoc 自动收录全部控制器；W7 起 `info.version=W7`，并在
 `OpenApiConfig` 中为**每个业务操作**统一声明 `400/401/403/404/409/422/500` 错误响应、
 `ApiError`/`ErrorDetail` Schema 与 `X-Trace-Id` 响应头。`OpenApiDocumentationTest`
-会断言 23 条业务路径（含书签）全部在文档中，新增接口漏文档会直接失败。
+会断言 25 条业务路径（含书签、W7-02 异步与 SSE）全部在文档中，新增接口漏文档会直接失败。
 
 ### 6.9 分析接口（W4-01/02/03）
 
@@ -455,6 +487,10 @@ curl -s -X POST "http://localhost:8080/api/v1/projects/1/analysis/section" \
 
 - 请求体字段：剖面/走廊共用 `SectionRequest`（`modelVersionId`、`a`、`b`、
   可选 `corridorHalfWidthM` 默认 300）；虚拟孔为 `modelVersionId` + `point`。
+- **W4-04 缓存**：三个接口按 `模型版本 + 有序端点 + 走廊半宽 + 算法版本` 指纹缓存。
+  Redis 热层 → `section_results` 冷层（剖面/走廊）→ 直算；同键在单 JVM 内单飞。
+  Redis 不可用时静默降级为直算，不返回错误。版本发布不清缓存（键含版本）。
+  键规则、降级与 n=30 性能对比见 `docs/java-backend/W4-04_CACHE.md`。
 - `modelVersionId` 必须是 URL 项目的 READY 版本；草稿返回 `409 VERSION_NOT_READY`，
   跨项目/不存在返回 `404 NOT_FOUND`。不提供项目默认版本的隐式选择。
 - 剖面响应：`objectCount/ringCount`、逐对象 `rings`（`vertices` 全精度 `[s,z]`、
@@ -594,8 +630,9 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 ### 8.2 W2 实现要点（业主裁决 Q03–Q09）
 
-1. **导入是同步的**：`POST package-imports` 一次完成暂存、校验、内容寻址与登记；
-   异步导入/SSE 留给 W7-02（Q07）。
+1. **导入默认同步，另有异步任务入口**：`POST package-imports` 一次完成暂存、校验、
+   内容寻址与登记；W7-02 新增 `POST package-imports/async`（`202` + CAS 认领 +
+   SSE 进度），同步入口语义不变。详见 `docs/java-backend/W7-02_ASYNC_SSE.md`。
 2. **首版不消费 VTU/z20/合并场景**：catalog *引用*它们时返回可定位 422；
    *未引用*的同名辅助文件只计入包清单并给出 warning，因此 12-04 正式 hybrid 目录
    （含 `vtu/`、`z20/`、`model_combined.glb`）可以整体导入，但只登记渲染轨与闭合壳。
@@ -663,10 +700,13 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 ### 10.2 功能边界（按 BREAKDOWN 优先级）
 
-- **W4-04 指纹与缓存未实现**：剖面/走廊每次请求重新读取 GLB 求交，没有 Redis/DB
-  双层缓存与同键单飞；Redis 目前只用于健康探针。要上缓存需先补指纹键与版本失效规则。
-- **W7-02 异步任务与 SSE 未实现（P1）**：导入与剖面均为同步接口，没有
-  `section-jobs`、CAS 认领与进度推送；V2 已预留 `section_jobs` / `section_results` 表。
+- **W4-04 分析缓存已交付**：剖面/走廊/虚拟孔按“版本 + 有序端点 + 走廊半宽 + 算法版本”
+  指纹走 Redis 热层 → `section_results` 冷层 → 直算；Redis 不可用时静默降级直算。
+  键与性能对比见 `docs/java-backend/W4-04_CACHE.md`。
+- **W7-02 异步导入与 SSE 已交付**：`POST package-imports/async` 返回 `202`，
+  `import_runs` 走 `PENDING → RUNNING → SUCCESS/FAILED`，`UPDATE ... WHERE status='PENDING'`
+  CAS 认领，SSE 推送进度与终态；重启时超时任务标记 FAILED（需重新上传）。
+  剖面任务入口仍未提供（V2 预留 `section_jobs`）。详见 `docs/java-backend/W7-02_ASYNC_SSE.md`。
 - **W6-02 坐标服务未实现（P1）**：只提供真实工程坐标；局部米制与 CGCS2000 3° 37 带
   的互逆平移未做接口。
 - **VTU 仅离线 QA**：生产导入只登记渲染轨与闭合壳；包内 `vtu/`、`z20/`、

@@ -131,24 +131,63 @@ public class PackageImportService {
                                              PendingUpload archive,
                                              byte[] boreholeSnapshotBytes,
                                              long actorId) {
-        Project project = projectService.requireWritable(projectId);
         String traceId = traceContext.currentTraceId();
-        StagedPackage staged = null;
+        StagedPackage staged;
         try {
-            staged = packageStager.stage(folderFiles, archive);
-            StagedPackage effective = stripSingleWrapperRoot(staged);
-            ValidatedPackage data = validate(effective, project, boreholeSnapshotBytes);
-            String versionLabel = normalizeLabel(label, data.catalog());
-            return persist(projectId, effective, data, versionLabel, actorId, traceId);
+            staged = stagePackage(projectId, folderFiles, archive);
         } catch (DomainException e) {
-            persistFailure(projectId, actorId, traceId, e.details());
+            // 暂存阶段（路径穿越、限额等）失败也要留下 FAILED 诊断；此时还没有暂存目录可清理。
+            persistFailure(projectId, actorId, traceId, e.details(), null);
             throw e;
         } catch (RuntimeException e) {
             persistFailure(projectId, actorId, traceId,
-                    List.of(new FieldIssue(null, null, null, null, null, "IMPORT_FAILED")));
+                    List.of(new FieldIssue(null, null, null, null, null, "IMPORT_FAILED")), null);
             throw e;
+        }
+        try {
+            return importStaged(projectId, label, staged, boreholeSnapshotBytes, actorId,
+                    traceId, null, ProgressListener.NOOP);
         } finally {
             packageStager.cleanup(staged);
+        }
+    }
+
+    /**
+     * 只做流式暂存，供 W7-02 异步导入在请求线程内先把上传落到临时目录。
+     * 目录归调用方所有：异步任务结束（无论成败）必须调用 {@link PackageStager#cleanup}。
+     */
+    public StagedPackage stagePackage(long projectId, List<PackageUpload> folderFiles,
+                                      PendingUpload archive) {
+        projectService.requireWritable(projectId);
+        return packageStager.stage(folderFiles, archive);
+    }
+
+    /**
+     * 对已暂存的包执行校验与登记。
+     *
+     * <p>{@code jobId == null} 表示同步导入：按原有语义新建 SUCCESS/FAILED 运行记录。
+     * 非空表示 W7-02 异步任务：把状态机行更新为 SUCCESS/FAILED，不额外插入记录。</p>
+     */
+    public PackageImportResult importStaged(long projectId, String label, StagedPackage staged,
+                                            byte[] boreholeSnapshotBytes, long actorId,
+                                            String traceId, Long jobId,
+                                            ProgressListener progress) {
+        ProgressListener listener = progress == null ? ProgressListener.NOOP : progress;
+        try {
+            Project project = projectService.requireWritable(projectId);
+            StagedPackage effective = stripSingleWrapperRoot(staged);
+            listener.report(10, "VALIDATING");
+            ValidatedPackage data = validate(effective, project, boreholeSnapshotBytes);
+            listener.report(45, "VALIDATED");
+            String versionLabel = normalizeLabel(label, data.catalog());
+            return persist(projectId, effective, data, versionLabel, actorId, traceId, jobId, listener);
+        } catch (DomainException e) {
+            persistFailure(projectId, actorId, traceId, e.details(), jobId);
+            throw e;
+        } catch (RuntimeException e) {
+            persistFailure(projectId, actorId, traceId,
+                    List.of(new FieldIssue(null, null, null, null, null, "IMPORT_FAILED")), jobId);
+            throw e;
         }
     }
 
@@ -294,23 +333,27 @@ public class PackageImportService {
     // ------------------------------------------------------------------
 
     private PackageImportResult persist(long projectId, StagedPackage staged, ValidatedPackage data,
-                                        String label, long actorId, String traceId) {
+                                        String label, long actorId, String traceId, Long jobId,
+                                        ProgressListener progress) {
+        progress.report(55, "STORING");
         storeBlobs(data.blobs());
+        progress.report(70, "STORED");
 
         Optional<ModelVersion> existing = versionRepository.findByProjectIdAndManifestAndSnapshot(
                 projectId, data.manifestSha256(), data.snapshotSha256());
         if (existing.isPresent()) {
-            return reuse(projectId, existing.get(), data, actorId, traceId);
+            return reuse(projectId, existing.get(), data, actorId, traceId, jobId);
         }
 
         DomainException lastConflict = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
+                progress.report(85, "REGISTERING");
                 return transactionRunner.inTransaction(
-                        () -> insertNew(projectId, staged, data, label, actorId, traceId));
+                        () -> insertNew(projectId, staged, data, label, actorId, traceId, jobId));
             } catch (DomainException e) {
                 if (e.errorCode() != ErrorCode.CONFLICT) {
-                    // 失败诊断统一由 importPackage 的外层 catch 持久化，避免重复记录
+                    // 失败诊断统一由 importStaged 的外层 catch 持久化，避免重复记录
                     throw e;
                 }
                 // 同包并发：唯一约束让一方失败；重新查询已登记版本并复用
@@ -318,11 +361,11 @@ public class PackageImportService {
                         .findByProjectIdAndManifestAndSnapshot(
                                 projectId, data.manifestSha256(), data.snapshotSha256());
                 if (concurrent.isPresent()) {
-                    return reuse(projectId, concurrent.get(), data, actorId, traceId);
+                    return reuse(projectId, concurrent.get(), data, actorId, traceId, jobId);
                 }
                 lastConflict = e;
             } catch (RuntimeException e) {
-                // 失败诊断统一由 importPackage 的外层 catch 持久化
+                // 失败诊断统一由 importStaged 的外层 catch 持久化
                 throw e;
             }
         }
@@ -333,7 +376,7 @@ public class PackageImportService {
 
     private PackageImportResult insertNew(long projectId, StagedPackage staged,
                                           ValidatedPackage data, String label,
-                                          long actorId, String traceId) {
+                                          long actorId, String traceId, Long jobId) {
         Instant now = Instant.now(clock);
         for (BlobPayload blob : data.blobs()) {
             fileBlobRepository.insertIfAbsent(blob.sha256(), blob.sizeBytes(), now);
@@ -360,8 +403,8 @@ public class PackageImportService {
         }
         boreholeRepository.insertAll(inserted.id(), data.snapshot().holes());
 
-        ImportRun run = importRunRepository.insertSuccess(projectId, inserted.id(), actorId,
-                traceId, data.warnings(), now);
+        ImportRun run = recordSuccess(jobId, projectId, inserted.id(), actorId, traceId,
+                data.warnings(), now);
         auditService.recordSuccess(projectId, inserted.id(), actorId, AuditAction.PACKAGE_IMPORT,
                 traceId, auditDetail(data, false));
         if (!projectRepository.touchRevision(projectId, now)) {
@@ -371,29 +414,44 @@ public class PackageImportService {
     }
 
     private PackageImportResult reuse(long projectId, ModelVersion existing, ValidatedPackage data,
-                                      long actorId, String traceId) {
+                                      long actorId, String traceId, Long jobId) {
         Instant now = Instant.now(clock);
         return transactionRunner.inTransaction(() -> {
-            ImportRun run = importRunRepository.insertSuccess(projectId, existing.id(), actorId,
-                    traceId, data.warnings(), now);
+            ImportRun run = recordSuccess(jobId, projectId, existing.id(), actorId, traceId,
+                    data.warnings(), now);
             auditService.recordSuccess(projectId, existing.id(), actorId,
                     AuditAction.PACKAGE_IMPORT, traceId, auditDetail(data, true));
             return new PackageImportResult(run, existing, true, data.warnings());
         });
     }
 
+    /**
+     * 成功运行记录：同步导入新建一行；异步任务把既有任务行推进到 SUCCESS。
+     * 二者都在业务事务内完成，保证“版本可见”与“任务终态”同时提交。
+     */
+    private ImportRun recordSuccess(Long jobId, long projectId, long modelVersionId, long actorId,
+                                    String traceId, List<String> warnings, Instant now) {
+        return jobId == null
+                ? importRunRepository.insertSuccess(projectId, modelVersionId, actorId, traceId,
+                        warnings, now)
+                : importRunRepository.completeSuccess(jobId, modelVersionId, warnings, now);
+    }
+
     /** 失败诊断在业务回滚后单独持久化；审计/记录失败不得掩盖原始错误（Q07）。 */
     private void persistFailure(long projectId, long actorId, String traceId,
-                                List<FieldIssue> errors) {
+                                List<FieldIssue> errors, Long jobId) {
         try {
             transactionRunner.inTransaction(() -> {
                 Instant now = Instant.now(clock);
-                ImportRun run = importRunRepository.insertFailure(projectId, null, actorId,
-                        traceId, errors == null ? List.of() : errors, now);
+                List<FieldIssue> effective = errors == null ? List.of() : errors;
+                ImportRun run = jobId == null
+                        ? importRunRepository.insertFailure(projectId, null, actorId,
+                        traceId, effective, now)
+                        : importRunRepository.completeFailure(jobId, effective, now);
                 Map<String, Object> detail = new LinkedHashMap<>();
-                detail.put("errorCount", errors == null ? 0 : errors.size());
-                if (errors != null && !errors.isEmpty()) {
-                    detail.put("firstReason", errors.get(0).reason());
+                detail.put("errorCount", effective.size());
+                if (!effective.isEmpty()) {
+                    detail.put("firstReason", effective.get(0).reason());
                 }
                 auditService.recordFailure(projectId, null, actorId,
                         AuditAction.PACKAGE_IMPORT, traceId, detail);

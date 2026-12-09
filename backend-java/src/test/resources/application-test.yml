@@ -24,6 +24,18 @@ app:
   package-import:
     max-bytes: 10737418240
     max-files: 500
+  analysis-cache:
+    # 默认关闭：绝大多数契约测试不需要 Redis；缓存专项测试用
+    # @TestPropertySource 打开并指向 Testcontainers Redis 或不可达端口。
+    enabled: false
+    db-enabled: false
+  jobs:
+    executor-threads: 2
+    queue-capacity: 4
+    # 测试把 SSE 轮询调快、超时调短，避免等待。
+    sse-timeout: 30s
+    sse-poll-interval: 100ms
+    stale-timeout: 10m
   bootstrap:
     admin:
       enabled: true

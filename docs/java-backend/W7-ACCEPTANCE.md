@@ -191,3 +191,17 @@ BUILD SUCCESS
 - 官方 `minio/minio` 镜像在本机不可拉取，Compose 使用兼容的 `elestio/minio`；
   生产可替换为官方镜像，应用无需改动。
 - 性能仅覆盖 W4 三个分析接口；GLB 文件下载、导入吞吐未纳入本轮表。
+
+## 8. 后续交付：W7-02 异步导入与 SSE（缓存/异步分支）
+
+> 本节记录 W7-01 收口之后补入的 P1 工作，不改变上文 W7-01 结论。
+
+- 新增 `POST /projects/{p}/package-imports/async`（202）与
+  `GET /projects/{p}/package-imports/{id}/events`（SSE）。
+- `import_runs` 复用为任务表：`PENDING → RUNNING → SUCCESS/FAILED`，
+  `UPDATE ... WHERE status='PENDING'` CAS 认领；`GET .../{id}` 返回 `progress/stage`。
+- 重启补偿：超过 `IMPORT_JOB_STALE_TIMEOUT`（默认 10 分钟）仍为 PENDING/RUNNING
+  的任务标记 FAILED，用户重新上传即可；不做自动重跑（暂存目录不跨进程）。
+- 本文 §6 第 3、4 条中“W4-04 / W7-02 未实现”的状态已由本节与
+  [`W4-04_CACHE.md`](W4-04_CACHE.md)、[`W7-02_ASYNC_SSE.md`](W7-02_ASYNC_SSE.md) 更新。
+- 回归：`mvn test` 142 tests / 0 failures。
