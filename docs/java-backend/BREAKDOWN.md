@@ -403,6 +403,25 @@ backend-java/
 - `geometry` 可单独执行单元与 Golden Test。JTS 仅在几何包内使用。GLB 读取接收受控字节输入和来源描述，MinIO 客户端、路径处理、Redis、MyBatis-Plus 和 Web 框架由外层提供。
 - `infra → domain` 实现端口。Spring 配置作为装配入口，将实现注入用例。持久化实体、MinIO URL 和 Redis KV 结构保留在 `infra`。依赖图无环，测试从纯算法、领域用例到 HTTP 联调逐层验证。
 
+### 4.1 截至 W4 的实际分包（as-built）
+
+上文是目标规范树；本节登记当前代码实际落地的分包与差异理由，保证文档与代码一致，后续周项仍按上文补位。
+
+```text
+backend-java/src/main/java/com/geomine3d/
+  api/        analysis/ asset/ audit/ auth/ borehole/ common/ packageimport/ project/ version/
+  domain/     analysis/ audit/ borehole/ common/ identity/ model/ packageimport/ port/ project/
+  geometry/   glb/ section/ vtu/（package-info）
+  infra/      config/ objectstore/ packageimport/ persistence/ security/
+```
+
+- `domain/analysis`：W4 剖面、走廊钻孔与虚拟孔用例的编排入口（`AnalysisService`/`AnalysisModels`）。走廊投影与 IDW 目前以纯函数形式随该用例实现，未单建 `geometry/borehole`；原因是当前只有这一条调用链，提前拆包会留下无独立测试与第二消费方的空壳。若后续出现复用方或需要独立 Golden，再把纯几何部分迁入 `geometry/borehole`，用例只保留编排。
+- `domain/packageimport` 与 `infra/packageimport`：交付目录、包清单、钻孔快照的契约值对象与解析/暂存端口放在 `domain`，Jackson 解析、路径规范化与清单生成实现放在 `infra`；这是按用例补充的分包，仍遵守 `api → domain → infra` 与端口倒置。`JacksonBoreholeSnapshotReader`、`JacksonDeliveryCatalogReader`、`JacksonPackageManifestBuilder` 是这三个端口的唯一实现。
+- `domain/common`：跨用例共享的错误码、字段级诊断、分页与校验工具，避免各领域包重复定义异常语义。
+- `api/audit` 与 `api/borehole`：审计追溯和钻孔快照查询各自按资源边界独立成包，与 `api/packageimport` 同级；二者只做鉴权、DTO 与响应映射。
+- `geometry/vtu`：W3-04/G5 的离线 QA 独立路径，读取冻结 VTU 并复算切片面积，不进入任何服务请求链，只依赖 JDK 的 XML/zlib。
+- 尚未落地的规范包：`api/bookmark`、`api/task`、`domain/section`、`domain/bookmark`、`domain/task`、`geometry/borehole`、`geometry/coordinates`、`infra/cache`、`infra/task`，按 W4-04～W7 周项补入；其中坐标变换为 P1。
+
 ## 5. 八周任务清单
 
 ### 5.1 实现纪律与可分派工作项
