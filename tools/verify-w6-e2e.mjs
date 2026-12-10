@@ -25,6 +25,8 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const PORT = 9344
 const BASE = process.env.W6_BASE || 'http://localhost:5174'
 const PROJECT = process.env.W6_PROJECT || '7'
+// U02 起书签本地旁路按“项目@版本”隔离；这里与前端 bookmarkStorageScope 保持一致
+const VERSION = process.env.W6_VERSION || '7'
 const PAGE = `${BASE}/workspace/${PROJECT}`
 const JAVA_API = process.env.W6_JAVA_API || 'http://127.0.0.1:18080/api/v1'
 // 本机联调测试账号（运行时可被 W6_* 环境变量覆盖）；不是生产凭据。
@@ -431,10 +433,23 @@ try {
     check('书签 ownerId = EDITOR 账户（id 3）', String(saved.ownerId) === '3', String(saved.ownerId))
 
     const sidecar = await evaluateJson(`(() => {
-        const raw = localStorage.getItem('geomine.section-bookmark-view.v1.${PROJECT}')
-        const map = raw ? JSON.parse(raw) : {}
-        return { view: map[${JSON.stringify(savedId)}] ?? null,
-                 last: localStorage.getItem('geomine.last-section-bookmark.v1.${PROJECT}') }
+        // U02：Java 模式键名带版本（7@7），首版只有项目（7）；两者都读，优先版本作用域
+        const viewKeys = ['geomine.section-bookmark-view.v1.${PROJECT}@${VERSION}',
+            'geomine.section-bookmark-view.v1.${PROJECT}']
+        let view = null
+        for (const key of viewKeys) {
+            const raw = localStorage.getItem(key)
+            const map = raw ? JSON.parse(raw) : {}
+            if (map[${JSON.stringify(savedId)}]) { view = map[${JSON.stringify(savedId)}]; break }
+        }
+        const lastKeys = ['geomine.last-section-bookmark.v1.${PROJECT}@${VERSION}',
+            'geomine.last-section-bookmark.v1.${PROJECT}']
+        let last = null
+        for (const key of lastKeys) {
+            const value = localStorage.getItem(key)
+            if (value) { last = value; break }
+        }
+        return { view, last }
     })()`)
     check('viewState 旁路保存了场景图层开关',
         sidecar.view?.layerVisible?.borehole === false && sidecar.view?.showEdges === true,
