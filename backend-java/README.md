@@ -6,6 +6,10 @@ W1–W6 已交付：**骨架/启动、Flyway、JWT + RBAC、项目/版本/资产
 W7 交付工程化收口：**Docker 全栈一键启动与实机验证、E2E 主链（JUnit IT + 实机脚本）、
 OpenAPI 完整性、性能实测、README/已知限制**。
 
+二期 M03 并入建模任务编排：`/api/v1/projects/{p}/modeling-tasks` 提交双表与参数、
+`PENDING→RUNNING→SUCCEEDED/FAILED` 状态机、Docker 引擎执行、SSE 进度、失败重试与
+engineProfile 追溯；详见 [M03_MODELING_TASKS.md](../docs/java-backend/M03_MODELING_TASKS.md)。
+
 Python 后端仍是数据核验参照；两套后端的项目 ID 相互独立，映射方式见 §10.1。
 数据库只保存真实工程坐标；`display_z_scale`（正式包 20）只是显示属性，
 不参与几何计算、分析 DTO 或缓存键。这一约定在 W3/W4 的几何实现中同样适用。
