@@ -33,7 +33,7 @@ class AnalysisCacheServiceTest {
     private static final Point2 A = new Point2(1.0, 2.0);
     private static final Point2 B = new Point2(3.0, 4.0);
     private static final AnalysisCacheKey.Key KEY =
-            AnalysisCacheKey.section(9L, A, B, 300.0, "alg-v1");
+            AnalysisCacheKey.section(9L, A, B, 300.0, "alg-v1", "impl-2026-12-10");
     private static final AnalysisResultStore.Entry ENTRY = new AnalysisResultStore.Entry(
             KEY.fingerprint(), 9L, "alg-v1", A.x(), A.y(), B.x(), B.y(), 300.0, null,
             Instant.parse("2026-12-10T00:00:00Z"));
@@ -75,6 +75,29 @@ class AnalysisCacheServiceTest {
     }
 
     @Test
+    void oldImplementationRevisionKeyIsNotReused() {
+        // 模拟升级前写入的 Redis + DB 旧键：算法名相同，实现版本不同。
+        AnalysisCacheKey.Key previous =
+                AnalysisCacheKey.section(9L, A, B, 300.0, "alg-v1", "impl-2026-12-09");
+        AnalysisCacheKey.Key current =
+                AnalysisCacheKey.section(9L, A, B, 300.0, "alg-v1", "impl-2026-12-10");
+        assertThat(current.fingerprint()).isNotEqualTo(previous.fingerprint());
+        String stalePayload = new JacksonCodec(objectMapper).encode(new Sample(-1));
+        cache.values.put(previous.fingerprint(), stalePayload);
+        store.values.put(previous.fingerprint(), stalePayload);
+        AtomicInteger loads = new AtomicInteger();
+
+        Sample result = service(true, true).getOrCompute(current, Sample.class, ENTRY,
+                () -> new Sample(loads.incrementAndGet()));
+
+        // 旧缓存不命中：重新计算，并把新键写入两层；旧键保持原样，便于回滚排查。
+        assertThat(result.value()).isEqualTo(1);
+        assertThat(loads).hasValue(1);
+        assertThat(cache.values).containsKeys(previous.fingerprint(), current.fingerprint());
+        assertThat(store.values).containsKeys(previous.fingerprint(), current.fingerprint());
+    }
+
+    @Test
     void missComputesAndWritesBothLayers() {
         Sample result = service(true, true).getOrCompute(KEY, Sample.class, ENTRY,
                 () -> new Sample(11));
@@ -87,7 +110,7 @@ class AnalysisCacheServiceTest {
     @Test
     void virtualKeyWithoutDbEntryOnlyUsesRedis() {
         AnalysisCacheKey.Key virtual =
-                AnalysisCacheKey.virtualBorehole(9L, A, "alg-v1");
+                AnalysisCacheKey.virtualBorehole(9L, A, "alg-v1", "impl-2026-12-10");
         Sample result = service(true, true).getOrCompute(virtual, Sample.class, null,
                 () -> new Sample(3));
 

@@ -7,9 +7,13 @@
 
 ## 1. 结论
 
-- 同版本、同端点、同走廊半宽、同算法版本的重复请求直接复用结果；A/B 交换、任一坐标
-  变化、宽度变化、版本变化、算法版本变化都会换键。
+- 同版本、同端点、同走廊半宽、同算法版本、同实现版本的重复请求直接复用结果；A/B 交换、
+  任一坐标变化、宽度变化、版本变化、算法名变化、实现版本变化都会换键。
+- **实现版本维度**：`frozen-python-section-v1` 之类算法名只在语义变更时人工递增，
+  无法覆盖“语义未变、实现/常量变化”。W4-05 首跑曾因 2026-12-09 旧缓存让顶点差
+  1 ULP，因此键里加入可配置的实现版本（默认取应用版本号），发布新代码后旧键自然失效。
 - 缓存分两层：Redis 热层 → `section_results` 冷层（仅剖面/走廊）→ 真实计算。
+  Redis 与 DB 主键共用同一指纹，实现版本变化时两层同时换键。
 - Redis 不可用时静默降级为直算，接口仍返回 200；故障后进入 10 s 抑制窗口，
   避免每个请求都等待连接超时。
 - 版本发布/回滚**不清缓存**：键含 `model_version_id`，旧版本结果天然隔离，
@@ -19,7 +23,7 @@
 
 ## 2. 缓存键
 
-规范串（`v1|kind|version=…|a=x,y|b=x,y|halfWidthM=…|algorithm=…`）：
+规范串（`v2|kind|version=…|a=x,y|b=x,y|halfWidthM=…|algorithm=…|revision=…`）：
 命中键是规范串的 SHA-256 十六进制指纹，Redis 键与 `section_results.fingerprint`
 共用同一个指纹。
 
@@ -28,10 +32,17 @@
 | `model_version_id` | 是 | 版本不可变；发布/回滚不失效缓存 |
 | A→B 有序端点 | 是 | 交换端点会翻转里程与偏距符号，必须换键 |
 | 走廊半宽 `corridorHalfWidthM` | 是 | 默认 300 m 也显式入键 |
-| 算法版本 | 是 | 几何语义变化必须递增算法版本 |
+| 算法名 | 是 | `frozen-python-section-v1` / `corridor-projection-v1` 等语义版本 |
+| 实现版本 `revision` | 是 | 默认应用版本号；代码/常量变化时改配置即可整体换键 |
 | 结果种类 | 是 | `section` / `corridor` / `virtual` 分开 |
 | 虚拟孔单点 | 是 | 无 `section_results` 对应列，只走 Redis |
 | 项目 ID | 否 | 版本 ID 全局唯一，且请求入口已校验项目归属 |
+
+实现版本来源：`app.analysis-cache.algorithm-revision`，默认
+`${ANALYSIS_CACHE_ALGORITHM_REVISION:@project.version@}`（构建期替换为 Maven 版本），
+也可用环境变量覆盖。空白值统一归一为 `unknown`。Redis 键与 `section_results`
+主键都是同一个指纹，因此实现版本变化时两层一起失效；
+`section_results.algorithm_version` 列仍只记录语义算法名，便于人工排查。
 
 数值规范化：`Double.toString` 的最短往返表示，`-0.0` 归一为 `0.0`；不额外舍入，
 因此 `300` 与 `300.0` 同键，而 `37421672.485` 的任意末位变化都会换键。
@@ -91,14 +102,14 @@ DB 冷层同样“失败即未命中”。因此 MySQL 正常、Redis 宕机时�
 
 | 测试 | 覆盖 |
 |---|---|
-| `AnalysisCacheKeyTest`（8） | 同输入同键；A/B 交换、端点、宽度、版本、算法、种类变化换键；`-0.0` 归一；非有限值拒绝 |
-| `AnalysisCacheServiceTest`（7） | Redis 命中、DB 冷层命中与回填、未命中写两层、虚拟孔不入 DB、关闭开关直算、坏载荷按未命中、16 线程同键只算一次 |
+| `AnalysisCacheKeyTest`（10） | 同输入同键；A/B 交换、端点、宽度、版本、算法名、实现版本、种类变化换键；空白实现版本归一；`-0.0` 归一；非有限值拒绝 |
+| `AnalysisCacheServiceTest`（8） | Redis 命中、DB 冷层命中与回填、未命中写两层、旧实现版本键不再命中、虚拟孔不入 DB、关闭开关直算、坏载荷按未命中、16 线程同键只算一次 |
 | `RedisAnalysisCacheTest`（7） | 键前缀、TTL 写入、停机返回空且抑制重试、写失败不抛、关闭时不访问 Redis |
 | `AnalysisCacheApiTest`（4，Testcontainers Redis + MySQL） | 第二次同参请求不再读 GLB；清空 Redis 后由冷层服务；宽度/交换/端点变化重算；三类结果都写入 Redis |
 | `AnalysisCacheDegradationIT`（1） | Redis 指向不可达端口且关闭冷层时，两次请求都直算且结果一致 |
 | `AnalysisCachePerformanceIT`（1，`-Dgeomine3d.perf=true`） | 下面性能对比 |
 
-回归：`mvn test` 全绿（210 tests，0 failures，以最新 `mvn test` 为准；其中性能取证默认跳过）。
+回归：`mvn test` 全绿（213 tests，0 failures，以最新 `mvn test` 为准；其中性能取证默认跳过）。
 
 ## 7. 性能对比（n=30）
 

@@ -36,14 +36,17 @@ public record AppProperties(Security security, Bootstrap bootstrap, ObjectStoreS
     /**
      * W4-04 分析缓存策略。
      *
-     * @param enabled        总开关；关闭后完全不碰 Redis/DB，直接计算
-     * @param dbEnabled      是否启用 {@code section_results} 冷层
-     * @param ttl            Redis 值过期时间；版本隔离靠指纹，不依赖过期
-     * @param failureBackoff Redis 故障后的抑制窗口，避免每个请求都等待连接超时
-     * @param keyPrefix      Redis 键前缀，默认与其它环境隔离
+     * @param enabled         总开关；关闭后完全不碰 Redis/DB，直接计算
+     * @param dbEnabled       是否启用 {@code section_results} 冷层
+     * @param ttl             Redis 值过期时间；版本隔离靠指纹，不依赖过期
+     * @param failureBackoff  Redis 故障后的抑制窗口，避免每个请求都等待连接超时
+     * @param keyPrefix       Redis 键前缀，默认与其它环境隔离
+     * @param algorithmRevision 实现版本；参与指纹，算法实现/常量变化时必须更换，
+     *                          否则旧缓存可能跨代码版本复用（W4-05 的 1 ULP 问题）
      */
     public record AnalysisCacheSettings(Boolean enabled, Boolean dbEnabled, Duration ttl,
-                                        Duration failureBackoff, String keyPrefix) {
+                                        Duration failureBackoff, String keyPrefix,
+                                        String algorithmRevision) {
     }
 
     /**

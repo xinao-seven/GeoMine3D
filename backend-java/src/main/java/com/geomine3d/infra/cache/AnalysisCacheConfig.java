@@ -1,5 +1,6 @@
 package com.geomine3d.infra.cache;
 
+import com.geomine3d.domain.analysis.AnalysisAlgorithmRevision;
 import com.geomine3d.domain.analysis.AnalysisCacheService;
 import com.geomine3d.domain.port.AnalysisCache;
 import com.geomine3d.domain.port.AnalysisResultStore;
@@ -24,6 +25,16 @@ public class AnalysisCacheConfig {
 
     private static final Duration DEFAULT_TTL = Duration.ofHours(1);
     private static final Duration DEFAULT_BACKOFF = Duration.ofSeconds(10);
+
+    /**
+     * 实现版本参与缓存指纹。默认值来自 {@code app.analysis-cache.algorithm-revision}
+     * （application.yml 取应用版本号），便于发布新代码时统一换键。
+     */
+    @Bean
+    public AnalysisAlgorithmRevision analysisAlgorithmRevision(AppProperties properties) {
+        AppProperties.AnalysisCacheSettings settings = properties.analysisCache();
+        return new AnalysisAlgorithmRevision(settings == null ? null : settings.algorithmRevision());
+    }
 
     @Bean
     public AnalysisCache analysisCache(StringRedisTemplate redisTemplate, AppProperties properties) {

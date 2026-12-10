@@ -58,7 +58,7 @@
 | 1 | `GeoMine3D/src/api/javaClient.ts` | U04 新增 `listJavaProjects(signal)`，U03 新增 `listJavaProjects(page, pageSize, signal)`；文本自动合并后重复导出，`vue-tsc` 报 TS2323/TS2393 | **取并集能力**：保留分页签名 `(page=1, pageSize=50, signal?)`，内部改用 `javaRequestPage` 读取 `{data, meta}`；U03 总览与 U04 项目中心的无参调用均兼容 |
 | 2 | `backend-java/.../infra/modeling/DockerModelingEngineRunner.java` | 类上 `@Component` 但有 3 个构造器，Spring 无法选择，应用启动报 `No default constructor found`（单元测试因 `application-test.yml` 关闭引擎而没暴露） | 在 `public DockerModelingEngineRunner(AppProperties, ObjectMapper)` 上加 `@Autowired`；测试用包级构造器保持不变 |
 | 3 | `tools/verify-w6-e2e.mjs` | W6 脚本按首版键名读取 `geomine.section-bookmark-view.v1.7` 与 `geomine.last-section-bookmark.v1.7`；U02 已把书签旁路按“项目@版本”隔离为 `7@7`，脚本读到 `null` | 脚本先读 `7@7`、再回退首版 `7` 键；功能本身未丢，版本作用域是 U02 的预期行为 |
-| 4 | W4-05 精度断言（环境问题） | 首跑 37/38：`vertices` 与 Golden 差 1 ULP（1.82e-12）。定位为 MySQL `section_results` 中 2026-12-09 旧代码写入的持久化缓存（`frozen-python-section-v1`） | 清空 Redis `geomine3d:analysis:*` 与 `section_results` 后重算，`maxDiff=0`（10,948/10,948 个坐标逐位一致），复跑 38/38。属缓存失效问题，已列入 §6 限制 |
+| 4 | W4-05 精度断言（环境问题） | 首跑 37/38：`vertices` 与 Golden 差 1 ULP（1.82e-12）。定位为 MySQL `section_results` 中 2026-12-09 旧代码写入的持久化缓存（`frozen-python-section-v1`） | 清空 Redis `geomine3d:analysis:*` 与 `section_results` 后重算，`maxDiff=0`（10,948/10,948 个坐标逐位一致），复跑 38/38。已把“实现版本”纳入缓存指纹，后续代码/常量变化不再复用旧结果（§6.4-19） |
 
 > M01 与 M03/M05 的校验实现：**以 M01 为唯一规范实现**，M03/M05 只做调用与引擎输入转换；
 > 本次合并未出现需要改造的重复实现。
@@ -77,10 +77,10 @@ mvn -B -DskipTests compile
 
 | 检查 | 结果 |
 |---|---|
-| `mvn test` | **210 tests / 0 failures / 0 errors / 3 skipped**，BUILD SUCCESS（47 个测试类，约 1 分 12 秒） |
+| `mvn test` | **213 tests / 0 failures / 0 errors / 3 skipped**，BUILD SUCCESS（47 个测试类，约 1 分 5 秒） |
 | `mvn -DskipTests compile` | BUILD SUCCESS |
 | 跳过项 | 3 个依赖外部冻结输入的 Golden/实机用例，按 `Assumptions` 条件跳过，非失败 |
-| 修复后复跑 | 在 `@Autowired` 启动修复后再次全量运行，结果仍为 210/0/0/3 |
+| 修复后复跑 | 在 `@Autowired` 启动修复后再次全量运行，结果仍为 213/0/0/3 |
 | 应用启动 | `SERVER_PORT=18080 mvn spring-boot:run` 成功，`/actuator/health/readiness` 200 |
 
 ### 3.2 前端
@@ -142,7 +142,7 @@ docker compose -p phase2-verify --profile app up -d --build --wait
 
 | 检查 | 结果 |
 |---|---|
-| 后端 `mvn test` | 210 / 0 / 0 / 3（BUILD SUCCESS） |
+| 后端 `mvn test` | 213 / 0 / 0 / 3（BUILD SUCCESS） |
 | 后端 `mvn -DskipTests compile` | 通过 |
 | 前端 `npm run build` | 通过 |
 | 浏览器验收 10 套 | 419/419 |
@@ -256,7 +256,7 @@ CDP 端口；同一时间只跑一个脚本。W405/资产/图 5-5/5-7 需先清�
 |---|---|
 | 合并历史 | 8 个 `--no-ff` 合并提交（§1） |
 | 集成修复 | `GeoMine3D/src/api/javaClient.ts`、`DockerModelingEngineRunner.java`、`tools/verify-w6-e2e.mjs` |
-| 文档 | `docs/java-backend/PHASE2_DELIVERY.md`（本文）、`W1-ACCEPTANCE.md`、`DOCS_AUDIT.md` 二期复审、测试口径 191→210（DELIVERY_LINE / W4-04 / W7-02 / W8_* / M05） |
+| 文档 | `docs/java-backend/PHASE2_DELIVERY.md`（本文）、`W1-ACCEPTANCE.md`、`DOCS_AUDIT.md` 二期复审、测试口径 191→213（DELIVERY_LINE / W4-04 / W7-02 / W8_* / M05） |
 | 验收证据 | 重跑的 `docs/section-fill-captures/`、`docs/f3-captures/`、`docs/u02-captures/`、`docs/u03-captures/`、`docs/u04-captures/`、`docs/java-backend/captures/*`（含 w6/fig5/w405/fig5-8 evidence JSON） |
 
 ---
@@ -283,8 +283,10 @@ CDP 端口；同一时间只跑一个脚本。W405/资产/图 5-5/5-7 需先清�
    正式身份系统接入后再替换。
 8. **SSE 用 `fetch` + `ReadableStream` 携带 Bearer**（`EventSource` 不能设置
    Authorization）；依赖支持流式读取的现代浏览器，断线 3 次后降级 3 秒轮询。
-9. **建模页上传控件只接受 `.csv`**：M01 后端已支持 `.xlsx`、中文表头与深度方言，
-   但 U04 前端仍按 `borehole-csv/v1` 限制 `.csv`，xlsx 需先转换（Q-U04-01）。
+9. **建模页上传支持 `.csv` 与 `.xlsx`**：前端对 `.xlsx` 只做扩展名/64 MB 大小校验，
+   表头、中文别名与逐行诊断由 M01 `XlsxReader` 在服务端返回；`.xls` / `.xlsm`（宏）
+   仍在前端直接提示“格式不支持”。模板同时提供 CSV 与 XLSX。
+   mock 适配器不解析 ZIP/OOXML，`.xlsx` 的逐行诊断需连接真实 Java 后端验证。
 10. **上传 token 过期不自动重登**：XHR 401 仅提示，长会话需刷新后重传。
 11. **项目中心 Java 列表上限 50 条**：无服务端分页/搜索 UI。
 12. **VIEWER 诊断可见性未裁决**：当前依赖后端 403。
@@ -307,10 +309,12 @@ CDP 端口；同一时间只跑一个脚本。W405/资产/图 5-5/5-7 需先清�
 
 ### 6.4 缓存与运维
 
-19. **持久化分析缓存可能跨代码版本复用**：`section_results` / Redis 按
-    `algorithmVersion` 做键；若算法实现变化但版本字符串未更新，升级后会读到旧结果。
-    本次 W4-05 首跑即因 2026-12-09 的旧缓存出现 1 ULP 差异。**升级/换包后应清空
-    `section_results` 与 `geomine3d:analysis:*` 再验收**；后续应把实现指纹纳入缓存键。
+19. **分析缓存已加入“实现版本”维度**：`section_results` / Redis 指纹现包含
+    `algorithm`（语义名）与 `revision`（实现版本，默认应用版本号，
+    `ANALYSIS_CACHE_ALGORITHM_REVISION` 可覆盖）。代码/常量变化后改 revision 即可
+    整体换键，旧缓存不会再命中；W4-05 的 1 ULP 差异即源于升级前旧缓存。
+    若同一 revision 下修改实现却忘记改配置，仍可能读到旧结果，因此
+    **升级/换包后建议清空 `section_results` 与 `geomine3d:analysis:*` 再验收**。
 20. **MinIO 先写对象后写 DB**：事务回滚可能留下孤儿对象；在途上传保护/对象回收未做。
 21. **Compose 使用 `elestio/minio` 社区镜像**：Docker Hub 官方 `minio/minio` 在本环境
     不可拉取；应用使用标准 MinIO SDK，不影响代码。

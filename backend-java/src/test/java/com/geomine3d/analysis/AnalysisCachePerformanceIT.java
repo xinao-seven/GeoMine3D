@@ -1,6 +1,7 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.geomine3d.domain.analysis.AnalysisAlgorithmRevision;
 import com.geomine3d.domain.analysis.AnalysisCacheKey;
 import com.geomine3d.domain.analysis.AnalysisModels.Point2;
 import com.geomine3d.support.AbstractWebTest;
@@ -62,6 +63,10 @@ class AnalysisCachePerformanceIT extends AbstractWebTest {
     @Autowired
     private StringRedisTemplate redis;
 
+    /** 实现版本参与指纹；性能测试删除的键必须与接口写入的一致。 */
+    @Autowired
+    private AnalysisAlgorithmRevision algorithmRevision;
+
     @DynamicPropertySource
     static void redisProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.data.redis.host", RedisTestContainer::host);
@@ -85,12 +90,13 @@ class AnalysisCachePerformanceIT extends AbstractWebTest {
         Point2 a = new Point2(AX, AY);
         Point2 b = new Point2(BX, BY);
         String sectionKey = redisKey(AnalysisCacheKey.section(versionId, a, b, CORRIDOR_WIDTH,
-                "frozen-python-section-v1").fingerprint());
+                "frozen-python-section-v1", algorithmRevision.value()).fingerprint());
         String corridorKey = redisKey(AnalysisCacheKey.corridor(versionId, a, b, CORRIDOR_WIDTH,
-                "corridor-projection-v1").fingerprint());
+                "corridor-projection-v1", algorithmRevision.value()).fingerprint());
         Point2 point = new Point2(37428072.485, 4300144.085);
         String virtualKey = redisKey(AnalysisCacheKey.virtualBorehole(versionId, point,
-                "analysis_service.virtual_borehole@9bbdca6d").fingerprint());
+                "analysis_service.virtual_borehole@9bbdca6d", algorithmRevision.value())
+                .fingerprint());
 
         // 预热 JIT 与连接池。
         for (int i = 0; i < WARMUP; i++) {

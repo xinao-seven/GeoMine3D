@@ -1,6 +1,7 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.geomine3d.domain.analysis.AnalysisAlgorithmRevision;
 import com.geomine3d.domain.analysis.AnalysisCacheKey;
 import com.geomine3d.domain.analysis.AnalysisModels.Point2;
 import com.geomine3d.domain.port.ObjectStore;
@@ -55,6 +56,10 @@ class AnalysisCacheApiTest extends AbstractApiTest {
 
     @Autowired
     private StringRedisTemplate redis;
+
+    /** 与运行时一致的实现版本；测试构造的键必须与接口写入的键相同。 */
+    @Autowired
+    private AnalysisAlgorithmRevision algorithmRevision;
 
     @SpyBean
     private ObjectStore objectStore;
@@ -156,11 +161,13 @@ class AnalysisCacheApiTest extends AbstractApiTest {
         assertThat(redis.hasKey(REDIS_KEY_PREFIX + sectionKey(versionId, AX, AY, BX, BY, 300.0)
                 .fingerprint())).isTrue();
         assertThat(redis.hasKey(REDIS_KEY_PREFIX + AnalysisCacheKey.corridor(versionId,
-                new Point2(AX, AY), new Point2(BX, BY), 300.0, "corridor-projection-v1")
+                new Point2(AX, AY), new Point2(BX, BY), 300.0, "corridor-projection-v1",
+                algorithmRevision.value())
                 .fingerprint())).isTrue();
         assertThat(redis.hasKey(REDIS_KEY_PREFIX + AnalysisCacheKey.virtualBorehole(versionId,
                 new Point2(PackageFixtures.ORIGIN_X + 0.25, PackageFixtures.ORIGIN_Y + 0.25),
-                "analysis_service.virtual_borehole@9bbdca6d").fingerprint())).isTrue();
+                "analysis_service.virtual_borehole@9bbdca6d", algorithmRevision.value())
+                .fingerprint())).isTrue();
     }
 
     // ------------------------------------------------------------------
@@ -219,9 +226,9 @@ class AnalysisCacheApiTest extends AbstractApiTest {
                 + "AND algorithm_version = ?", versionId, SECTION_ALGORITHM);
     }
 
-    private static AnalysisCacheKey.Key sectionKey(long versionId, double ax, double ay,
-                                                   double bx, double by, double width) {
+    private AnalysisCacheKey.Key sectionKey(long versionId, double ax, double ay,
+                                            double bx, double by, double width) {
         return AnalysisCacheKey.section(versionId, new Point2(ax, ay), new Point2(bx, by), width,
-                SECTION_ALGORITHM);
+                SECTION_ALGORITHM, algorithmRevision.value());
     }
 }

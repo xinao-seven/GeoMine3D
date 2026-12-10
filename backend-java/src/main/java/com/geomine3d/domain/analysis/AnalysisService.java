@@ -41,8 +41,9 @@ import java.util.Map;
  * 然后只读资产/钻孔快照；真实工程坐标进入接口，20 倍显示倍率从不进入运算。
  *
  * <p>W4-04 起三个查询都经过 {@link AnalysisCacheService}：同版本、同端点、
- * 同走廊宽、同算法版本的结果直接复用；版本发布不清缓存，旧版本结果按指纹
- * 天然隔离。缓存不可用时本类行为与引入缓存前完全一致（直接计算）。</p>
+ * 同走廊宽、同算法版本、同实现版本的结果直接复用；版本发布不清缓存，旧版本结果
+ * 按指纹天然隔离。实现版本（默认应用版本号）让“代码变了但算法名没改”的旧缓存
+ * 也不再命中。缓存不可用时本类行为与引入缓存前完全一致（直接计算）。</p>
  */
 @Service
 public class AnalysisService {
@@ -56,12 +57,14 @@ public class AnalysisService {
     private final FileBlobRepository fileBlobRepository;
     private final ObjectStore objectStore;
     private final AnalysisCacheService analysisCache;
+    private final AnalysisAlgorithmRevision implementationRevision;
     private final Clock clock;
 
     public AnalysisService(ProjectService projectService, VersionService versionService,
                            AssetRepository assetRepository, BoreholeRepository boreholeRepository,
                            FileBlobRepository fileBlobRepository, ObjectStore objectStore,
-                           AnalysisCacheService analysisCache, Clock clock) {
+                           AnalysisCacheService analysisCache,
+                           AnalysisAlgorithmRevision implementationRevision, Clock clock) {
         this.projectService = projectService;
         this.versionService = versionService;
         this.assetRepository = assetRepository;
@@ -69,6 +72,7 @@ public class AnalysisService {
         this.fileBlobRepository = fileBlobRepository;
         this.objectStore = objectStore;
         this.analysisCache = analysisCache;
+        this.implementationRevision = implementationRevision;
         this.clock = clock;
     }
 
@@ -77,7 +81,7 @@ public class AnalysisService {
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         Input input = input(request.a(), request.b(), request.corridorHalfWidthM());
         AnalysisCacheKey.Key key = AnalysisCacheKey.section(version.id(), input.a, input.b,
-                input.width, SECTION_ALGORITHM);
+                input.width, SECTION_ALGORITHM, implementationRevision.value());
         return analysisCache.getOrCompute(key, SectionResult.class,
                 dbEntry(key, version, input, SECTION_ALGORITHM),
                 () -> computeSection(project, version, request, input));
@@ -155,7 +159,7 @@ public class AnalysisService {
     private CorridorResult cachedCorridor(Project project, ModelVersion version,
                                           SectionRequest request, Input input) {
         AnalysisCacheKey.Key key = AnalysisCacheKey.corridor(version.id(), input.a, input.b,
-                input.width, CORRIDOR_ALGORITHM);
+                input.width, CORRIDOR_ALGORITHM, implementationRevision.value());
         return analysisCache.getOrCompute(key, CorridorResult.class,
                 dbEntry(key, version, input, CORRIDOR_ALGORITHM),
                 () -> corridor(project, version, input));
@@ -166,7 +170,7 @@ public class AnalysisService {
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         validatePoint(request.point());
         AnalysisCacheKey.Key key = AnalysisCacheKey.virtualBorehole(version.id(), request.point(),
-                VIRTUAL_ALGORITHM);
+                VIRTUAL_ALGORITHM, implementationRevision.value());
         // 虚拟孔输入是单点，没有 section_results 对应列，只使用 Redis 热层。
         return analysisCache.getOrCompute(key, VirtualResult.class, null,
                 () -> computeVirtualBorehole(project, version, request));

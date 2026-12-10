@@ -97,6 +97,10 @@ app:
     # Redis 故障后暂停访问的时间窗，避免每个请求都等连接超时。
     failure-backoff: ${ANALYSIS_CACHE_FAILURE_BACKOFF:10s}
     key-prefix: ${ANALYSIS_CACHE_KEY_PREFIX:geomine3d}
+    # 缓存键“实现版本”：算法/几何实现或其常量变化时必须换值，否则新代码会命中
+    # 旧实现写入的 Redis / section_results 结果（W4-05 曾差 1 ULP）。
+    # 默认取 Maven 项目版本（构建期资源过滤），可用环境变量显式覆盖。
+    algorithm-revision: ${ANALYSIS_CACHE_ALGORITHM_REVISION:@project.version@}
   jobs:
     # W7-02 异步导入：执行线程数、等待队列、SSE 轮询与重启补偿阈值。
     executor-threads: ${IMPORT_JOB_THREADS:2}

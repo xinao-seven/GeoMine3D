@@ -149,6 +149,7 @@ W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（W4-04 分析缓存、W7-02 任务状态查询与健康探针） |
 | `ANALYSIS_CACHE_ENABLED` / `ANALYSIS_CACHE_DB_ENABLED` | `true` / `true` | 分析结果 Redis 热层 / `section_results` 冷层开关；关闭后直算 |
 | `ANALYSIS_CACHE_TTL` / `ANALYSIS_CACHE_FAILURE_BACKOFF` | `1h` / `10s` | Redis 结果 TTL；Redis 故障后的重试抑制窗口 |
+| `ANALYSIS_CACHE_ALGORITHM_REVISION` | Maven 项目版本（如 `0.1.0-W1`） | 参与分析缓存指纹的实现版本；算法/几何实现或常量变化时改值即可整体换键 |
 | `IMPORT_JOB_THREADS` / `IMPORT_JOB_QUEUE` | `2` / `16` | W7-02 异步导入执行线程与等待队列；队列满返回 503 |
 | `IMPORT_SSE_TIMEOUT` / `IMPORT_SSE_POLL` | `3m` / `300ms` | SSE 连接最长存活时间与数据库轮询间隔 |
 | `IMPORT_JOB_STALE_TIMEOUT` | `10m` | 启动补偿阈值：超时仍 PENDING/RUNNING 的任务标记 FAILED |
@@ -497,9 +498,11 @@ curl -s -X POST "http://localhost:8080/api/v1/projects/1/analysis/section" \
 
 - 请求体字段：剖面/走廊共用 `SectionRequest`（`modelVersionId`、`a`、`b`、
   可选 `corridorHalfWidthM` 默认 300）；虚拟孔为 `modelVersionId` + `point`。
-- **W4-04 缓存**：三个接口按 `模型版本 + 有序端点 + 走廊半宽 + 算法版本` 指纹缓存。
+- **W4-04 缓存**：三个接口按 `模型版本 + 有序端点 + 走廊半宽 + 算法名 + 实现版本` 指纹缓存。
   Redis 热层 → `section_results` 冷层（剖面/走廊）→ 直算；同键在单 JVM 内单飞。
   Redis 不可用时静默降级为直算，不返回错误。版本发布不清缓存（键含版本）。
+  实现版本默认取应用版本号（`ANALYSIS_CACHE_ALGORITHM_REVISION` 可覆盖），
+  代码/常量变化后旧键自然失效，避免跨版本复用旧结果。
   键规则、降级与 n=30 性能对比见 `docs/java-backend/W4-04_CACHE.md`。
 - `modelVersionId` 必须是 URL 项目的 READY 版本；草稿返回 `409 VERSION_NOT_READY`，
   跨项目/不存在返回 `404 NOT_FOUND`。不提供项目默认版本的隐式选择。
@@ -710,7 +713,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 ### 10.2 功能边界（按 BREAKDOWN 优先级）
 
-- **W4-04 分析缓存已交付**：剖面/走廊/虚拟孔按“版本 + 有序端点 + 走廊半宽 + 算法版本”
+- **W4-04 分析缓存已交付**：剖面/走廊/虚拟孔按“版本 + 有序端点 + 走廊半宽 + 算法名 + 实现版本”
   指纹走 Redis 热层 → `section_results` 冷层 → 直算；Redis 不可用时静默降级直算。
   键与性能对比见 `docs/java-backend/W4-04_CACHE.md`。
 - **W7-02 异步导入与 SSE 已交付**：`POST package-imports/async` 返回 `202`，
