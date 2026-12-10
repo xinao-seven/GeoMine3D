@@ -10,6 +10,7 @@ import com.geomine3d.domain.modeling.engine.ModelingEngineRunner;
 import com.geomine3d.infra.config.AppProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -60,6 +61,7 @@ public class DockerModelingEngineRunner implements ModelingEngineRunner {
     private final ContainerKiller containerKiller;
     private final EngineProgressParser progressParser;
 
+    @Autowired
     public DockerModelingEngineRunner(AppProperties properties, ObjectMapper objectMapper) {
         this(dockerExecutable(properties), objectMapper,
                 command -> new ProcessBuilder(command).start());

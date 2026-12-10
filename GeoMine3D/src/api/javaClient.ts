@@ -210,15 +210,6 @@ export async function javaRequestPage<T>(
 }
 
 /**
- * 读取 Java 项目列表（项目中心区分 Java/Python 来源）。
- * 仅 PROJECT_READ 权限；失败交给调用方展示，不影响 Python 项目区。
- */
-export async function listJavaProjects(signal?: AbortSignal): Promise<JavaProjectInfo[]> {
-    const result = await javaRequestPage<JavaProjectInfo>('/projects?page=1&pageSize=50', { signal })
-    return result.items
-}
-
-/**
  * 带 JWT 的 Java 二进制下载（资产 GLB 等）。
  *
  * 为什么不用 GLTFLoader.load(url)：资产接口要求 Bearer 令牌，而 GLTFLoader
@@ -263,19 +254,20 @@ export interface JavaProjectInfo {
 }
 
 /**
- * 项目列表（总览页的“项目切换”使用）。
- * 后端返回 `{data, meta}`，javaRequest 只取 data；页面按需分页读取。
+ * 读取 Java 项目列表（项目中心区分 Java/Python 来源，总览页“项目切换”也用）。
+ * 支持分页与 AbortSignal；仅 PROJECT_READ 权限，失败交给调用方展示，
+ * 不影响 Python 项目区。
  */
 export async function listJavaProjects(
     page = 1,
     pageSize = 50,
     signal?: AbortSignal,
 ): Promise<JavaProjectInfo[]> {
-    const projects = await javaRequest<JavaProjectInfo[]>(
+    const result = await javaRequestPage<JavaProjectInfo>(
         `/projects?page=${page}&pageSize=${pageSize}`,
         { signal },
     )
-    return Array.isArray(projects) ? projects : []
+    return result.items
 }
 
 /**
