@@ -1,1 +1,2 @@
-geomine3d/modeling-engine:0.1.0 d9cff42e863d 2.05GB
+geomine3d/modeling-engine:0.1.1 b36ac58ad1ed 1.7GB
+sha256:b36ac58ad1ed695b4f6730a76475bd3e9735ab24a097c1af476c34cfb4972811

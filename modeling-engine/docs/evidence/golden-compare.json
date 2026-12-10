@@ -1,15 +1,15 @@
 {
   "reference": "E:\\thesis\\experiments\\models\\deliveries\\hybrid_five_unit_gpr_engineering_20261204",
-  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\default-final",
+  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\default-v2",
   "files": {
     "data/field_config.json": "identical",
     "data/interface_controls.csv": "identical",
-    "data/manifest.json": "identical",
+    "data/manifest.json": "annotated-equivalent",
     "data/mesh_support.npz": "identical",
     "data/surfaces.npz": "identical",
     "data/training_samples.csv": "identical",
     "explicit/C22.glb": "identical",
-    "explicit/catalog.json": "identical",
+    "explicit/catalog.json": "annotated-equivalent",
     "explicit/L01.glb": "identical",
     "explicit/L02.glb": "identical",
     "explicit/L04.glb": "identical",
@@ -36,7 +36,7 @@
     "explicit/z20/L07_z20.glb": "identical",
     "explicit/z20/model_combined_z20.glb": "identical",
     "hybrid/C22.glb": "identical",
-    "hybrid/catalog.json": "identical",
+    "hybrid/catalog.json": "annotated-equivalent",
     "hybrid/L01.glb": "identical",
     "hybrid/L02.glb": "identical",
     "hybrid/L06.glb": "identical",
@@ -76,12 +76,12 @@
     "verification/materials.json": "identical"
   },
   "summary": {
-    "identical": 72,
+    "identical": 69,
+    "annotated_equivalent": 3,
     "different": 0,
     "missing": 0,
     "skipped": 4,
-    "manifest_semantic_equal": true,
-    "algorithm_invariant_excluding_manifest": true
-  },
-  "manifest_semantic_equal": true
+    "model_artifacts_identical": true,
+    "total_accounted": 72
+  }
 }

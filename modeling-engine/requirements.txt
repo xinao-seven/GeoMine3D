@@ -1,5 +1,6 @@
-# 与 E:/thesis/environment.yml 的 pip 段保持一致（去掉 Windows 专用与文档工具）。
-# 版本锁定是 provenance 的一部分：算法结果依赖 numpy/scipy/sklearn 的数值栈。
+# 仅留档：E:/thesis/environment.yml 的 pip 段，不是实际产出环境。
+# 实际镜像使用 requirements.lock.txt（实测 model_env 的 pip freeze 闭包）。
+# 两者差异见 docs/ENVIRONMENT.md。不要用本文件构建镜像。
 numpy==2.1.3
 pandas==2.3.3
 scipy==1.16.3

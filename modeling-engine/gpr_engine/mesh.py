@@ -4,7 +4,7 @@
 规则节点（200 m 间距），节点编号 ``i + j*nx``。B 管线的论文口径就是这份资产；
 只有 ``gridSpacing`` / ``margin`` 偏离默认值时才重建（非论文口径，manifest 会标注）。
 
-``margin`` 以 B 口径的 200 m 为基准：网格半宽 = 6400 + (margin − 200)。
+``margin`` 是"冻结范围之外的额外外扩"：论文口径为 0，网格半宽 = 6400 + margin。
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def stage_mesh(assets_dir: Path, params: Params, work_dir: Path) -> tuple[Path, 
         }
         return target, info
 
-    half_extent = FROZEN_HALF_EXTENT_M + (params.margin - DEFAULT_MARGIN_M)
+    half_extent = FROZEN_HALF_EXTENT_M + params.margin
     if half_extent <= params.grid_spacing:
         raise EngineError("MESH_INVALID", "margin 过小导致网格不足一个单元", 3)
     mesh = build_structured_mesh(origin, params.grid_spacing, half_extent)

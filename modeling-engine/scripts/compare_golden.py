@@ -1,9 +1,14 @@
-"""比较两次产物目录：逐文件 SHA-256 + data/manifest.json 语义比较。
+"""比较两次产物目录：逐文件 SHA-256 + 引擎标注字段的语义比较。
 
 用法::
 
     python scripts/compare_golden.py --reference <冻结产物> --candidate <本次产物> \\
-        --json <对比结果.json>
+        --json <对比结果.json> [--exclude-prefix visual_smoothing/] [--allow-annotations]
+
+``--allow-annotations``：把 data/manifest.json 与两份 catalog 中引擎新增的
+``thesisProfile`` / ``thesisProfileDeviations`` / ``engine_parameters`` /
+``external_correction`` 字段和外部修正 note 剥掉后再比较。这样仍能证明算法产物
+（GLB / VTU / npz / checks）逐字节不变，同时承认元数据被任务要求扩展。
 """
 from __future__ import annotations
 
@@ -12,9 +17,33 @@ import hashlib
 import json
 from pathlib import Path
 
+ANNOTATED_FILES = {
+    "data/manifest.json",
+    "explicit/catalog.json",
+    "hybrid/catalog.json",
+}
+ANNOTATION_KEYS = (
+    "thesisProfile",
+    "thesisProfileDeviations",
+    "engine_parameters",
+    "external_correction",
+)
+ANNOTATION_NOTE_MARKERS = ("外部修正", "显示倍率按任务参数")
+TEXT_SUFFIXES = {".md", ".csv", ".json", ".vtu", ".xml", ".txt"}
+
 
 def sha256(path: Path) -> str:
     return hashlib.file_digest(path.open("rb"), "sha256").hexdigest()
+
+
+def strip_annotations(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for key in ANNOTATION_KEYS:
+        data.pop(key, None)
+    notes = data.get("notes")
+    if isinstance(notes, list):
+        data["notes"] = [note for note in notes if not any(m in note for m in ANNOTATION_NOTE_MARKERS)]
+    return data
 
 
 def main() -> None:
@@ -28,13 +57,23 @@ def main() -> None:
         default=[],
         help="跳过这些相对路径前缀（可重复），例如 visual_smoothing/",
     )
+    parser.add_argument(
+        "--allow-annotations",
+        action="store_true",
+        help="允许 manifest/catalog 的引擎标注字段不同（剥离后比较）",
+    )
+    parser.add_argument(
+        "--normalize-text",
+        action="store_true",
+        help="文本文件（md/csv/json/vtu）忽略 CRLF/LF 差异",
+    )
     args = parser.parse_args()
     reference = args.reference.resolve()
     candidate = args.candidate.resolve()
     excluded = tuple(args.exclude_prefix)
 
     report = {"reference": str(reference), "candidate": str(candidate), "files": {}, "summary": {}}
-    identical = missing = different = skipped = 0
+    identical = missing = different = annotated = text_equiv = skipped = 0
     for source in sorted(reference.rglob("*")):
         if not source.is_file():
             continue
@@ -50,29 +89,29 @@ def main() -> None:
         if sha256(source) == sha256(target):
             report["files"][rel] = "identical"
             identical += 1
+        elif args.allow_annotations and rel in ANNOTATED_FILES and strip_annotations(source) == strip_annotations(target):
+            report["files"][rel] = "annotated-equivalent"
+            annotated += 1
+        elif (
+            args.normalize_text
+            and source.suffix.lower() in TEXT_SUFFIXES
+            and source.read_bytes().replace(b"\r\n", b"\n") == target.read_bytes().replace(b"\r\n", b"\n")
+        ):
+            report["files"][rel] = "text-equivalent"
+            text_equiv += 1
         else:
             report["files"][rel] = "different"
             different += 1
 
-    manifest_rel = "data/manifest.json"
-    manifest_semantic = None
-    if (reference / manifest_rel).is_file() and (candidate / manifest_rel).is_file():
-        a = json.loads((reference / manifest_rel).read_text(encoding="utf-8"))
-        b = json.loads((candidate / manifest_rel).read_text(encoding="utf-8"))
-        manifest_semantic = a == b
-        report["manifest_semantic_equal"] = manifest_semantic
-        if not manifest_semantic:
-            report["manifest_diff_keys"] = sorted(
-                key for key in set(a) | set(b) if a.get(key) != b.get(key)
-            )
-
     report["summary"] = {
         "identical": identical,
+        "annotated_equivalent": annotated,
+        "text_equivalent": text_equiv,
         "different": different,
         "missing": missing,
         "skipped": skipped,
-        "manifest_semantic_equal": manifest_semantic,
-        "algorithm_invariant_excluding_manifest": different == 0 and missing == 0,
+        "model_artifacts_identical": different == 0 and missing == 0,
+        "total_accounted": identical + annotated + text_equiv + different + missing,
     }
     args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

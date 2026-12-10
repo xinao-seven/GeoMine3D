@@ -19,6 +19,8 @@ modeling-engine/
 │   ├── config.py              # params.json 解析与校验
 │   ├── inputs.py              # 任务目录 / 双表 → controls / samples
 │   ├── mesh.py                # 冻结 TIN 复用 / 非默认参数重建网格
+│   ├── gate.py                # 外部修正平面错位闸门（近孔残差中位数）
+│   ├── profile.py             # thesisProfile 判据与偏离项
 │   ├── pipeline.py            # 运行时替换论文模块符号，调用 12-04 build()
 │   ├── progress.py            # [progress] 协议 + 心跳
 │   └── report.py              # 产物清单、外部修正标注、结果摘要
@@ -33,7 +35,9 @@ modeling-engine/
 ├── examples/                  # 默认 params 与示例任务目录
 ├── scripts/                   # vendor / 示例生成 / Golden 对比
 ├── tests/                     # stdlib unittest（不跑完整建模）
-├── requirements.txt           # 与 E:/thesis/environment.yml 对齐的版本锁定
+├── requirements.lock.txt      # 实测 model_env 的 pip freeze（镜像使用）
+├── requirements.txt           # environment.yml 对齐版（仅留档比较）
+├── docs/ENVIRONMENT.md        # 环境口径与差异
 └── Dockerfile
 ```
 
@@ -81,15 +85,23 @@ modeling-engine/
 | 字段 | 默认 | 范围 | 作用 | 实现位置 |
 |---|---:|---|---|---|
 | `gridSpacing` | 200 | 50–1000 m | 网格节点间距 | 默认值直接复用冻结 `mesh_support.npz`；非 200 时重建规则 TIN |
-| `margin` | 200 | 0–5000 m | 边界外扩 | 以 B 口径 200 m 为基准：半宽 = 6400 + (margin − 200) |
+| `margin` | 0 | 0–5000 m | 冻结范围之外的额外外扩 | 半宽 = 6400 + margin；0 即论文口径 |
 | `pinchThreshold` | 0.15 | 0–10 m | 尖灭折叠阈值 | 传入 `project_surfaces(pinchout=...)` |
 | `displayScale` | 20 | 1–100 | z20 副本显示倍率 | 产物导出后重缩放 `z20/*.glb` 并改写 catalog |
 | `externalCorrections` | `"on"` | `on`/`off` | 地形/巷道外部修正 | `off` 时走钻孔插值 + 锥形收敛 + 保序的无修正臂 |
+| `externalCorrectionResidualThreshold` | 18 | 0–1000 m | 外部修正平面错位闸门 | 近孔残差中位数超阈值时自动降级为 off |
 
-默认值组合 `200/200/0.15/20/on` 与论文 12-04 产物逐字节一致（见 §6）。
+默认值组合 `200/0/0.15/20/on` 与论文 12-04 产物逐字节一致（算法产物，见 §6）。
 
 `margin` 在 B 管线里没有原生参数：冻结网格固定 12800 m 见方。引擎把它解释为
-"相对 B 口径 200 m 的额外外扩"；这只在非默认分支生效。
+"冻结范围之外的额外外扩"，默认 0；非 0 时重建更大网格，`thesisProfile` 变 false。
+
+**外部修正闸门**：请求 `externalCorrections=on` 时，引擎先用与
+`road_geometry` 相同的 IDW/650 m 近孔口径计算 `median(|resid − bias|)`。
+超过 `externalCorrectionResidualThreshold`（默认 18 m）时本次自动降级为 off，
+并在 `engine/manifest.json`、`data/manifest.json`、两份 catalog 和 `result-json`
+的 `diagnostics` 写入 `EXTERNAL_CORRECTION_DEGRADED` 与"因近孔残差超阈值降级"。
+常量高程偏移会被 bias 吸收，不触发闸门；平面/倾斜错位才会触发。
 
 ### 2.3 产物目录（`--out`）
 
@@ -105,13 +117,30 @@ modeling-engine/
 └── README.md                  # 论文 build 生成的模型说明
 ```
 
-`data/manifest.json` 在外部修正关闭或非默认参数时增加：
+`data/manifest.json` 与两份 `catalog.json` 顶层始终写入：
 
 ```json
-"external_correction": {"enabled": false, "terrain": false, "road": false, "note": "未启用外部修正"}
+"thesisProfile": true,
+"thesisProfileDeviations": [],
+"external_correction": {
+  "requested": "on", "enabled": true, "degraded": false,
+  "residualMedianM": 0.849, "thresholdM": 18,
+  "note": "外部修正已启用"
+}
 ```
 
-`engine/manifest.json` 是 Java 侧追溯参数与输入身份的主清单。
+`thesisProfile` 判据（全部满足才为 true）：
+
+* `gridSpacing=200`、`margin=0`、`pinchThreshold=0.15`、`displayScale=20`；
+* 外部修正有效状态为 on（因闸门降级也算 false）；
+* 引擎使用的论文管线与冻结提交（`48f8f0e4…`）一致。
+
+任一不满足即 false，偏离项逐条写进 `thesisProfileDeviations`。
+非默认 `margin` / `gridSpacing` 不拦截，只影响该标记。
+
+`engine/manifest.json` 是 Java 侧追溯参数与输入身份的主清单；额外包含
+`requestedParameters`（请求值）、`externalCorrection`（含闸门残差/阈值）、
+`diagnostics`、`environment`（实际数值栈版本 + lock 文件 SHA-256）。
 
 ## 3. 进度协议
 
@@ -161,11 +190,11 @@ D:/anaconda/envs/model_env/python.exe -B run_engine.py `
 ### 5.2 容器
 
 ```bash
-docker build -t geomine3d/modeling-engine:0.1.0 .
+docker build -t geomine3d/modeling-engine:0.1.1 .
 docker run --rm \
   -v /path/to/task:/task:ro \
   -v /path/to/out:/out \
-  geomine3d/modeling-engine:0.1.0 \
+  geomine3d/modeling-engine:0.1.1 \
   --input /task --params /task/params.json --out /out
 ```
 
@@ -176,8 +205,10 @@ docker run --rm \
 ### 5.3 非默认参数示例
 
 ```json
-{"gridSpacing": 200, "margin": 200, "pinchThreshold": 0.2, "displayScale": 10, "externalCorrections": "off"}
+{"gridSpacing": 200, "margin": 0, "pinchThreshold": 0.2, "displayScale": 10, "externalCorrections": "off"}
 ```
+
+此时 `thesisProfile=false`，偏离项为 `pinchThreshold`、`displayScale`、`externalCorrections`。
 
 ## 6. 验证
 
@@ -185,23 +216,30 @@ docker run --rm \
 sklearn 1.8.0 / pyvista 0.46.3 / trimesh 4.11.0）实测结果见
 [docs/VERIFICATION.md](docs/VERIFICATION.md)，包括：
 
-1. 默认参数 wrapper 运行 ≈80 s，与冻结交付逐文件 SHA-256 对比：**72/72 逐字节一致**；
-2. 外部修正 off 运行，`manifest` 标注"未启用外部修正"，`drill_only` 与 on 模式完全相同；
+1. 默认参数 wrapper 运行 ≈80 s，与冻结交付对比：**69 个算法产物逐字节一致 + 3 个
+   元数据文件仅多出 `thesisProfile` / `external_correction` 标注（剥离后等同），
+   0 个算法差异**；
+2. 外部修正 off 运行，`manifest`/catalog 标注"未启用外部修正"，`drill_only` 与 on 模式完全相同；
 3. 非默认 `pinchThreshold` / `displayScale` 生效证据；
 4. `gridSpacing` / `margin` 网格重建证据；
-5. 示例双表推导：与默认运行 70/72 文件一致（仅 controls CSV 与 manifest 的序列化/来源键不同）；
-6. Docker 镜像内一次完整运行（61.6 s）：算法等价，但受 `environment.yml` 与实际
-   产出环境版本差异影响，与冻结产物有 1e-10 级数值漂移（详见 VERIFICATION §7）。
+5. 示例双表推导：与默认运行仅 controls CSV / manifest 元数据不同，几何产物一致；
+6. 外部修正闸门两分支：真实支持表 median 0.849 m 保持 on；10 m/km 倾斜表 median
+   21.44 m 自动降级 off，写 `EXTERNAL_CORRECTION_DEGRADED`；
+7. Docker 镜像（实测 model_env lock，v0.1.1）内完整运行；容器**两次运行 72/72
+   逐字节一致**。容器 vs Windows 冻结交付仍有 1.99e-10 m 的平台差异（详见
+   VERIFICATION §7），逐字节复现锚点是同 OS 的 `model_env`。
 
 Golden 对比脚本：
 
 ```powershell
 python -B scripts/compare_golden.py `
   --reference E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204 `
-  --candidate <out> --exclude-prefix visual_smoothing/ --json compare.json
+  --candidate <out> --exclude-prefix visual_smoothing/ --allow-annotations --json compare.json
 ```
 
 > `visual_smoothing/` 由后续单独的平滑/出图脚本生成，不属于 12-04 build，故排除。
+> `--allow-annotations` 只对 `data/manifest.json` 与两份 catalog 生效：剥离任务要求
+> 新增的 `thesisProfile` 等字段后比较，其余 69 个文件仍逐字节比较。
 
 ## 7. Provenance
 
@@ -213,15 +251,19 @@ python -B scripts/compare_golden.py `
   * `experiments/models/deliveries/hybrid_five_unit_three_facies_20261123/data/`
     （mesh / controls / samples）
   * `experiments/validation_20261203/engineering_anchors/results/`（terrain / road support）
-* 依赖版本锁定见 `requirements.txt`（对齐 `environment.yml`）。
+* 依赖口径：**实测 `model_env` 的 `pip freeze`** →
+  [`requirements.lock.txt`](requirements.lock.txt)；镜像基于
+  `python:3.12.11-slim-bookworm`。`environment.yml` / `requirements.txt` 仅留档比较，
+  差异见 [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)。
 
 ## 8. 已知限制 / OPEN QUESTIONS
 
 1. **gridSpacing 的非 200 分支是非论文口径。** 冻结 TIN 是论文产物的一部分；重建网格
    只保证管线可运行，不保证与论文数字可比。`data/manifest.json` 的
    `mesh_spacing_m` 会写实际值。
-2. **margin 在 B 管线没有原生语义。** 本引擎定义为"相对 200 m 的额外外扩"，默认
-   200 直接复用冻结网格；修改后网格范围变化，需要重新评估边界孔覆盖。
+2. **margin 在 B 管线没有原生语义。** 本引擎定义为"冻结范围之外的额外外扩"，
+   论文口径为 0（直接复用冻结网格）；修改后网格范围变化，需要重新评估边界孔覆盖，
+   且 `thesisProfile=false`。
 3. **displayScale 通过后处理缩放 z20 GLB** 实现，文件仍沿用 `*_z20.glb` 命名
    （Java/前端契约不变）；catalog 的 `origin_restore.display_recommendation.z_scale`
    写实际倍率。
@@ -230,10 +272,14 @@ python -B scripts/compare_golden.py `
    第三层"不开放"的方法定义。
 5. **B 管线是锦界固定输入口径。** 换矿需要重做 CAD 图层映射、目标煤层识别与近孔校准；
    双表推导只覆盖界面/样本结构，不能替代矿区特定的地质解释（尤其煤 2-2 实测标记）。
-6. **外部修正的平面错位不会被 bias 吸收。** 评估 §4.2 建议增加"近孔残差中位数"
-   闸门；当前引擎只校验近孔数 ≥8 与表可读性，未做残差闸门。
-7. **数值可复现性依赖单线程 BLAS。** 引擎已复刻论文入口的 `threadpool_limits(1)`；
-   跨 numpy/scipy/sklearn 版本仍可能有 1e-10 级差异（评估 §4.2 待核项）。
+6. **外部修正闸门衡量 bias 之外的残差离散度。** 常量高程偏移会被 bias 吸收、不降级；
+   平面/倾斜错位才会触发。阈值默认 18 m，可用
+   `externalCorrectionResidualThreshold` 覆盖；降级是正常成功态，不失败。
+7. **数值可复现性依赖单线程 BLAS、实测 lock 与同 OS。** 引擎已复刻
+   `threadpool_limits(1)`，镜像使用 `model_env` 的 `pip freeze` 闭包锁；实测
+   Linux 容器与 Windows 产出仍有 1.99e-10 m 的 libm/BLAS 差异，
+   `OPENBLAS_CORETYPE=Generic` / `NPY_DISABLE_CPU_FEATURES` 无法消除。
+   同 OS 的 `model_env` 是逐字节锚点；容器内重复运行本身 72/72 确定。
 8. **`backend/modeling_engine/package_builder.py:410` 的 `catalog.spacing_m=100.0`
    属管线 A，本引擎不调用。** 业主已拍板 B 管线；B 侧对应的硬编码是 12-04 build
    写出的 `data/manifest.json:mesh_spacing_m=200` 与冻结 TIN 本身。引擎在非默认
@@ -243,21 +289,28 @@ python -B scripts/compare_golden.py `
    替换 `FILES` / `prepare` / `ENGINEERING_RESULTS` / `corrections` 等模块级符号。
    这样既复用了入口的全部建模/导出/核验逻辑，又不需要修改 E:/thesis 源码。
    `sys.path`、`threadpool_limits(1)` 与 12-04 的 `__main__` 保持一致。
+10. **thesisProfile 只标记、不拦截。** 非默认 `margin` / `gridSpacing` / 参数或
+    闸门降级都会让标记为 false，但任务照常成功；Java 可据此决定是否允许与论文数字
+    直接比对。
 
 ## 9. OPEN QUESTIONS（需业主/建模方拍板）
 
-1. **以哪套环境作为逐字节复现的权威口径？** 实测 `model_env` 与
-   `environment.yml` 版本不一致（numpy 2.3.3 vs 2.1.3 等）。本机 `model_env`
-   可 72/72 复现冻结交付；容器按 `environment.yml` 有 ~2e-10 m 漂移。
-   建议以实测 `model_env` 重写依赖锁定，或提供 conda 环境镜像。
+1. **`thesisProfile=true` 的产物是否要求逐字节复现？** 元数据新增
+   `thesisProfile` 后，`data/manifest.json` 与两份 catalog 不再可能与冻结交付
+   逐字节相同；当前口径是"69 个算法产物逐字节 + 3 个元数据剥离标注后等同"。
+   若业主要求严格 72/72，需要把标注移到独立文件。
 2. **B 管线的 `margin` 语义**：冻结 TIN 固定 12800 m 见方，没有"边界外扩"参数。
-   当前定义为"相对 200 m 的额外外扩"；若业主要求 A 管线式 bbox+padding，需要
-   重新生成网格并重做论文数字对照。
+   当前定义为"冻结范围之外的额外外扩，默认 0"；若业主要求 A 管线式 bbox+padding，
+   需要重新生成网格并重做论文数字对照。
 3. **`gridSpacing` 是否允许非 200？** 200 是论文口径；100 会让节点数 ×4、耗时显著
    增加，且产物不可与论文数字直接比较。面板是否只读/枚举，需要产品决定。
-4. **外部修正的平面错位闸门**：评估建议用"近孔残差中位数 ≤ 阈值"拦截错位支持表；
-   当前只校验近孔数 ≥8。
+4. **闸门阈值 18 m 是否合适？** 真实支持表中位残差 0.849 m；10 m/km 倾斜错位才会
+   触发。若希望更早拦截，可下调阈值（参数已开放）。
 5. **换矿可移植性**：B 管线绑定锦界 CAD 图层与煤 2-2 标记；双表推导只覆盖结构，
    不承诺自动适配新矿。
 6. **z20 命名**：`displayScale ≠ 20` 时文件仍叫 `*_z20.glb`（保持 Java/前端契约），
    是否改名为 `display/` 需要前端确认。
+7. **跨 OS 的逐字节复现**：Linux 容器已使用与 `model_env` 完全相同的 Python 与
+   数值栈版本，两次容器运行 72/72 一致；但与 Windows 冻结交付仍有 ≤1.99e-10 m
+   的 libm/BLAS 平台差异（hybrid 少 25 个四面体，体积差 ~0.0002%）。若要求容器内
+   与冻结交付逐字节一致，需要 Windows 容器或明确接受该容差；请拍板。

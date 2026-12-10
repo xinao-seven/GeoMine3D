@@ -1,6 +1,6 @@
 {
-  "reference": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\default",
-  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\input",
+  "reference": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\default-v2",
+  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\input-v2",
   "files": {
     "data/field_config.json": "identical",
     "data/interface_controls.csv": "different",
@@ -77,14 +77,11 @@
   },
   "summary": {
     "identical": 70,
+    "annotated_equivalent": 0,
     "different": 2,
     "missing": 0,
     "skipped": 2,
-    "manifest_semantic_equal": false,
-    "algorithm_invariant_excluding_manifest": false
-  },
-  "manifest_semantic_equal": false,
-  "manifest_diff_keys": [
-    "source_sha256"
-  ]
+    "model_artifacts_identical": false,
+    "total_accounted": 72
+  }
 }

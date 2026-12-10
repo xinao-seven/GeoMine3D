@@ -12,5 +12,7 @@
     "py3dtiles": "12.1.1",
     "pykrige": "1.7.2",
     "threadpoolctl": "3.6.0"
-  }
+  },
+  "lockFile": "requirements.lock.txt",
+  "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
 }

@@ -25,9 +25,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gpr_engine.config import EngineError, Params, load_params  # noqa: E402
+from gpr_engine.gate import evaluate_correction_gate  # noqa: E402
 from gpr_engine.inputs import resolve_inputs, sha256  # noqa: E402
 from gpr_engine.mesh import stage_mesh  # noqa: E402
 from gpr_engine.pipeline import run_pipeline, stage_support, validate_support  # noqa: E402
+from gpr_engine.profile import thesis_profile  # noqa: E402
 from gpr_engine.progress import Reporter  # noqa: E402
 from gpr_engine.report import (  # noqa: E402
     load_provenance,
@@ -66,25 +68,83 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _verify_vendored_provenance(thesis_root: Path) -> dict:
-    """校验内置 vendor 代码与 provenance.json 的 SHA-256 一致。"""
+def _check_vendored_provenance(thesis_root: Path) -> dict:
+    """校验内置 vendor 代码与 provenance.json 的 SHA-256 是否一致（不抛异常）。"""
     provenance_path = thesis_root.parent / "provenance.json"
     if not provenance_path.is_file():
-        return {"verified": False, "reason": "no-provenance-file"}
+        return {"available": False, "verified": False, "reason": "no-provenance-file"}
     data = json.loads(provenance_path.read_text(encoding="utf-8"))
-    mismatches = []
-    for rel, expected in (data.get("files") or {}).items():
-        target = thesis_root / rel
-        if not target.is_file() or sha256(target) != expected:
-            mismatches.append(rel)
-    if mismatches:
-        raise EngineError(
-            "PROVENANCE_MISMATCH",
-            f"内置论文管线与 provenance.json 不一致（{len(mismatches)} 个文件），"
-            f"如确认要在本地开发调试，可加 --allow-provenance-drift。例：{mismatches[:3]}",
-            6,
-        )
-    return {"verified": True, "files": len(data.get("files") or {}), "commit": data.get("commit")}
+    mismatches = [
+        rel
+        for rel, expected in (data.get("files") or {}).items()
+        if not (thesis_root / rel).is_file() or sha256(thesis_root / rel) != expected
+    ]
+    return {
+        "available": True,
+        "verified": not mismatches,
+        "files": len(data.get("files") or {}),
+        "commit": data.get("commit"),
+        "mismatches": mismatches,
+    }
+
+
+def _provenance_match(thesis_root: Path, provenance: dict, *, strict: bool) -> tuple[bool, dict]:
+    """判断本次使用的论文管线是否与冻结提交一致。"""
+    if provenance.get("vendored"):
+        result = _check_vendored_provenance(thesis_root)
+        if result.get("available") and not result.get("verified") and strict:
+            raise EngineError(
+                "PROVENANCE_MISMATCH",
+                f"内置论文管线与 provenance.json 不一致（{len(result.get('mismatches') or [])} 个文件），"
+                f"如确认要在本地开发调试，可加 --allow-provenance-drift。例：{(result.get('mismatches') or [])[:3]}",
+                6,
+            )
+        return bool(result.get("verified")), result
+    # 外部 thesis：用入口文件的 SHA-256 与冻结 provenance 对照。
+    canonical_path = ENGINE_ROOT / "vendor/provenance.json"
+    entry_rel = "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py"
+    expected = None
+    if canonical_path.is_file():
+        canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+        expected = (canonical.get("files") or {}).get(entry_rel)
+    actual = sha256(thesis_root / entry_rel) if (thesis_root / entry_rel).is_file() else None
+    return (expected is not None and actual == expected), {
+        "available": expected is not None,
+        "verified": expected is not None and actual == expected,
+        "entryExpected": expected,
+        "entryActual": actual,
+        "reason": "external-thesis-entry-hash",
+    }
+
+
+def _environment_info() -> dict:
+    """记录本次运行的实际数值栈版本与依赖锁哈希。"""
+    import importlib.metadata as metadata
+
+    packages = {}
+    for name in (
+        "numpy",
+        "pandas",
+        "scipy",
+        "scikit-learn",
+        "pyvista",
+        "vtk",
+        "trimesh",
+        "py3dtiles",
+        "pykrige",
+        "threadpoolctl",
+    ):
+        try:
+            packages[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            packages[name] = None
+    lock = ENGINE_ROOT / "requirements.lock.txt"
+    return {
+        "python": sys.version,
+        "packages": packages,
+        "lockFile": "requirements.lock.txt",
+        "lockSha256": sha256(lock) if lock.is_file() else None,
+    }
 
 
 def _write_failure(result_path: Path, error: EngineError, out_dir: Path) -> None:
@@ -123,8 +183,10 @@ def main(argv: list[str] | None = None) -> int:
         if not (thesis_root / "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py").is_file():
             raise EngineError("THESIS_NOT_FOUND", f"论文管线入口不存在: {thesis_root}", 6)
         provenance = load_provenance(thesis_root)
-        if args.verify_provenance and provenance.get("vendored"):
-            provenance["verification"] = _verify_vendored_provenance(thesis_root)
+        provenance_match, provenance_evidence = _provenance_match(
+            thesis_root, provenance, strict=args.verify_provenance and provenance.get("vendored", False)
+        )
+        provenance["verification"] = provenance_evidence
 
         if (out_dir / "verification/checks.json").exists():
             raise EngineError(
@@ -149,9 +211,27 @@ def main(argv: list[str] | None = None) -> int:
         for warning in bundle.warnings:
             reporter.emit("PREPARING_INPUT", 7.0, warning)
 
+        # 外部修正闸门：先按请求参数评估近孔残差，超阈值则本次降级为 off。
+        requested_params = params
+        gate = evaluate_correction_gate(params, bundle.controls, bundle.road)
+        effective = params.copy()
+        if gate.degraded:
+            effective.external_corrections = False
+            reporter.emit("PREPARING_INPUT", 8.0, gate.reason)
+        params = effective
+
         mesh_path, mesh_info = stage_mesh(args.assets.resolve(), params, work_dir)
         support_info = stage_support(bundle, work_dir, params.external_corrections)
-        support_checks = validate_support(bundle, params)
+        if gate.enabled:
+            support_checks = validate_support(bundle, params)
+        else:
+            support_checks = {
+                "validated": False,
+                "reason": gate.reason or "externalCorrections=off",
+                "residualMedianM": gate.residual_median_m,
+                "thresholdM": gate.threshold_m,
+            }
+        diagnostics = gate.diagnostics()
 
         input_hashes = {
             "mesh_support.npz": sha256(mesh_path),
@@ -171,13 +251,27 @@ def main(argv: list[str] | None = None) -> int:
             f"网格 {mesh_info['nodes']} 节点（{mesh_info['caliber']}）",
         )
 
+        profile, deviations = thesis_profile(
+            params,
+            provenance_match=provenance_match,
+            degraded=gate.degraded,
+            degraded_reason=gate.reason,
+        )
         frozen_sources = (
             bundle.controls_source.startswith("assets/")
             and bundle.samples_source.startswith("assets/")
             and params.external_corrections
         )
         run_pipeline(thesis_root, bundle, params, work_dir, out_dir, reporter)
-        postprocess(out_dir, params, mesh_info, frozen_sources=frozen_sources)
+        postprocess(
+            out_dir,
+            params,
+            mesh_info,
+            frozen_sources=frozen_sources,
+            gate=gate.as_dict(),
+            profile=profile,
+            deviations=deviations,
+        )
         output_summary = validate_output(out_dir)
 
         duration = time.monotonic() - started
@@ -190,11 +284,17 @@ def main(argv: list[str] | None = None) -> int:
         engine_manifest = write_engine_manifest(
             out_dir,
             params=params,
+            requested_params=requested_params,
             bundle_stats=bundle_stats,
             input_hashes=input_hashes,
             mesh_info=mesh_info,
             support_info=support_info,
             support_checks=support_checks,
+            gate=gate.as_dict(),
+            thesis_profile=profile,
+            deviations=deviations,
+            diagnostics=diagnostics,
+            environment=_environment_info(),
             provenance=provenance,
             duration_s=duration,
             thesis_root=thesis_root,
@@ -208,7 +308,8 @@ def main(argv: list[str] | None = None) -> int:
             "SUCCESS",
             100.0,
             f"建模完成：{engine_manifest['outputFileCount']} 个产物文件，{duration:.1f} s，"
-            f"外部修正 {'on' if params.external_corrections else 'off'}",
+            f"外部修正 {'on' if params.external_corrections else 'off'}，"
+            f"thesisProfile={'true' if profile else 'false'}",
         )
         return 0
     except EngineError as error:

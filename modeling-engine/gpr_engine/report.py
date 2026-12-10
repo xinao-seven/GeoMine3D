@@ -87,45 +87,72 @@ def canonicalize_source_keys(path: Path, *, eligible: bool) -> None:
     _dump_like_pipeline(path, data)
 
 
-def _annotate_catalog(path: Path, params: Params) -> None:
+def _correction_block(params: Params, gate: dict[str, Any]) -> dict[str, Any]:
+    if not gate.get("requested", False):
+        note = "未启用外部修正"
+    elif gate.get("degraded"):
+        note = f"因近孔残差超阈值降级（{gate.get('residualMedianM'):.3f} m > {gate.get('thresholdM'):g} m），未启用外部修正"
+    else:
+        note = "外部修正已启用"
+    return {
+        "requested": gate.get("requested"),
+        "enabled": bool(params.external_corrections),
+        "degraded": bool(gate.get("degraded", False)),
+        "terrain": bool(params.external_corrections),
+        "road": bool(params.external_corrections),
+        "residualMedianM": gate.get("residualMedianM"),
+        "thresholdM": gate.get("thresholdM"),
+        "note": note,
+    }
+
+
+def _annotate_catalog(
+    path: Path,
+    params: Params,
+    gate: dict[str, Any],
+    profile: bool,
+    deviations: list[str],
+) -> None:
     catalog = _read_json(path)
     notes = list(catalog.get("notes") or [])
-    changed = True
-    catalog["external_correction"] = {
-        "enabled": params.external_corrections,
-        "terrain": params.external_corrections,
-        "road": params.external_corrections,
-        "note": "外部修正已启用" if params.external_corrections else "未启用外部修正",
-    }
+    catalog["thesisProfile"] = profile
+    catalog["thesisProfileDeviations"] = deviations
+    catalog["external_correction"] = _correction_block(params, gate)
     if not params.external_corrections:
-        note = "未启用外部修正：本次为钻孔插值 + 煤 2-2 锥形收敛 + 保序口径。"
+        if gate.get("degraded"):
+            note = "未启用外部修正：因近孔残差超阈值自动降级（钻孔插值 + 煤 2-2 锥形收敛 + 保序口径）。"
+        else:
+            note = "未启用外部修正：本次为钻孔插值 + 煤 2-2 锥形收敛 + 保序口径。"
+        if note not in notes:
+            notes.append(note)
     else:
         note = "外部修正已启用（地形更新地表/风积砂层底，巷道修正煤 3-1 顶底）。"
-    if note not in notes:
-        notes.append(note)
-        changed = True
+        if note not in notes:
+            notes.append(note)
     if params.display_scale != DEFAULT_DISPLAY_SCALE:
         origin = catalog.setdefault("origin_restore", {})
         origin.setdefault("display_recommendation", {})["z_scale"] = params.display_scale
         znote = f"显示倍率按任务参数设为 {params.display_scale:g} 倍（z20 副本已同步缩放）。"
         if znote not in notes:
             notes.append(znote)
-        changed = True
-    if changed:
-        catalog["notes"] = notes
-        _write_json(path, catalog)
+    catalog["notes"] = notes
+    _write_json(path, catalog)
 
 
-def _annotate_product_manifest(path: Path, params: Params, mesh_info: dict[str, Any]) -> None:
+def _annotate_product_manifest(
+    path: Path,
+    params: Params,
+    mesh_info: dict[str, Any],
+    gate: dict[str, Any],
+    profile: bool,
+    deviations: list[str],
+) -> None:
     manifest = _read_json(path)
     manifest["mesh_spacing_m"] = mesh_info.get("spacing_m", manifest.get("mesh_spacing_m"))
     manifest["engine_parameters"] = params.as_dict()
-    manifest["external_correction"] = {
-        "enabled": params.external_corrections,
-        "terrain": params.external_corrections,
-        "road": params.external_corrections,
-        "note": "外部修正已启用" if params.external_corrections else "未启用外部修正",
-    }
+    manifest["external_correction"] = _correction_block(params, gate)
+    manifest["thesisProfile"] = profile
+    manifest["thesisProfileDeviations"] = deviations
     _dump_like_pipeline(path, manifest)
 
 
@@ -135,19 +162,15 @@ def postprocess(
     mesh_info: dict[str, Any],
     *,
     frozen_sources: bool,
+    gate: dict[str, Any],
+    profile: bool,
+    deviations: list[str],
 ) -> None:
-    """按参数改写产物元数据；默认冻结口径保持论文产物逐字节不变。"""
-    default_run = (
-        params.is_delivery_default
-        and params.pinch_threshold == 0.15
-        and params.display_scale == DEFAULT_DISPLAY_SCALE
-        and params.external_corrections
-    )
+    """写 thesisProfile / 外部修正标注 / 显示倍率；默认口径的算法产物保持不变。"""
     manifest = out_dir / "data/manifest.json"
-    if default_run:
-        # 仅做键名还原，字段和数值与论文写出的完全一致。
-        canonicalize_source_keys(manifest, eligible=frozen_sources)
-        return
+    if frozen_sources:
+        # 把暂存路径还原成论文仓库路径，便于与冻结 manifest 对照。
+        canonicalize_source_keys(manifest, eligible=True)
 
     for mode in ("explicit", "hybrid"):
         folder = out_dir / mode
@@ -156,9 +179,9 @@ def postprocess(
             raise EngineError("OUTPUT_CONTRACT", f"产物缺少 {mode}/catalog.json", 5)
         if params.display_scale != DEFAULT_DISPLAY_SCALE:
             _rescale_z20(folder, params.display_scale)
-        _annotate_catalog(catalog, params)
+        _annotate_catalog(catalog, params, gate, profile, deviations)
     if manifest.is_file():
-        _annotate_product_manifest(manifest, params, mesh_info)
+        _annotate_product_manifest(manifest, params, mesh_info, gate, profile, deviations)
 
 
 def validate_output(out_dir: Path) -> dict[str, Any]:
@@ -180,11 +203,14 @@ def validate_output(out_dir: Path) -> dict[str, Any]:
             path = layer.get("glb", {}).get("path")
             if path and not (folder / path).is_file():
                 raise EngineError("OUTPUT_CONTRACT", f"{mode} 缺少 GLB: {path}", 5)
+        if "thesisProfile" not in catalog:
+            raise EngineError("OUTPUT_CONTRACT", f"{mode}/catalog.json 缺少 thesisProfile", 5)
         summary[mode] = {
             "layers": len(layers),
             "schema_version": schema,
             "variant": catalog.get("variant"),
             "origin_restore": catalog.get("origin_restore"),
+            "thesisProfile": catalog.get("thesisProfile"),
         }
     required = [
         "data/mesh_support.npz",
@@ -197,6 +223,9 @@ def validate_output(out_dir: Path) -> dict[str, Any]:
     missing = [name for name in required if not (out_dir / name).is_file()]
     if missing:
         raise EngineError("OUTPUT_CONTRACT", f"产物缺少: {missing}", 5)
+    product = _read_json(out_dir / "data/manifest.json")
+    if "thesisProfile" not in product:
+        raise EngineError("OUTPUT_CONTRACT", "data/manifest.json 缺少 thesisProfile", 5)
     return summary
 
 
@@ -204,11 +233,17 @@ def write_engine_manifest(
     out_dir: Path,
     *,
     params: Params,
+    requested_params: Params,
     bundle_stats: dict[str, Any],
     input_hashes: dict[str, str | None],
     mesh_info: dict[str, Any],
     support_info: dict[str, Any],
     support_checks: dict[str, Any],
+    gate: dict[str, Any],
+    thesis_profile: bool,
+    deviations: list[str],
+    diagnostics: list[dict],
+    environment: dict[str, Any],
     provenance: dict[str, Any],
     duration_s: float,
     thesis_root: Path,
@@ -223,14 +258,19 @@ def write_engine_manifest(
         "createdAt": datetime.now(UTC).isoformat(timespec="seconds"),
         "durationSeconds": round(duration_s, 2),
         "parameters": params.as_dict(),
+        "requestedParameters": requested_params.as_dict(),
         "caliber": params.caliber,
+        "thesisProfile": thesis_profile,
+        "thesisProfileDeviations": deviations,
         "externalCorrection": {
-            "enabled": params.external_corrections,
+            **_correction_block(params, gate),
             "state": "on" if params.external_corrections else "off",
-            "note": "外部修正已启用" if params.external_corrections else "未启用外部修正",
+            "checked": gate.get("requested", False),
             "support": support_info,
             "checks": support_checks,
         },
+        "diagnostics": diagnostics,
+        "environment": environment,
         "mesh": mesh_info,
         "inputs": {
             "controlsSource": bundle_stats.get("controls_source"),
@@ -242,7 +282,7 @@ def write_engine_manifest(
         "pipeline": {
             "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
             "thesisRoot": str(thesis_root),
-            "module": "vendored",
+            "module": "vendored" if provenance.get("vendored") else "external",
         },
         "package": output_summary,
         "outputs": outputs,
@@ -260,7 +300,15 @@ def write_result_json(path: Path, manifest: dict[str, Any], out_dir: Path) -> No
         "outDir": str(out_dir),
         "manifest": str(out_dir / "engine/manifest.json"),
         "parameters": manifest["parameters"],
+        "requestedParameters": manifest["requestedParameters"],
         "externalCorrection": manifest["externalCorrection"]["state"],
+        "externalCorrectionGate": {
+            key: manifest["externalCorrection"][key]
+            for key in ("requested", "enabled", "degraded", "residualMedianM", "thresholdM", "note")
+        },
+        "thesisProfile": manifest["thesisProfile"],
+        "thesisProfileDeviations": manifest["thesisProfileDeviations"],
+        "diagnostics": manifest["diagnostics"],
         "mesh": manifest["mesh"],
         "durationSeconds": manifest["durationSeconds"],
         "outputFileCount": manifest["outputFileCount"],

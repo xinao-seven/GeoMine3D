@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.12.11-slim-bookworm
 
 # VTK/PyVista 在无显示环境下需要的最小运行库。
 RUN apt-get update \
@@ -14,8 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /opt/modeling-engine
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# requirements.lock.txt 是实测 model_env 的 pip freeze 运行闭包子集。
+# environment.yml / requirements.txt 仅留档比较。见 docs/ENVIRONMENT.md。
+COPY requirements.lock.txt ./
+RUN pip install --no-cache-dir -r requirements.lock.txt
 
 # 管线代码为 E:/thesis 的冻结副本（vendor/provenance.json 记录提交与逐文件 SHA-256）。
 COPY gpr_engine ./gpr_engine

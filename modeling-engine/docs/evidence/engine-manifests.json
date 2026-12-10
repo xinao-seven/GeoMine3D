@@ -1,23 +1,39 @@
 {
-  "default": {
+  "default-v2": {
     "parameters": {
       "gridSpacing": 200.0,
-      "margin": 200.0,
+      "margin": 0.0,
       "pinchThreshold": 0.15,
       "displayScale": 20.0,
-      "externalCorrections": "on"
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "delivery-12-04",
+    "thesisProfile": true,
+    "thesisProfileDeviations": [],
     "externalCorrection": {
+      "requested": "on",
       "enabled": true,
+      "degraded": false,
+      "residualMedianM": 0.8485018987646527,
+      "thresholdM": 18.0,
       "state": "on",
       "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "assets/mesh_support.npz",
       "caliber": "delivery-12-04",
       "spacing_m": 200.0,
-      "margin_m": 200.0,
+      "margin_m": 0.0,
       "nodes": 4225,
       "triangles": 8192,
       "origin": [
@@ -28,39 +44,72 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 79.83,
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "4779144103928c50fceb5cc1cca398db65b2b4cf238521a442050227bd67c9f6"
+    },
+    "durationSeconds": 82.94,
     "outputFileCount": 72
   },
-  "off": {
+  "off-v2": {
     "parameters": {
       "gridSpacing": 200.0,
-      "margin": 200.0,
+      "margin": 0.0,
       "pinchThreshold": 0.15,
       "displayScale": 20.0,
-      "externalCorrections": "off"
+      "externalCorrections": "off",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "off",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "delivery-12-04",
+    "thesisProfile": false,
+    "thesisProfileDeviations": [
+      "externalCorrections=off（论文 on）"
+    ],
     "externalCorrection": {
+      "requested": "off",
       "enabled": false,
+      "degraded": false,
+      "residualMedianM": null,
+      "thresholdM": 18.0,
       "state": "off",
-      "note": "未启用外部修正"
+      "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "assets/mesh_support.npz",
       "caliber": "delivery-12-04",
       "spacing_m": 200.0,
-      "margin_m": 200.0,
+      "margin_m": 0.0,
       "nodes": 4225,
       "triangles": 8192,
       "origin": [
@@ -71,39 +120,73 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 81.59,
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+    },
+    "durationSeconds": 90.23,
     "outputFileCount": 72
   },
-  "custom": {
+  "custom-v2": {
     "parameters": {
       "gridSpacing": 200.0,
-      "margin": 200.0,
+      "margin": 0.0,
       "pinchThreshold": 0.2,
       "displayScale": 10.0,
-      "externalCorrections": "on"
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.2,
+      "displayScale": 10.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "delivery-12-04",
+    "thesisProfile": false,
+    "thesisProfileDeviations": [
+      "pinchThreshold=0.2（论文 0.15）",
+      "displayScale=10（论文 20）"
+    ],
     "externalCorrection": {
+      "requested": "on",
       "enabled": true,
+      "degraded": false,
+      "residualMedianM": 0.8485018987646527,
+      "thresholdM": 18.0,
       "state": "on",
       "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "assets/mesh_support.npz",
       "caliber": "delivery-12-04",
       "spacing_m": 200.0,
-      "margin_m": 200.0,
+      "margin_m": 0.0,
       "nodes": 4225,
       "triangles": 8192,
       "origin": [
@@ -114,42 +197,76 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 80.2,
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+    },
+    "durationSeconds": 87.11,
     "outputFileCount": 72
   },
-  "grid": {
+  "grid-v2": {
     "parameters": {
       "gridSpacing": 400.0,
       "margin": 300.0,
       "pinchThreshold": 0.15,
       "displayScale": 20.0,
-      "externalCorrections": "on"
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 400.0,
+      "margin": 300.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "custom",
+    "thesisProfile": false,
+    "thesisProfileDeviations": [
+      "gridSpacing=400（论文 200）",
+      "margin=300（论文 0）"
+    ],
     "externalCorrection": {
+      "requested": "on",
       "enabled": true,
+      "degraded": false,
+      "residualMedianM": 0.8485018987646527,
+      "thresholdM": 18.0,
       "state": "on",
       "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "generated",
       "caliber": "custom",
       "spacing_m": 400.0,
       "margin_m": 300.0,
-      "half_extent_m": 6500.0,
-      "nodes": 1156,
-      "triangles": 2178,
+      "half_extent_m": 6700.0,
+      "nodes": 1225,
+      "triangles": 2312,
       "origin": [
         37428072.48500001,
         4300144.084999999,
@@ -158,39 +275,70 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 25.62,
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+    },
+    "durationSeconds": 26.83,
     "outputFileCount": 72
   },
-  "input": {
+  "input-v2": {
     "parameters": {
       "gridSpacing": 200.0,
-      "margin": 200.0,
+      "margin": 0.0,
       "pinchThreshold": 0.15,
       "displayScale": 20.0,
-      "externalCorrections": "on"
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "delivery-12-04",
+    "thesisProfile": true,
+    "thesisProfileDeviations": [],
     "externalCorrection": {
+      "requested": "on",
       "enabled": true,
+      "degraded": false,
+      "residualMedianM": 0.8485018987646527,
+      "thresholdM": 18.0,
       "state": "on",
       "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "assets/mesh_support.npz",
       "caliber": "delivery-12-04",
       "spacing_m": 200.0,
-      "margin_m": 200.0,
+      "margin_m": 0.0,
       "nodes": 4225,
       "triangles": 8192,
       "origin": [
@@ -201,39 +349,159 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 88.41,
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+    },
+    "durationSeconds": 84.03,
     "outputFileCount": 72
   },
-  "docker": {
+  "degraded": {
     "parameters": {
-      "gridSpacing": 200.0,
-      "margin": 200.0,
+      "gridSpacing": 400.0,
+      "margin": 0.0,
       "pinchThreshold": 0.15,
       "displayScale": 20.0,
-      "externalCorrections": "on"
+      "externalCorrections": "off",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 400.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "caliber": "custom",
+    "thesisProfile": false,
+    "thesisProfileDeviations": [
+      "gridSpacing=400（论文 200）",
+      "externalCorrections=off（请求 on，近孔残差超阈值降级）"
+    ],
+    "externalCorrection": {
+      "requested": "on",
+      "enabled": false,
+      "degraded": true,
+      "residualMedianM": 21.441649105025363,
+      "thresholdM": 18.0,
+      "state": "off",
+      "note": "因近孔残差超阈值降级（21.442 m > 18 m），未启用外部修正"
+    },
+    "diagnostics": [
+      {
+        "code": "EXTERNAL_CORRECTION_DEGRADED",
+        "severity": "info",
+        "message": "因近孔残差超阈值降级：road median |residual| = 21.442 m > 阈值 18 m（128 个近孔）",
+        "details": {
+          "residualMedianM": 21.441649105025363,
+          "thresholdM": 18.0,
+          "calibrationHoles": 128
+        }
+      }
+    ],
+    "mesh": {
+      "source": "generated",
+      "caliber": "custom",
+      "spacing_m": 400.0,
+      "margin_m": 0.0,
+      "half_extent_m": 6400.0,
+      "nodes": 1089,
+      "triangles": 2048,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "vendored": true,
+      "verification": {
+        "available": true,
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
+      }
+    },
+    "environment": {
+      "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": "12.1.1",
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "4779144103928c50fceb5cc1cca398db65b2b4cf238521a442050227bd67c9f6"
+    },
+    "durationSeconds": 26.84,
+    "outputFileCount": 72
+  },
+  "docker-final": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
+    },
+    "requestedParameters": {
+      "gridSpacing": 200.0,
+      "margin": 0.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on",
+      "externalCorrectionResidualThreshold": 18.0
     },
     "caliber": "delivery-12-04",
+    "thesisProfile": true,
+    "thesisProfileDeviations": [],
     "externalCorrection": {
+      "requested": "on",
       "enabled": true,
+      "degraded": false,
+      "residualMedianM": 0.8485018987646527,
+      "thresholdM": 18.0,
       "state": "on",
       "note": "外部修正已启用"
     },
+    "diagnostics": [],
     "mesh": {
       "source": "assets/mesh_support.npz",
       "caliber": "delivery-12-04",
       "spacing_m": 200.0,
-      "margin_m": 200.0,
+      "margin_m": 0.0,
       "nodes": 4225,
       "triangles": 8192,
       "origin": [
@@ -244,18 +512,33 @@
     },
     "provenance": {
       "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
-      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
       "vendored": true,
-      "files": 27,
-      "provenanceFile": "/opt/modeling-engine/vendor/provenance.json",
-      "worktreeCleanForClosure": true,
       "verification": {
+        "available": true,
         "verified": true,
         "files": 27,
-        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+        "mismatches": []
       }
     },
-    "durationSeconds": 61.62,
+    "environment": {
+      "python": "3.12.11 (main, Sep 30 2025, 00:40:22) [GCC 12.2.0]",
+      "packages": {
+        "numpy": "2.3.3",
+        "pandas": "2.3.3",
+        "scipy": "1.16.2",
+        "scikit-learn": "1.8.0",
+        "pyvista": "0.46.3",
+        "vtk": "9.5.2",
+        "trimesh": "4.11.0",
+        "py3dtiles": null,
+        "pykrige": "1.7.2",
+        "threadpoolctl": "3.6.0"
+      },
+      "lockFile": "requirements.lock.txt",
+      "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+    },
+    "durationSeconds": 61.79,
     "outputFileCount": 72
   }
 }

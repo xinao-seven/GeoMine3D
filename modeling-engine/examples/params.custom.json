@@ -1,6 +1,6 @@
 {
   "gridSpacing": 200,
-  "margin": 200,
+  "margin": 0,
   "pinchThreshold": 0.2,
   "displayScale": 10,
   "externalCorrections": "on"

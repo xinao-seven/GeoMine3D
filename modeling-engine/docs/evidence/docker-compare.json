@@ -1,10 +1,10 @@
 {
   "reference": "E:\\thesis\\experiments\\models\\deliveries\\hybrid_five_unit_gpr_engineering_20261204",
-  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\docker",
+  "candidate": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\_runs\\docker-final",
   "files": {
-    "data/field_config.json": "different",
+    "data/field_config.json": "text-equivalent",
     "data/interface_controls.csv": "identical",
-    "data/manifest.json": "different",
+    "data/manifest.json": "annotated-equivalent",
     "data/mesh_support.npz": "different",
     "data/surfaces.npz": "different",
     "data/training_samples.csv": "different",
@@ -70,18 +70,19 @@
     "hybrid/z20/U04F1_z20.glb": "different",
     "hybrid/z20/U04F2_z20.glb": "different",
     "hybrid/z20/U04F3_z20.glb": "different",
-    "README.md": "different",
+    "README.md": "text-equivalent",
     "verification/checks.json": "different",
     "verification/export_readback.json": "different",
     "verification/materials.json": "different"
   },
   "summary": {
     "identical": 33,
-    "different": 39,
+    "annotated_equivalent": 1,
+    "text_equivalent": 2,
+    "different": 36,
     "missing": 0,
     "skipped": 4,
-    "manifest_semantic_equal": true,
-    "algorithm_invariant_excluding_manifest": false
-  },
-  "manifest_semantic_equal": true
+    "model_artifacts_identical": false,
+    "total_accounted": 72
+  }
 }
