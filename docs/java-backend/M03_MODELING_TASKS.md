@@ -186,7 +186,8 @@ app:
 | `ModelingTaskStateTest` | 并发 CAS、进度单调、终态不可覆盖、去重键、启动补偿 |
 | `ModelingTaskApiTest` | 提交/列表/详情/SSE/重试/权限/去重、422 不落任务、引擎失败诊断、成功导入 READY + engineProfile + 审计 |
 
-`mvn test`：191 个用例通过（3 个依赖本机 `E:/thesis` 的实机用例按既有约定跳过）。
+`mvn test`：M03 交付时 191 个用例通过（3 个依赖本机 `E:/thesis` 的实机用例按既有约定跳过）；
+并入 M05 后全量 195 个用例通过，见 [`M05_RECOVERY_AND_RELEASE.md`](M05_RECOVERY_AND_RELEASE.md) §5。
 
 ### 7.1 实机引擎核对（2026-12-10）
 
