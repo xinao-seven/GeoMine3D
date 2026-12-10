@@ -73,6 +73,7 @@ class ModelingInputValidatorTest {
         assertThat(summary.contractVersion()).isEqualTo(ModelingContract.VERSION);
         assertThat(summary.crsKey()).isEqualTo(ModelingContract.CRS_KEY);
         assertThat(summary.depthConvention()).isEqualTo(ModelingContract.DEPTH_CONVENTION);
+        assertThat(summary.sourceDepthDialect()).isEqualTo(ModelingContract.DEPTH_CONVENTION);
         assertThat(summary.locationRowCount()).isEqualTo(4);
         assertThat(summary.strataRowCount()).isEqualTo(14);
         assertThat(summary.holeCount()).isEqualTo(4);
@@ -465,6 +466,36 @@ class ModelingInputValidatorTest {
         assertThat(result.warningCount()).isEqualTo(11);
         assertThat(result.tables().orElseThrow().summary().diagnosticsTruncated()).isTrue();
         assertThat(result.tables().orElseThrow().summary().diagnostics()).hasSize(2);
+    }
+
+    @Test
+    void chineseAliasesAndBottomThicknessAreSupportedForCsvToo() {
+        byte[] location = bytes("""
+                钻孔名称,y,x,z
+                J001,4295134.08,37433100.36,1251.2
+                """);
+        byte[] strata = bytes("""
+                钻孔名称,地层名称,深度,厚度
+                J001,风积砂,10,10
+                J001,土层,20,10
+                """);
+
+        ModelingValidation result = validator.validate(location, strata);
+
+        assertThat(result.hasErrors()).isFalse();
+        // 1 条 bottom_thickness 推断告警 + 1 条终孔深派生告警
+        assertThat(result.warningCount()).isEqualTo(2);
+        assertThat(result.warnings()).extracting(ModelingDiagnostic::code)
+                .contains(ModelingDiagnosticCodes.DEPTH_DIALECT_INFERRED,
+                        ModelingDiagnosticCodes.TOTAL_DEPTH_DERIVED);
+        NormalizedTables tables = result.tables().orElseThrow();
+        assertThat(tables.summary().sourceDepthDialect())
+                .isEqualTo(ModelingContract.DEPTH_CONVENTION_BOTTOM_THICKNESS);
+        assertThat(tables.strataCsv()).isEqualTo("""
+                borehole_id,layer_name,top_depth,bottom_depth
+                J001,风积砂,0,10
+                J001,土层,10,20
+                """);
     }
 
     // ------------------------------------------------------------------

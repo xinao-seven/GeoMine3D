@@ -57,6 +57,8 @@ class ModelingInputServiceTest {
         JsonNode summary = new ObjectMapper().readTree(read(prepared.summaryObjectKey()));
         assertThat(summary.path("contractVersion").asText()).isEqualTo(ModelingContract.VERSION);
         assertThat(summary.path("crsKey").asText()).isEqualTo(ModelingContract.CRS_KEY);
+        assertThat(summary.path("sourceDepthDialect").asText())
+                .isEqualTo(ModelingContract.DEPTH_CONVENTION);
         assertThat(summary.path("holeCount").asInt()).isEqualTo(4);
         assertThat(summary.path("segmentCount").asInt()).isEqualTo(14);
         assertThat(summary.path("locationSourceSha256").asText()).hasSize(64);
@@ -68,6 +70,24 @@ class ModelingInputServiceTest {
                 resource("modeling/valid/strata.csv"));
         assertThat(again.locationSha256()).isEqualTo(prepared.locationSha256());
         assertThat(store.size()).isEqualTo(3);
+    }
+
+    @Test
+    void prepareWritesNormalizedOutputFromXlsx() {
+        PreparedModelingInput prepared = service.prepare("task-xlsx",
+                resource("modeling/xlsx/location.xlsx"),
+                resource("modeling/xlsx/strata.xlsx"));
+
+        assertThat(store.exists(prepared.locationObjectKey())).isTrue();
+        assertThat(store.exists(prepared.strataObjectKey())).isTrue();
+        assertThat(store.exists(prepared.summaryObjectKey())).isTrue();
+        assertThat(read(prepared.strataObjectKey())).startsWith("""
+                borehole_id,layer_name,top_depth,bottom_depth
+                X1004,风积砂,0,14
+                """);
+        assertThat(prepared.summary().sourceDepthDialect())
+                .isEqualTo(ModelingContract.DEPTH_CONVENTION_BOTTOM_THICKNESS);
+        assertThat(prepared.summary().holeCount()).isEqualTo(3);
     }
 
     @Test
