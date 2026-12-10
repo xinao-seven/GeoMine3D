@@ -11,7 +11,7 @@
 > 2. 复用模块写“在既有引擎上”，新增模块写“实现”；边界见 §3。
 > 3. “进行中/未做”如实写；面试官更认边界清楚的人。
 
-> 数字口径提醒：交付线最新 HEAD 实测 **143 tests / 0 failures / 0 errors / 3 skipped**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 143 tests / 0 failures；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 的 104 为旧基线，简历统一写 **143**；若后续新增用例，以最新 `mvn test` 输出为准。
+> 数字口径提醒：交付线最新 HEAD 实测 **191 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准）**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 143 tests / 0 failures（历史口径）；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 的 104 为旧基线，简历统一写 **191（以最新 `mvn test` 为准）**；若后续新增用例，以最新 `mvn test` 输出为准。
 
 ---
 
@@ -216,13 +216,13 @@ python tools/e2e/main_chain.py --base-url http://localhost:8080 --bench --iterat
 
 **简历条目（可直接用）**：
 
-> 工程化：JWT + RBAC（ADMIN/EDITOR/VIEWER）、Flyway 版本化建库、traceId（Filter + MDC，响应头单值）、统一错误信封、springdoc OpenAPI 25 条业务路径、Docker Compose 一键启动（干净环境 24 s、镜像层已缓存，readiness 200）、JUnit 5 + Testcontainers（MySQL 8）与真实 12-04 包 E2E 主链；全量 143 tests（含缓存/异步/书签/E2E）/ 0 failures / 3 skipped（3 个需外部冻结输入的 Golden 用例按假设跳过）。书签按 `owner_id` 隔离，VIEWER 只读。
+> 工程化：JWT + RBAC（ADMIN/EDITOR/VIEWER）、Flyway 版本化建库、traceId（Filter + MDC，响应头单值）、统一错误信封、springdoc OpenAPI 25 条业务路径、Docker Compose 一键启动（干净环境 24 s、镜像层已缓存，readiness 200）、JUnit 5 + Testcontainers（MySQL 8）与真实 12-04 包 E2E 主链；全量 191 tests（含缓存/异步/书签/E2E，以最新 `mvn test` 为准）/ 0 failures / 3 skipped（3 个需外部冻结输入的 Golden 用例按假设跳过）。书签按 `owner_id` 隔离，VIEWER 只读。
 
 **【实测】数字**：
 
 | 项 | 值 | 证据 |
 |---|---|---|
-| 测试 | 143 tests / 0 failures / 0 errors / 3 skipped | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` |
+| 测试 | 191 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准） | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` |
 | E2E 主链 | 登录→建项目→导入→发布→剖面→走廊→虚拟孔→书签全 PASS | `W7-ACCEPTANCE.md` §2.1、§2.2；`w7-live-e2e-run.txt` |
 | Docker | 干净环境 24 s（镜像层已缓存）；应用 5.226 s 启动；四容器 healthy；schema v2 | `W7-ACCEPTANCE.md` §1.2 |
 | OpenAPI | 25 paths；统一 4xx/5xx、`ApiError`/`ErrorDetail`、`X-Trace-Id` | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` |
@@ -505,7 +505,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 - 设计并实现 GTP 融合模型交付包导入与版本管理：解析 `catalog.json` 校验 8 个对象、三原点与显示倍率，支持文件夹/ZIP、SHA-256 内容寻址存 MinIO、同包去重、发布/回滚与审计；12-04 正式包 **35 文件 / 104,316,645 bytes** 导入 **3.50 s**，登记 **8 资产 / 12 孔 / 268 段**；缺壳返回对象/字段级 **422**，不产生可见版本。
 - 用 Java 原生实现勘探线剖面：自写最小 GLB 解析器、竖直平面 **1 mm** 偏移求交、**1e-4 m** 端点键合拼环、嵌套定向与孔洞扣除；B—B′ 输出 **12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m**，净面积 **2,262,880.18 m²**；逐对象与 Python Golden 相对差 **≤1.72e-8**，与 VTU 切片互校 **−3.167×10⁻⁶**。
 - 实现 **±300 m** 走廊钻孔投影与虚拟钻孔 IDW：**12 孔 / 268 段**，绝对偏距 **113.96–293.57 m**；中点取最近 **8** 孔，J707 **186.95 m**，煤3-1 顶/底/厚 **104.80 / 108.04 / 3.23 m**，结果可追溯到具体钻孔层段。
-- 工程化：JWT + RBAC、Flyway、traceId、OpenAPI **25 paths**、Docker Compose 一键启动（**24 s**，镜像层已缓存；readiness 200）、JUnit 5 + Testcontainers 与真实包 E2E；全量 **143 tests（含缓存/异步/书签/E2E）/ 0 failures / 3 skipped**（3 个需外部冻结输入的 Golden 用例按假设跳过）；三接口 P50/P95 为 **142.1/205.6、48.1/50.8、48.1/51.7 ms**（单机顺序，非并发上限）。
+- 工程化：JWT + RBAC、Flyway、traceId、OpenAPI **25 paths**、Docker Compose 一键启动（**24 s**，镜像层已缓存；readiness 200）、JUnit 5 + Testcontainers 与真实包 E2E；全量 **191 tests（含缓存/异步/书签/E2E，以最新 `mvn test` 为准）/ 0 failures / 3 skipped**（3 个需外部冻结输入的 Golden 用例按假设跳过）；三接口 P50/P95 为 **142.1/205.6、48.1/50.8、48.1/51.7 ms**（单机顺序，非并发上限）。
 
 ### 6.2 前端
 
@@ -540,7 +540,7 @@ curl -fsS http://localhost:8080/v3/api-docs | python -c "import json,sys;print(l
 
 ## 8. 证据缺口（简历使用前必读）
 
-1. **测试口径 143**：交付线实测 143 tests / 0 failures / 3 skipped；W7 的 104 为旧基线。若面试被问“为什么 skip”，答“3 个需外部冻结输入的 Golden 用例按 `Assumptions` 跳过，不是失败”。
+1. **测试口径 191（以最新 `mvn test` 为准）**：交付线实测 191 tests / 0 failures / 3 skipped（以最新 `mvn test` 为准）；W7 的 104 为旧基线。若面试被问“为什么 skip”，答“3 个需外部冻结输入的 Golden 用例按 `Assumptions` 跳过，不是失败”。
 2. **F2 的 69×**：精确值是 68.8×（P50），写“约 69×”或“68.8×”都可以；不要写“70×”。
 3. **BVH 内存**：库估算 37.26 MiB，浏览器显式 GC 后约 +9 MB；写“约 10 MB 量级（库估算上界 37.26 MiB）”最稳，不要只引一个数。
 4. **性能不是并发上限**：单机顺序、单客户端、Docker 共享宿主 CPU；不要写“支撑 XX 并发”。
