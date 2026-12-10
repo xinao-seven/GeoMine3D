@@ -2,6 +2,7 @@ import * as THREE from 'three'
 
 import { installBridgeTelemetry } from './bridgeTelemetry'
 import { startRemoteBridgeClient } from './remoteBridgeClient'
+import { getContextKey, getWorkContext } from '@/api/workContext'
 
 /**
  * 远程控制桥：把场景引擎的关键能力暴露到 `window.__geomine`，
@@ -42,6 +43,8 @@ export interface RemoteControlOptions {
     getVirtualBoreholeStore?: () => any
     /** 当前存活的 BVH 数量/三角形数（F2 拾取加速的释放校验用） */
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
+    /** 工作上下文 store（U02 版本切换冒烟/远程演示用） */
+    getWorkContextStore?: () => any
 }
 
 export function installRemoteControl(options: RemoteControlOptions): () => void {
@@ -91,11 +94,39 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
     }
 
     const api = {
+        /**
+         * 当前工作上下文（U02 冒烟/取证入口）。
+         * 只返回运行时上下文与键，不触发任何请求，便于脚本断言路由→上下文映射。
+         */
+        context() {
+            const context = getWorkContext()
+            return { ...context, key: getContextKey(context) }
+        },
+
+        /**
+         * 切换版本（U02 冒烟/远程演示入口）。
+         * 与版本选择器走同一条 store 链路：ready 置 false → 卸载旧三维 → 加载新版本 → 重挂。
+         * URL 回写由页面上的版本选择器负责；远程调用只验证上下文与资源切换。
+         */
+        async setVersion(versionId: string | null) {
+            const store = options.getWorkContextStore?.()
+            if (!store) return { error: 'work context store not ready' }
+            await store.selectVersion(versionId ? String(versionId) : null)
+            return {
+                ...api.context(),
+                versionSummary: store.versionSummary,
+                activeVersionId: store.activeVersionId,
+                loading: store.loading,
+                error: store.error?.title ?? null,
+            }
+        },
+
         /** 场景概况：已加载模型、地层控制项、相机与坐标原点 */
         info() {
             const box = modelBox()
             return {
                 models: modelManager.getAllModels().map((m: any) => ({ id: m.id, name: m.name, type: m.type })),
+                context: api.context(),
                 strata: api.listStrata(),
                 camera: {
                     position: camera().position.toArray(),
@@ -746,8 +777,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
     })
 }
 
-/** 从路由路径取 projectId（/workspace/:projectId），取不到时用 default */
+/** 从路由路径取 projectId（workspace/overview/thesis/modeling 共用），取不到时用 default */
 function parseWorkspaceProjectId(): string {
-    const match = /^\/workspace\/([^/?#]+)/.exec(window.location.pathname)
+    const match = /^\/(?:workspace|overview|thesis|projects)\/([^/?#]+)/.exec(window.location.pathname)
     return match?.[1] ? decodeURIComponent(match[1]) : 'default'
 }

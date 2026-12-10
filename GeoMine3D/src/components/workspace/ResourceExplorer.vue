@@ -96,8 +96,8 @@
                 <div class="source-note">
                     <template v-if="javaMode">
                         <b>JAVA ASSET API</b>
-                        <span>{{ models.length }} 个模型资产 · project {{ JAVA_PROJECT_ID || '—' }} / version
-                            {{ javaVersion?.id || '—' }}</span>
+                        <span>{{ models.length }} 个模型资产 · project {{ workContext.projectId || '—' }} / version
+                            {{ javaVersion?.id || workContext.versionId || '—' }}</span>
                         <span v-if="javaVersion?.originM">原点 {{ javaVersion.originM.x.toFixed(3) }},
                             {{ javaVersion.originM.y.toFixed(3) }}, {{ javaVersion.originM.z.toFixed(3) }} m ·
                             {{ javaVersion.displayZScale ?? 20 }}× 显示</span>
@@ -215,10 +215,10 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { toBoreholeDetail, workspaceApi, type BoreholeRecord, type ModelAssetRecord } from '@/api/workspace'
-import { JAVA_PROJECT_ID, type JavaVersionInfo } from '@/api/javaClient'
+import type { JavaVersionInfo } from '@/api/javaClient'
 import { javaAssetFileUrl, listJavaAssets, type JavaAssetView } from '@/api/javaAssets'
-import { SECTION_DATA_SOURCE } from '@/api/section'
 import { useSceneStore } from '@/stores'
+import { useWorkContextStore } from '@/stores/workContextStore'
 import type { BoreholeItem, ModelItem } from '@/types'
 
 type RenderType = 'stratum' | 'workingface' | 'roadway'
@@ -242,10 +242,11 @@ const ASSET_GROUPS: AssetGroupDef[] = [
 const route = useRoute()
 const router = useRouter()
 const sceneStore = useSceneStore()
+const workContext = useWorkContextStore()
 const { layerVisible, showEdges, stratumLayers, groupOpacity } = storeToRefs(sceneStore)
 
 const tab = ref<'scene' | 'assets'>(
-    route.params.projectId === 'local' && SECTION_DATA_SOURCE !== 'java' ? 'scene' : 'assets',
+    route.params.projectId === 'local' && !workContext.isJava ? 'scene' : 'assets',
 )
 const selectedLayerKey = ref<string | null>(null)
 const loading = ref(false)
@@ -261,7 +262,7 @@ const localMode = computed(() => projectId.value === 'local')
  * 该模式下即使路由是 /workspace/local 也没有 Python 项目上下文，
  * 不能再走 workspaceApi.listModels（会得到 0 个资产），改为读 Java 版本资产。
  */
-const javaMode = computed(() => SECTION_DATA_SOURCE === 'java')
+const javaMode = computed(() => workContext.isJava)
 const javaVersion = ref<JavaVersionInfo | null>(null)
 const javaError = ref('')
 const selectedLayer = computed(() => stratumLayers.value.find(item => item.key === selectedLayerKey.value) || null)
@@ -464,7 +465,7 @@ async function loadJavaResources() {
 function toJavaAssetRecord(asset: JavaAssetView, version: JavaVersionInfo): ModelAssetRecord {
     return {
         id: asset.id,
-        project_id: JAVA_PROJECT_ID,
+        project_id: workContext.projectId,
         name: asset.name,
         // Java 资产都是地层单元（12-04 包 8 对象），归入“分层地层模型”
         model_type: 'stratum',
