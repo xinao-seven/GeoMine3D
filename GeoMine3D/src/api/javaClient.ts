@@ -23,6 +23,7 @@ import {
 } from './env'
 import { ApiError, describeApiError, isAbortError, toApiError } from './errors'
 import { combineSignals, getContextSignal, getWorkContext } from './workContext'
+import { isModelingMockEnabled, mockJavaFetch } from './modelingMock'
 
 // 兼容首版导出：常量只是环境变量默认值，运行期请使用 workContext
 export { JAVA_API_BASE, readEnv }
@@ -39,6 +40,11 @@ let loginPromise: Promise<string> | null = null
 /** 登录取 JWT；并发调用共享同一次请求 */
 export async function javaLogin(): Promise<string> {
     if (accessToken) return accessToken
+    // mock 模式不需要真实登录；令牌只用于让界面进入 Java 上下文
+    if (isModelingMockEnabled()) {
+        accessToken = 'u04-mock-token'
+        return accessToken
+    }
     if (loginPromise) return loginPromise
     if (!JAVA_PASSWORD) {
         throw new Error(
@@ -83,15 +89,24 @@ export async function javaLogin(): Promise<string> {
  * 资产加载离开页面或切换版本时可以用它取消下载。
  */
 export async function javaFetch(path: string, init: RequestInit = {}): Promise<Response> {
+    // U04 mock 适配器：仅在显式开启（VITE_MODELING_MOCK=1 或 ?modeling=mock）时接管。
+    // 覆盖登录、项目/版本与建模任务接口，便于无 Java 后端时走完整交互；
+    // 未实现的路径返回 null，继续走真实 fetch，不会静默伪造其它业务数据。
+    if (isModelingMockEnabled()) {
+        const mocked = await mockJavaFetch(path, init)
+        if (mocked) return mocked
+    }
     // 上下文信号保证“切项目/切版本”能取消所有在途请求
     const signal = combineSignals(init.signal, getContextSignal())
+    // FormData 必须让浏览器自己写 multipart boundary；手写 Content-Type 会丢 boundary
+    const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
     const send = (bearer: string) =>
         fetch(`${JAVA_API_BASE}${path}`, {
             ...init,
             signal,
             headers: {
                 Accept: 'application/json',
-                ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+                ...(init.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
                 Authorization: `Bearer ${bearer}`,
                 ...init.headers,
             },
@@ -119,6 +134,7 @@ async function javaResponseError(path: string, response: Response): Promise<ApiE
         code: body?.code ?? null,
         traceId: body?.traceId ?? null,
         detail: body?.message ?? body?.code ?? response.statusText,
+        details: body?.details ?? null,
         path,
     })
 }
@@ -138,6 +154,7 @@ export async function javaRequest<T>(path: string, init: RequestInit = {}): Prom
             code: body?.code ?? null,
             traceId: body?.traceId ?? null,
             detail: body?.message ?? body?.code ?? response.statusText,
+            details: body?.details ?? null,
             path,
         })
     }
@@ -151,6 +168,54 @@ export async function javaRequest<T>(path: string, init: RequestInit = {}): Prom
         })
     }
     return body.data as T
+}
+
+/**
+ * 分页列表请求：Java 列表接口返回 `{data, meta}`，与 `{data}` 信封分开放。
+ * 建模任务列表与项目列表共用，避免各自复制一份响应解析。
+ */
+export interface JavaPageMeta {
+    page: number
+    pageSize: number
+    total: number
+}
+
+export async function javaRequestPage<T>(
+    path: string,
+    init: RequestInit = {},
+): Promise<{ items: T[]; meta: JavaPageMeta }> {
+    const response = await javaFetch(path, init)
+    const body = await response.json().catch(() => null)
+    if (!response.ok) {
+        throw new ApiError({
+            status: response.status,
+            code: body?.code ?? null,
+            traceId: body?.traceId ?? null,
+            detail: body?.message ?? body?.code ?? response.statusText,
+            details: body?.details ?? null,
+            path,
+        })
+    }
+    if (!body || !('data' in body) || !Array.isArray(body.data)) {
+        throw new ApiError({ status: response.status, detail: '响应不是 {data, meta} 分页信封', path })
+    }
+    return {
+        items: body.data as T[],
+        meta: {
+            page: Number(body.meta?.page ?? 1),
+            pageSize: Number(body.meta?.pageSize ?? body.data.length),
+            total: Number(body.meta?.total ?? body.data.length),
+        },
+    }
+}
+
+/**
+ * 读取 Java 项目列表（项目中心区分 Java/Python 来源）。
+ * 仅 PROJECT_READ 权限；失败交给调用方展示，不影响 Python 项目区。
+ */
+export async function listJavaProjects(signal?: AbortSignal): Promise<JavaProjectInfo[]> {
+    const result = await javaRequestPage<JavaProjectInfo>('/projects?page=1&pageSize=50', { signal })
+    return result.items
 }
 
 /**
