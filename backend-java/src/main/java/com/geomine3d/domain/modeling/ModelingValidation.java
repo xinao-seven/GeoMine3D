@@ -4,6 +4,7 @@ import com.geomine3d.domain.common.DomainException;
 import com.geomine3d.domain.common.FieldIssue;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 双表校验结果。
@@ -22,12 +23,12 @@ public record ModelingValidation(
         int errorCount,
         int warningCount,
         boolean diagnosticsTruncated,
-        java.util.Optional<NormalizedTables> tables
+        Optional<NormalizedTables> tables
 ) {
 
     public ModelingValidation {
         diagnostics = List.copyOf(diagnostics);
-        tables = tables == null ? java.util.Optional.empty() : tables;
+        tables = tables == null ? Optional.empty() : tables;
     }
 
     public boolean hasErrors() {
