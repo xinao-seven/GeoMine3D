@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GeoMine3D · 分析工作台（U01 静态稿）</title>
+<style>
+  :root{
+    --bg-0:#070c15; --bg-1:#0a111d; --bg-2:#111d2e; --bg-3:#16263a; --bg-4:#1c3048;
+    --line-1:#1e3149; --line-2:#304760;
+    --t1:#e8f0fa; --t2:#a9bed4; --t3:#7c93ab;
+    --accent:#57def4; --accent-dim:rgba(87,222,244,.12);
+    --ok:#60d5a2; --warn:#f4c46b; --err:#ff8d96; --violet:#9b8cff;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+    --sans:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    --left:264px; --right:304px; --dock:300px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg-0);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(1100px 600px at 55% -10%,rgba(87,222,244,.07),transparent 60%),linear-gradient(180deg,#070c15,#080e18)}
+  .app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;min-height:700px}
+
+  /* header */
+  .header{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:14px;padding:0 14px;
+    background:linear-gradient(180deg,rgba(15,26,42,.98),rgba(10,17,29,.92));border-bottom:1px solid var(--line-2)}
+  .brand{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:150px}
+  .mark{width:28px;height:28px;border:1px solid rgba(87,222,244,.5);border-radius:4px;display:grid;place-items:center;
+    color:var(--accent);font:700 13px/1 var(--mono);background:linear-gradient(145deg,rgba(87,222,244,.14),transparent);box-shadow:inset 0 0 10px rgba(87,222,244,.15)}
+  .brand b{font-size:13px;letter-spacing:.16em;font-weight:600}
+  .proj{display:flex;align-items:center;gap:10px;min-width:0;padding-left:14px;border-left:1px solid var(--line-1)}
+  .proj .eb{font:600 9px/1.2 var(--mono);letter-spacing:.16em;color:var(--t3)}
+  .proj strong{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:3px;font:600 9px/1 var(--mono);letter-spacing:.1em;border:1px solid}
+  .badge.java{color:var(--accent);border-color:rgba(87,222,244,.45);background:rgba(87,222,244,.08)}
+  .badge.ok{color:var(--ok);border-color:rgba(96,213,162,.4);background:rgba(96,213,162,.08)}
+  .spacer{flex:1}
+  .seg{display:flex;height:28px;border:1px solid var(--line-2);border-radius:4px;overflow:hidden;background:rgba(10,17,29,.6)}
+  .seg button{border:0;background:transparent;color:var(--t3);font:500 11.5px/1 var(--sans);padding:0 11px;cursor:pointer;border-right:1px solid var(--line-1)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent-dim);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+  .seg button:hover{color:var(--t1)}
+  .vsel{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;font-size:11.5px;color:var(--t2);cursor:pointer}
+  .vsel b{color:var(--t1);font:600 11.5px/1 var(--mono)}
+  .vsel:hover{border-color:var(--accent);background:var(--accent-dim)}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px rgba(96,213,162,.9)}
+  .iconbtn{width:28px;height:28px;display:grid;place-items:center;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--t2);cursor:pointer}
+  .iconbtn:hover{color:var(--t1);border-color:var(--line-2);background:var(--bg-3)}
+  .iconbtn.on{color:var(--accent);background:var(--accent-dim)}
+  .iconbtn svg{width:15px;height:15px}
+  .btn{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:4px;border:1px solid var(--line-2);background:transparent;color:var(--t2);font:500 11.5px/1 var(--sans);cursor:pointer}
+  .btn:hover{color:var(--t1);border-color:var(--accent);background:var(--accent-dim)}
+  .btn.primary{border-color:transparent;color:#04121a;font-weight:600;background:linear-gradient(90deg,#57def4,#43c9d8)}
+  .btn.sm{height:24px;font-size:11px;padding:0 9px}
+  .btn svg{width:13px;height:13px}
+
+  /* grid */
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right);
+    grid-template-rows:minmax(0,1fr) var(--dock);grid-template-areas:"left view right" "left dock right";gap:8px;padding:8px}
+  .left{grid-area:left}.view{grid-area:view}.right{grid-area:right}.dock{grid-area:dock}
+  .panel{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(18,32,50,.94),rgba(13,23,38,.94));
+    border:1px solid var(--line-1);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+  .ph{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--line-1)}
+  .ph h3{margin:0;font:600 10px/1.2 var(--mono);letter-spacing:.15em;color:var(--t3);text-transform:uppercase}
+  .ph .r{flex:1;height:1px;background:var(--line-1)}
+  .ph .hint{font-size:10px;color:var(--t3)}
+  .pb{min-height:0;overflow:auto;padding:8px}
+
+  /* tabs */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line-1);flex:0 0 auto}
+  .tabs button{flex:1;height:30px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--t3);font:500 11.5px/1 var(--sans);cursor:pointer}
+  .tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(87,222,244,.04)}
+  .tabs button:hover{color:var(--t1)}
+
+  /* tree */
+  .group{margin-bottom:5px}
+  .ghead{display:flex;align-items:center;gap:7px;height:28px;padding:0 6px;border-radius:3px;color:var(--t2);font-size:11.5px;cursor:pointer}
+  .ghead:hover{background:var(--bg-3)}
+  .ghead .chev{width:9px;height:9px;color:var(--t3);transition:.15s}
+  .ghead .cnt{margin-left:auto;font:500 10px/1 var(--mono);color:var(--t3)}
+  .ghead .eye{width:13px;height:13px;color:var(--t3)}
+  .row{display:flex;align-items:center;gap:7px;height:26px;padding:0 6px 0 20px;border-radius:3px;color:var(--t2);font-size:11.5px;cursor:pointer}
+  .row:hover{background:var(--bg-3);color:var(--t1)}
+  .row.sel{background:var(--accent-dim);color:var(--t1);box-shadow:inset 2px 0 0 var(--accent)}
+  .row .sw{width:9px;height:9px;border-radius:2px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  .row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .meta{font:500 9.5px/1 var(--mono);color:var(--t3)}
+  .row .eye{width:12px;height:12px;color:var(--t3)}
+  .row.sel .eye{color:var(--accent)}
+  .slider-row{display:flex;align-items:center;gap:8px;padding:3px 6px 7px 20px}
+  .slider-row span{font-size:10px;color:var(--t3);width:30px}
+  .slider{flex:1;height:3px;border-radius:2px;background:var(--bg-4);position:relative}
+  .slider i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--accent)}
+  .slider::after{content:"";position:absolute;left:100%;top:50%;width:9px;height:9px;border-radius:50%;background:#dff9ff;border:2px solid var(--accent);transform:translate(-50%,-50%);box-shadow:0 0 8px rgba(87,222,244,.6)}
+  .slider-row b{font:500 10px/1 var(--mono);color:var(--t2);width:30px;text-align:right}
+  .section-card{margin:8px 0;padding:9px;border:1px solid rgba(87,222,244,.28);border-radius:4px;background:rgba(87,222,244,.05)}
+  .section-card .sc-top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);font-weight:500}
+  .section-card .sc-line{display:flex;justify-content:space-between;margin-top:5px;font:500 9.5px/1.5 var(--mono);color:var(--t3)}
+  .section-card .sc-line b{color:var(--t2);font-weight:500}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;height:27px;padding:0 6px;font-size:11px;color:var(--t2)}
+  .switch{width:28px;height:15px;border-radius:9px;background:var(--bg-4);position:relative;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#8aa0b8;transition:.15s}
+  .switch.on{background:rgba(87,222,244,.35)}
+  .switch.on::after{left:15px;background:var(--accent);box-shadow:0 0 7px rgba(87,222,244,.8)}
+
+  /* viewport */
+  .view{position:relative;overflow:hidden;background:radial-gradient(700px 460px at 50% 42%,rgba(35,66,98,.5),transparent 66%),linear-gradient(180deg,#0a1422,#070d17 72%)}
+  .view::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(87,222,244,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(87,222,244,.045) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 50%,#000 12%,transparent 74%)}
+  .scene{position:absolute;inset:0;display:grid;place-items:center}
+  .scene svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
+  .readout{position:absolute;left:12px;top:12px;z-index:4;width:292px;padding:10px 12px;border:1px solid var(--line-2);border-radius:4px;
+    background:rgba(8,15,26,.86);backdrop-filter:blur(8px)}
+  .readout .rt{display:flex;align-items:center;gap:7px;font:600 9px/1 var(--mono);letter-spacing:.14em;color:var(--t3)}
+  .readout .rt b{color:var(--t2);letter-spacing:.06em;font-weight:600}
+  .readout .rt .cn{font:500 9.5px/1 var(--sans);letter-spacing:.02em;color:var(--t3);padding-left:7px;border-left:1px solid var(--line-1)}
+  .readout .rt .clear{margin-left:auto;font:500 10px/1 var(--sans);color:var(--t3);border:1px solid var(--line-1);border-radius:3px;padding:2px 6px;background:transparent;cursor:pointer}
+  .readout table{width:100%;border-collapse:collapse;margin-top:7px;font:500 10px/1.6 var(--mono);color:var(--t2)}
+  .readout td{padding:3px 0;border-top:1px solid rgba(48,71,96,.5)}
+  .readout td:first-child{color:var(--t3);width:26px}
+  .readout .drow{display:flex;align-items:baseline;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line-1)}
+  .readout .drow span{font-size:10.5px;color:var(--t2)}
+  .readout .drow b{font:500 24px/1 var(--mono);color:#fff;letter-spacing:-.02em}
+  .readout .drow em{font-style:normal;font-size:11px;color:var(--t2)}
+  .readout .dnote{margin-top:3px;font-size:9px;color:var(--t3);line-height:1.45}
+  .legend{position:absolute;left:12px;bottom:12px;z-index:4;width:188px;padding:9px 10px;border:1px solid var(--line-2);border-radius:4px;background:rgba(8,15,26,.84);backdrop-filter:blur(8px)}
+  .legend h4{margin:0 0 6px;font:600 9px/1 var(--mono);letter-spacing:.15em;color:var(--t3)}
+  .legend .lg{display:flex;align-items:center;gap:6px;height:16px;font-size:10px;color:var(--t2)}
+  .legend .lg i{width:7px;height:7px;border-radius:1px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  .legend .lg b{margin-left:auto;font:500 9px/1 var(--mono);color:var(--t3)}
+  .vb{position:absolute;left:12px;bottom:calc(12px + 148px);z-index:4;display:flex;align-items:center;gap:6px;font:600 8.5px/1 var(--mono);letter-spacing:.14em;color:var(--t3)}
+  .vb i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px rgba(96,213,162,.8)}
+  .rail{position:absolute;right:10px;top:12px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:4px;border:1px solid var(--line-2);border-radius:4px;background:rgba(8,15,26,.8);backdrop-filter:blur(6px)}
+  .rail button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:3px;background:transparent;color:var(--t3);cursor:pointer}
+  .rail button:hover{background:var(--bg-3);color:var(--t1)}
+  .rail button.on{background:var(--accent-dim);color:var(--accent)}
+  .rail button svg{width:15px;height:15px}
+  .rail .sep{height:1px;background:var(--line-1);margin:2px 4px}
+  .cube{position:absolute;right:12px;bottom:12px;z-index:4;width:58px;height:58px;opacity:.9}
+  .ann{position:absolute;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:3px;border:1px solid rgba(87,222,244,.45);
+    background:rgba(8,15,26,.85);font:500 10px/1 var(--mono);color:var(--accent);pointer-events:none;backdrop-filter:blur(4px)}
+  .ann.virtual{left:50%;top:42%;transform:translate(-50%,-50%)}
+  .ann.measure{left:47%;top:64%}
+  .ann small{color:var(--t3);font-size:9px}
+
+  /* right */
+  .obj-head{display:flex;align-items:center;gap:9px;padding:2px 2px 9px}
+  .obj-head .big{width:30px;height:30px;border-radius:4px;background:#33373D;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .obj-head h4{margin:0;font-size:13px;font-weight:600}
+  .obj-head p{margin:1px 0 0;font:500 9.5px/1.3 var(--mono);color:var(--t3)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .kv .cell{padding:7px 8px;border:1px solid var(--line-1);border-radius:3px;background:rgba(28,48,72,.25)}
+  .kv .l{font-size:9.5px;color:var(--t3)}
+  .kv .v{font:500 13px/1.2 var(--mono);margin-top:3px;color:var(--t1)}
+  .kv .v small{font-size:9px;color:var(--t3);margin-left:2px}
+  .subhead{margin:10px 0 6px;font:600 9px/1 var(--mono);letter-spacing:.14em;color:var(--t3);text-transform:uppercase}
+  .field{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line-1);font-size:11px;color:var(--t3)}
+  .field b{font:500 10.5px/1.4 var(--mono);color:var(--t2);font-weight:500}
+  .field b.coord{font-size:9.5px;letter-spacing:-.01em}
+  .actions{display:flex;gap:6px;margin-top:9px}
+  .actions .btn{flex:1;justify-content:center}
+  .src{margin-top:auto;padding:8px 2px 0;border-top:1px solid var(--line-1);font:500 9px/1.5 var(--mono);color:var(--t3)}
+  .src b{color:var(--t2);font-weight:500}
+
+  /* dock */
+  .dock{overflow:hidden}
+  .dock-tabs{display:flex;align-items:stretch;height:34px;flex:0 0 34px;border-bottom:1px solid var(--line-1);overflow-x:auto}
+  .dock-tabs button{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--t3);font:500 11.5px/1 var(--sans);white-space:nowrap;cursor:pointer}
+  .dock-tabs button:hover{color:var(--t1)}
+  .dock-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(87,222,244,.04)}
+  .dock-tabs svg{width:13px;height:13px}
+  .dock-tabs .sp{flex:1}
+  .dock-tabs .grip{width:34px;display:grid;place-items:center;color:var(--t3)}
+  .dock-body{flex:1;min-height:0;display:grid;grid-template-columns:206px minmax(0,1fr);gap:0}
+  .obj-list{border-right:1px solid var(--line-1);padding:7px;overflow:auto}
+  .obj-list .oh{font:600 8.5px/1 var(--mono);letter-spacing:.14em;color:var(--t3);padding:2px 4px 6px}
+  .obj{display:flex;align-items:center;gap:7px;height:25px;padding:0 5px;border-radius:3px;font-size:11px;color:var(--t2);cursor:pointer}
+  .obj:hover{background:var(--bg-3)}
+  .obj.on{background:var(--accent-dim);color:var(--t1);box-shadow:inset 2px 0 0 var(--accent)}
+  .obj .sw{width:9px;height:9px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  .obj .nm{flex:1}
+  .obj .n{font:500 9.5px/1 var(--mono);color:var(--t3)}
+  .chart-wrap{position:relative;min-width:0;display:flex;flex-direction:column}
+  .chart-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:6px 10px 2px;font-size:9.5px;color:var(--t3)}
+  .chart-head b{color:var(--t2);font-weight:500;font-family:var(--mono)}
+  .chart-head .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .chart-svg{flex:1 1 0;min-height:0;height:100%;width:100%;display:block}
+
+  /* status */
+  .status{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:16px;padding:0 12px;border-top:1px solid var(--line-2);
+    font:500 9px/1 var(--mono);letter-spacing:.08em;color:var(--t3);background:rgba(8,15,26,.85)}
+  .status i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px rgba(96,213,162,.8);display:inline-block;margin-right:5px}
+  .status b{color:var(--t2);font-weight:500}
+  .status .sp{flex:1}
+
+  .scroll{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .scroll::-webkit-scrollbar{width:5px;height:5px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+
+  @media (max-width:1440px){
+    :root{--left:236px;--right:280px;--dock:272px}
+    .readout{width:264px}
+  }
+  @media (max-width:1200px){
+    :root{--left:220px;--right:0px;--dock:250px}
+    .grid{grid-template-columns:var(--left) minmax(0,1fr);grid-template-areas:"left view" "left dock"}
+    .right{display:none}
+    .proj{display:none}
+    .seg{display:none}
+    .brand{min-width:0}
+    .lbl{display:none}
+    .btn{padding:0 9px}
+    .header{gap:9px}
+  }
+  @media (max-width:900px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100vh}
+    :root{--left:0px;--dock:280px}
+    .grid{grid-template-columns:1fr;grid-template-rows:56vh var(--dock);grid-template-areas:"view" "dock"}
+    .left{display:none}
+    .vsel{display:none}
+    .readout{width:240px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- header -->
+  <header class="header">
+    <div class="brand"><span class="mark">G</span><b>GEOMINE</b></div>
+    <div class="proj">
+      <div><div class="eb">ACTIVE PROJECT</div><strong>锦界煤矿 · 五单元融合模型</strong></div>
+      <span class="badge java">JAVA</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" role="tablist" aria-label="工作模式">
+      <button>浏览</button><button class="on">剖面</button><button>虚拟孔</button><button>测量</button>
+    </div>
+    <div class="vsel" title="版本固定后刷新与截图可复现">版本 <b>v7</b><span class="dot"></span><span>READY</span>
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div>
+    <button class="iconbtn" title="左侧资源面板"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1" stroke="currentColor"/><path d="M6 2.5v11" stroke="currentColor"/></svg></button>
+    <button class="iconbtn on" title="底部分析面板"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1" stroke="currentColor"/><path d="M2 9.5h12" stroke="currentColor"/></svg></button>
+    <button class="iconbtn" title="右侧属性面板"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1" stroke="currentColor"/><path d="M10 2.5v11" stroke="currentColor"/></svg></button>
+    <span style="width:1px;height:18px;background:var(--line-1)"></span>
+    <button class="btn" title="保存端点、保留侧、倍率、图层与相机">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M4 2.5h8v11L8 11l-4 2.5v-11Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="lbl">书签</span>
+    </button>
+    <button class="btn">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5h2l1-2h5l1 2h2v7h-11v-7Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.2" stroke="currentColor" stroke-width="1.2"/></svg><span class="lbl">快照</span>
+    </button>
+    <button class="btn primary">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="lbl">论文出图</span>
+    </button>
+  </header>
+
+  <div class="grid">
+
+    <!-- left -->
+    <aside class="panel left">
+      <div class="tabs"><button class="on">场景</button><button>资源</button></div>
+      <div class="pb scroll">
+        <div class="group">
+          <div class="ghead">
+            <svg class="chev" viewBox="0 0 10 10" fill="none"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            地层层位<span class="cnt">8</span>
+            <svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+          </div>
+          <div class="row"><i class="sw" style="background:#E7D5AC"></i><span class="nm">风积砂层</span><span class="meta">L01</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#B0815C"></i><span class="nm">土层</span><span class="meta">L02</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#E0AE55"></i><span class="nm">砂岩</span><span class="meta">L03</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#5AA9A0"></i><span class="nm">粉砂岩</span><span class="meta">L04</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#4C7099"></i><span class="nm">泥岩</span><span class="meta">L05</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#8E7C92"></i><span class="nm">局部煤2-2</span><span class="meta">L06</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row sel"><i class="sw" style="background:#33373D"></i><span class="nm">煤3-1</span><span class="meta">L07</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="slider-row"><span>透明</span><div class="slider"><i style="width:78%"></i></div><b>78%</b></div>
+          <div class="row"><i class="sw" style="background:#8B99A8"></i><span class="nm">下伏岩层</span><span class="meta">L08</span><svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg class="chev" viewBox="0 0 10 10" fill="none"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.2"/></svg>钻孔<span class="cnt">12</span>
+            <svg class="eye" viewBox="0 0 16 16" fill="none"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg></div>
+          <div class="row"><i class="sw" style="background:#5b6b7d;border-radius:50%"></i><span class="nm">走廊内实测孔</span><span class="meta">12</span></div>
+          <div class="row"><i class="sw" style="background:#5b6b7d;border-radius:50%;opacity:.5"></i><span class="nm">剖面投影</span><span class="meta">268 段</span></div>
+        </div>
+
+        <div class="group">
+          <div class="ghead"><svg class="chev" viewBox="0 0 10 10" fill="none"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.2"/></svg>工程对象<span class="cnt">2</span></div>
+          <div class="row"><i class="sw" style="background:#3b6f9c"></i><span class="nm">巷道模型</span><span class="meta">1</span></div>
+          <div class="row"><i class="sw" style="background:#b06a4f"></i><span class="nm">工作面模型</span><span class="meta">1</span></div>
+        </div>
+
+        <div class="section-card">
+          <div class="sc-top"><span class="dot"></span>剖面 B—B′ · 活动</div>
+          <div class="sc-line"><span>A</span><b>37,421,672.485 / 4,300,144.085</b></div>
+          <div class="sc-line"><span>B</span><b>37,434,472.485 / 4,300,144.085</b></div>
+          <div class="sc-line"><span>走廊</span><b>±300 m · 12 孔 / 268 段</b></div>
+        </div>
+
+        <div class="subhead" style="margin:12px 0 4px">显示设置</div>
+        <div class="switch-row"><span>竖向显示 20×</span><span class="switch on"></span></div>
+        <div class="switch-row"><span>地层边缘线</span><span class="switch on"></span></div>
+        <div class="switch-row"><span>视口图例</span><span class="switch on"></span></div>
+        <div class="switch-row"><span>自动巡航</span><span class="switch"></span></div>
+      </div>
+    </aside>
+
+    <!-- viewport -->
+    <section class="panel view">
+      <div class="readout">
+        <div class="rt"><b>ENGINEERING READOUT</b><span class="cn">JAVA 版本原点</span><button class="clear">清空</button></div>
+        <table>
+          <tr><td>P1</td><td>X 37,422,090.05</td><td>Y 4,304,909.24</td><td>Z 1,203.95</td></tr>
+          <tr><td>P2</td><td>X 37,428,985.95</td><td>Y 4,300,395.08</td><td>Z 1,219.24</td></tr>
+        </table>
+        <div class="drow"><span>工程距离 D</span><b>8422.837</b><em>m</em></div>
+        <div class="dnote">端点由 BVH 射线拾取，反算为项目 CRS 坐标后取三维欧氏距离；显示距离 8,427.089 m（含 20× 竖向），倍率不进入距离。</div>
+      </div>
+
+      <div class="scene">
+        <svg viewBox="0 -40 1000 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="B—B′ 三维剖面填充与实测钻孔投影示意">
+          <defs>
+            <linearGradient id="top2" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#f0e5c8"/><stop offset="60%" stop-color="#e2cda1"/><stop offset="100%" stop-color="#c8a875"/>
+            </linearGradient>
+            <linearGradient id="shade2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/>
+            </linearGradient>
+            <linearGradient id="faceShade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+            <clipPath id="faceClip"><polygon points="120,330 880,330 880,585 120,585"/></clipPath>
+            <clipPath id="topClip2"><polygon points="120,330 880,330 790,215 210,215"/></clipPath>
+          </defs>
+
+          <ellipse cx="500" cy="625" rx="360" ry="40" fill="#000" opacity=".5" filter="url(#soft2)"/>
+
+          <!-- far top surface -->
+          <g clip-path="url(#topClip2)">
+            <polygon points="120,330 880,330 790,245 210,245" fill="url(#top2)"/>
+            <path d="M210 245c70-10 120 8 190-4s130-8 200 4 120 2 190-6" fill="none" stroke="#a98b5f" stroke-width="1.4" opacity=".6"/>
+            <g fill="none" stroke="#a98b5f" stroke-width="1" opacity=".35">
+              <path d="M230 278c110-8 190 8 270-4s190-4 260 4"/>
+              <path d="M200 304c120-6 210 8 300-4s200-2 280 6"/>
+            </g>
+            <g fill="none" stroke="#8f7247" stroke-width="1" opacity=".28">
+              <path d="M330 245c10 30 6 60 14 85"/><path d="M470 245c6 32 4 62 10 85"/><path d="M610 245c-4 30 0 60 6 85"/>
+            </g>
+          </g>
+
+          <!-- left side face -->
+          <polygon points="120,330 120,585 60,540 60,285" fill="#7c8ea3"/>
+          <polygon points="120,352 120,585 60,540 60,307" fill="#8B99A8" opacity=".8"/>
+
+          <!-- right side face -->
+          <polygon points="880,330 880,585 940,540 940,285" fill="#3f5d7e"/>
+          <g opacity=".9">
+            <polygon points="880,330 940,285 940,540 880,585" fill="#4C7099" opacity=".5"/>
+            <polygon points="880,352 940,307 940,540 880,585" fill="#33373D" opacity=".45"/>
+            <polygon points="880,405 940,360 940,540 880,585" fill="#5AA9A0" opacity=".35"/>
+          </g>
+          <polygon points="880,330 940,285 940,540 880,585" fill="#000" opacity=".16"/>
+
+          <!-- cut face strata -->
+          <g clip-path="url(#faceClip)">
+            <rect x="120" y="330" width="760" height="255" fill="#4C7099"/>
+            <!-- 8 bands -->
+            <path d="M120,336 C300,330 520,342 880,332 L880,360 C620,368 350,352 120,362 Z" fill="#E7D5AC"/>
+            <path d="M120,362 C350,352 620,368 880,360 L880,392 C600,400 340,382 120,394 Z" fill="#B0815C"/>
+            <path d="M120,394 C340,382 600,400 880,392 L880,438 C610,448 350,428 120,442 Z" fill="#E0AE55"/>
+            <path d="M120,442 C350,428 610,448 880,438 L880,482 C620,492 350,470 120,486 Z" fill="#5AA9A0"/>
+            <path d="M120,486 C350,470 620,492 880,482 L880,522 C610,532 350,510 120,526 Z" fill="#4C7099"/>
+            <path d="M120,526 C350,510 610,532 880,522 L880,540 C600,548 350,526 120,544 Z" fill="#8E7C92"/>
+            <path d="M120,544 C350,526 600,548 880,540 L880,560 C610,568 350,546 120,564 Z" fill="#33373D"/>
+            <path d="M120,564 C350,546 610,568 880,560 L880,585 L120,585 Z" fill="#8B99A8"/>
+            <!-- bedding detail -->
+            <g stroke="#000" stroke-opacity=".12" stroke-width="1">
+              <path d="M120,375c230-8 480 8 760-2"/><path d="M120,416c240-6 500 8 760-2"/>
+              <path d="M120,462c240-6 500 8 760-2"/><path d="M120,505c240-6 500 8 760-2"/>
+            </g>
+            <g stroke="#fff" stroke-opacity=".16" stroke-width="1">
+              <path d="M120,402c230-6 480 6 760-2"/><path d="M120,448c240-4 500 6 760-2"/>
+            </g>
+            <rect x="120" y="330" width="760" height="14" fill="url(#faceShade)"/>
+            <g stroke="#fff" stroke-opacity=".07" stroke-width="1">
+              <path d="M120,574c230-6 480 6 760-2"/><path d="M120,582c230-4 480 6 760-2"/>
+            </g>
+            <!-- borehole projections (corridor) -->
+            <g stroke="#1d2835" stroke-width="1" opacity=".45">
+              <line x1="205" y1="338" x2="205" y2="500"/><line x1="268" y1="340" x2="268" y2="512"/>
+              <line x1="330" y1="340" x2="330" y2="520"/><line x1="392" y1="342" x2="392" y2="528"/>
+              <line x1="454" y1="342" x2="454" y2="534"/><line x1="516" y1="344" x2="516" y2="538"/>
+              <line x1="578" y1="344" x2="578" y2="540"/><line x1="640" y1="346" x2="640" y2="536"/>
+              <line x1="702" y1="346" x2="702" y2="530"/><line x1="764" y1="348" x2="764" y2="520"/>
+              <line x1="810" y1="348" x2="810" y2="508"/><line x1="845" y1="350" x2="845" y2="496"/>
+            </g>
+            <g fill="#dbe7f2" opacity=".55">
+              <circle cx="205" cy="338" r="1.4"/><circle cx="268" cy="340" r="1.4"/><circle cx="330" cy="340" r="1.4"/>
+              <circle cx="392" cy="342" r="1.4"/><circle cx="454" cy="342" r="1.4"/><circle cx="516" cy="344" r="1.4"/>
+              <circle cx="578" cy="344" r="1.4"/><circle cx="640" cy="346" r="1.4"/><circle cx="702" cy="346" r="1.4"/>
+              <circle cx="764" cy="348" r="1.4"/><circle cx="810" cy="348" r="1.4"/><circle cx="845" cy="350" r="1.4"/>
+            </g>
+            <g fill="#dbe7f2" opacity=".6" font-family="monospace" font-size="8">
+              <text x="200" y="330">J107</text><text x="446" y="334">J707</text><text x="697" y="338">J1307</text>
+            </g>
+            <!-- virtual borehole -->
+            <line x1="510" y1="330" x2="510" y2="585" stroke="#57def4" stroke-width="1.4" stroke-dasharray="5 5" opacity=".85"/>
+            <path d="M510 330l5 8-5 8-5-8Z" fill="#57def4"/>
+          </g>
+
+          <!-- edges -->
+          <polyline points="120,330 880,330 880,585 120,585 120,330" fill="none" stroke="#7ee6f7" stroke-opacity=".3"/>
+          <line x1="120" y1="330" x2="880" y2="330" stroke="#57def4" stroke-width="1.4" stroke-dasharray="7 6" opacity=".8"/>
+          <circle cx="120" cy="330" r="4" fill="#0a111d" stroke="#57def4" stroke-width="2"/>
+          <circle cx="880" cy="330" r="4" fill="#0a111d" stroke="#57def4" stroke-width="2"/>
+          <text x="108" y="320" fill="#7ee6f7" font-family="monospace" font-size="12" text-anchor="end">A</text>
+          <text x="892" y="320" fill="#7ee6f7" font-family="monospace" font-size="12">B′</text>
+
+          <!-- measurement -->
+          <g>
+            <line x1="360" y1="430" x2="610" y2="470" stroke="#ffd27a" stroke-width="1.6"/>
+            <circle cx="360" cy="430" r="5" fill="#0a111d" stroke="#ffd27a" stroke-width="2"/>
+            <circle cx="610" cy="470" r="5" fill="#0a111d" stroke="#ffd27a" stroke-width="2"/>
+            <text x="348" y="420" fill="#ffd27a" font-family="monospace" font-size="11" text-anchor="end">P1</text>
+            <text x="622" y="484" fill="#ffd27a" font-family="monospace" font-size="11">P2</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="vb"><i></i> WEBGL / PERSPECTIVE · 20×</div>
+      <div class="ann virtual"><span style="color:var(--t3)">虚拟孔</span> 6,400.00 m</div>
+      <div class="ann measure"><span style="color:var(--t3)">D</span> 8,422.837 m</div>
+
+      <div class="legend">
+        <h4>STRATA · 8</h4>
+        <div class="lg"><i style="background:#E7D5AC"></i>风积砂层<b>1</b></div>
+        <div class="lg"><i style="background:#B0815C"></i>土层<b>2</b></div>
+        <div class="lg"><i style="background:#E0AE55"></i>砂岩<b>8</b></div>
+        <div class="lg"><i style="background:#5AA9A0"></i>粉砂岩<b>7</b></div>
+        <div class="lg"><i style="background:#4C7099"></i>泥岩<b>5</b></div>
+        <div class="lg"><i style="background:#8E7C92"></i>局部煤2-2<b>2</b></div>
+        <div class="lg"><i style="background:#33373D"></i>煤3-1<b>1</b></div>
+        <div class="lg"><i style="background:#8B99A8"></i>下伏岩层<b>1</b></div>
+      </div>
+
+      <div class="rail">
+        <button title="模型"><svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3Z" stroke="currentColor"/><path d="M2 5v6l6 3 6-3V5" stroke="currentColor"/><path d="M8 8v6" stroke="currentColor"/></svg></button>
+        <button title="视角"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor"/><circle cx="8" cy="8" r="3" stroke="currentColor"/></svg></button>
+        <button title="竖向比例"><svg viewBox="0 0 16 16" fill="none"><path d="M3 12 8 3l5 9H3Z" stroke="currentColor"/><path d="M5 12h6" stroke="currentColor"/></svg></button>
+        <button class="on" title="地层"><svg viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor"/></svg></button>
+        <button title="剖切"><svg viewBox="0 0 16 16" fill="none"><circle cx="4.5" cy="11.5" r="2" stroke="currentColor"/><circle cx="11.5" cy="4.5" r="2" stroke="currentColor"/><path d="M6 10 10 6" stroke="currentColor"/></svg></button>
+        <span class="sep"></span>
+        <button title="测量"><svg viewBox="0 0 16 16" fill="none"><path d="M2 12 12 2M2 12h2M2 12v-2M12 2h-2M12 2v2" stroke="currentColor"/></svg></button>
+        <button title="标注"><svg viewBox="0 0 16 16" fill="none"><path d="M3 12 12 3l1 1-9 9H3v-1Z" stroke="currentColor"/></svg></button>
+        <button title="沉陷"><svg viewBox="0 0 16 16" fill="none"><path d="M2 10c2 0 2-2 4-2s2 3 4 3 2-4 4-4" stroke="currentColor"/><path d="M2 13h12" stroke="currentColor" opacity=".5"/></svg></button>
+        <button title="论文截图"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="9" rx="1" stroke="currentColor"/><path d="M5 14h6" stroke="currentColor"/></svg></button>
+      </div>
+
+      <svg class="cube" viewBox="0 0 70 70" aria-hidden="true">
+        <g stroke="#57def4" stroke-opacity=".45" fill="none">
+          <polygon points="35,10 56,21 56,45 35,56 14,45 14,21" fill="rgba(87,222,244,.05)"/>
+          <path d="M35 10v23M35 33 14 21M35 33l21-12M35 33v23"/>
+        </g>
+        <text x="35" y="7" fill="#a9bed4" font-size="6.5" font-family="monospace" text-anchor="middle">Z</text>
+        <text x="61" y="51" fill="#a9bed4" font-size="6.5" font-family="monospace">X</text>
+        <text x="5" y="51" fill="#a9bed4" font-size="6.5" font-family="monospace">Y</text>
+      </svg>
+    </section>
+
+    <!-- right -->
+    <aside class="panel right">
+      <div class="ph"><h3>Inspector</h3><span class="r"></span><span class="hint">已选中</span></div>
+      <div class="pb scroll">
+        <div class="obj-head">
+          <div class="big"></div>
+          <div><h4>煤3-1</h4><p>LAYER 07 · #33373D · 1 OBJECT</p></div>
+        </div>
+        <div class="kv">
+          <div class="cell"><div class="l">层序</div><div class="v">7 <small>/ 8</small></div></div>
+          <div class="cell"><div class="l">剖面环</div><div class="v">1</div></div>
+          <div class="cell"><div class="l">虚拟孔厚度</div><div class="v">3.23 <small>m</small></div></div>
+          <div class="cell"><div class="l">顶 / 底深</div><div class="v" style="font-size:11px">104.80 / 108.04</div></div>
+        </div>
+        <div class="actions">
+          <button class="btn sm">聚焦</button>
+          <button class="btn sm">单独显示</button>
+          <button class="btn sm">隐藏</button>
+        </div>
+
+        <div class="subhead">分析参数 · 剖面 B—B′</div>
+        <div class="field"><span>端点 A</span><b class="coord">37,421,672.485 / 4,300,144.085</b></div>
+        <div class="field"><span>端点 B</span><b class="coord">37,434,472.485 / 4,300,144.085</b></div>
+        <div class="field"><span>走廊半宽</span><b>±300 m</b></div>
+        <div class="field"><span>保留侧</span><b>北半部（局部 Y=0）</b></div>
+        <div class="field"><span>竖向显示</span><b>20× · 不进入计算</b></div>
+        <div class="field"><span>结果来源</span><b>JAVA v7 · 27 环</b></div>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn primary sm" style="flex:1;justify-content:center">重算剖面</button>
+          <button class="btn sm" style="flex:1;justify-content:center">取样虚拟孔</button>
+        </div>
+
+        <div class="subhead">数据来源</div>
+        <div class="src">
+          版本 <b>project 7 / version 7 · READY</b><br>
+          包清单 <b>sha256 0f335c…</b><br>
+          钻孔快照 <b>12 孔 / 268 段</b><br>
+          缓存键 <b>v7 + A/B + 300 + algo</b>
+        </div>
+      </div>
+    </aside>
+
+    <!-- dock -->
+    <section class="panel dock">
+      <div class="dock-tabs">
+        <button><svg viewBox="0 0 16 16" fill="none"><path d="M2 13V7M6 13V4M10 13V9M14 13V2" stroke="currentColor" stroke-width="1.3"/></svg>场景概览</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><path d="M3 13V3M3 13h10" stroke="currentColor"/><path d="M6 13V7M9 13V5M12 13V9" stroke="currentColor"/></svg>钻孔柱状图</button>
+        <button class="on"><svg viewBox="0 0 16 16" fill="none"><path d="M2 11c2-4 4-6 6-6s4 2 6 6" stroke="currentColor"/><path d="M2 13h12" stroke="currentColor"/></svg>剖面填充</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor"/><path d="M8 5v3l2 2" stroke="currentColor"/></svg>虚拟钻孔</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><path d="M2 12 12 2M2 12h2M2 12v-2M12 2h-2M12 2v2" stroke="currentColor"/></svg>测量与标注</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3-6 3-6-3Z" stroke="currentColor"/><path d="M2 5v6l6 3 6-3V5" stroke="currentColor"/></svg>体积与储量</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor"/><path d="M2 6h12M6 6v8" stroke="currentColor"/></svg>属性表</button>
+        <button><svg viewBox="0 0 16 16" fill="none"><path d="M2 12c2 0 2-6 4-6s2 4 4 4 2-3 4-3" stroke="currentColor"/></svg>性能</button>
+        <span class="sp"></span>
+        <span class="grip"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4h8M2 8h8" stroke="currentColor"/></svg></span>
+      </div>
+      <div class="dock-body">
+        <div class="obj-list">
+          <div class="oh">SECTION OBJECTS · 8 / 27 RINGS</div>
+          <div class="obj"><i class="sw" style="background:#E7D5AC"></i><span class="nm">风积砂层</span><span class="n">1</span></div>
+          <div class="obj"><i class="sw" style="background:#B0815C"></i><span class="nm">土层</span><span class="n">2</span></div>
+          <div class="obj"><i class="sw" style="background:#E0AE55"></i><span class="nm">砂岩</span><span class="n">8</span></div>
+          <div class="obj"><i class="sw" style="background:#5AA9A0"></i><span class="nm">粉砂岩</span><span class="n">7</span></div>
+          <div class="obj"><i class="sw" style="background:#4C7099"></i><span class="nm">泥岩</span><span class="n">5</span></div>
+          <div class="obj"><i class="sw" style="background:#8E7C92"></i><span class="nm">局部煤2-2</span><span class="n">2</span></div>
+          <div class="obj on"><i class="sw" style="background:#33373D"></i><span class="nm">煤3-1</span><span class="n">1</span></div>
+          <div class="obj"><i class="sw" style="background:#8B99A8"></i><span class="nm">下伏岩层</span><span class="n">1</span></div>
+          <div style="margin-top:6px;padding:6px 4px;border-top:1px solid var(--line-1);font:500 9px/1.6 var(--mono);color:var(--t3)">
+            净面积 <b style="color:var(--t2)">2,262,880.18 m²</b><br>
+            填充面 <b style="color:var(--t2)">5,084 三角形</b>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <span>剖面填充 · 真实标高 (m) / 沿线距离 (m)</span>
+            <div class="right"><span>钻孔 <b>12</b> · 层段 <b>268</b></span><span>走廊 <b>±300 m</b></span>
+              <span style="display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid rgba(87,222,244,.4);border-radius:3px;color:var(--accent);font-family:var(--mono)">SELECTED · J707</span>
+            </div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 1000 265" preserveAspectRatio="none" role="img" aria-label="B—B′ 二维剖面与实测钻孔投影">
+            <defs>
+              <clipPath id="plot"><rect x="62" y="12" width="896" height="197"/></clipPath>
+            </defs>
+            <g clip-path="url(#plot)">
+              <rect x="62" y="12" width="896" height="197" fill="#0b1624"/>
+              <!-- 8 bands, shared quadratic boundaries -->
+              <path d="M62,48.5 Q510,27 958,17 L958,32 Q510,44 62,64.9 Z" fill="#E7D5AC"/>
+              <path d="M62,64.9 Q510,44 958,32 L958,50 Q510,62 62,85.9 Z" fill="#B0815C"/>
+              <path d="M62,85.9 Q510,62 958,50 L958,72.3 Q510,80 62,109.9 Z" fill="#E0AE55"/>
+              <path d="M62,109.9 Q510,80 958,72.3 L958,91.8 Q510,99 62,136.9 Z" fill="#5AA9A0"/>
+              <path d="M62,136.9 Q510,99 958,91.8 L958,99.3 Q510,112 62,159.3 Z" fill="#4C7099"/>
+              <path d="M62,159.3 Q510,112 958,99.3 L958,107.5 Q510,122 62,176.8 Z" fill="#8E7C92"/>
+              <path d="M62,176.8 Q510,122 958,107.5 L958,110 Q510,124.4 62,179.2 Z" fill="#33373D"/>
+              <path d="M62,179.2 Q510,124.4 958,110 L958,205 L62,205 Z" fill="#8B99A8"/>
+              <g stroke="#fff" stroke-opacity=".12" stroke-width=".8">
+                <path d="M62,187 Q510,135 958,122"/><path d="M62,196 Q510,147 958,136"/>
+              </g>
+              <!-- contacts -->
+              <g fill="none" stroke="#0a111d" stroke-opacity=".35" stroke-width=".8">
+                <path d="M62,48.5 Q510,27 958,17"/>
+                <path d="M62,64.9 Q510,44 958,32"/>
+                <path d="M62,85.9 Q510,62 958,50"/>
+                <path d="M62,109.9 Q510,80 958,72.3"/>
+                <path d="M62,136.9 Q510,99 958,91.8"/>
+                <path d="M62,159.3 Q510,112 958,99.3"/>
+                <path d="M62,176.8 Q510,122 958,107.5"/>
+                <path d="M62,179.2 Q510,124.4 958,110"/>
+              </g>
+              <!-- grid -->
+              <g stroke="#30506c" stroke-width=".7" opacity=".38">
+                <line x1="62" y1="16" x2="958" y2="16"/><line x1="62" y1="86" x2="958" y2="86"/>
+                <line x1="62" y1="161" x2="958" y2="161"/><line x1="62" y1="205" x2="958" y2="205"/>
+                <line x1="272" y1="12" x2="272" y2="205"/><line x1="482" y1="12" x2="482" y2="205"/>
+                <line x1="692" y1="12" x2="692" y2="205"/><line x1="902" y1="12" x2="902" y2="205"/>
+              </g>
+              <!-- corridor boreholes -->
+              <g fill="#08101a" fill-opacity=".55" stroke="#08101a" stroke-opacity=".85" stroke-width=".8">
+                <rect x="109" y="46.8" width="3.5" height="148.2"/><rect x="165" y="44.8" width="3.5" height="158.2"/>
+                <rect x="228" y="42.6" width="3.5" height="163.4"/><rect x="291" y="40.4" width="3.5" height="157.6"/>
+                <rect x="354" y="38.2" width="3.5" height="151.8"/><rect x="403" y="36.4" width="3.5" height="146.6"/>
+                <rect x="459" y="34.5" width="3.5" height="154.5"/><rect x="515" y="32.5" width="3.5" height="160.5"/>
+                <rect x="571" y="30.5" width="3.5" height="166.5"/><rect x="634" y="28.3" width="3.5" height="170.7"/>
+                <rect x="718" y="25.3" width="3.5" height="168.7"/><rect x="830" y="21.4" width="3.5" height="172.6"/>
+              </g>
+              <!-- selected J707 -->
+              <rect x="514" y="32.5" width="5.5" height="160.5" fill="#57def4" opacity=".9"/>
+              <rect x="510" y="29" width="14" height="3" fill="#57def4"/>
+              <!-- virtual hole midpoint -->
+              <line x1="510" y1="26" x2="510" y2="205" stroke="#57def4" stroke-width="1.2" stroke-dasharray="4 4" opacity=".8"/>
+              <path d="M510 20l4 6-4 6-4-6Z" fill="#57def4"/>
+              <!-- outline -->
+              <path d="M62,48.5 Q510,27 958,17 L958,205 L62,205 Z" fill="none" stroke="#7ee6f7" stroke-opacity=".25"/>
+            </g>
+            <!-- axes -->
+            <g font-family="monospace" font-size="9.5" fill="#7c93ab">
+              <text x="62" y="223" text-anchor="middle">0</text><text x="272" y="223" text-anchor="middle">3,000</text>
+              <text x="482" y="223" text-anchor="middle">6,000</text><text x="692" y="223" text-anchor="middle">9,000</text>
+              <text x="902" y="223" text-anchor="middle">12,000</text><text x="958" y="223" text-anchor="end">m</text>
+              <text x="54" y="20" text-anchor="end">1,293.34</text><text x="54" y="89" text-anchor="end">1,200</text>
+              <text x="54" y="164" text-anchor="end">1,100</text><text x="54" y="208" text-anchor="end">1,041.00</text>
+            </g>
+            <text x="510" y="248" text-anchor="middle" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="10" fill="#a9bed4">沿线距离 (m)</text>
+            <text x="18" y="110" text-anchor="middle" transform="rotate(-90 18 110)" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="10" fill="#a9bed4">真实标高 (m)</text>
+            <!-- borehole labels -->
+            <g font-family="monospace" font-size="8.5" fill="#a9bed4">
+              <text x="111" y="238" text-anchor="middle">J107</text><text x="230" y="238" text-anchor="middle">J307</text>
+              <text x="356" y="238" text-anchor="middle">J507</text><text x="517" y="238" text-anchor="middle" fill="#57def4">J707</text>
+              <text x="636" y="238" text-anchor="middle">J907</text><text x="720" y="238" text-anchor="middle">J1107</text>
+              <text x="832" y="238" text-anchor="middle">J1307</text>
+            </g>
+            <text x="510" y="12" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#57def4">虚拟孔取样点 · 6,400 m</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- status -->
+  <footer class="status">
+    <span><i></i>ENGINE READY</span>
+    <span>CRS <b>Gauss-Kruger</b></span>
+    <span>X <b>37,428,072.485</b> Y <b>4,300,144.085</b> Z <b>1,149.98</b></span>
+    <span class="sp"></span>
+    <span>SECTION <b>8 / 27</b></span>
+    <span>FPS <b>58</b></span>
+    <span>CALLS <b>6</b></span>
+    <span>TRI <b>118,767</b></span>
+  </footer>
+</div>
+</body>
+</html>
