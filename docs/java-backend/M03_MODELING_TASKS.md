@@ -208,6 +208,12 @@ app:
 
 ## 8. 遗留与 OPEN QUESTIONS
 
+> M05 已就下列条目作出裁决并落地，详见
+> [`M05_RECOVERY_AND_RELEASE.md`](M05_RECOVERY_AND_RELEASE.md)：
+> 终态成功同输入允许重跑且详情返回“已有同输入成功任务”链接（§8.2）；
+> 重试仍为整任务、不做导入阶段单独重试（§8.5）；取消首版不做（§8.7）。
+> 本节保留 M03 当时的原始记录。
+
 1. **应用容器内调用 docker（DooD）的路径语义未在 Compose 中启用。** 当前执行器面向“Java 进程与 Docker daemon 同机”的部署。若用 `docker-compose` 的 app 容器，需要：
    - 镜像内提供 docker CLI；
    - 挂载 `/var/run/docker.sock`；
