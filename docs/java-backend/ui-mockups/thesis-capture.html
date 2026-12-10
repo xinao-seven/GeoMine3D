@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GeoMine3D · 论文截图模式（U01 静态稿）</title>
+<style>
+  :root{
+    --paper:#ffffff; --ink:#111111; --ink2:#444444; --ink3:#6b7280;
+    --rule:#9a9a9a; --grid:#e8e8e8; --line:#d8dde3;
+    --anno:#b4442e;
+    --chrome-bg:#f3f5f7; --chrome-panel:#ffffff;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+    --sans:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--chrome-bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{height:100vh;display:flex;flex-direction:column}
+
+  /* chrome */
+  .topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--chrome-panel);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:190px}
+  .brand .mk{width:28px;height:28px;border:1px solid #111;border-radius:3px;display:grid;place-items:center;font:700 13px/1 var(--mono)}
+  .brand b{display:block;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+  .brand small{display:block;font:500 8.5px/1.4 var(--mono);letter-spacing:.14em;color:var(--ink3)}
+  .chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .fig-chip{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:15px;background:#fff;color:var(--ink2);font:500 11px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:.12s}
+  .fig-chip:hover{border-color:#111;color:#111}
+  .fig-chip.on{background:#111;border-color:#111;color:#fff}
+  .fig-chip .n{font:600 9.5px/1 var(--mono);opacity:.7;margin-right:4px}
+  .fig-chip.on .n{opacity:.85}
+  .spacer{flex:1}
+  .out{font:500 9.5px/1.4 var(--mono);color:var(--ink3);text-align:right;white-space:nowrap}
+  .out b{color:var(--ink);font-weight:500}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink2);font:500 11px/1 var(--sans);cursor:pointer}
+  .btn:hover{border-color:#111;color:#111}
+  .btn.primary{border-color:#111;background:#111;color:#fff}
+  .btn.primary:hover{background:#000}
+  .btn kbd{font:600 8.5px/1 var(--mono);border:1px solid #ccc;border-radius:2px;padding:2px 3px;color:var(--ink3)}
+  .btn.primary kbd{border-color:#555;color:#ddd}
+
+  /* stage */
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px 10px;gap:8px}
+  .canvas{position:relative;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 30px rgba(17,24,39,.08);
+    width:min(1500px,calc((100vh - 226px)*16/9));aspect-ratio:16/9;overflow:hidden}
+  .canvas svg{display:block;width:100%;height:100%}
+  .fig[hidden]{display:none}
+  .below{flex:0 0 auto;width:min(1500px,calc((100vh - 226px)*16/9));display:flex;align-items:flex-start;gap:18px}
+  .caption{flex:1;min-width:0}
+  .caption .no{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--ink3)}
+  .caption .tx{margin-top:4px;font-size:11px;color:var(--ink2);line-height:1.55}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:3px;background:#fff;font:500 9px/1 var(--mono);color:var(--ink3);white-space:nowrap}
+  .pill b{color:var(--ink);font-weight:500}
+  .pill.link{cursor:pointer}
+  .pill.link:hover{border-color:#111;color:#111}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(17,24,39,.42);display:none;align-items:center;justify-content:center;z-index:40;padding:24px}
+  .overlay.show{display:flex}
+  .modal{width:min(760px,94vw);max-height:82vh;background:#fff;border:1px solid var(--line);box-shadow:0 24px 60px rgba(17,24,39,.22);display:flex;flex-direction:column}
+  .modal-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .modal-hd h3{margin:0;font:600 12px/1 var(--mono);letter-spacing:.08em}
+  .modal-hd .x{margin-left:auto;border:0;background:transparent;font-size:16px;color:var(--ink3);cursor:pointer}
+  .modal-bd{overflow:auto;padding:14px 16px}
+  pre{margin:0;font:500 10px/1.65 var(--mono);color:#1f2937;white-space:pre-wrap}
+  .toast{position:fixed;right:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#111;color:#fff;border-radius:4px;font-size:11.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+
+  /* clean mode: only the white canvas remains */
+  body.clean{background:#fff}
+  body.clean .topbar,body.clean .below{display:none}
+  body.clean .stage{padding:0;gap:0;background:#fff}
+  body.clean .canvas{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border:0;box-shadow:none}
+  body.clean .hint-clean{display:block}
+  .hint-clean{display:none;position:fixed;right:14px;bottom:12px;z-index:30;font:500 9px/1 var(--mono);color:#c7cbd1;letter-spacing:.1em;pointer-events:none;animation:hintFade .5s ease 2.6s forwards}
+  @keyframes hintFade{to{opacity:0;visibility:hidden}}
+
+  @media (max-width:1200px){
+    .out{display:none}
+    .brand{min-width:0}
+    .brand small{display:none}
+    .canvas,.below{width:calc(100vw - 32px)}
+  }
+  @media (max-width:760px){
+    .chips{max-width:52vw;overflow-x:auto;flex-wrap:nowrap}
+    .fig-chip{padding:0 8px}
+    .brand b{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand"><span class="mk">G</span><div><b>论文截图模式</b><small>THESIS CAPTURE · PURE WHITE</small></div></div>
+    <nav class="chips" aria-label="图号预设">
+      <button class="fig-chip" data-fig="fig5-3"><span class="n">5-3</span>全景</button>
+      <button class="fig-chip" data-fig="fig5-4"><span class="n">5-4</span>三维剖切</button>
+      <button class="fig-chip" data-fig="fig5-5"><span class="n">5-5</span>测距</button>
+      <button class="fig-chip on" data-fig="fig5-6"><span class="n">5-6</span>二维剖面</button>
+      <button class="fig-chip" data-fig="fig5-7"><span class="n">5-7</span>虚拟孔</button>
+      <button class="fig-chip" data-fig="fig5-8"><span class="n">5-8</span>沉陷对比</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="out"><b>1920 × 1080</b> · 2× 超采样<br>PNG · <b>#FFFFFF</b> · 无 alpha</div>
+    <button class="btn" id="cleanBtn">隐藏界面 <kbd>H</kbd></button>
+    <button class="btn primary" id="exportBtn">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      导出 PNG
+    </button>
+  </header>
+
+  <main class="stage">
+    <div class="canvas" id="canvas">
+
+      <!-- ============ fig5-3 overview ============ -->
+      <div class="fig" data-fig="fig5-3" hidden>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-3 总体模型全景">
+          <defs>
+            <linearGradient id="p3top" x1="0" y1="0" x2="0.5" y2="1">
+              <stop offset="0" stop-color="#f2e7cb"/><stop offset="60%" stop-color="#e7d3a8"/><stop offset="100%" stop-color="#d3b987"/>
+            </linearGradient>
+            <filter id="p3sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+            <clipPath id="p3topClip"><polygon points="400,420 780,230 1160,420 780,610"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+          <ellipse cx="780" cy="828" rx="400" ry="34" fill="#000" opacity=".07" filter="url(#p3sh)"/>
+
+          <!-- right face -->
+          <g stroke="#5b4a35" stroke-opacity=".35" stroke-width=".8">
+            <polygon points="780,610 1160,420 1160,610 780,800" fill="#8b99a8"/>
+            <polygon points="780,626 1160,436 1160,452 780,642" fill="#ead4aa"/>
+            <polygon points="780,642 1160,452 1160,470 780,660" fill="#ad7954"/>
+            <polygon points="780,660 1160,470 1160,498 780,688" fill="#e5b65a"/>
+            <polygon points="780,688 1160,498 1160,530 780,720" fill="#59a8a0"/>
+            <polygon points="780,720 1160,530 1160,562 780,752" fill="#4a6f9c"/>
+            <polygon points="780,752 1160,562 1160,586 780,776" fill="#8e7c92"/>
+            <polygon points="780,776 1160,586 1160,602 780,792" fill="#30343b"/>
+            <polygon points="780,792 1160,602 1160,610 780,800" fill="#8b99a8"/>
+          </g>
+          <polygon points="780,610 1160,420 1160,610 780,800" fill="#000" opacity=".12"/>
+
+          <!-- left face -->
+          <g stroke="#5b4a35" stroke-opacity=".35" stroke-width=".8">
+            <polygon points="400,420 780,610 780,800 400,610" fill="#8b99a8"/>
+            <polygon points="400,436 780,626 780,642 400,452" fill="#ead4aa"/>
+            <polygon points="400,452 780,642 780,660 400,470" fill="#ad7954"/>
+            <polygon points="400,470 780,660 780,688 400,498" fill="#e5b65a"/>
+            <polygon points="400,498 780,688 780,720 400,530" fill="#59a8a0"/>
+            <polygon points="400,530 780,720 780,752 400,562" fill="#4a6f9c"/>
+            <polygon points="400,562 780,752 780,776 400,586" fill="#8e7c92"/>
+            <polygon points="400,586 780,776 780,792 400,602" fill="#30343b"/>
+            <polygon points="400,602 780,792 780,800 400,610" fill="#8b99a8"/>
+          </g>
+
+          <!-- top -->
+          <polygon points="400,420 780,230 1160,420 780,610" fill="url(#p3top)" stroke="#5b4a35" stroke-opacity=".4" stroke-width="1"/>
+          <g clip-path="url(#p3topClip)">
+            <g fill="none" stroke="#b08d5f" stroke-width="1.2" opacity=".5">
+              <path d="M450 380c70-16 110 6 170-8s100-14 160 2 80 4 140-8"/>
+              <path d="M500 430c64-14 104 4 160-10s104-10 158 6 70 4 118-6"/>
+              <path d="M565 480c58-12 96 2 146-10s96-8 144 6 60 2 98-4"/>
+              <path d="M480 330c56-12 90 4 136-8s84-12 132 0 66 2 110-6"/>
+            </g>
+            <g fill="none" stroke="#8f7247" stroke-width="1" opacity=".3">
+              <path d="M560 300c20 44 12 88 34 132s40 78 34 128"/>
+              <path d="M720 260c8 50 22 100 12 148s-14 94-2 144"/>
+              <path d="M900 300c-10 46-4 88 14 128s20 76 6 122"/>
+            </g>
+          </g>
+
+          <!-- legend -->
+          <g font-family="Inter, 'Noto Sans SC', sans-serif" font-size="15" fill="#111">
+            <g transform="translate(1210,650)">
+              <rect x="0" y="0" width="14" height="14" fill="#ead4aa"/><text x="22" y="12">风积砂层</text>
+              <rect x="0" y="34" width="14" height="14" fill="#ad7954"/><text x="22" y="46">土层</text>
+              <rect x="0" y="68" width="14" height="14" fill="#e5b65a"/><text x="22" y="80">砂岩</text>
+              <rect x="0" y="102" width="14" height="14" fill="#59a8a0"/><text x="22" y="114">粉砂岩</text>
+            </g>
+            <g transform="translate(1370,650)">
+              <rect x="0" y="0" width="14" height="14" fill="#4a6f9c"/><text x="22" y="12">泥岩</text>
+              <rect x="0" y="34" width="14" height="14" fill="#8e7c92"/><text x="22" y="46">局部煤2-2</text>
+              <rect x="0" y="68" width="14" height="14" fill="#30343b"/><text x="22" y="80">煤3-1</text>
+              <rect x="0" y="102" width="14" height="14" fill="#8b99a8"/><text x="22" y="114">下伏岩层</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ============ fig5-4 3D section ============ -->
+      <div class="fig" data-fig="fig5-4" hidden>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-4 B—B′ 三维剖切">
+          <defs>
+            <linearGradient id="p4top" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#f2e7cb"/><stop offset="60%" stop-color="#e7d3a8"/><stop offset="100%" stop-color="#d3b987"/>
+            </linearGradient>
+            <clipPath id="p4face"><rect x="300" y="350" width="990" height="370"/></clipPath>
+            <clipPath id="p4topClip"><polygon points="300,350 1290,350 1190,210 400,210"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+
+          <!-- receding top -->
+          <polygon points="300,350 1290,350 1190,210 400,210" fill="url(#p4top)" stroke="#5b4a35" stroke-opacity=".4"/>
+          <g clip-path="url(#p4topClip)">
+            <g fill="none" stroke="#b08d5f" stroke-width="1.2" opacity=".45">
+              <path d="M410 245c130-10 220 8 330-4s230-8 330 6"/>
+              <path d="M370 285c140-8 240 8 350-4s250-6 360 6"/>
+              <path d="M340 322c150-8 260 6 380-4s270-4 390 6"/>
+            </g>
+            <g fill="none" stroke="#8f7247" stroke-width="1" opacity=".28">
+              <path d="M520 210c10 44 6 88 14 140"/><path d="M740 210c6 46 4 92 10 140"/><path d="M960 210c-4 44 0 88 6 140"/>
+            </g>
+          </g>
+
+          <!-- sides -->
+          <polygon points="300,350 300,720 220,660 220,300" fill="#9aa8b6" stroke="#5b4a35" stroke-opacity=".3"/>
+          <polygon points="1290,350 1290,720 1370,660 1370,300" fill="#6c7f94" stroke="#5b4a35" stroke-opacity=".3"/>
+
+          <!-- cut face -->
+          <g clip-path="url(#p4face)">
+            <rect x="300" y="350" width="990" height="370" fill="#4a6f9c"/>
+            <path d="M300,356 Q795,338 1290,352 L1290,384 Q795,396 300,388 Z" fill="#ead4aa"/>
+            <path d="M300,388 Q795,396 1290,384 L1290,424 Q795,436 300,428 Z" fill="#ad7954"/>
+            <path d="M300,428 Q795,436 1290,424 L1290,482 Q795,496 300,488 Z" fill="#e5b65a"/>
+            <path d="M300,488 Q795,496 1290,482 L1290,538 Q795,552 300,548 Z" fill="#59a8a0"/>
+            <path d="M300,548 Q795,552 1290,538 L1290,586 Q795,600 300,596 Z" fill="#4a6f9c"/>
+            <path d="M300,596 Q795,600 1290,586 L1290,610 Q795,622 300,618 Z" fill="#8e7c92"/>
+            <path d="M300,618 Q795,622 1290,610 L1290,634 Q795,646 300,642 Z" fill="#30343b"/>
+            <path d="M300,642 Q795,646 1290,634 L1290,720 L300,720 Z" fill="#8b99a8"/>
+            <g stroke="#111" stroke-opacity=".12" stroke-width="1">
+              <path d="M300,410 Q795,418 1290,404"/><path d="M300,462 Q795,470 1290,456"/>
+              <path d="M300,520 Q795,528 1290,512"/>
+            </g>
+          </g>
+          <polyline points="300,350 1290,350 1290,720 300,720 300,350" fill="none" stroke="#5b4a35" stroke-opacity=".5" stroke-width="1"/>
+          <line x1="300" y1="350" x2="1290" y2="350" stroke="#111" stroke-opacity=".45" stroke-width="1.2"/>
+          <text x="284" y="338" font-family="monospace" font-size="16" fill="#111" text-anchor="end">A</text>
+          <text x="1304" y="338" font-family="monospace" font-size="16" fill="#111">B′</text>
+
+          <!-- legend -->
+          <g font-family="Inter, 'Noto Sans SC', sans-serif" font-size="15" fill="#111">
+            <g transform="translate(150,760)">
+              <rect x="0" y="0" width="15" height="15" fill="#ead4aa"/><text x="23" y="13">风积砂层</text>
+              <rect x="0" y="32" width="15" height="15" fill="#ad7954"/><text x="23" y="45">土层</text>
+            </g>
+            <g transform="translate(420,760)">
+              <rect x="0" y="0" width="15" height="15" fill="#e5b65a"/><text x="23" y="13">砂岩</text>
+              <rect x="0" y="32" width="15" height="15" fill="#59a8a0"/><text x="23" y="45">粉砂岩</text>
+            </g>
+            <g transform="translate(690,760)">
+              <rect x="0" y="0" width="15" height="15" fill="#4a6f9c"/><text x="23" y="13">泥岩</text>
+              <rect x="0" y="32" width="15" height="15" fill="#8e7c92"/><text x="23" y="45">局部煤2-2</text>
+            </g>
+            <g transform="translate(960,760)">
+              <rect x="0" y="0" width="15" height="15" fill="#30343b"/><text x="23" y="13">煤3-1</text>
+              <rect x="0" y="32" width="15" height="15" fill="#8b99a8"/><text x="23" y="45">下伏岩层</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ============ fig5-5 measure ============ -->
+      <div class="fig" data-fig="fig5-5" hidden>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-5 两点空间测距">
+          <defs>
+            <linearGradient id="p5top" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#f2e7cb"/><stop offset="60%" stop-color="#e7d3a8"/><stop offset="100%" stop-color="#d3b987"/>
+            </linearGradient>
+            <clipPath id="p5face"><rect x="300" y="380" width="990" height="340"/></clipPath>
+            <clipPath id="p5topClip"><polygon points="300,380 1290,380 1190,245 400,245"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+
+          <!-- receding top -->
+          <polygon points="300,380 1290,380 1190,245 400,245" fill="url(#p5top)" stroke="#5b4a35" stroke-opacity=".4"/>
+          <g clip-path="url(#p5topClip)">
+            <g fill="none" stroke="#b08d5f" stroke-width="1.1" opacity=".4">
+              <path d="M410 278c130-10 220 8 330-4s230-8 330 6"/>
+              <path d="M370 318c140-8 240 8 350-4s250-6 360 6"/>
+              <path d="M340 352c150-8 260 6 380-4s270-4 390 6"/>
+            </g>
+          </g>
+
+          <!-- sides -->
+          <polygon points="300,380 300,720 220,660 220,330" fill="#9aa8b6" stroke="#5b4a35" stroke-opacity=".3"/>
+          <polygon points="1290,380 1290,720 1370,660 1370,330" fill="#6c7f94" stroke="#5b4a35" stroke-opacity=".3"/>
+
+          <!-- cut face -->
+          <g clip-path="url(#p5face)">
+            <rect x="300" y="380" width="990" height="340" fill="#4a6f9c"/>
+            <path d="M300,386 Q795,368 1290,382 L1290,414 Q795,426 300,418 Z" fill="#ead4aa"/>
+            <path d="M300,418 Q795,426 1290,414 L1290,454 Q795,466 300,458 Z" fill="#ad7954"/>
+            <path d="M300,458 Q795,466 1290,454 L1290,512 Q795,526 300,518 Z" fill="#e5b65a"/>
+            <path d="M300,518 Q795,526 1290,512 L1290,568 Q795,582 300,578 Z" fill="#59a8a0"/>
+            <path d="M300,578 Q795,582 1290,568 L1290,616 Q795,630 300,626 Z" fill="#4a6f9c"/>
+            <path d="M300,626 Q795,630 1290,616 L1290,640 Q795,652 300,648 Z" fill="#8e7c92"/>
+            <path d="M300,648 Q795,652 1290,640 L1290,664 Q795,676 300,672 Z" fill="#30343b"/>
+            <path d="M300,672 Q795,676 1290,664 L1290,720 L300,720 Z" fill="#8b99a8"/>
+          </g>
+          <polyline points="300,380 1290,380 1290,720 300,720 300,380" fill="none" stroke="#5b4a35" stroke-opacity=".5"/>
+          <text x="284" y="368" font-family="monospace" font-size="15" fill="#111" text-anchor="end">A</text>
+          <text x="1304" y="368" font-family="monospace" font-size="15" fill="#111">B′</text>
+
+          <!-- measure -->
+          <g>
+            <line x1="640" y1="470" x2="980" y2="540" stroke="#b4442e" stroke-width="2.2"/>
+            <circle cx="640" cy="470" r="7" fill="#fff" stroke="#b4442e" stroke-width="2.4"/>
+            <circle cx="980" cy="540" r="7" fill="#fff" stroke="#b4442e" stroke-width="2.4"/>
+            <text x="622" y="458" font-family="monospace" font-size="17" fill="#b4442e" text-anchor="end">P1</text>
+            <text x="998" y="562" font-family="monospace" font-size="17" fill="#b4442e">P2</text>
+            <text x="810" y="490" font-family="monospace" font-size="16" fill="#b4442e" text-anchor="middle">D = 8,422.837 m</text>
+          </g>
+
+          <!-- readout -->
+          <g transform="translate(70,60)">
+            <rect x="0" y="0" width="540" height="176" fill="#fff" stroke="#111" stroke-width="1"/>
+            <text x="18" y="30" font-family="monospace" font-size="12" letter-spacing="2" fill="#6b7280">ENGINEERING READOUT</text>
+            <text x="18" y="62" font-family="monospace" font-size="14" fill="#111">P1   X 37,422,090.05   Y 4,304,909.24   Z 1,203.95</text>
+            <text x="18" y="88" font-family="monospace" font-size="14" fill="#111">P2   X 37,428,985.95   Y 4,300,395.08   Z 1,219.24</text>
+            <line x1="18" y1="104" x2="522" y2="104" stroke="#d8dde3"/>
+            <text x="18" y="132" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="14" fill="#444">工程距离 D</text>
+            <text x="118" y="134" font-family="monospace" font-size="24" fill="#111">8,422.837 m</text>
+            <text x="18" y="160" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="11" fill="#6b7280">显示距离 8,427.089 m（含 20× 竖向显示）；显示倍率不进入距离。</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ============ fig5-6 2D section ============ -->
+      <div class="fig" data-fig="fig5-6">
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-6 B—B′ 二维剖面与实测钻孔投影">
+          <defs>
+            <clipPath id="p6plot"><rect x="150" y="100" width="1350" height="590"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+
+          <g clip-path="url(#p6plot)">
+            <rect x="150" y="100" width="1350" height="590" fill="#fff"/>
+            <!-- bands -->
+            <path d="M150,201.3 Q825,140 1500,103.1 L1500,149.9 Q825,215 150,252.8 Z" fill="#ead4aa"/>
+            <path d="M150,252.8 Q825,215 1500,149.9 L1500,205.9 Q825,278 150,318.3 Z" fill="#ad7954"/>
+            <path d="M150,318.3 Q825,278 1500,205.9 L1500,276.2 Q825,352 150,393.1 Z" fill="#e5b65a"/>
+            <path d="M150,393.1 Q825,352 1500,276.2 L1500,336.9 Q825,420 150,477.2 Z" fill="#59a8a0"/>
+            <path d="M150,477.2 Q825,420 1500,336.9 L1500,360.3 Q825,466 150,547.3 Z" fill="#4a6f9c"/>
+            <path d="M150,547.3 Q825,466 1500,360.3 L1500,385.9 Q825,506 150,601.8 Z" fill="#8e7c92"/>
+            <path d="M150,601.8 Q825,506 1500,385.9 L1500,393.7 Q825,514 150,609.3 Z" fill="#30343b"/>
+            <path d="M150,609.3 Q825,514 1500,393.7 L1500,690 L150,690 Z" fill="#8b99a8"/>
+
+            <!-- contacts -->
+            <g fill="none" stroke="#111" stroke-opacity=".35" stroke-width="1">
+              <path d="M150,201.3 Q825,140 1500,103.1"/><path d="M150,252.8 Q825,215 1500,149.9"/>
+              <path d="M150,318.3 Q825,278 1500,205.9"/><path d="M150,393.1 Q825,352 1500,276.2"/>
+              <path d="M150,477.2 Q825,420 1500,336.9"/><path d="M150,547.3 Q825,466 1500,360.3"/>
+              <path d="M150,601.8 Q825,506 1500,385.9"/><path d="M150,609.3 Q825,514 1500,393.7"/>
+            </g>
+            <path d="M150,201.3 Q825,140 1500,103.1" fill="none" stroke="#111" stroke-width="1.4" stroke-opacity=".62"/>
+
+            <!-- grid -->
+            <g stroke="#e8e8e8" stroke-width="1">
+              <line x1="150" y1="200" x2="1500" y2="200"/><line x1="150" y1="318" x2="1500" y2="318"/>
+              <line x1="150" y1="436" x2="1500" y2="436"/><line x1="150" y1="554" x2="1500" y2="554"/>
+              <line x1="487.5" y1="100" x2="487.5" y2="690"/><line x1="825" y1="100" x2="825" y2="690"/>
+              <line x1="1162.5" y1="100" x2="1162.5" y2="690"/>
+            </g>
+
+            <!-- boreholes -->
+            <g fill="#1f2937" fill-opacity=".82" stroke="#fff" stroke-width="1.2">
+              <rect x="221.5" y="196" width="3" height="476"/>
+              <rect x="293.5" y="181" width="3" height="499"/>
+              <rect x="376.5" y="164" width="3" height="522"/>
+              <rect x="457.5" y="148" width="3" height="530"/>
+              <rect x="537.5" y="133" width="3" height="555"/>
+              <rect x="601.5" y="121" width="3" height="563"/>
+              <rect x="672.5" y="110" width="3" height="580"/>
+              <rect x="745.5" y="102" width="3" height="588"/>
+              <rect x="817.5" y="96" width="3" height="586"/>
+              <rect x="897.5" y="89" width="3" height="599"/>
+              <rect x="1005.5" y="81" width="3" height="609"/>
+              <rect x="1125.5" y="75" width="3" height="615"/>
+            </g>
+            <g fill="#111">
+              <rect x="218" y="190" width="10" height="4"/><rect x="290" y="175" width="10" height="4"/>
+              <rect x="373" y="158" width="10" height="4"/><rect x="454" y="142" width="10" height="4"/>
+              <rect x="534" y="127" width="10" height="4"/><rect x="598" y="115" width="10" height="4"/>
+              <rect x="669" y="104" width="10" height="4"/><rect x="742" y="96" width="10" height="4"/>
+              <rect x="814" y="90" width="10" height="4"/><rect x="894" y="83" width="10" height="4"/>
+              <rect x="1002" y="75" width="10" height="4"/><rect x="1122" y="69" width="10" height="4"/>
+            </g>
+          </g>
+
+          <!-- axes -->
+          <g stroke="#111" stroke-width="1.2">
+            <line x1="150" y1="100" x2="150" y2="690"/>
+            <line x1="150" y1="690" x2="1500" y2="690"/>
+          </g>
+          <g font-family="monospace" font-size="15" fill="#111">
+            <text x="150" y="720" text-anchor="middle">0</text><text x="487.5" y="720" text-anchor="middle">3,000</text>
+            <text x="825" y="720" text-anchor="middle">6,000</text><text x="1162.5" y="720" text-anchor="middle">9,000</text>
+            <text x="1500" y="720" text-anchor="middle">12,000</text>
+            <text x="132" y="106" text-anchor="end">1,293.34</text><text x="132" y="324" text-anchor="end">1,200</text>
+            <text x="132" y="442" text-anchor="end">1,150</text><text x="132" y="560" text-anchor="end">1,100</text>
+            <text x="132" y="696" text-anchor="end">1,041.00</text>
+          </g>
+          <g stroke="#111" stroke-width="1.2">
+            <line x1="144" y1="100" x2="150" y2="100"/><line x1="144" y1="318" x2="150" y2="318"/>
+            <line x1="144" y1="436" x2="150" y2="436"/><line x1="144" y1="554" x2="150" y2="554"/>
+            <line x1="144" y1="690" x2="150" y2="690"/>
+            <line x1="487.5" y1="690" x2="487.5" y2="696"/><line x1="825" y1="690" x2="825" y2="696"/>
+            <line x1="1162.5" y1="690" x2="1162.5" y2="696"/>
+          </g>
+          <text x="825" y="754" text-anchor="middle" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="17" fill="#111">沿线距离 (m)</text>
+          <text x="46" y="395" text-anchor="middle" transform="rotate(-90 46 395)" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="17" fill="#111">真实标高 (m)</text>
+          <text x="150" y="742" font-family="monospace" font-size="14" fill="#111" text-anchor="middle">A</text>
+          <text x="1500" y="742" font-family="monospace" font-size="14" fill="#111" text-anchor="middle">B′</text>
+
+          <!-- borehole labels -->
+          <g font-family="monospace" font-size="12" fill="#111">
+            <text x="223" y="728" text-anchor="middle">J107</text><text x="378" y="728" text-anchor="middle">J307</text>
+            <text x="539" y="728" text-anchor="middle">J507</text><text x="747" y="728" text-anchor="middle">J707</text>
+            <text x="899" y="728" text-anchor="middle">J907</text><text x="1007" y="728" text-anchor="middle">J1107</text>
+            <text x="1127" y="728" text-anchor="middle">J1307</text>
+          </g>
+
+          <!-- legend -->
+          <g font-family="Inter, 'Noto Sans SC', sans-serif" font-size="14" fill="#111">
+            <g transform="translate(150,782)">
+              <rect x="0" y="0" width="15" height="15" fill="#ead4aa"/><text x="23" y="13">风积砂层</text>
+              <rect x="0" y="34" width="15" height="15" fill="#ad7954"/><text x="23" y="47">土层</text>
+            </g>
+            <g transform="translate(420,782)">
+              <rect x="0" y="0" width="15" height="15" fill="#e5b65a"/><text x="23" y="13">砂岩</text>
+              <rect x="0" y="34" width="15" height="15" fill="#59a8a0"/><text x="23" y="47">粉砂岩</text>
+            </g>
+            <g transform="translate(690,782)">
+              <rect x="0" y="0" width="15" height="15" fill="#4a6f9c"/><text x="23" y="13">泥岩</text>
+              <rect x="0" y="34" width="15" height="15" fill="#8e7c92"/><text x="23" y="47">局部煤2-2</text>
+            </g>
+            <g transform="translate(960,782)">
+              <rect x="0" y="0" width="15" height="15" fill="#30343b"/><text x="23" y="13">煤3-1</text>
+              <rect x="0" y="34" width="15" height="15" fill="#8b99a8"/><text x="23" y="47">下伏岩层</text>
+            </g>
+            <g transform="translate(1230,792)" font-size="12" fill="#6b7280">
+              <text x="0" y="0">剖面 8 对象 / 27 环</text>
+              <text x="0" y="22">走廊 ±300 m · 12 孔 / 268 段</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ============ fig5-7 virtual borehole ============ -->
+      <div class="fig" data-fig="fig5-7" hidden>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-7 虚拟钻孔查询位置与预测层段柱状图">
+          <defs>
+            <linearGradient id="p7top" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#f2e7cb"/><stop offset="60%" stop-color="#e7d3a8"/><stop offset="100%" stop-color="#d3b987"/>
+            </linearGradient>
+            <clipPath id="p7face"><rect x="90" y="300" width="760" height="350"/></clipPath>
+            <clipPath id="p7topClip"><polygon points="90,300 850,300 770,190 170,190"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+
+          <!-- 3D block -->
+          <polygon points="90,300 850,300 770,190 170,190" fill="url(#p7top)" stroke="#5b4a35" stroke-opacity=".4"/>
+          <g clip-path="url(#p7topClip)">
+            <g fill="none" stroke="#b08d5f" stroke-width="1" opacity=".4">
+              <path d="M180 220c110-8 190 6 270-4s180-6 260 4"/>
+              <path d="M150 258c120-6 210 6 300-4s200-4 280 6"/>
+            </g>
+          </g>
+          <polygon points="90,300 90,650 40,614 40,264" fill="#9aa8b6" stroke="#5b4a35" stroke-opacity=".3"/>
+          <polygon points="850,300 850,650 900,614 900,264" fill="#6c7f94" stroke="#5b4a35" stroke-opacity=".3"/>
+          <g clip-path="url(#p7face)">
+            <rect x="90" y="300" width="760" height="350" fill="#4a6f9c"/>
+            <path d="M90,306 Q470,292 850,302 L850,330 Q470,340 90,334 Z" fill="#ead4aa"/>
+            <path d="M90,334 Q470,340 850,330 L850,366 Q470,376 90,370 Z" fill="#ad7954"/>
+            <path d="M90,370 Q470,376 850,366 L850,418 Q470,430 90,422 Z" fill="#e5b65a"/>
+            <path d="M90,422 Q470,430 850,418 L850,468 Q470,480 90,472 Z" fill="#59a8a0"/>
+            <path d="M90,472 Q470,480 850,468 L850,510 Q470,522 90,514 Z" fill="#4a6f9c"/>
+            <path d="M90,514 Q470,522 850,510 L850,532 Q470,542 90,534 Z" fill="#8e7c92"/>
+            <path d="M90,534 Q470,542 850,532 L850,554 Q470,564 90,556 Z" fill="#30343b"/>
+            <path d="M90,556 Q470,564 850,554 L850,650 L90,650 Z" fill="#8b99a8"/>
+          </g>
+          <polyline points="90,300 850,300 850,650 90,650 90,300" fill="none" stroke="#5b4a35" stroke-opacity=".5"/>
+
+          <!-- sample point -->
+          <line x1="480" y1="240" x2="480" y2="650" stroke="#b4442e" stroke-width="1.6" stroke-dasharray="7 6"/>
+          <path d="M480 240l7 11-7 11-7-11Z" fill="#b4442e"/>
+          <line x1="480" y1="252" x2="640" y2="214" stroke="#b4442e" stroke-width="1"/>
+          <text x="650" y="206" font-family="monospace" font-size="14" fill="#b4442e">取样点</text>
+          <text x="650" y="226" font-family="monospace" font-size="12" fill="#444">37,428,072.485 / 4,300,144.085</text>
+
+          <!-- key readout -->
+          <g transform="translate(120,700)">
+            <rect x="0" y="0" width="700" height="104" fill="#fff" stroke="#111"/>
+            <text x="16" y="26" font-family="monospace" font-size="11" letter-spacing="1.6" fill="#6b7280">VIRTUAL BOREHOLE · 8 NEIGHBORS</text>
+            <text x="16" y="56" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="13" fill="#444">煤3-1 顶深 / 底深 / 厚度</text>
+            <text x="16" y="86" font-family="monospace" font-size="24" fill="#111">104.80 / 108.04 / 3.23 m</text>
+            <text x="430" y="56" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="13" fill="#444">最近实测孔</text>
+            <text x="430" y="86" font-family="monospace" font-size="18" fill="#111">J707 · 186.95 m</text>
+          </g>
+
+          <!-- divider -->
+          <line x1="960" y1="70" x2="960" y2="840" stroke="#d8dde3" stroke-width="1"/>
+
+          <!-- column chart -->
+          <text x="1010" y="80" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="18" fill="#111">虚拟孔层段厚度 (m)</text>
+
+          <g font-family="Inter, 'Noto Sans SC', sans-serif" font-size="13" fill="#111">
+            <!-- 20 rows: y from 118 step 35 -->
+            <g transform="translate(0,0)">
+              <text x="1105" y="131" text-anchor="end">风积砂</text><rect x="1118" y="118" width="184.2" height="16" fill="#ead4aa"/><text x="1310" y="131" font-family="monospace" font-size="12">23.03</text>
+              <text x="1105" y="166" text-anchor="end">黄土</text><rect x="1118" y="153" width="155.6" height="16" fill="#ad7954"/><text x="1282" y="166" font-family="monospace" font-size="12">19.45</text>
+              <text x="1105" y="201" text-anchor="end">含砾粗粒砂岩</text><rect x="1118" y="188" width="359.8" height="16" fill="#e5b65a"/><text x="1486" y="201" font-family="monospace" font-size="12">44.97</text>
+              <text x="1105" y="236" text-anchor="end">粉砂质泥岩</text><rect x="1118" y="223" width="254.6" height="16" fill="#4a6f9c"/><text x="1381" y="236" font-family="monospace" font-size="12">31.82</text>
+              <text x="1105" y="271" text-anchor="end">粗粒砂岩</text><rect x="1118" y="258" width="204.2" height="16" fill="#e5b65a"/><text x="1330" y="271" font-family="monospace" font-size="12">25.52</text>
+              <text x="1105" y="306" text-anchor="end">砾岩</text><rect x="1118" y="293" width="3.4" height="16" fill="#e5b65a"/><text x="1130" y="306" font-family="monospace" font-size="12">0.42</text>
+              <text x="1105" y="341" text-anchor="end">2-2煤</text><rect x="1118" y="328" width="6.6" height="16" fill="#30343b"/><text x="1133" y="341" font-family="monospace" font-size="12">0.83</text>
+              <text x="1105" y="376" text-anchor="end">砂质泥岩</text><rect x="1118" y="363" width="19" height="16" fill="#4a6f9c"/><text x="1146" y="376" font-family="monospace" font-size="12">2.38</text>
+              <text x="1105" y="411" text-anchor="end">中粒砂岩</text><rect x="1118" y="398" width="50.9" height="16" fill="#e5b65a"/><text x="1177" y="411" font-family="monospace" font-size="12">6.36</text>
+              <text x="1105" y="446" text-anchor="end">泥岩</text><rect x="1118" y="433" width="9" height="16" fill="#4a6f9c"/><text x="1136" y="446" font-family="monospace" font-size="12">1.12</text>
+              <text x="1105" y="481" text-anchor="end" font-weight="600">煤3-1</text><rect x="1118" y="468" width="25.8" height="16" fill="#30343b" stroke="#111" stroke-width="1.4"/><text x="1152" y="481" font-family="monospace" font-size="12" font-weight="600">3.23</text>
+              <text x="1105" y="516" text-anchor="end">粉砂岩</text><rect x="1118" y="503" width="88.3" height="16" fill="#59a8a0"/><text x="1215" y="516" font-family="monospace" font-size="12">11.04</text>
+              <text x="1105" y="551" text-anchor="end">无号1</text><rect x="1118" y="538" width="2.2" height="16" fill="#7f8788"/><text x="1128" y="551" font-family="monospace" font-size="12">0.27</text>
+              <text x="1105" y="586" text-anchor="end">砂质泥</text><rect x="1118" y="573" width="3.2" height="16" fill="#4a6f9c"/><text x="1129" y="586" font-family="monospace" font-size="12">0.40</text>
+              <text x="1105" y="621" text-anchor="end">细粒砂岩</text><rect x="1118" y="608" width="55" height="16" fill="#e5b65a"/><text x="1181" y="621" font-family="monospace" font-size="12">6.87</text>
+              <text x="1105" y="656" text-anchor="end">中粒砂</text><rect x="1118" y="643" width="158.4" height="16" fill="#e5b65a"/><text x="1285" y="656" font-family="monospace" font-size="12">19.80</text>
+              <text x="1105" y="691" text-anchor="end">细粒砂岩&gt;</text><rect x="1118" y="678" width="13" height="16" fill="#e5b65a"/><text x="1140" y="691" font-family="monospace" font-size="12">1.63</text>
+              <text x="1105" y="726" text-anchor="end">无号2</text><rect x="1118" y="713" width="1.6" height="16" fill="#7f8788"/><text x="1128" y="726" font-family="monospace" font-size="12">0.15</text>
+              <text x="1105" y="761" text-anchor="end">无号3</text><rect x="1118" y="748" width="1.6" height="16" fill="#7f8788"/><text x="1128" y="761" font-family="monospace" font-size="12">0.15</text>
+              <text x="1105" y="796" text-anchor="end">炭质泥岩</text><rect x="1118" y="783" width="1.6" height="16" fill="#4a6f9c"/><text x="1128" y="796" font-family="monospace" font-size="12">0.10</text>
+            </g>
+          </g>
+          <!-- axis -->
+          <line x1="1118" y1="815" x2="1500" y2="815" stroke="#111"/>
+          <g font-family="monospace" font-size="12" fill="#111">
+            <text x="1118" y="836" text-anchor="middle">0</text><text x="1203" y="836" text-anchor="middle">10</text>
+            <text x="1288" y="836" text-anchor="middle">20</text><text x="1373" y="836" text-anchor="middle">30</text>
+            <text x="1458" y="836" text-anchor="middle">40</text><text x="1500" y="836" text-anchor="middle">50</text>
+          </g>
+          <g stroke="#111">
+            <line x1="1203" y1="815" x2="1203" y2="821"/><line x1="1288" y1="815" x2="1288" y2="821"/>
+            <line x1="1373" y1="815" x2="1373" y2="821"/><line x1="1458" y1="815" x2="1458" y2="821"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ============ fig5-8 settlement ============ -->
+      <div class="fig" data-fig="fig5-8" hidden>
+        <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图5-8 沉陷前后对比">
+          <defs>
+            <radialGradient id="bowl" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d73027"/>
+              <stop offset="18%" stop-color="#fc8d59"/>
+              <stop offset="34%" stop-color="#fee08b"/>
+              <stop offset="52%" stop-color="#91cf60"/>
+              <stop offset="70%" stop-color="#1a9850"/>
+              <stop offset="86%" stop-color="#66c2a5" stop-opacity=".55"/>
+              <stop offset="100%" stop-color="#4575b4" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#4575b4"/><stop offset="30%" stop-color="#66c2a5"/>
+              <stop offset="50%" stop-color="#1a9850"/><stop offset="68%" stop-color="#fee08b"/>
+              <stop offset="86%" stop-color="#fc8d59"/><stop offset="100%" stop-color="#d73027"/>
+            </linearGradient>
+            <linearGradient id="slab" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stop-color="#f2e7cb"/><stop offset="100%" stop-color="#dcc69a"/>
+            </linearGradient>
+            <radialGradient id="bowlShade" cx="50%" cy="46%" r="50%">
+              <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+              <stop offset="52%" stop-color="#000" stop-opacity="0"/>
+              <stop offset="86%" stop-color="#000" stop-opacity=".2"/>
+              <stop offset="100%" stop-color="#000" stop-opacity=".04"/>
+            </radialGradient>
+            <clipPath id="p8slab"><polygon points="860,500 1190,340 1480,470 1150,640"/></clipPath>
+          </defs>
+          <rect width="1600" height="900" fill="#fff"/>
+
+          <!-- left: t=0 -->
+          <g>
+            <polygon points="140,500 470,340 760,470 430,640" fill="url(#slab)" stroke="#5b4a35" stroke-opacity=".5"/>
+            <polygon points="140,500 430,640 430,700 140,560" fill="#b8a17c" stroke="#5b4a35" stroke-opacity=".4"/>
+            <polygon points="430,640 760,470 760,530 430,700" fill="#9c8867" stroke="#5b4a35" stroke-opacity=".4"/>
+            <g stroke="#8f7247" stroke-opacity=".35" fill="none">
+              <path d="M230 520 Q360 450 520 500"/><path d="M300 560 Q430 490 600 535"/>
+              <path d="M200 480 Q320 415 460 460"/>
+            </g>
+            <line x1="250" y1="512" x2="660" y2="442" stroke="#111" stroke-width="1.4" stroke-dasharray="7 6"/>
+            <text x="238" y="530" font-family="monospace" font-size="14" fill="#111" text-anchor="end">A</text>
+            <text x="674" y="438" font-family="monospace" font-size="14" fill="#111">B′</text>
+            <text x="450" y="758" text-anchor="middle" font-family="monospace" font-size="18" fill="#111">t = 0（沉陷前）</text>
+          </g>
+
+          <!-- right: t=1 -->
+          <g>
+            <polygon points="860,500 1190,340 1480,470 1150,640" fill="url(#slab)" stroke="#5b4a35" stroke-opacity=".5"/>
+            <polygon points="860,500 1150,640 1150,700 860,560" fill="#b8a17c" stroke="#5b4a35" stroke-opacity=".4"/>
+            <polygon points="1150,640 1480,470 1480,530 1150,700" fill="#9c8867" stroke="#5b4a35" stroke-opacity=".4"/>
+            <g clip-path="url(#p8slab)">
+              <ellipse cx="1170" cy="494" rx="238" ry="118" fill="url(#bowl)" transform="rotate(-6 1170 494)"/>
+              <ellipse cx="1170" cy="494" rx="238" ry="118" fill="url(#bowlShade)" transform="rotate(-6 1170 494)"/>
+              <g fill="none" stroke="#111" stroke-opacity=".25">
+                <ellipse cx="1170" cy="502" rx="60" ry="30" transform="rotate(-6 1170 502)"/>
+                <ellipse cx="1170" cy="500" rx="110" ry="55" transform="rotate(-6 1170 500)"/>
+                <ellipse cx="1170" cy="497" rx="165" ry="82" transform="rotate(-6 1170 497)"/>
+                <ellipse cx="1170" cy="493" rx="220" ry="110" transform="rotate(-6 1170 493)"/>
+                <ellipse cx="1170" cy="490" rx="238" ry="118" transform="rotate(-6 1170 490)"/>
+              </g>
+            </g>
+            <line x1="970" y1="512" x2="1380" y2="442" stroke="#111" stroke-width="1.2" stroke-dasharray="7 6" opacity=".5"/>
+            <text x="1170" y="758" text-anchor="middle" font-family="monospace" font-size="18" fill="#111">t = 1（沉陷后）</text>
+          </g>
+
+          <!-- colorbar -->
+          <g transform="translate(1540,250)">
+            <rect x="0" y="0" width="22" height="360" fill="url(#bar)" stroke="#111" stroke-width=".8"/>
+            <g font-family="monospace" font-size="12" fill="#111">
+              <text x="30" y="8">3.20</text><text x="30" y="188">1.60</text><text x="30" y="364">0</text>
+            </g>
+            <g stroke="#111"><line x1="18" y1="4" x2="24" y2="4"/><line x1="18" y1="184" x2="24" y2="184"/><line x1="18" y1="360" x2="24" y2="360"/></g>
+            <text x="-40" y="-18" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="14" fill="#111">竖向位移 (m)</text>
+          </g>
+        </svg>
+      </div>
+
+    </div>
+
+    <div class="below">
+      <div class="caption">
+        <div class="no" id="figNo">FIG 5-6 · 2D SECTION</div>
+        <div class="tx" id="figCaption">图5-6 B—B′ 二维剖面与实测钻孔投影。横轴为自 A 端起算的沿线距离，纵轴为真实标高；剖面按 8 个对象的 27 个轮廓环填充，柱状为走廊 ±300 m 内 12 口实测钻孔的原始层段。</div>
+      </div>
+      <div class="meta">
+        <span class="pill">版本 <b>v7 · READY</b></span>
+        <span class="pill">8 对象 / 27 环</span>
+        <span class="pill">12 孔 / 268 段</span>
+        <span class="pill link" id="provBtn">provenance.json</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="hint-clean">H · 退出纯白模式</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-hd"><h3>PROVENANCE · 出图留痕</h3><button class="x" id="closeProv">✕</button></div>
+    <div class="modal-bd"><pre id="provCode"></pre></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var data = {
+    'fig5-3': {
+      no:'FIG 5-3 · OVERVIEW', file:'fig5-3_overview_v7_20261210.png',
+      caption:'图5-3 锦界煤矿显隐融合模型全景。载入合并 GLB，使用目录对应的 8 个对象；三维视图采用 20 倍竖向显示。',
+      prov:{figureId:'fig5-3',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-3_overview_v7_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF'},camera:{type:'perspective',position:[10822.004435599201,7119.043846827808,12391.37296280076],target:[758.7884955547428,-2170.0785593670767,779.9699550571554]},displayZScale:20,visibleLayers:['风积砂层','土层','砂岩','粉砂岩','泥岩','局部煤2-2','煤3-1','下伏岩层'],overlays:[],legend:{position:'bottom-right',items:8,fontPx:15},notes:'总体模型全景；对应 01_hybrid_model_overview.png 机位'}
+    },
+    'fig5-4': {
+      no:'FIG 5-4 · 3D SECTION', file:'fig5-4_BB_section_3d_v7_20261210.png',
+      caption:'图5-4 B—B′ 三维剖切。剖面位于局部 Y=0 m，东西向横贯模型，自南侧观察并保留北半部岩体，竖向显示放大 20 倍。',
+      prov:{figureId:'fig5-4',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-4_BB_section_3d_v7_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF'},camera:{type:'perspective',position:[0,4200,10800],target:[0,350,0]},displayZScale:20,visibleLayers:['风积砂层','土层','砂岩','粉砂岩','泥岩','局部煤2-2','煤3-1','下伏岩层'],section:{a:{x:37421672.485,y:4300144.085},b:{x:37434472.485,y:4300144.085},keepSide:'north',localY:0},legend:{position:'bottom-right',items:8,fontPx:15},notes:'与二维剖面共用同一平面定义'}
+    },
+    'fig5-5': {
+      no:'FIG 5-5 · MEASURE', file:'fig5-5_measure_v7_20261210.png',
+      caption:'图5-5 两点空间测距与结果标注。端点由 BVH 射线拾取并反算为项目 CRS 工程坐标；工程距离 8,422.837 m，显示距离 8,427.089 m（含 20× 竖向显示），显示倍率不进入距离。',
+      prov:{figureId:'fig5-5',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-5_measure_v7_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF'},camera:{type:'perspective',position:[0,4200,10800],target:[0,350,0]},displayZScale:20,measure:{p1:{x:37422090.05,y:4304909.24,z:1203.95},p2:{x:37428985.95,y:4300395.08,z:1219.24},distanceM:8422.837,displayDistanceM:8427.089,method:'BVH raycast → project CRS → 3D Euclidean'},legend:null,notes:'显示倍率不进入工程距离'}
+    },
+    'fig5-6': {
+      no:'FIG 5-6 · 2D SECTION', file:'fig5-6_BB_section_v7_20261210.png',
+      caption:'图5-6 B—B′ 二维剖面与实测钻孔投影。横轴为自 A 端起算的沿线距离，纵轴为真实标高；剖面按 8 个对象的 27 个轮廓环填充，柱状为走廊 ±300 m 内 12 口实测钻孔的原始层段。',
+      prov:{figureId:'fig5-6',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-6_BB_section_v7_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF'},chart:{xRangeM:[0,12800],zRangeM:[1041,1293.34],series:8,rings:27,boreholes:12,segments:268},section:{a:{x:37421672.485,y:4300144.085},b:{x:37434472.485,y:4300144.085},corridorHalfWidthM:300,keepSide:'north'},legend:{position:'bottom',items:8,fontPx:14},notes:'二维图与三维填充面共用同一组环；纵轴为真实标高'}
+    },
+    'fig5-7': {
+      no:'FIG 5-7 · VIRTUAL BOREHOLE', file:'fig5-7_virtual_borehole_v7_20261210.png',
+      caption:'图5-7 虚拟钻孔查询位置与预测层段柱状图。取样点位于 B—B′ 剖面中点，IDW 采用 8 个邻孔（最近 J707，186.95 m）；煤3-1 顶深/底深/厚度为 104.80 / 108.04 / 3.23 m，柱状图为 20 个预测层段的厚度。',
+      prov:{figureId:'fig5-7',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-7_virtual_borehole_v7_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF'},virtualBorehole:{point:{x:37428072.485,y:4300144.085},usedNeighbors:8,nearest:{code:'J707',distanceM:186.95},coal31:{topDepthM:104.80,bottomDepthM:108.04,thicknessM:3.23},layers:20,algorithm:'analysis_service.virtual_borehole@9bbdca6d',power:2},legend:{position:'inline-labels',items:20},notes:'柱状图按层段厚度绘制，非绝对标高'}
+    },
+    'fig5-8': {
+      no:'FIG 5-8 · SETTLEMENT', file:'fig5-8_settlement_v14_t1_20261210.png',
+      caption:'图5-8 旧 14 层基线包模拟沉陷前后对比与位移量着色。左为 t=0（沉陷前），右为 t=1（沉陷后）；色带按竖向位移归一化，最大沉降 3.20 m。该图仅对应旧 14 层基线包历史演示，正式 12-04 融合包未绑定位移场。',
+      prov:{figureId:'fig5-8',projectId:'7',versionId:'7',source:'java',output:{file:'fig5-8_settlement_v14_t1_20261210.png',width:1920,height:1080,dpr:2,background:'#FFFFFF',pair:'fig5-8_settlement_v14_t0_20261210.png'},camera:{type:'perspective',position:[0,4200,10800],target:[0,350,0]},settlement:{package:'old-14-layer-baseline',layers:14,vertexCount:369775,maxSubsidenceM:3.1986,maxHorizontalM:0.896,t0:0,t1:1,colorMode:'dz',renderPath:'GPU'},legend:{position:'right',type:'colorbar',rangeM:[0,3.20]},notes:'旧 14 层基线包历史演示；GPU 路径拾取按基线几何'}
+    }
+  };
+
+  var active = 'fig5-6';
+  var chips = document.querySelectorAll('.fig-chip');
+  var figs = document.querySelectorAll('.fig');
+  var cap = document.getElementById('figCaption');
+  var no = document.getElementById('figNo');
+  var provCode = document.getElementById('provCode');
+
+  function select(id){
+    if(!data[id]) return;
+    active = id;
+    chips.forEach(function(b){ b.classList.toggle('on', b.dataset.fig === id); });
+    figs.forEach(function(f){ f.hidden = f.dataset.fig !== id; });
+    no.textContent = data[id].no;
+    cap.textContent = data[id].caption;
+    provCode.textContent = JSON.stringify(data[id].prov, null, 2);
+  }
+  chips.forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.fig); }); });
+
+  // hide chrome / pure white
+  var cleanBtn = document.getElementById('cleanBtn');
+  function toggleClean(){ document.body.classList.toggle('clean'); }
+  cleanBtn.addEventListener('click', toggleClean);
+
+  // provenance modal
+  var overlay = document.getElementById('overlay');
+  document.getElementById('provBtn').addEventListener('click', function(){ overlay.classList.add('show'); });
+  document.getElementById('closeProv').addEventListener('click', function(){ overlay.classList.remove('show'); });
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) overlay.classList.remove('show'); });
+
+  // export (real SVG → PNG)
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600); }
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var fig = document.querySelector('.fig:not([hidden]) svg') || document.querySelector('.fig[data-fig="'+active+'"] svg');
+    if(!fig){ toast('当前图号未找到可导出的内容'); return; }
+    var clone = fig.cloneNode(true);
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    clone.setAttribute('width','1920'); clone.setAttribute('height','1080');
+    var xml = new XMLSerializer().serializeToString(clone);
+    var src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,1920,1080);
+      ctx.drawImage(img,0,0,1920,1080);
+      c.toBlob(function(blob){
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = data[active].file; a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        toast('已导出 ' + data[active].file + ' · 1920×1080 · 白底');
+      }, 'image/png');
+    };
+    img.onerror = function(){ toast('导出失败：当前浏览器阻止了 SVG 转换'); };
+    img.src = src;
+  });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key.toLowerCase();
+    if(k === 'h'){ toggleClean(); }
+    if(k === 'escape'){ overlay.classList.remove('show'); }
+    if(k === 'arrowright' || k === 'arrowleft'){
+      var order = ['fig5-3','fig5-4','fig5-5','fig5-6','fig5-7','fig5-8'];
+      var i = order.indexOf(active) + (k === 'arrowright' ? 1 : -1);
+      if(i >= 0 && i < order.length) select(order[i]);
+    }
+  });
+
+  select('fig5-6');
+  try {
+    var params = new URLSearchParams(location.search);
+    var q = params.get('fig');
+    if(q && data[q]) select(q);
+    if(params.get('clean') === '1') document.body.classList.add('clean');
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

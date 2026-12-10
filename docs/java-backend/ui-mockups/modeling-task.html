@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GeoMine3D · 建模任务（U01 静态稿）</title>
+<style>
+  :root{
+    --bg-0:#070c15; --bg-1:#0a111d; --bg-2:#111d2e; --bg-3:#16263a; --bg-4:#1c3048;
+    --line-1:#1e3149; --line-2:#304760;
+    --t1:#e8f0fa; --t2:#a9bed4; --t3:#7c93ab;
+    --accent:#57def4; --accent-dim:rgba(87,222,244,.12);
+    --ok:#60d5a2; --ok-dim:rgba(96,213,162,.1);
+    --warn:#f4c46b; --warn-dim:rgba(244,196,107,.1);
+    --err:#ff8d96; --err-dim:rgba(255,141,150,.1);
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+    --sans:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg-0);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:auto}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(1000px 520px at 45% -8%,rgba(87,222,244,.09),transparent 60%),radial-gradient(700px 500px at 95% 100%,rgba(155,140,255,.05),transparent 60%),linear-gradient(180deg,#070c15,#080e18)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.14;
+    background-image:linear-gradient(rgba(48,71,96,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(48,71,96,.4) 1px,transparent 1px);
+    background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%)}
+  .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+  /* header */
+  .header{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;padding:0 20px;
+    background:linear-gradient(180deg,rgba(15,26,42,.98),rgba(10,17,29,.92));border-bottom:1px solid var(--line-2)}
+  .brand{display:flex;align-items:center;gap:9px;min-width:160px}
+  .mark{width:28px;height:28px;border:1px solid rgba(87,222,244,.5);border-radius:4px;display:grid;place-items:center;
+    color:var(--accent);font:700 13px/1 var(--mono);background:linear-gradient(145deg,rgba(87,222,244,.14),transparent);box-shadow:inset 0 0 10px rgba(87,222,244,.15)}
+  .brand b{font-size:13px;letter-spacing:.16em;font-weight:600}
+  .crumbs{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);min-width:0}
+  .crumbs a{color:var(--t3);text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .crumbs b{color:var(--t1);font-weight:500}
+  .crumbs svg{width:11px;height:11px;opacity:.6}
+  .spacer{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:3px;font:600 9px/1 var(--mono);letter-spacing:.1em;border:1px solid}
+  .badge.java{color:var(--accent);border-color:rgba(87,222,244,.45);background:rgba(87,222,244,.08)}
+  .badge.ok{color:var(--ok);border-color:rgba(96,213,162,.4);background:var(--ok-dim)}
+  .badge.warn{color:var(--warn);border-color:rgba(244,196,107,.4);background:var(--warn-dim)}
+  .badge.err{color:var(--err);border-color:rgba(255,141,150,.4);background:var(--err-dim)}
+  .badge.run{color:var(--accent);border-color:rgba(87,222,244,.45);background:var(--accent-dim)}
+  .user{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;font-size:11px;color:var(--t2)}
+  .user i{width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#57def4,#2b6f8c);display:grid;place-items:center;color:#04121a;font:700 9px/1 var(--mono);font-style:normal}
+  .btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:4px;border:1px solid var(--line-2);background:transparent;color:var(--t2);font:500 11.5px/1 var(--sans);cursor:pointer;transition:.15s}
+  .btn:hover{color:var(--t1);border-color:var(--accent);background:var(--accent-dim)}
+  .btn.primary{border-color:transparent;color:#04121a;font-weight:600;background:linear-gradient(90deg,#57def4,#43c9d8);box-shadow:0 0 16px rgba(87,222,244,.18)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.sm{height:25px;font-size:11px;padding:0 9px}
+  .btn:disabled{opacity:.42;cursor:not-allowed;border-color:var(--line-1);background:transparent;color:var(--t3)}
+  .btn svg{width:13px;height:13px}
+
+  /* layout */
+  .page{flex:1;padding:12px 20px 12px;display:flex;flex-direction:column;gap:12px;max-width:1920px;width:100%;margin:0 auto}
+  .page-head{display:flex;align-items:flex-end;gap:14px;padding:2px 2px 0}
+  .page-head .ttl h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.01em}
+  .page-head .ttl p{margin:4px 0 0;font-size:11.5px;color:var(--t3)}
+  .page-head .meta{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--t3)}
+  .row{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:14px;min-height:0}
+  .panel{position:relative;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(18,32,50,.94),rgba(13,23,38,.94));
+    border:1px solid var(--line-1);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+  .panel::before{content:"";position:absolute;left:-1px;top:12px;width:2px;height:18px;border-radius:1px;background:linear-gradient(180deg,var(--accent),transparent)}
+  .ph{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line-1)}
+  .ph h3{margin:0;font:600 10.5px/1.2 var(--mono);letter-spacing:.15em;color:var(--t3);text-transform:uppercase}
+  .ph .r{flex:1;height:1px;background:var(--line-1)}
+  .ph .hint{font-size:10px;color:var(--t3)}
+  .pb{padding:14px;min-height:0}
+  .scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .scroll::-webkit-scrollbar{width:6px;height:6px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+
+  /* stepper */
+  .stepper{display:flex;align-items:center;gap:0;padding:4px 0 14px}
+  .step{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--t3);white-space:nowrap}
+  .step i{width:17px;height:17px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font:600 8.5px/1 var(--mono);font-style:normal;color:var(--t3);background:var(--bg-1)}
+  .step.on{color:var(--accent)}
+  .step.on i{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);box-shadow:0 0 10px rgba(87,222,244,.25)}
+  .step.done{color:var(--t2)}
+  .step.done i{border-color:rgba(96,213,162,.5);color:var(--ok);background:var(--ok-dim)}
+  .step .ln{width:28px;height:1px;background:var(--line-1);margin:0 8px}
+
+  /* form */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-bottom:12px}
+  .fp{display:flex;flex-direction:column;gap:4px}
+  .fp label{font-size:10px;color:var(--t3)}
+  .fp .val{display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;border:1px solid var(--line-2);border-radius:3px;background:rgba(10,17,29,.6);font-size:11.5px;color:var(--t1)}
+  .fp .val.mono{font-family:var(--mono);font-size:10.5px}
+  .fp .val .tag{margin-left:auto;font:600 8px/1 var(--mono);letter-spacing:.08em;color:var(--t3);border:1px solid var(--line-1);border-radius:2px;padding:2px 4px}
+  .fp .val .lock{margin-left:auto;color:var(--t3);font-size:9px}
+  .fp .val input{border:0;background:transparent;color:var(--t1);font:inherit;outline:none;width:100%}
+  .fp .val input::placeholder{color:var(--t3)}
+
+  /* dropzones */
+  .drop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .drop{position:relative;border:1px dashed var(--line-2);border-radius:4px;background:rgba(10,17,29,.45);padding:10px;min-height:144px;display:flex;flex-direction:column;transition:.15s}
+  .drop:hover{border-color:rgba(87,222,244,.55);background:rgba(87,222,244,.03)}
+  .drop.done{border-style:solid;border-color:rgba(96,213,162,.35);background:rgba(96,213,162,.035)}
+  .drop .dt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;color:var(--t1)}
+  .drop .dt .req{font:600 8px/1 var(--mono);letter-spacing:.1em;color:var(--accent);border:1px solid rgba(87,222,244,.35);border-radius:2px;padding:2px 4px}
+  .drop .dh{margin-top:3px;font-size:9.5px;color:var(--t3);line-height:1.5}
+  .drop .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--t3);font-size:10.5px}
+  .drop .empty svg{width:24px;height:24px;opacity:.55}
+  .drop .empty em{font-style:normal;color:var(--accent)}
+  .file{flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px;margin-top:8px}
+  .file-card{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line-1);border-radius:3px;background:rgba(17,29,46,.7)}
+  .file-ic{width:26px;height:30px;border-radius:2px;border:1px solid rgba(96,213,162,.4);background:rgba(96,213,162,.08);display:grid;place-items:center;color:var(--ok);font:600 7px/1 var(--mono)}
+  .file-meta{min-width:0;flex:1}
+  .file-meta b{display:block;font-size:10.5px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file-meta span{font:500 9px/1.4 var(--mono);color:var(--t3)}
+  .file-x{width:20px;height:20px;border:0;background:transparent;color:var(--t3);cursor:pointer;border-radius:3px}
+  .file-x:hover{color:var(--err);background:var(--err-dim)}
+  .xp{display:flex;align-items:center;gap:8px;font:500 9px/1 var(--mono);color:var(--t3)}
+  .xp .bar{flex:1;height:3px;border-radius:2px;background:var(--bg-4);overflow:hidden}
+  .xp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#60d5a2,#57def4)}
+  .xp b{color:var(--ok);font-weight:500}
+  .drop .hdr-note{margin-top:auto;padding-top:7px;font:500 8.5px/1.5 var(--mono);color:var(--t3)}
+  .semantics{display:flex;gap:8px;margin-top:12px;padding:9px 10px;border:1px solid rgba(244,196,107,.24);border-radius:3px;background:rgba(244,196,107,.05);font-size:10.5px;color:var(--t2);line-height:1.55}
+  .semantics svg{width:14px;height:14px;color:var(--warn);flex:0 0 auto;margin-top:1px}
+  .semantics b{color:var(--warn);font-weight:600}
+  .form-foot{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-1)}
+  .form-foot .note{font-size:10px;color:var(--t3);line-height:1.5}
+  .form-foot .sp{flex:1}
+
+  /* job */
+  .job-top{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--line-1)}
+  .job-top .id{font:600 14px/1 var(--mono);color:var(--t1)}
+  .job-top .sub{font:500 9.5px/1.5 var(--mono);color:var(--t3)}
+  .job-top .right{margin-left:auto;display:flex;align-items:center;gap:7px}
+  .prog{display:flex;align-items:flex-end;gap:14px;padding:14px 0 6px}
+  .prog .num{font:500 46px/0.9 var(--mono);letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+  .prog .num small{font-size:15px;color:var(--t2);margin-left:2px}
+  .prog .lab{padding-bottom:5px}
+  .prog .lab b{display:block;font-size:11px;font-weight:500;color:var(--t1)}
+  .prog .lab span{font:500 9.5px/1.6 var(--mono);color:var(--t3)}
+  .bar-wrap{position:relative;height:8px;border-radius:4px;background:var(--bg-4);overflow:hidden;margin:2px 0 6px}
+  .bar-wrap i{position:absolute;left:0;top:0;bottom:0;width:62%;border-radius:4px;background:linear-gradient(90deg,#2ec9e6,#57def4);box-shadow:0 0 14px rgba(87,222,244,.35)}
+  .bar-wrap i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));animation:none}
+  .ticks{position:relative;height:16px;margin-bottom:4px}
+  .ticks span{position:absolute;top:0;transform:translateX(-50%);font:500 8px/1 var(--mono);color:var(--t3);white-space:nowrap}
+  .ticks span::before{content:"";position:absolute;left:50%;top:-7px;width:1px;height:4px;background:var(--line-2)}
+  .ticks span:last-child{transform:translateX(-100%)}
+  .stage-line{display:flex;align-items:flex-start;gap:0;margin:10px 0 12px}
+  .st{flex:1;position:relative;padding-top:15px;text-align:center;font:500 8.5px/1.4 var(--mono);color:var(--t3)}
+  .st::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:var(--line-1)}
+  .st:first-child::before{left:50%}.st:last-child::before{right:50%}
+  .st::after{content:"";position:absolute;left:50%;top:2px;width:7px;height:7px;border-radius:50%;background:var(--bg-4);border:1px solid var(--line-2);transform:translateX(-50%)}
+  .st.done{color:var(--t2)}
+  .st.done::after{background:var(--ok);border-color:var(--ok);box-shadow:0 0 7px rgba(96,213,162,.6)}
+  .st.on{color:var(--accent)}
+  .st.on::after{background:var(--accent);border-color:var(--accent);box-shadow:0 0 9px rgba(87,222,244,.8)}
+  .st.on::before{background:linear-gradient(90deg,var(--ok),var(--accent))}
+  .job-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .jm{padding:7px 9px;border:1px solid var(--line-1);border-radius:3px;background:rgba(28,48,72,.22)}
+  .jm .l{font-size:9px;color:var(--t3)}
+  .jm .v{font:500 11px/1.4 var(--mono);color:var(--t1);margin-top:2px}
+  .checks{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+  .checks span{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line-1);border-radius:3px;font-size:9.5px;color:var(--t2);background:rgba(28,48,72,.2)}
+  .checks b{font-family:var(--mono);color:var(--t1);font-weight:500}
+  .checks .ok{color:var(--ok);border-color:rgba(96,213,162,.3);background:var(--ok-dim)}
+  .sse{display:flex;align-items:center;gap:6px;font:500 9px/1 var(--mono);color:var(--ok)}
+  .sse i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 7px rgba(96,213,162,.9)}
+  .job-actions{display:flex;gap:7px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line-1)}
+  .job-actions .btn{flex:1;justify-content:center}
+  .last-ok{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 9px;border:1px solid rgba(96,213,162,.24);border-radius:3px;background:rgba(96,213,162,.05);font-size:10px;color:var(--t2)}
+  .last-ok b{color:var(--ok);font-family:var(--mono);font-weight:500}
+  .last-ok a{margin-left:auto;color:var(--accent);text-decoration:none;font-size:10px;white-space:nowrap}
+
+  /* table */
+  .filters{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line-1);flex:0 0 auto}
+  .chip{height:24px;padding:0 9px;border:1px solid var(--line-1);border-radius:3px;background:transparent;color:var(--t3);font:500 10.5px/1 var(--sans);cursor:pointer}
+  .chip:hover{color:var(--t1);border-color:var(--line-2)}
+  .chip.on{color:var(--accent);border-color:rgba(87,222,244,.45);background:var(--accent-dim)}
+  .filters .sp{flex:1}
+  .search{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line-1);border-radius:3px;color:var(--t3);font-size:10px;width:170px}
+  .search input{border:0;background:transparent;color:var(--t1);font:inherit;outline:none;width:100%}
+  .search svg{width:12px;height:12px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  thead th{position:sticky;top:0;z-index:1;background:rgba(13,23,38,.98);text-align:left;font:600 8.5px/1 var(--mono);letter-spacing:.1em;color:var(--t3);padding:8px 10px;border-bottom:1px solid var(--line-1);white-space:nowrap}
+  tbody td{padding:8px 10px;border-bottom:1px solid rgba(30,49,73,.55);color:var(--t2);white-space:nowrap}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:rgba(87,222,244,.035)}
+  tbody tr.sel td{background:rgba(255,141,150,.05)}
+  tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--err)}
+  td.id{font-family:var(--mono);color:var(--t1);font-weight:500}
+  td .sm{font-family:var(--mono);font-size:9.5px;color:var(--t3)}
+  td .link{color:var(--accent);font-size:10px;text-decoration:none}
+  td .link:hover{text-decoration:underline}
+  .tfoot{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:10px;color:var(--t3);border-top:1px solid var(--line-1);margin-top:auto}
+  .tfoot .sp{flex:1}
+
+  /* diagnostics */
+  .diag-head{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--line-1);flex:0 0 auto}
+  .diag-head .id{font:600 12px/1 var(--mono)}
+  .diag-head .trace{font:500 9px/1 var(--mono);color:var(--t3)}
+  .diag-sum{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line-1);flex:0 0 auto}
+  .diag-sum .s{display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 7px;border-radius:3px;font:500 9px/1 var(--mono);border:1px solid}
+  .diag-sum .e{color:var(--err);border-color:rgba(255,141,150,.35);background:var(--err-dim)}
+  .diag-sum .w{color:var(--warn);border-color:rgba(244,196,107,.35);background:var(--warn-dim)}
+  .diag-sum .n{color:var(--t2);border-color:var(--line-1);background:transparent}
+  .diag-list{flex:1;min-height:0;overflow:auto;padding:8px 12px}
+  .diag{position:relative;margin-bottom:4px;padding:6px 10px 6px 12px;border:1px solid var(--line-1);border-radius:3px;background:rgba(17,29,46,.55)}
+  .diag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px 0 0 2px}
+  .diag.err::before{background:var(--err)}
+  .diag.warn::before{background:var(--warn)}
+  .diag .dtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .diag .code{font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:var(--t1);background:rgba(10,17,29,.6);border:1px solid var(--line-1);border-radius:2px;padding:3px 5px}
+  .diag .where{font:500 9px/1.4 var(--mono);color:var(--t3)}
+  .diag .where b{color:var(--t2);font-weight:500}
+  .diag .msg{margin-top:3px;font-size:10.5px;color:var(--t2);line-height:1.4}
+  .diag .hole{margin-left:auto;font:500 9px/1 var(--mono);color:var(--t3)}
+  .diag .hole b{color:var(--t1);font-weight:500}
+  .diag-foot{display:flex;gap:7px;padding:10px 14px;border-top:1px solid var(--line-1);margin-top:auto}
+  .diag-foot .btn{flex:1;justify-content:center}
+  .diag-foot .btn:disabled{flex:1}
+
+  @media (max-width:1200px){
+    .row{grid-template-columns:1fr}
+    .page{max-width:none}
+    .form-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:760px){
+    .header{padding:0 12px}
+    .crumbs{display:none}
+    .page{padding:12px}
+    .drop-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .prog .num{font-size:36px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="brand"><span class="mark">G</span><b>GEOMINE</b></div>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="#">项目中心</a>
+      <svg viewBox="0 0 12 12" fill="none"><path d="M4 2.5 7.5 6 4 9.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      <a href="#">锦界煤矿</a>
+      <svg viewBox="0 0 12 12" fill="none"><path d="M4 2.5 7.5 6 4 9.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      <b>建模任务</b>
+      <span class="badge java">JAVA</span>
+    </nav>
+    <div class="spacer"></div>
+    <span class="badge ok">PROJECT 7 · v7 活动</span>
+    <button class="btn" title="查看接口契约">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M3 2.5h7l3 3v8H3v-11Z" stroke="currentColor" stroke-width="1.2"/><path d="M10 2.5v3h3" stroke="currentColor" stroke-width="1.2"/></svg>
+      REST 契约
+    </button>
+    <div class="user"><i>AD</i>ADMIN</div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div class="ttl">
+        <h1>钻孔建模任务</h1>
+        <p>上传位置表与分层长表 → 校验 → Python 引擎建模 → W2 导入 → READY 版本</p>
+      </div>
+      <div class="meta">
+        <span>模板 <b style="color:var(--t2);font-family:var(--mono)">borehole-xlsx/v1</b></span>
+        <span>·</span>
+        <span>合同版本 <b style="color:var(--t2);font-family:var(--mono)">2026-12</b></span>
+      </div>
+    </div>
+
+    <!-- row 1 -->
+    <div class="row">
+
+      <!-- upload -->
+      <section class="panel">
+        <div class="ph"><h3>New modeling job</h3><span class="r"></span><span class="hint">双表上传 · 流式暂存</span></div>
+        <div class="pb">
+          <div class="stepper" aria-label="流程">
+            <span class="step done"><i>✓</i>上传双表</span><span class="ln"></span>
+            <span class="step on"><i>2</i>字段与跨表校验</span><span class="ln"></span>
+            <span class="step"><i>3</i>引擎建模</span><span class="ln"></span>
+            <span class="step"><i>4</i>导入 READY 版本</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="fp"><label>项目</label><div class="val">锦界煤矿 <span class="tag">P7</span></div></div>
+            <div class="fp"><label>CRS</label><div class="val mono">Gauss-Kruger <span class="lock">项目值</span></div></div>
+            <div class="fp"><label>版本标签（可选）</label><div class="val"><input value="v8-候选" aria-label="版本标签"></div></div>
+            <div class="fp"><label>模板</label><div class="val mono">borehole-xlsx/v1 <span class="lock">固定</span></div></div>
+            <div class="fp"><label>深度语义</label><div class="val mono">top_bottom <span class="lock">随模板</span></div></div>
+            <div class="fp"><label>幂等键</label><div class="val mono" style="font-size:9px">Idempotency-Key · 自动生成</div></div>
+          </div>
+
+          <div class="drop-grid">
+            <div class="drop done">
+              <div class="dt">钻孔位置表 <span class="req">REQUIRED</span></div>
+              <div class="dh">表头：<b style="color:var(--t2);font-family:var(--mono)">name / x / y / z</b>；x 东坐标、y 北坐标、z 孔口高程（m）</div>
+              <div class="file">
+                <div class="file-card">
+                  <div class="file-ic">XLSX</div>
+                  <div class="file-meta"><b>location_JinJie_20261210.xlsx</b><span>12 行 · 18.4 KB</span></div>
+                  <button class="file-x" title="移除">✕</button>
+                </div>
+                <div class="xp"><span>传输</span><div class="bar"><i></i></div><b>100%</b></div>
+              </div>
+              <div class="hdr-note">已通过 OOXML / ZIP 结构检查与必填表头检查</div>
+            </div>
+
+            <div class="drop done">
+              <div class="dt">分层长表 <span class="req">REQUIRED</span></div>
+              <div class="dh">表头：<b style="color:var(--t2);font-family:var(--mono)">钻孔名称 / 地层名称 / 深度 / 厚度</b></div>
+              <div class="file">
+                <div class="file-card">
+                  <div class="file-ic">XLSX</div>
+                  <div class="file-meta"><b>strata_JinJie_20261210.xlsx</b><span>268 行 · 46.2 KB</span></div>
+                  <button class="file-x" title="移除">✕</button>
+                </div>
+                <div class="xp"><span>传输</span><div class="bar"><i></i></div><b>100%</b></div>
+              </div>
+              <div class="hdr-note">工作表 <b style="color:var(--t2)">分层</b> · 全空行已忽略</div>
+            </div>
+          </div>
+
+          <div class="semantics">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5 14 13H2L8 2.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".8" fill="currentColor"/></svg>
+            <div><b>深度语义 · 本模板固定为 top_bottom：</b>“深度”= 层顶埋深，“厚度”列 = 层底埋深（向下的绝对深度）。旧 <span style="font-family:var(--mono)">bottom_thickness</span> 方言需先转换，系统不会凭 <span style="font-family:var(--mono)">厚度 ≥ 深度</span> 猜测。</div>
+          </div>
+
+          <div class="form-foot">
+            <span class="note">提交后先暂存并校验文件与配额；行级校验在任务内完成，可刷新查看。</span>
+            <span class="sp"></span>
+            <button class="btn sm">下载模板</button>
+            <button class="btn primary">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              提交建模
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- running job -->
+      <section class="panel">
+        <div class="ph"><h3>Current job</h3><span class="r"></span><span class="sse"><i></i>SSE 已连接</span></div>
+        <div class="pb" style="display:flex;flex-direction:column">
+          <div class="job-top">
+            <div>
+              <div class="id">M-20261210-014</div>
+              <div class="sub">attempt 1 · created 14:26:08 · trace 7f3a91c2</div>
+            </div>
+            <div class="right"><span class="badge run">RUNNING</span><span class="badge" style="color:var(--t2);border-color:var(--line-2)">MODELING</span></div>
+          </div>
+
+          <div class="prog">
+            <div class="num">62<small>%</small></div>
+            <div class="lab"><b>后台任务进度</b><span>阶段 MODELING · 10–79%</span></div>
+          </div>
+          <div class="bar-wrap"><i></i></div>
+          <div class="ticks">
+            <span style="left:0%">0</span><span style="left:9%">9</span><span style="left:79%">79</span><span style="left:89%">89</span><span style="left:100%">100</span>
+          </div>
+
+          <div class="stage-line">
+            <span class="st done">QUEUED</span><span class="st done">VALIDATING</span><span class="st on">MODELING</span>
+            <span class="st">PACKAGING</span><span class="st">IMPORTING</span><span class="st">SUCCESS</span>
+          </div>
+
+          <div class="job-meta">
+            <div class="jm"><div class="l">已用 / 预计剩余</div><div class="v">01:12 / 00:48</div></div>
+            <div class="jm"><div class="l">当前尝试</div><div class="v">1 · retryOf —</div></div>
+          </div>
+
+          <div class="checks">
+            <span class="ok">✓ <b>12</b> 孔</span>
+            <span class="ok">✓ <b>268</b> 段</span>
+            <span class="ok">✓ <b>8</b> 层位</span>
+            <span>排除 <b>0</b> 孔</span>
+            <span>快照待生成</span>
+          </div>
+
+          <div class="last-ok">
+            <span>最近成功 <b>M-20261209-006</b> → v7</span>
+            <a href="#">查看版本 ↗</a>
+          </div>
+
+          <div class="job-actions">
+            <button class="btn sm" disabled>查看诊断</button>
+            <button class="btn sm">刷新快照</button>
+            <button class="btn sm">在总览中打开</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- row 2 -->
+    <div class="row">
+
+      <!-- task list -->
+      <section class="panel">
+        <div class="ph"><h3>Job history</h3><span class="r"></span><span class="hint">5 条</span></div>
+        <div class="filters">
+          <button class="chip on">全部</button><button class="chip">进行中</button><button class="chip">失败</button><button class="chip">成功</button>
+          <span class="sp"></span>
+          <label class="search"><svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor"/><path d="m10.5 10.5 3 3" stroke="currentColor"/></svg><input placeholder="任务号 / 版本 / traceId" /></label>
+        </div>
+        <div class="scroll" style="flex:1;min-height:0">
+          <table>
+            <thead><tr><th>任务号</th><th>提交时间</th><th>状态</th><th>阶段</th><th>尝试</th><th>版本</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="id">M-20261210-014</td><td><span class="sm">12-10 14:26</span></td>
+                <td><span class="badge run">RUNNING</span></td><td><span class="sm">MODELING · 62%</span></td><td>1</td><td><span class="sm">—</span></td>
+                <td><a class="link" href="#">查看</a></td>
+              </tr>
+              <tr class="sel">
+                <td class="id">M-20261210-009</td><td><span class="sm">12-10 11:04</span></td>
+                <td><span class="badge err">FAILED</span></td><td><span class="sm">VALIDATING_INPUT</span></td><td>1</td><td><span class="sm">—</span></td>
+                <td><a class="link" href="#">诊断 · 不可重试</a></td>
+              </tr>
+              <tr>
+                <td class="id">M-20261209-006</td><td><span class="sm">12-09 16:40</span></td>
+                <td><span class="badge ok">SUCCESS</span></td><td><span class="sm">SUCCESS · 100%</span></td><td>2</td><td><span class="sm">v7</span></td>
+                <td><a class="link" href="#">查看版本</a></td>
+              </tr>
+              <tr>
+                <td class="id">M-20261208-003</td><td><span class="sm">12-08 09:12</span></td>
+                <td><span class="badge err">FAILED</span></td><td><span class="sm">MODELING · 41%</span></td><td>1</td><td><span class="sm">—</span></td>
+                <td><a class="link" href="#">重试</a></td>
+              </tr>
+              <tr>
+                <td class="id">M-20261207-001</td><td><span class="sm">12-07 15:03</span></td>
+                <td><span class="badge ok">SUCCESS</span></td><td><span class="sm">SUCCESS · 100%</span></td><td>1</td><td><span class="sm">v7</span></td>
+                <td><a class="link" href="#">查看版本</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>共 5 条 · 未截断</span><span class="sp"></span><span>第 1 / 1 页</span><span>每页 20</span></div>
+      </section>
+
+      <!-- diagnostics -->
+      <section class="panel">
+        <div class="ph"><h3>Diagnostics</h3><span class="r"></span><span class="hint">按文件与行定位</span></div>
+        <div class="diag-head">
+          <span class="id">M-20261210-009</span>
+          <span class="badge err">FAILED</span>
+          <span class="trace">trace 3c81e0aa · VALIDATING_INPUT</span>
+        </div>
+        <div class="diag-sum">
+          <span class="s e">3 错误</span><span class="s w">2 告警</span><span class="s n">共 5 条 · 未截断</span>
+          <span class="sp" style="flex:1"></span>
+          <button class="chip on" style="height:21px;font-size:9px">全部</button><button class="chip" style="height:21px;font-size:9px">错误</button><button class="chip" style="height:21px;font-size:9px">告警</button>
+        </div>
+        <div class="diag-list scroll">
+          <div class="diag err">
+            <div class="dtop"><span class="code">DEPTH_ORDER_INVALID</span><span class="where"><b>strataFile</b> / 分层 / 第 <b>5</b> 行 · 厚度</span><span class="hole">孔号 <b>DEMO-02</b></span></div>
+            <div class="msg">层底埋深须大于或等于层顶埋深。</div>
+          </div>
+          <div class="diag err">
+            <div class="dtop"><span class="code">LAYER_NOT_FOUND</span><span class="where"><b>strataFile</b> / 分层 / 第 <b>18</b> 行 · 地层名称</span><span class="hole">孔号 <b>DEMO-07</b></span></div>
+            <div class="msg">该孔缺少可建模层位（有效层位 &lt; 2），无法参与插值。</div>
+          </div>
+          <div class="diag err">
+            <div class="dtop"><span class="code">CRS_MISMATCH</span><span class="where"><b>locationFile</b> / 位置 / 第 <b>9</b> 行 · x</span><span class="hole">孔号 <b>DEMO-12</b></span></div>
+            <div class="msg">坐标超出项目 CRS 带号范围，请核对东坐标与带号。</div>
+          </div>
+          <div class="diag warn">
+            <div class="dtop"><span class="code">DUPLICATE_SEGMENT</span><span class="where"><b>strataFile</b> / 分层 / 第 <b>33</b> 行</span><span class="hole">孔号 <b>DEMO-03</b></span></div>
+            <div class="msg">完全重复的层段；已按稳定次序去重，任务继续。</div>
+          </div>
+          <div class="diag warn">
+            <div class="dtop"><span class="code">HOLE_WITHOUT_STRATA</span><span class="where"><b>locationFile</b> / 位置 / 第 <b>14</b> 行 · name</span><span class="hole">孔号 <b>DEMO-05</b></span></div>
+            <div class="msg">位置表有孔但分层表无记录；已从建模孔中排除，结果摘要显示实际纳入孔数。</div>
+          </div>
+        </div>
+        <div class="diag-foot">
+          <button class="btn sm" disabled>用原输入重试</button>
+          <button class="btn sm">下载诊断 CSV</button>
+          <button class="btn sm">修正表格后重新提交</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
