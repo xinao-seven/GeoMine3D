@@ -73,6 +73,11 @@ public class MybatisVersionRepository implements VersionRepository {
                 .map(MybatisVersionRepository::toDomain);
     }
 
+    @Override
+    public void updateEngineProfile(long versionId, String engineProfileJson) {
+        mapper.updateEngineProfile(versionId, engineProfileJson);
+    }
+
     private static ModelVersion toDomain(ModelVersionDO row) {
         return new ModelVersion(
                 row.getId(),

@@ -26,4 +26,10 @@ public interface VersionRepository {
      */
     Optional<ModelVersion> findByProjectIdAndManifestAndSnapshot(
             long projectId, byte[] packageManifestSha256, byte[] boreholeSnapshotSha256);
+
+    /**
+     * 写入建模引擎追溯信息（M03）：镜像 digest、4 个几何参数、外部修正开关、
+     * 支持表 SHA 与论文管线 provenance。版本内容本身不可变，此列只追加元数据。
+     */
+    void updateEngineProfile(long versionId, String engineProfileJson);
 }
