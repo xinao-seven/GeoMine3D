@@ -45,6 +45,8 @@ export class ApiError extends Error {
     readonly traceId: string | null
     readonly detail: string | null
     readonly kind: ApiErrorKind
+    /** 后端字段级明细（M01 建模诊断、W2 导入问题等）；非数组时为 null */
+    readonly details: unknown
 
     constructor(input: {
         status?: number | null
@@ -53,6 +55,7 @@ export class ApiError extends Error {
         detail?: string | null
         path?: string
         kind?: ApiErrorKind
+        details?: unknown
     }) {
         const presentation = describeApiError({
             status: input.status ?? null,
@@ -74,6 +77,7 @@ export class ApiError extends Error {
         this.code = input.code ?? null
         this.traceId = input.traceId ?? null
         this.detail = input.detail ?? null
+        this.details = input.details ?? null
         this.kind = presentation.kind
     }
 }

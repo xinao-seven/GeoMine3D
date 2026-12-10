@@ -12,7 +12,7 @@
                 <strong>{{ projectName }}</strong>
             </div>
             <SourceBadge />
-            <VersionSelector v-if="context.isJava && !context.isLocal" />
+            <VersionSelector v-if="context.isJava && !context.isLocal && context.version" />
             <div class="header-spacer"></div>
             <div class="header-actions">
                 <button type="button" class="ghost-button" @click="openOverview">返回总览</button>
@@ -20,117 +20,128 @@
             </div>
         </header>
 
+        <!-- 上下文解析：Java 项目/版本就绪前不渲染上传表单，避免把任务提交到旧项目 -->
         <section v-if="context.isJava && context.loading && !context.ready" class="state-wrap">
             <StatePanel kind="loading" title="正在解析项目与版本"
                 :message="`正在读取 project ${context.projectId || '—'} 的版本信息…`" />
         </section>
 
+        <!-- 401 / 403 / 404 / 网络：按错误类型给不同文案与下一步 -->
         <section v-else-if="context.error" class="state-wrap">
             <StatePanel :kind="stateKind" :title="context.error.title" :message="context.error.message"
                 :detail="context.error.detail ?? ''" :trace-id="context.error.traceId ?? ''"
-                action-label="同源重试" @action="context.retry">
+                :action-label="context.error.action || '同源重试'" @action="handleStateAction">
                 <template #actions>
                     <button type="button" class="state-ghost" @click="router.push(projectsLink())">返回项目中心</button>
                 </template>
             </StatePanel>
         </section>
 
-        <section v-else-if="context.emptyReason" class="state-wrap">
-            <StatePanel kind="empty" title="暂无可用的建模版本" :message="context.emptyReason"
-                action-label="刷新版本" @action="context.retry" />
+        <!-- 建模入口只对 Java 数据源开放：Python/Fixture 保留首版建模弹窗，不混用两套任务 -->
+        <section v-else-if="!context.isJava" class="state-wrap">
+            <StatePanel kind="info" title="建模任务需要 Java 数据服务"
+                message="当前为历史 Python 项目或夹具模式。二期建模任务走 Java M03 接口：请从项目中心的 Java 项目卡进入，或使用 ?source=java 打开。"
+                action-label="返回项目中心" @action="router.push(projectsLink())" />
         </section>
 
         <section v-else class="modeling-body">
             <div class="body-head">
-                <div>
+                <div class="head-copy">
                     <p class="eyebrow">PROJECT DATA · MODELING</p>
-                    <h1>钻孔双表 → 后台建模 → READY 版本</h1>
+                    <h1>钻孔建模任务</h1>
                     <p class="lead">
-                        本页路由与版本上下文已就绪。上传、六阶段进度、逐行诊断、重试与成功直达版本
-                        由 U04 按 M03 契约接入；U02 不伪造任务与诊断数据。
+                        上传位置表与层段表 → M01 逐行校验 → Python 引擎建模 → W2 导入 → READY 版本。
+                        上传传输与后台任务进度分开显示；失败可用原输入重试。
                     </p>
+                    <div class="head-chips">
+                        <span>契约 <b>borehole-csv/v1</b></span>
+                        <span>深度 <b>top_bottom</b></span>
+                        <span>项目 <b>{{ context.projectId }}</b></span>
+                        <span>CRS <b>{{ crsText }}</b></span>
+                        <span v-if="context.emptyReason" class="warn-chip">项目暂无 READY 版本，可先建模</span>
+                    </div>
                 </div>
                 <div class="context-card">
                     <span>当前上下文</span>
-                    <b>{{ context.isJava ? `project ${context.projectId} · ${context.versionSummary}` : context.sourceText }}</b>
-                    <small>{{ context.isJava ? (context.project?.crsKey || 'CRS —') : '历史项目 / 夹具模式' }}</small>
+                    <b>{{ context.project?.name || projectName }}</b>
+                    <small>{{ versionText }}</small>
+                    <small class="mono">{{ context.contextKey }}</small>
                 </div>
             </div>
 
             <div class="modeling-grid">
-                <section class="panel upload-panel">
-                    <header class="panel-head"><span>01 · 新建建模任务</span><small>U04</small></header>
-                    <div class="dropzone-row">
-                        <div class="dropzone">
-                            <el-icon><UploadFilled /></el-icon>
-                            <b>钻孔位置表</b>
-                            <span>name / x / y / z</span>
-                        </div>
-                        <div class="dropzone">
-                            <el-icon><UploadFilled /></el-icon>
-                            <b>钻孔分层长表</b>
-                            <span>钻孔名称 / 地层名称 / 深度 / 厚度</span>
-                        </div>
-                    </div>
-                    <dl class="form-meta">
-                        <div><dt>模板</dt><dd>borehole-xlsx/v1</dd></div>
-                        <div><dt>depthConvention</dt><dd>top_bottom（模板决定，只读）</dd></div>
-                        <div><dt>CRS</dt><dd>{{ context.project?.crsKey || '—' }}</dd></div>
-                    </dl>
-                    <button type="button" class="disabled-action" disabled title="U04 接入 M03 上传接口">
-                        提交建模（U04 接入）
-                    </button>
-                </section>
+                <ModelingUploadForm ref="uploadRef" :project-id="context.projectId" :project-name="projectName"
+                    :crs-key="crsText" :version-text="versionText" :disabled="!context.isJava"
+                    :submitting="store.submitting" :upload-percent="store.uploadPercent"
+                    :submit-error="store.submitError" :error-count="store.diagnostics.errorCount"
+                    :locate="locate" :initial-parameters="store.lastParameters()" @submit="handleSubmit"
+                    @clear-locate="locate = null" />
 
-                <section class="panel progress-panel">
-                    <header class="panel-head"><span>02 · 当前任务</span><small>U04</small></header>
-                    <div class="stage-timeline">
-                        <div v-for="stage in stages" :key="stage.key" class="stage-item">
-                            <i></i>
-                            <b>{{ stage.label }}</b>
-                            <span>{{ stage.range }}</span>
-                        </div>
-                    </div>
-                    <p class="panel-note">
-                        六阶段：QUEUED → VALIDATING_INPUT → MODELING → PREPARING_PACKAGE →
-                        IMPORTING → SUCCESS；失败任务保留发生阶段与 traceId。
-                    </p>
-                </section>
+                <JobProgressCard :task="store.selectedTask" :stream-state="store.streamState"
+                    :stream-note="store.streamNote" :retrying="!!store.retryingId"
+                    :action-error="store.actionError" @retry="handleRetry" @refresh="store.refresh()"
+                    @open-version="openVersion(store.selectedTask)" />
+            </div>
 
-                <section class="panel jobs-panel">
-                    <header class="panel-head"><span>03 · 任务列表与诊断</span><small>U04</small></header>
-                    <div class="empty-table" aria-hidden="true">
-                        <i v-for="n in 4" :key="n"></i>
-                    </div>
-                    <p class="panel-note">任务号、状态、阶段、版本与逐行诊断将在 U04 读取建模任务接口后展示。</p>
-                </section>
+            <div class="modeling-grid lower">
+                <JobTable :tasks="store.tasks" :visible-tasks="store.visibleTasks" :meta="store.meta"
+                    :filter="store.filter" :selected-id="store.selectedTask?.id ?? null"
+                    :loading="store.listLoading" :list-error="store.listError"
+                    @update:filter="setFilter" @select="handleSelect" @refresh="store.loadTasks(false)"
+                    @retry="handleRetryById" @open-version="openVersion" />
+
+                <DiagnosticsTable :task="store.submitError ? null : store.selectedTask" :bundle="store.diagnostics"
+                    @locate="handleLocate" />
             </div>
         </section>
     </main>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SourceBadge from '@/components/common/SourceBadge.vue'
 import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
+import ModelingUploadForm from '@/components/modeling/ModelingUploadForm.vue'
+import JobProgressCard from '@/components/modeling/JobProgressCard.vue'
+import JobTable from '@/components/modeling/JobTable.vue'
+import DiagnosticsTable from '@/components/modeling/DiagnosticsTable.vue'
 import { useProjectContext } from '@/composables/useProjectContext'
+import { useModelingStore, type ModelingTaskFilter } from '@/stores/modelingStore'
+import type { ModelingTaskView, SubmitModelingInput } from '@/types/modeling'
 import { overviewLink, projectsLink, workspaceLink } from '@/router/links'
 
 /**
- * 建模任务页（二期 U02 路由/上下文骨架）。
- * U04 负责双表上传、SSE/轮询、诊断与重试；这里只保留布局骨架和上下文入口，
- * 所有演示任务号、百分比、诊断行都不写死。
+ * 建模任务页（二期 U04）。
+ *
+ * 数据流：
+ * - 路由/版本上下文由 `useProjectContext` 统一解析；
+ * - 任务、诊断、SSE 与降级轮询在 `modelingStore`；
+ * - 上传表单只做文件与参数编辑，提交后把“上传进度”和“后台进度”分开呈现。
  */
 const route = useRoute()
 const router = useRouter()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
+const store = useModelingStore()
+
+const uploadRef = ref<InstanceType<typeof ModelingUploadForm> | null>(null)
+const locate = ref<{ file: string; row: number | null } | null>(null)
+let loadedKey = ''
 
 const projectName = computed(() => {
     if (context.project?.name) return context.project.name
     const routeId = String(route.params.projectId ?? '')
     return routeId === 'local' ? '本地演示工作区' : `项目 ${routeId || '—'}`
+})
+
+const crsText = computed(() => context.project?.crsKey || '—')
+
+const versionText = computed(() => {
+    if (!context.isJava) return context.sourceText
+    if (context.version) return context.versionSummary
+    if (context.emptyReason) return '无 READY 版本'
+    return '版本未解析'
 })
 
 const stateKind = computed(() => {
@@ -142,21 +153,77 @@ const stateKind = computed(() => {
     }
 })
 
-const stages = [
-    { key: 'QUEUED', label: '排队', range: '0%' },
-    { key: 'VALIDATING_INPUT', label: '校验输入', range: '1–9%' },
-    { key: 'MODELING', label: '建模', range: '10–79%' },
-    { key: 'PREPARING_PACKAGE', label: '打包', range: '80–89%' },
-    { key: 'IMPORTING', label: '导入', range: '90–99%' },
-    { key: 'SUCCESS', label: '完成', range: '100%' },
-]
+/**
+ * 只加载“真实 Java 项目 + 上下文已就绪 + 没有 403/404”的组合；
+ * 同一上下文的重复触发（URL 回写、版本变化）不重复拉任务列表。
+ */
+function syncProject() {
+    const key = `${context.isJava}|${context.projectId}|${context.ready}|${!!context.error}`
+    if (key === loadedKey) return
+    loadedKey = key
+    if (!context.isJava || !context.ready || context.error || !context.projectId) return
+    uploadRef.value?.reset()
+    locate.value = null
+    void store.setProject(context.projectId)
+}
+
+watch(
+    () => [context.isJava, context.projectId, context.ready, context.error] as const,
+    syncProject,
+    { immediate: true },
+)
+
+onBeforeUnmount(() => {
+    // 离开页面必须断流，避免旧任务 SSE 回填到下一次进入
+    store.stop()
+})
+
+async function handleSubmit(input: SubmitModelingInput) {
+    locate.value = null
+    const task = await store.submit(input)
+    if (!task) {
+        // 422 不创建任务行；把视线引导到右侧诊断表
+        document.querySelector('[data-testid="modeling-diagnostics"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+}
+
+function handleRetry() {
+    const task = store.selectedTask
+    if (task) void store.retry(task.id)
+}
+
+function handleRetryById(taskId: string) {
+    void store.retry(taskId)
+}
+
+function handleSelect(taskId: string) {
+    void store.selectTask(taskId)
+}
+
+function setFilter(filter: ModelingTaskFilter) {
+    store.filter = filter
+}
+
+function handleLocate(target: { file: string; row: number | null }) {
+    locate.value = target
+    document.querySelector('[data-testid="modeling-upload-form"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function handleStateAction() {
+    void context.retry()
+}
+
+function openVersion(task: ModelingTaskView | null) {
+    const versionId = task?.versionId || context.versionId
+    router.push(workspaceLink(context.projectId, versionId))
+}
 
 function openOverview() {
-    router.push(overviewLink(String(route.params.projectId ?? ''), context.isJava ? context.versionId : null))
+    router.push(overviewLink(context.projectId, context.isJava ? context.versionId : null))
 }
 
 function openWorkspace() {
-    router.push(workspaceLink(String(route.params.projectId ?? ''), context.isJava ? context.versionId : null))
+    router.push(workspaceLink(context.projectId, context.isJava ? context.versionId : null))
 }
 </script>
 
@@ -280,7 +347,7 @@ function openWorkspace() {
 
 .modeling-body {
     min-height: 0;
-    padding: 22px 24px;
+    padding: 16px 24px 22px;
     overflow: auto;
 }
 
@@ -289,11 +356,11 @@ function openWorkspace() {
     align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
 }
 
 .eyebrow {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     color: #57def4;
     font: 600 10px/1.2 Bahnschrift, sans-serif;
     letter-spacing: .16em;
@@ -301,160 +368,70 @@ function openWorkspace() {
 
 .body-head h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 600;
 }
 
 .lead {
-    max-width: 720px;
-    margin: 8px 0 0;
+    max-width: 760px;
+    margin: 6px 0 0;
     color: #a9bed4;
-    font-size: 12px;
-    line-height: 1.8;
+    font-size: 11.5px;
+    line-height: 1.7;
+}
+
+.head-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.head-chips span {
+    padding: 2px 6px;
+    border: 1px solid #1e3149;
+    border-radius: 2px;
+    background: #0d1724;
+    color: #7c93ab;
+    font-size: 9px;
+}
+
+.head-chips b {
+    color: #a9bed4;
+    font-family: Bahnschrift, Consolas, monospace;
+    font-weight: 600;
+}
+
+.head-chips .warn-chip {
+    border-color: rgba(244, 196, 107, .4);
+    color: #f4c46b;
+    background: rgba(244, 196, 107, .06);
 }
 
 .context-card {
     flex: none;
-    min-width: 260px;
-    padding: 12px 14px;
+    min-width: 250px;
+    max-width: 320px;
+    padding: 10px 12px;
     border: 1px solid #304760;
     border-radius: 4px;
     background: #111d2e;
 }
 
-.context-card span { display: block; color: #7c93ab; font-size: 10px; }
-.context-card b { display: block; margin-top: 4px; font-size: 13px; }
-.context-card small { display: block; margin-top: 3px; color: #55708c; font-size: 10px; }
+.context-card span { display: block; color: #7c93ab; font-size: 9px; }
+.context-card b { display: block; margin-top: 3px; font-size: 12px; }
+.context-card small { display: block; margin-top: 2px; color: #55708c; font-size: 9.5px; }
+.context-card small.mono { font-family: Bahnschrift, Consolas, monospace; }
 
 .modeling-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 14px;
-}
-
-.panel {
-    border: 1px solid #304760;
-    border-radius: 4px;
-    background: #111d2e;
-}
-
-.jobs-panel { grid-column: 1 / -1; }
-
-.panel-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 10px 12px;
-    border-bottom: 1px solid #1e3149;
-    color: #a9bed4;
-    font: 600 10px/1.2 Bahnschrift, 'Noto Sans SC', sans-serif;
-    letter-spacing: .14em;
-}
-
-.panel-head small { color: #55708c; letter-spacing: .04em; }
-
-.dropzone-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 14px;
-}
-
-.dropzone {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 22px 12px;
-    border: 1px dashed #304760;
-    border-radius: 3px;
-    color: #7c93ab;
-    text-align: center;
-}
-
-.dropzone .el-icon { font-size: 24px; color: #57def4; opacity: .7; }
-.dropzone b { color: #d7e6f5; font-size: 12px; font-weight: 500; }
-.dropzone span { font-size: 10px; }
-
-.form-meta {
-    margin: 0;
-    padding: 0 14px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-meta div {
-    display: flex;
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
     gap: 12px;
-    font-size: 11px;
 }
 
-.form-meta dt { color: #7c93ab; }
-.form-meta dd { margin: 0; color: #d7e6f5; text-align: right; }
-
-.disabled-action {
-    margin: 0 14px 14px;
-    width: calc(100% - 28px);
-    height: 32px;
-    border: 1px solid #304760;
-    border-radius: 3px;
-    background: #16263a;
-    color: #55708c;
-    font-size: 12px;
-    cursor: not-allowed;
-}
-
-.stage-timeline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 14px;
-}
-
-.stage-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 74px;
-    padding: 7px 8px;
-    border: 1px solid #1e3149;
-    border-radius: 3px;
-    background: #0d1724;
-}
-
-.stage-item i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #57def4;
-    opacity: .65;
-}
-
-.stage-item b { font-size: 10px; font-weight: 500; color: #d7e6f5; }
-.stage-item span { color: #55708c; font-size: 9px; }
-
-.panel-note {
-    margin: 0;
-    padding: 0 14px 14px;
-    color: #55708c;
-    font-size: 10px;
-    line-height: 1.7;
-}
-
-.empty-table {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px;
-}
-
-.empty-table i {
-    height: 22px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #16263a, #1c3048, #16263a);
-    opacity: .7;
+.modeling-grid.lower {
+    margin-top: 12px;
+    align-items: stretch;
 }
 
 .state-ghost {
@@ -468,11 +445,15 @@ function openWorkspace() {
     cursor: pointer;
 }
 
-@media (max-width: 1000px) {
-    .modeling-page { height: auto; min-height: 100vh; overflow: auto; }
-    .modeling-header { flex-wrap: wrap; height: auto; padding: 10px 16px; }
+@media (max-width: 1180px) {
     .modeling-grid { grid-template-columns: 1fr; }
     .body-head { flex-direction: column; }
-    .context-card { min-width: 0; width: 100%; }
+    .context-card { min-width: 0; width: 100%; max-width: none; }
+}
+
+@media (max-width: 900px) {
+    .modeling-page { height: auto; min-height: 100vh; overflow: auto; }
+    .modeling-header { flex-wrap: wrap; height: auto; padding: 10px 16px; }
+    .modeling-body { padding: 14px 16px 20px; }
 }
 </style>
