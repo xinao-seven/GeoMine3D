@@ -72,7 +72,8 @@ public class ModelingTaskEventStreamer {
                 }
                 ModelingTask task = found.get();
                 ModelingTaskEvent event = ModelingTaskEvent.from(task);
-                String signature = event.status() + "|" + event.progress() + "|" + event.stage();
+                String signature = event.status() + "|" + event.progress() + "|"
+                        + event.stage() + "|" + event.message();
                 if (!signature.equals(lastSignature)) {
                     emitter.send(SseEmitter.event().name("progress")
                             .data(event, MediaType.APPLICATION_JSON));

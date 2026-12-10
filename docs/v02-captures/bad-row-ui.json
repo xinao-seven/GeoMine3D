@@ -1,5 +1,5 @@
 {
-  "submitError": "请求被拒绝（422）\n\n建模输入校验失败：共 1 个错误\n\ntraceId b36b511121624e5fae88fcf19f631230\n已拒绝创建任务；具体行见右侧诊断明细（1 条）。",
+  "submitError": "服务端校验失败（422）\n\n建模输入校验失败：共 1 个错误\n\ntraceId 8fb39ce1373b4f4fb9de38959abc3645\n已拒绝创建任务；具体行见右侧诊断明细（1 条）。",
   "diagCount": 1,
   "firstRow": "错误\nSTRATA_HOLE_WITHOUT_LOCATION\nstrataFile · 第 3 行 · borehole_id\n孔号 NO_SUCH_HOLE\n层段表孔号在位置表中不存在",
   "banner": "诊断定位：strataFile · 第 3 行\n清除"

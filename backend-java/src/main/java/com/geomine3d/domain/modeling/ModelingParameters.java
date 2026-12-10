@@ -12,7 +12,9 @@ import java.util.Map;
  *
  * <p>字段名与 Python 引擎完全一致，不做别名：{@code gridSpacing}、{@code margin}、
  * {@code pinchThreshold}、{@code displayScale}、{@code externalCorrections}。
- * 默认值 200/200/0.15/20/on 是论文 12-04 交付的逐字节复现口径。</p>
+ * 默认值 200/0/0.15/20/on 是论文 12-04 交付的逐字节复现口径：引擎的
+ * {@code margin} 语义是“冻结范围之外额外外扩”，论文口径固定为 0，不能沿用
+ * UI 侧的 200 m 外扩习惯。默认参数必须产出 {@code thesisProfile=true}。</p>
  *
  * <p>Java 侧在提交任务时先做与引擎相同的范围校验，非法参数直接返回
  * {@code MODELING_INPUT_INVALID}（422），避免把明显错误的任务送进容器。</p>
@@ -26,7 +28,8 @@ public record ModelingParameters(
 ) {
 
     public static final double DEFAULT_GRID_SPACING = 200.0d;
-    public static final double DEFAULT_MARGIN = 200.0d;
+    /** 引擎论文口径：冻结范围之外不再外扩（不是 UI 习惯的 200 m 缓冲）。 */
+    public static final double DEFAULT_MARGIN = 0.0d;
     public static final double DEFAULT_PINCH_THRESHOLD = 0.15d;
     public static final double DEFAULT_DISPLAY_SCALE = 20.0d;
     public static final String DEFAULT_EXTERNAL_CORRECTIONS = "on";

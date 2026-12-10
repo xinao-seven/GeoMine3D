@@ -469,6 +469,30 @@ class ModelingInputValidatorTest {
     }
 
     @Test
+    void roundedBottomThicknessTinyNegativeTopIsClampedWithWarning() {
+        byte[] location = bytes("""
+                钻孔名称,y,x,z
+                J001,4295134.08,37433100.36,1251.2
+                """);
+        byte[] strata = bytes("""
+                钻孔名称,地层名称,深度,厚度
+                J001,风积砂,13.26999999999998,13.27
+                J001,土层,56.3900000000001,43.12000000000012
+                """);
+
+        ModelingValidation result = validator.validate(location, strata);
+
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.warnings()).anySatisfy(warning ->
+                assertThat(warning.code()).isEqualTo(ModelingDiagnosticCodes.DEPTH_ROUNDING_CLAMPED));
+        assertThat(result.tables().orElseThrow().strataCsv()).isEqualTo("""
+                borehole_id,layer_name,top_depth,bottom_depth
+                J001,风积砂,0,13.27
+                J001,土层,13.27,56.39
+                """);
+    }
+
+    @Test
     void chineseAliasesAndBottomThicknessAreSupportedForCsvToo() {
         byte[] location = bytes("""
                 钻孔名称,y,x,z

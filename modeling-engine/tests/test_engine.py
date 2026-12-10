@@ -18,6 +18,7 @@ from gpr_engine.gate import evaluate_correction_gate, road_residual_stats
 from gpr_engine.inputs import Mapping, derive_controls, derive_samples, read_location, read_strata
 from gpr_engine.mesh import build_structured_mesh
 from gpr_engine.profile import thesis_profile
+from gpr_engine.report import _correction_block
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples/input"
@@ -138,6 +139,43 @@ class GateTest(unittest.TestCase):
         self.assertFalse(gate.requested)
         self.assertFalse(gate.enabled)
         self.assertFalse(gate.degraded)
+
+
+class CorrectionBlockTest(unittest.TestCase):
+    """P2-4：结构化 note 必须跟随实际生效状态，不能把 off 写成“已启用”。"""
+
+    def _gate(self, requested, degraded=False, residual=None):
+        return {
+            "requested": requested,
+            "enabled": requested == "on" and not degraded,
+            "degraded": degraded,
+            "thresholdM": 18.0,
+            "residualMedianM": residual,
+        }
+
+    def test_off_note_says_not_enabled(self):
+        params = load_params(None)
+        params.external_corrections = False
+        block = _correction_block(params, self._gate("off"))
+        self.assertEqual(block["requested"], "off")
+        self.assertFalse(block["enabled"])
+        self.assertEqual(block["note"], "未启用外部修正")
+        self.assertFalse(block["terrain"])
+        self.assertFalse(block["road"])
+
+    def test_degraded_note_says_not_enabled(self):
+        params = load_params(None)
+        params.external_corrections = False
+        block = _correction_block(params, self._gate("on", degraded=True, residual=21.5))
+        self.assertTrue(block["degraded"])
+        self.assertFalse(block["enabled"])
+        self.assertIn("未启用外部修正", block["note"])
+        self.assertIn("21.500", block["note"])
+
+    def test_on_note_says_enabled(self):
+        block = _correction_block(load_params(None), self._gate("on", residual=3.2))
+        self.assertTrue(block["enabled"])
+        self.assertEqual(block["note"], "外部修正已启用")
 
 
 class ProfileTest(unittest.TestCase):

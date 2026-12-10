@@ -349,6 +349,11 @@ CDP 端口；同一时间只跑一个脚本。W405/资产/图 5-5/5-7 需先清�
 30. **前端 xlsx 上传待小修合并**：当前 HEAD 仍只收 `.csv`；`gemine3d-phase2-fixes@d93e56f`
     已补 `.xlsx`，合并后需复跑 UI 双 xlsx 上传（API 直传已在 V02 验证通过）。
 
+> **修复状态（2026-12-10）**：第 24、26、27、28、29、30 项已在
+> `xinao-seven/gemine3d-v02-fixes` 修复并复验，见
+> [V02_FIXES.md](V02_FIXES.md)。第 25 项（`layer_mapping.json` 通道）仍是后续工作；
+> 第 29 项中的引擎 `SUCCESS` 瞬时顺序（P2-6）也仍保留，仅修了失败归因。
+
 ---
 
 ## 7. 验证环境

@@ -80,12 +80,24 @@ def main():
         ws.append([hole, layer, bottom, bottom - top])
     wb.save(strata_xlsx)
 
+    # V02 P1-3 复现样例：厚度按业务习惯四舍五入到 6 位小数，首层派生 top 会变成
+    # -1.9539925233402755E-14 这类微小负值；M01 必须钳制为 0，而不是让导入失败。
+    strata_rounded = os.path.join(args.out, 'strata-rounded.xlsx')
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = '标准建模表'
+    ws.append(['钻孔名称', '地层名称', '深度', '厚度'])
+    for hole, layer, top, bottom in intervals:
+        ws.append([hole, layer, bottom, round(bottom - top, 6)])
+    wb.save(strata_rounded)
+
     meta = {
         'source': 'modeling-engine/examples/input',
         'holes': len(location),
         'intervals': len(intervals),
         'transformation': '煤2-2 拆为 煤2-2顶/煤2-2底（同一层段顶、底界面）',
-        'files': [os.path.basename(p) for p in (location_csv, strata_csv, loc_xlsx, strata_xlsx)],
+        'files': [os.path.basename(p) for p in
+                  (location_csv, strata_csv, loc_xlsx, strata_xlsx, strata_rounded)],
     }
     with open(os.path.join(args.out, 'meta.json'), 'w', encoding='utf-8') as handle:
         json.dump(meta, handle, ensure_ascii=False, indent=2)

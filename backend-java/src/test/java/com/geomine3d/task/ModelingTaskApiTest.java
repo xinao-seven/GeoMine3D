@@ -141,6 +141,7 @@ class ModelingTaskApiTest extends AbstractWebTest {
         JsonNode failed = awaitTerminal(admin, projectId, taskId);
 
         assertThat(failed.path("status").asText()).isEqualTo("FAILED");
+        assertThat(failed.path("stage").asText()).isEqualTo("MODELING_FAILED");
         assertThat(failed.path("errorCode").asText()).isEqualTo("MODELING_INPUT_INVALID");
         assertThat(failed.path("retryable").asBoolean()).isFalse();
         assertThat(failed.path("diagnostics").path("engineCode").asText())
@@ -153,6 +154,24 @@ class ModelingTaskApiTest extends AbstractWebTest {
         mockMvc.perform(post("/api/v1/projects/{p}/modeling-tasks/{id}/retry", projectId, taskId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void importFailureKeepsImportingStageForAttribution() throws Exception {
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.IMPORT_FAILURE);
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-import-fail"), "Gauss-Kruger")
+                .path("id").asText();
+
+        String taskId = submit(admin, projectId).path("id").asText();
+        JsonNode failed = awaitTerminal(admin, projectId, taskId);
+
+        assertThat(failed.path("status").asText()).isEqualTo("FAILED");
+        // P2-7：失败发生在 W2 导入，阶段不能被改写成 FAILED/引擎建模。
+        assertThat(failed.path("stage").asText()).isEqualTo("IMPORTING_FAILED");
+        assertThat(failed.path("errorCode").asText()).isEqualTo("MODELING_ENGINE_FAILED");
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isZero();
     }
 
     @Test

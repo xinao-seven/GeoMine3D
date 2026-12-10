@@ -509,7 +509,7 @@ public class ModelingInputValidator {
             double bottom;
             boolean rowOk = true;
             if (bottomThickness) {
-                double depth = raw.first();
+                double depth = clampRoundedDepth(raw.first(), raw, raw.firstLabel(), collector);
                 double thickness = raw.second();
                 if (depth < 0) {
                     collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
@@ -533,11 +533,12 @@ public class ModelingInputValidator {
                             "层厚大于层底深度，派生层顶为负");
                     rowOk = false;
                 }
-                top = depth - thickness;
+                top = clampRoundedDepth(depth - thickness, raw,
+                        raw.firstLabel() + "/" + raw.secondLabel(), collector);
                 bottom = depth;
             } else {
-                top = raw.first();
-                bottom = raw.second();
+                top = clampRoundedDepth(raw.first(), raw, raw.firstLabel(), collector);
+                bottom = clampRoundedDepth(raw.second(), raw, raw.secondLabel(), collector);
                 if (top < 0) {
                     collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
                             ModelingContract.STRATA_FILE, raw.row(), raw.firstLabel(), raw.rawId(),
@@ -568,6 +569,25 @@ public class ModelingInputValidator {
             }
         }
         return new StrataParseResult(intervalsByKey, firstRowByKey, rawIdByKey, sourceDialect);
+    }
+
+    /**
+     * 浮点舍入产生的微小负深度按 0 处理并告警，不拒绝导入。
+     *
+     * <p>典型来源：xlsx 把厚度四舍五入到 6 位小数后，用
+     * {@code top = depth - thickness} 派生层顶（如 -1.9539925233402755E-14）。
+     * 若直接写进规范化表，引擎能跑完，但 W2 导入的严格区间校验会在 90% 拒绝。</p>
+     */
+    private static double clampRoundedDepth(double value, RawStrataRow raw, String label,
+                                            Collector collector) {
+        if (value < 0 && value >= -ModelingContract.DEPTH_ROUNDING_EPSILON) {
+            collector.warning(ModelingDiagnosticCodes.DEPTH_ROUNDING_CLAMPED,
+                    ModelingContract.STRATA_FILE, raw.row(), label, raw.rawId(),
+                    "0", Double.toString(value),
+                    "浮点舍入导致深度为微小负值（|depth| ≤ 1e-9），已按 0 处理");
+            return 0.0d;
+        }
+        return value;
     }
 
     private Double requiredNumber(TableRow row, Map<String, Integer> header, String canonical,

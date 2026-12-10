@@ -392,6 +392,22 @@ async function gotoVersionViews(versionId) {
 
 async function scenarioMain() {
     const { detail } = await uiSubmitFlow({ prefix: 'main', paramsLabel: '默认参数' })
+    // P1-1：默认参数（margin=0）必须产出 thesisProfile=true，且 UI 徽标与产物一致。
+    const manifestPath = findLatestManifest()
+    const manifest = manifestPath ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null
+    saveJson('main-engine-manifest', manifest ? {
+        path: manifestPath,
+        thesisProfile: manifest.thesisProfile,
+        deviations: manifest.thesisProfileDeviations,
+        parameters: manifest.parameters,
+    } : null)
+    check('默认参数产物 thesisProfile=true', manifest?.thesisProfile === true,
+        `thesisProfile=${manifest?.thesisProfile} deviations=${JSON.stringify(manifest?.thesisProfileDeviations)}`)
+    check('默认参数 margin=0', Number(manifest?.parameters?.margin) === 0,
+        `margin=${manifest?.parameters?.margin}`)
+    const uiThesis = await evaluate(`document.querySelector('.thesis-flag')?.innerText || ''`)
+    check('UI 论文口径与产物一致', uiThesis.includes('论文口径') && manifest?.thesisProfile === true,
+        `UI=${uiThesis}`)
     const versions = await versionList()
     saveJson('versions', versions)
     if (detail?.versionId) {
@@ -416,50 +432,86 @@ async function scenarioMain() {
 
 async function scenarioXlsx() {
     await openModeling()
-    // 1) UI 对 xlsx 的本地拦截（U04 已知限制 #9）
-    const locationXlsx = process.env.V02_XLSX_LOCATION || validPath('location.xlsx')
-    const setResult = await evaluate(`(() => {
+    // P1-1：默认参数必须是论文口径（margin=0），UI 徽标不能与产物相反。
+    const marginValue = await evaluate(`document.querySelector('[data-testid="param-margin"]')?.value || ''`)
+    const thesisBefore = await evaluate(`document.querySelector('[data-testid="thesis-profile"]')?.innerText || ''`)
+    check('xlsx 场景默认 margin=0', String(marginValue) === '0', `margin=${marginValue}`)
+    check('xlsx 场景参数面板显示论文口径', thesisBefore.includes('论文口径'), thesisBefore)
+    await saveShot('xlsx-params')
+
+    // 格式边界：.xls 仍由前端本地拦截，不进入服务端。
+    await evaluate(`(() => {
         const host = document.querySelector('[data-testid="dropzone-location"]')
         if (!host) return 'no-dropzone'
-        const file = new File(['dummy-xlsx-bytes'], 'location.xlsx',
-            { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+        const file = new File(['old-xls-bytes'], 'location.xls',
+            { type: 'application/vnd.ms-excel' })
         const dt = new DataTransfer()
         dt.items.add(file)
         host.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: dt }))
         host.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }))
         return 'ok'
     })()`)
-    check('xlsx 通过拖放交给前端', setResult === 'ok')
-    const rejection = await poll(`document.querySelector('[data-testid="dropzone-location"] .dz-error')?.innerText || ''`, { timeout: 8000 })
-    check('前端拦截 .xlsx 并给出转换提示', /只接受 \.csv|\.xlsx/.test(String(rejection)), String(rejection))
-    await saveShot('xlsx-ui-rejected')
+    const localError = await poll(`document.querySelector('[data-testid="local-error-location"]')?.innerText || ''`, { timeout: 8000 })
+    check('.xls 提示格式不支持', /格式不支持/.test(String(localError)), String(localError))
 
-    // 2) API 直传 xlsx，验证 M01 的 xlsx 解析 + 引擎 + 导入
-    const params = JSON.stringify({ gridSpacing: 200, margin: 0, pinchThreshold: 0.15,
-        displayScale: 20, externalCorrections: 'on' })
-    const response = await submitModeling({
-        label: 'xlsx 真机验收',
-        paramsJson: params,
-        locationPath: locationXlsx,
-        strataPath: process.env.V02_XLSX_STRATA || validPath('strata.xlsx'),
-    })
-    check('xlsx 双表提交创建任务（202）', response.status === 202,
-        `HTTP ${response.status} ${JSON.stringify(response.body)?.slice(0, 200)}`)
-    saveJson('xlsx-submit-response', response.body)
-    const taskId = response.body?.data?.id
-    if (!taskId) return { response }
+    // d93e56f：xlsx 前端只校验扩展名与大小，表头/逐行诊断由服务端 M01 返回。
+    const locationXlsx = process.env.V02_XLSX_LOCATION || validPath('location.xlsx')
+    const strataXlsx = process.env.V02_XLSX_STRATA || validPath('strata-rounded.xlsx')
+    check('选择 xlsx 位置表', await setFileInput('location', locationXlsx) === 'ok')
+    check('选择 xlsx 层段表（厚度舍入样例）', await setFileInput('strata', strataXlsx) === 'ok')
+    const deferred = await poll(`(() => {
+        const location = document.querySelector('[data-testid="inspection-ok-location"]')?.innerText || ''
+        const strata = document.querySelector('[data-testid="inspection-ok-strata"]')?.innerText || ''
+        const error = document.querySelector('[data-testid="local-error-location"], [data-testid="local-error-strata"]')
+        return !error && location.includes('服务端解析') && strata.includes('服务端解析') ? 1 : 0
+    })()`, { timeout: 15000 })
+    check('xlsx 前端接受并交由服务端解析', deferred === 1)
+    await saveShot('xlsx-upload-ready')
 
-    // 3) 在 UI 任务历史里选中该任务，观察 SSE 与成功态
-    await click('.refresh-link')
-    const rowReady = await poll(`document.querySelector('[data-testid="job-row-${taskId}"]') ? 1 : 0`, { timeout: 20000 })
-    check('任务历史出现 xlsx 任务', rowReady === 1)
-    if (rowReady) await click(`[data-testid="job-row-${taskId}"]`)
+    check('提交按钮可用', await waitSubmitEnabled(20000) === 1)
+    const beforeSubmit = await readTaskSnapshot()
+    await click('[data-testid="modeling-submit"]')
+    const rejected = await poll(`(() => {
+        const card = document.querySelector('[data-testid="job-progress-card"]')
+        const current = card?.dataset.taskId || ''
+        if (current && current !== ${JSON.stringify(beforeSubmit.taskId)}) return 'task'
+        if (document.querySelector('[data-testid="modeling-submit-error"]')) return 'error'
+        return ''
+    })()`, { timeout: 60000 })
+    if (rejected === 'error') {
+        const submitError = await evaluate(`document.querySelector('[data-testid="modeling-submit-error"]')?.innerText || ''`)
+        saveJson('xlsx-submit-error', { submitError })
+        check('xlsx 提交被接受（未返回 422）', false, String(submitError).slice(0, 200))
+        return { rejected, submitError }
+    }
+
     const { trail, snap, timedOut } = await watchStages({ prefix: 'xlsx', timeout: 420000 })
     saveJson('xlsx-stages', { trail, final: snap, timedOut: !!timedOut })
     check('xlsx 任务成功（SUCCEEDED）', snap.status === 'SUCCEEDED', snap.status)
-    const detail = await taskDetail(taskId)
+    const distinctMessages = new Set(trail.map(item => item.message).filter(Boolean))
+    check('SSE message 随阶段更新', distinctMessages.size > 1, `${distinctMessages.size} 条不同文案`)
+    const detail = snap.taskId ? await taskDetail(snap.taskId) : null
     saveJson('xlsx-task-detail', detail)
-    check('xlsx 任务登记 READY 版本', !!detail?.versionId, `version=${detail?.versionId} reused=${detail?.versionReused}`)
+    check('xlsx 任务登记 READY 版本', !!detail?.versionId,
+        `version=${detail?.versionId} reused=${detail?.versionReused}`)
+    const roundingWarnings = (detail?.diagnostics?.validation || [])
+        .filter(item => item.code === 'DEPTH_ROUNDING_CLAMPED')
+    check('厚度舍入负顶深按 0 处理并告警', roundingWarnings.length > 0,
+        `${roundingWarnings.length} 条`)
+
+    const manifestPath = findLatestManifest()
+    const manifest = manifestPath ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null
+    saveJson('xlsx-engine-manifest', manifest ? {
+        path: manifestPath,
+        thesisProfile: manifest.thesisProfile,
+        deviations: manifest.thesisProfileDeviations,
+        parameters: manifest.parameters,
+        externalCorrection: manifest.externalCorrection,
+    } : null)
+    check('xlsx 默认参数 margin=0', Number(manifest?.parameters?.margin) === 0,
+        `margin=${manifest?.parameters?.margin}`)
+    check('xlsx 默认参数产物 thesisProfile=true', manifest?.thesisProfile === true,
+        `thesisProfile=${manifest?.thesisProfile} deviations=${JSON.stringify(manifest?.thesisProfileDeviations)}`)
     await saveShot('xlsx-success')
     if (detail?.versionId) await gotoVersionViews(detail.versionId)
     return { detail }
@@ -481,7 +533,7 @@ wb.save(sys.argv[1])
 `, badXlsx, validPath('location.csv')], { stdio: 'inherit' })
     const response = await submitModeling({
         label: '错误列名验收',
-        paramsJson: JSON.stringify({ gridSpacing: 200, margin: 200, pinchThreshold: 0.15,
+        paramsJson: JSON.stringify({ gridSpacing: 200, margin: 0, pinchThreshold: 0.15,
             displayScale: 20, externalCorrections: 'on' }),
         locationPath: badXlsx,
         strataPath: validPath('strata.csv'),
@@ -649,6 +701,26 @@ try {
     } else if (SCENARIO === 'paper') {
         await scenarioParam('论文口径 margin=0', null, 'paper',
             { margin: 0, paramsLabel: 'margin=0 / 其余默认' }, true)
+    } else if (SCENARIO === 'margin200') {
+        const { detail } = await uiSubmitFlow({
+            prefix: 'margin200', paramsLabel: 'margin=200 / 其余默认', margin: 200,
+        })
+        const uiThesis = await evaluate(`document.querySelector('.thesis-flag')?.innerText || ''`)
+        check('margin=200 UI 提示非论文口径', uiThesis.includes('非论文口径'), uiThesis)
+        const manifestPath = findLatestManifest()
+        const manifest = manifestPath ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null
+        saveJson('margin200-engine-manifest', manifest ? {
+            path: manifestPath,
+            thesisProfile: manifest.thesisProfile,
+            deviations: manifest.thesisProfileDeviations,
+            parameters: manifest.parameters,
+            taskId: detail?.id || null,
+        } : null)
+        check('margin=200 产物 thesisProfile=false', manifest?.thesisProfile === false,
+            `thesisProfile=${manifest?.thesisProfile}`)
+        check('偏离项记录 margin=200（论文 0）',
+            JSON.stringify(manifest?.thesisProfileDeviations || []).includes('margin=200'),
+            JSON.stringify(manifest?.thesisProfileDeviations))
     } else {
         throw new Error(`未知场景 ${SCENARIO}`)
     }

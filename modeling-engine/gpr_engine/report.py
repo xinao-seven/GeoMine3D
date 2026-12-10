@@ -88,18 +88,23 @@ def canonicalize_source_keys(path: Path, *, eligible: bool) -> None:
 
 
 def _correction_block(params: Params, gate: dict[str, Any]) -> dict[str, Any]:
-    if not gate.get("requested", False):
-        note = "未启用外部修正"
-    elif gate.get("degraded"):
+    # gate["requested"] 是 "on"/"off" 字符串（GateDecision.as_dict），不能直接当布尔；
+    # 结构化 note 必须跟随本次实际生效的参数，否则 externalCorrections=off 会误写“已启用”。
+    requested = gate.get("requested")
+    requested_on = requested is True or str(requested).lower() == "on"
+    enabled = bool(params.external_corrections) and not gate.get("degraded")
+    if gate.get("degraded"):
         note = f"因近孔残差超阈值降级（{gate.get('residualMedianM'):.3f} m > {gate.get('thresholdM'):g} m），未启用外部修正"
+    elif not enabled:
+        note = "未启用外部修正"
     else:
         note = "外部修正已启用"
     return {
-        "requested": gate.get("requested"),
-        "enabled": bool(params.external_corrections),
+        "requested": "on" if requested_on else "off",
+        "enabled": enabled,
         "degraded": bool(gate.get("degraded", False)),
-        "terrain": bool(params.external_corrections),
-        "road": bool(params.external_corrections),
+        "terrain": enabled,
+        "road": enabled,
         "residualMedianM": gate.get("residualMedianM"),
         "thresholdM": gate.get("thresholdM"),
         "note": note,
@@ -265,7 +270,7 @@ def write_engine_manifest(
         "externalCorrection": {
             **_correction_block(params, gate),
             "state": "on" if params.external_corrections else "off",
-            "checked": gate.get("requested", False),
+            "checked": str(gate.get("requested", "off")).lower() == "on",
             "support": support_info,
             "checks": support_checks,
         },

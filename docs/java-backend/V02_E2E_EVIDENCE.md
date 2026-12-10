@@ -1,5 +1,11 @@
 # 二期 V02 真机端到端验收证据（xlsx 上传 → 建模 → 导入 → 新 UI 可视化）
 
+> **修复后续（2026-12-10）**：本文记录的是修复前基线。P1-1（margin 默认值）、
+> P1-3（xlsx 浮点负顶深）、P2-4（externalCorrections 标注）、P2-5（SSE message）、
+> P2-7（导入失败归因）与 P3-10（xlsx 前端上传）已在
+> `xinao-seven/gemine3d-v02-fixes` 修复并复验；修复清单、测试与复跑证据见
+> [V02_FIXES.md](V02_FIXES.md)。本文的失败数字保留作对照，不再代表当前 HEAD。
+
 > 验收日期：2026-12-10（UTC+8）
 > 工作区：`C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-v02-e2e`
 > 代码基线：`xinao-seven/gemine3d-v02-e2e`，自 `xinao-seven/gemine3d-phase2-delivery` 的 `42cc6ae` 切出

@@ -1,6 +1,6 @@
 {
-  "id": "12",
-  "projectId": "2",
+  "id": "1",
+  "projectId": "1",
   "label": "建模任务",
   "status": "SUCCEEDED",
   "stage": "SUCCEEDED",
@@ -8,13 +8,13 @@
   "message": "建模完成，已生成 READY 版本",
   "attemptNo": 1,
   "retryable": false,
-  "inputSha256": "a84ba067554fecd3673ae54b32510fa7c483dd0648f3c3e3f2b549f8be842a44",
+  "inputSha256": "6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259",
   "contractVersion": "borehole-csv/v1",
   "crsKey": "CGCS2000_GK_37",
   "depthConvention": "top_bottom",
   "parameters": {
     "gridSpacing": 200,
-    "margin": 200,
+    "margin": 0,
     "pinchThreshold": 0.15,
     "displayScale": 20,
     "externalCorrections": "on"
@@ -10518,40 +10518,39 @@
     ],
     "engineDetails": []
   },
-  "logSummary": "----- stdout -----\n[progress] {\"stage\": \"VALIDATING_INPUT\", \"percent\": 2.0, \"message\": \"读取参数文件\"}\n[progress] {\"stage\": \"PREPARING_INPUT\", \"percent\": 5.0, \"message\": \"解析任务输入（gridSpacing=200, margin=200, pinchThreshold=0.15, displayScale=20, externalCorrections=on）\"}\n[progress] {\"stage\": \"PREPARING_INPUT\", \"percent\": 14.0, \"message\": \"输入就绪：182 孔、10087 个岩性样本；网格 4489 节点（custom）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 10 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 20 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 30 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 40 s）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 70.0, \"message\": \"导出 explicit（6 个对象）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 85.0, \"message\": \"导出 hybrid（8 个对象）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 85.0, \"message\": \"导出 hybrid（8 个对象）（已运行 50 s）\"}\n[progress] {\"stage\": \"VERIFYING\", \"percent\": 93.0, \"message\": \"核验 GLB 读回、水密性与共享层一致性\"}\n[progress] {\"stage\": \"FINALIZING\", \"percent\": 97.0, \"message\": \"写入引擎清单与结果摘要\"}\n[progress] {\"stage\": \"FINALIZING\", \"percent\": 97.0, \"message\": \"写入引擎清单与结果摘要（已运行 60 s）\"}\n[progress] {\"stage\": \"SUCCESS\", \"percent\": 100.0, \"message\": \"建模完成：72 个产物文件，59.9 s，外部修正 on，thesisProfile=false\"}\n\n----- stderr -----\nChapter 3 surfaces: 4489 nodes, 8712 triangles, 182 boreholes\nChapter 4 field: 8947 samples, 8412.73 m\nPartition 2-3: 44 slices, 1012572 tetrahedra\nPartition 4-5: 29 slices, 743792 tetrahedra\nExport explicit: 6 objects\nExport hybrid: 8 objects\nVerified relative volume residual 0.000e+00. Delivery: /out\n",
+  "logSummary": "----- stdout -----\n[progress] {\"stage\": \"VALIDATING_INPUT\", \"percent\": 2.0, \"message\": \"读取参数文件\"}\n[progress] {\"stage\": \"PREPARING_INPUT\", \"percent\": 5.0, \"message\": \"解析任务输入（gridSpacing=200, margin=0, pinchThreshold=0.15, displayScale=20, externalCorrections=on）\"}\n[progress] {\"stage\": \"PREPARING_INPUT\", \"percent\": 14.0, \"message\": \"输入就绪：182 孔、10087 个岩性样本；网格 4225 节点（delivery-12-04）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 10 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 20 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 30 s）\"}\n[progress] {\"stage\": \"MODELING\", \"percent\": 18.0, \"message\": \"钻孔界面插值 + 煤 2-2 锥形收敛（已运行 40 s）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 70.0, \"message\": \"导出 explicit（6 个对象）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 85.0, \"message\": \"导出 hybrid（8 个对象）\"}\n[progress] {\"stage\": \"EXPORTING\", \"percent\": 85.0, \"message\": \"导出 hybrid（8 个对象）（已运行 50 s）\"}\n[progress] {\"stage\": \"VERIFYING\", \"percent\": 93.0, \"message\": \"核验 GLB 读回、水密性与共享层一致性\"}\n[progress] {\"stage\": \"FINALIZING\", \"percent\": 97.0, \"message\": \"写入引擎清单与结果摘要\"}\n[progress] {\"stage\": \"FINALIZING\", \"percent\": 97.0, \"message\": \"写入引擎清单与结果摘要（已运行 60 s）\"}\n[progress] {\"stage\": \"SUCCESS\", \"percent\": 100.0, \"message\": \"建模完成：72 个产物文件，59.8 s，外部修正 on，thesisProfile=true\"}\n\n----- stderr -----\nChapter 3 surfaces: 4225 nodes, 8192 triangles, 182 boreholes\nChapter 4 field: 8946 samples, 8411.80 m\nPartition 2-3: 44 slices, 953876 tetrahedra\nPartition 4-5: 29 slices, 699857 tetrahedra\nExport explicit: 6 objects\nExport hybrid: 8 objects\nVerified relative volume residual 0.000e+00. Delivery: /out\n",
   "engineProfile": {
     "mesh": {
-      "nodes": 4489,
+      "nodes": 4225,
       "origin": [
         37428072.48500001,
         4300144.084999999,
         1149.6585127075148
       ],
-      "source": "generated",
-      "caliber": "custom",
-      "margin_m": 200,
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "margin_m": 0,
       "spacing_m": 200,
-      "triangles": 8712,
-      "half_extent_m": 6600
+      "triangles": 8192
     },
-    "image": "geomine3d/modeling-engine:0.1.1",
-    "imageId": "sha256:b36ac58ad1ed695b4f6730a76475bd3e9735ab24a097c1af476c34cfb4972811",
+    "image": "geomine3d/modeling-engine:0.1.1-v02fix",
+    "imageId": "sha256:db0737a5c83c151a1c5e037c635bc659a47993472b77789d552751805a9b54eb",
     "versionId": "1",
     "parameters": {
-      "margin": 200,
+      "margin": 0,
       "gridSpacing": 200,
       "displayScale": 20,
       "pinchThreshold": 0.15,
       "externalCorrections": "on"
     },
-    "importRunId": "11",
-    "inputSha256": "a84ba067554fecd3673ae54b32510fa7c483dd0648f3c3e3f2b549f8be842a44",
+    "importRunId": "1",
+    "inputSha256": "6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259",
     "packageMode": "hybrid",
     "repoDigests": [
-      "geomine3d/modeling-engine@sha256:b36ac58ad1ed695b4f6730a76475bd3e9735ab24a097c1af476c34cfb4972811"
+      "geomine3d/modeling-engine@sha256:db0737a5c83c151a1c5e037c635bc659a47993472b77789d552751805a9b54eb"
     ],
     "engineVersion": "0.1.0",
-    "packageReused": true,
+    "packageReused": false,
     "supportSha256": {},
     "thesisProfile": {
       "files": 27,
@@ -10559,8 +10558,8 @@
       "vendored": true,
       "verified": true
     },
-    "snapshotSha256": "fbcdb3cc8de50fed65ff0a1afca827a858e803f5cabd181d785b1e933fcc4338",
-    "durationSeconds": 59.91,
+    "snapshotSha256": "899d837854526a4ebd2fd2f27be1235c53ced560750a01de70a7b1399931adf8",
+    "durationSeconds": 59.78,
     "packageWarnings": [
       "L01: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）",
       "L02: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）",
@@ -10580,27 +10579,19 @@
     }
   },
   "versionId": "1",
-  "importRunId": "11",
-  "versionReused": true,
-  "versionActive": true,
-  "versionPublished": true,
-  "projectRevision": 6,
-  "versionUrl": "/api/v1/projects/2/versions/1",
-  "publishUrl": "/api/v1/projects/2/versions/1/publish",
-  "rollbackUrl": "/api/v1/projects/2/versions/1/rollback",
-  "taskUrl": "/api/v1/projects/2/modeling-tasks/12",
-  "auditUrl": "/api/v1/projects/2/modeling-tasks/12/audit",
-  "sameInputSuccess": {
-    "taskId": "11",
-    "versionId": "1",
-    "importRunId": "10",
-    "finishedAt": "2026-12-10T06:24:03.559675Z",
-    "taskUrl": "/api/v1/projects/2/modeling-tasks/11",
-    "versionUrl": "/api/v1/projects/2/versions/1"
-  },
-  "traceId": "a5623d78b2334eeda191366c18184086",
-  "createdAt": "2026-12-10T06:24:38.965146Z",
-  "updatedAt": "2026-12-10T06:25:42.624870Z",
-  "startedAt": "2026-12-10T06:24:39.242849Z",
-  "finishedAt": "2026-12-10T06:25:42.624870Z"
+  "importRunId": "1",
+  "versionReused": false,
+  "versionActive": false,
+  "versionPublished": false,
+  "projectRevision": 1,
+  "versionUrl": "/api/v1/projects/1/versions/1",
+  "publishUrl": "/api/v1/projects/1/versions/1/publish",
+  "rollbackUrl": "/api/v1/projects/1/versions/1/rollback",
+  "taskUrl": "/api/v1/projects/1/modeling-tasks/1",
+  "auditUrl": "/api/v1/projects/1/modeling-tasks/1/audit",
+  "traceId": "ee1cba8ae8e244628561ae4c1d870670",
+  "createdAt": "2026-12-10T06:52:32.602233Z",
+  "updatedAt": "2026-12-10T06:53:38.353628Z",
+  "startedAt": "2026-12-10T06:52:32.996257Z",
+  "finishedAt": "2026-12-10T06:53:38.353628Z"
 }

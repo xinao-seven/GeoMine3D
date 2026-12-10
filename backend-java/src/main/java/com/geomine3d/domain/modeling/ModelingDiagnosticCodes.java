@@ -87,6 +87,8 @@ public final class ModelingDiagnosticCodes {
     public static final String BOREHOLE_WITHOUT_STRATA = "BOREHOLE_WITHOUT_STRATA";
     /** 深度为负。 */
     public static final String DEPTH_NEGATIVE = "DEPTH_NEGATIVE";
+    /** 浮点舍入产生的微小负深度已按 0 处理（告警，不拒绝导入）。 */
+    public static final String DEPTH_ROUNDING_CLAMPED = "DEPTH_ROUNDING_CLAMPED";
     /** 层顶埋深大于层底埋深。 */
     public static final String DEPTH_ORDER_INVALID = "DEPTH_ORDER_INVALID";
     /** 零厚度层段（告警，允许继续）。 */

@@ -1,62 +1,8 @@
 [
   {
-    "id": "5",
-    "projectId": "2",
-    "versionNo": 5,
-    "label": "xlsx 真机验收",
-    "state": "READY",
-    "crsKey": "CGCS2000_GK_37",
-    "originM": {
-      "x": 37428072.48500001,
-      "y": 4300144.084999999,
-      "z": 1149.6585127075148
-    },
-    "displayZScale": 20,
-    "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
-    "packageManifestSha256": "83292ebd1b350172f9c1120867cf2e38348cad2817c09dc4040ce7d047894644",
-    "boreholeSnapshotSha256": "1ac0a0d907c54318ad325ec05dd61d0b8705e094d56603472fbb3e01d3aac68b",
-    "sealedAt": "2026-12-10T06:19:18.161084Z"
-  },
-  {
-    "id": "4",
-    "projectId": "2",
-    "versionNo": 4,
-    "label": "建模任务",
-    "state": "READY",
-    "crsKey": "CGCS2000_GK_37",
-    "originM": {
-      "x": 37428072.48500001,
-      "y": 4300144.084999999,
-      "z": 1149.6585127075148
-    },
-    "displayZScale": 20,
-    "catalogSha256": "d41025548589dff61209d665f64f68ce27f460c0ee09f05ab43259edc49eb019",
-    "packageManifestSha256": "6df2b0d92f15b8cebb9b38a2841d2ce28efd2d714fd12e5ae3dcf23058e7be0e",
-    "boreholeSnapshotSha256": "16a4f0bea8ecbb5bd93b1a9976e64770862d74bf47f623b74e81326ab9284046",
-    "sealedAt": "2026-12-10T06:14:56.452196Z"
-  },
-  {
-    "id": "3",
-    "projectId": "2",
-    "versionNo": 3,
-    "label": "建模任务",
-    "state": "READY",
-    "crsKey": "CGCS2000_GK_37",
-    "originM": {
-      "x": 37428072.48500001,
-      "y": 4300144.084999999,
-      "z": 1149.6585127075148
-    },
-    "displayZScale": 20,
-    "catalogSha256": "2fc771fd427eaac83d732af76d3dd1ddb66be9c44997824c812135ca0d55a418",
-    "packageManifestSha256": "fd9f837859571a661a790947b014595229edb1e6e150f7aa02331a1d7f7b9956",
-    "boreholeSnapshotSha256": "42c9f6a4a82a31b563ed79e675dc31a0237661e78e7ef674942c7df173c9462e",
-    "sealedAt": "2026-12-10T06:13:42.797115Z"
-  },
-  {
-    "id": "2",
-    "projectId": "2",
-    "versionNo": 2,
+    "id": "1",
+    "projectId": "1",
+    "versionNo": 1,
     "label": "建模任务",
     "state": "READY",
     "crsKey": "CGCS2000_GK_37",
@@ -69,24 +15,6 @@
     "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
     "packageManifestSha256": "51514f0bf5838430f67b259c76734aecabfb073e4ee67b19d4c502900a08a587",
     "boreholeSnapshotSha256": "899d837854526a4ebd2fd2f27be1235c53ced560750a01de70a7b1399931adf8",
-    "sealedAt": "2026-12-10T06:12:07.207212Z"
-  },
-  {
-    "id": "1",
-    "projectId": "2",
-    "versionNo": 1,
-    "label": "建模任务",
-    "state": "READY",
-    "crsKey": "CGCS2000_GK_37",
-    "originM": {
-      "x": 37428072.48500001,
-      "y": 4300144.084999999,
-      "z": 1149.6585127075148
-    },
-    "displayZScale": 20,
-    "catalogSha256": "251d7144b8238af9491bb9ee6bc3caa1be39f590a03b855451648eacd647bef8",
-    "packageManifestSha256": "65e83944f0751c83db9bfda0b1291022e473841cb1e291298097050e73dfb96f",
-    "boreholeSnapshotSha256": "fbcdb3cc8de50fed65ff0a1afca827a858e803f5cabd181d785b1e933fcc4338",
-    "sealedAt": "2026-12-10T06:02:49.582855Z"
+    "sealedAt": "2026-12-10T06:53:37.332878Z"
   }
 ]

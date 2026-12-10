@@ -299,6 +299,32 @@ class ModelingXlsxTest {
     }
 
     @Test
+    void roundedThicknessDerivingTinyNegativeTopIsClampedWithWarning() {
+        // V02 真机样例：J002 首层 depth=13.26999999999998，厚度四舍五入到 6 位后
+        // 派生 top=-1.9539925233402755E-14。M01 必须钳制为 0 并告警，不能拒绝导入。
+        byte[] strata = XlsxFixtures.workbook(
+                XlsxFixtures.sheet("标准建模表", List.of(
+                        List.of("钻孔名称", "地层名称", "深度", "厚度"),
+                        List.of("J001", "风积砂", "13.26999999999998", "13.27"),
+                        List.of("J001", "土层", "56.3900000000001", "43.12000000000012"))));
+
+        ModelingValidation result = validator.validate(VALID_LOCATION, strata);
+
+        assertThat(result.hasErrors()).isFalse();
+        assertThat(result.warnings()).anySatisfy(warning -> {
+            assertThat(warning.code()).isEqualTo(ModelingDiagnosticCodes.DEPTH_ROUNDING_CLAMPED);
+            assertThat(warning.row()).isEqualTo(2);
+            assertThat(warning.expected()).isEqualTo("0");
+            assertThat(warning.actual()).isEqualTo("-1.9539925233402755E-14");
+        });
+        assertThat(result.tables().orElseThrow().strataCsv()).isEqualTo("""
+                borehole_id,layer_name,top_depth,bottom_depth
+                J001,风积砂,0,13.27
+                J001,土层,13.27,56.39
+                """);
+    }
+
+    @Test
     void standardLayerNameAndExplicitDepthAliasesAreSupported() {
         byte[] strata = XlsxFixtures.workbook(
                 XlsxFixtures.sheet("分层", List.of(

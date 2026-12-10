@@ -33,6 +33,7 @@ public class FakeModelingEngineRunner implements ModelingEngineRunner {
         SUCCESS,
         INPUT_FAILURE,
         ENGINE_FAILURE,
+        IMPORT_FAILURE,
         TIMEOUT,
         BLOCK_SUCCESS
     }
@@ -102,9 +103,40 @@ public class FakeModelingEngineRunner implements ModelingEngineRunner {
                     "strata.csv 缺少 top_depth 列");
             case ENGINE_FAILURE -> failure(request, 7, "OUTPUT_EXISTS",
                     "输出目录已有完成产物");
+            case IMPORT_FAILURE -> importFailure(request, listener);
             case TIMEOUT -> new EngineRunResult(-1, true, 100L, "", "引擎执行超时",
                     Map.of(), Map.of(), IDENTITY);
         };
+    }
+
+    /** 引擎成功但交付包缺闭合壳：失败发生在 W2 导入阶段，用于验证失败归因。 */
+    private EngineRunResult importFailure(EngineRunRequest request, EngineProgressListener listener) {
+        try {
+            Path packageDir = request.outDir().resolve("hybrid");
+            PackageFixtures.SyntheticPackage pkg = PackageFixtures.missingShell(
+                    PackageFixtures.twoLayers("fake-engine"));
+            for (Map.Entry<String, byte[]> entry : pkg.files().entrySet()) {
+                Path target = packageDir.resolve(entry.getKey());
+                Files.createDirectories(target.getParent());
+                Files.write(target, entry.getValue());
+            }
+            Path engineDir = request.outDir().resolve("engine");
+            Files.createDirectories(engineDir);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("ok", true);
+            result.put("engineVersion", "0.1.0");
+            result.put("contractVersion", "modeling-engine/v1");
+            Files.write(engineDir.resolve("result.json"),
+                    objectMapper.writeValueAsBytes(result));
+            listener.onProgress("MODELING", 60.0, "合成建模完成");
+            listener.onProgress("SUCCESS", 100.0, "引擎完成");
+            return new EngineRunResult(0, false, 125L,
+                    "[progress] SUCCESS 100\n", "fake stderr",
+                    result, Map.of(), IDENTITY);
+        } catch (IOException e) {
+            return failure(request, 5, "FAKE_WRITE_FAILED",
+                    "假引擎写产物失败：" + e.getMessage());
+        }
     }
 
     private EngineRunResult success(EngineRunRequest request, EngineProgressListener listener) {

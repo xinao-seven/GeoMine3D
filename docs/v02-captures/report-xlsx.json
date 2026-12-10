@@ -2,22 +2,37 @@
   "scenario": "xlsx",
   "results": [
     {
-      "name": "xlsx 通过拖放交给前端",
+      "name": "xlsx 场景默认 margin=0",
+      "ok": true,
+      "detail": "margin=0"
+    },
+    {
+      "name": "xlsx 场景参数面板显示论文口径",
+      "ok": true,
+      "detail": "论文口径"
+    },
+    {
+      "name": ".xls 提示格式不支持",
+      "ok": true,
+      "detail": "格式不支持：仅接受 .csv 或 .xlsx；.xls / .xlsm（宏）请另存为 .xlsx 后重试"
+    },
+    {
+      "name": "选择 xlsx 位置表",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "前端拦截 .xlsx 并给出转换提示",
+      "name": "选择 xlsx 层段表（厚度舍入样例）",
       "ok": true,
-      "detail": "只接受 .csv 文件；旧 .xlsx 方言需先转换为 borehole-csv/v1"
+      "detail": ""
     },
     {
-      "name": "xlsx 双表提交创建任务（202）",
+      "name": "xlsx 前端接受并交由服务端解析",
       "ok": true,
-      "detail": "HTTP 202 {\"data\":{\"id\":\"9\",\"projectId\":\"2\",\"label\":\"xlsx 真机验收\",\"status\":\"PENDING\",\"stage\":\"QUEUED\",\"progress\":0,\"message\":\"已登记，等待执行\",\"attemptNo\":1,\"retryable\":false,\"inputSha256\":\"dcb527f88d8fd95d1e440640fb87b"
+      "detail": ""
     },
     {
-      "name": "任务历史出现 xlsx 任务",
+      "name": "提交按钮可用",
       "ok": true,
       "detail": ""
     },
@@ -27,9 +42,29 @@
       "detail": "SUCCEEDED"
     },
     {
+      "name": "SSE message 随阶段更新",
+      "ok": true,
+      "detail": "17 条不同文案"
+    },
+    {
       "name": "xlsx 任务登记 READY 版本",
       "ok": true,
-      "detail": "version=5 reused=true"
+      "detail": "version=2 reused=false"
+    },
+    {
+      "name": "厚度舍入负顶深按 0 处理并告警",
+      "ok": true,
+      "detail": "67 条"
+    },
+    {
+      "name": "xlsx 默认参数 margin=0",
+      "ok": true,
+      "detail": "margin=0"
+    },
+    {
+      "name": "xlsx 默认参数产物 thesisProfile=true",
+      "ok": true,
+      "detail": "thesisProfile=true deviations=[]"
     },
     {
       "name": "总览页就绪",

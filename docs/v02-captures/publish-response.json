@@ -1,6 +1,11 @@
 {
-  "code": "CONFLICT",
-  "message": "该版本已经是当前生效版本",
-  "details": [],
-  "traceId": "f16fcc2e71f44fafa72778bc61cbc973"
+  "data": {
+    "id": "1",
+    "projectId": "1",
+    "toVersionId": "1",
+    "action": "PUBLISH",
+    "actorId": "1",
+    "publishedAt": "2026-12-10T06:53:38.913882900Z",
+    "projectRevision": 2
+  }
 }

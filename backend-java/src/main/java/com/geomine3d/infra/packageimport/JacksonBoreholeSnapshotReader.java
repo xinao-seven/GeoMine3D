@@ -31,6 +31,8 @@ public class JacksonBoreholeSnapshotReader implements com.geomine3d.domain.packa
     private static final Pattern COLOR = Pattern.compile("^#[0-9A-Fa-f]{6}$");
     private static final int MAX_HOLES = 5000;
     private static final int MAX_SEGMENTS = 200_000;
+    /** 与 M01 {@code DEPTH_ROUNDING_EPSILON} 一致：只钳制浮点舍入量级。 */
+    private static final double DEPTH_ROUNDING_EPSILON = 1.0e-9d;
 
     private final ObjectMapper objectMapper;
 
@@ -142,6 +144,11 @@ public class JacksonBoreholeSnapshotReader implements com.geomine3d.domain.packa
         String layerName = requiredText(node, "layerName", holeCode, field + ".layerName", 160);
         double top = finite(node, "topDepthM", holeCode, field + ".topDepthM");
         double bottom = finite(node, "bottomDepthM", holeCode, field + ".bottomDepthM");
+        // xlsx 厚度舍入可能留下 -1e-14 量级的负顶深；导入侧用同一容差钳制，
+        // 避免引擎跑完后才以 DEPTH_RANGE_INVALID 拒绝整包。
+        if (top < 0 && top >= -DEPTH_ROUNDING_EPSILON) {
+            top = 0.0d;
+        }
         if (top < 0 || bottom < top || bottom > totalDepth) {
             throw error(holeCode, field + ".topDepthM/bottomDepthM",
                     "0 <= top <= bottom <= " + totalDepth,

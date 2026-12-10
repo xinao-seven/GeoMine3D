@@ -49,7 +49,7 @@
     {
       "name": "登记 READY 版本",
       "ok": true,
-      "detail": "version=1 reused=true"
+      "detail": "version=1 reused=false"
     },
     {
       "name": "引擎论文口径标志",
@@ -57,9 +57,24 @@
       "detail": "{\"files\":27,\"commit\":\"48f8f0e4c73e7b1b867d80208d12ca3eff2e5652\",\"vendored\":true,\"verified\":true}"
     },
     {
+      "name": "默认参数产物 thesisProfile=true",
+      "ok": true,
+      "detail": "thesisProfile=true deviations=[]"
+    },
+    {
+      "name": "默认参数 margin=0",
+      "ok": true,
+      "detail": "margin=0"
+    },
+    {
+      "name": "UI 论文口径与产物一致",
+      "ok": true,
+      "detail": "UI=论文口径"
+    },
+    {
       "name": "发布 READY 版本（已生效视为幂等成功）",
       "ok": true,
-      "detail": "HTTP 409 {\"code\":\"CONFLICT\",\"message\":\"该版本已经是当前生效版本\",\"details\":[],\"traceId\":\"f16fcc2e71f44fafa72778bc61cbc973\"}"
+      "detail": "HTTP 200 {\"data\":{\"id\":\"1\",\"projectId\":\"1\",\"toVersionId\":\"1\",\"action\":\"PUBLISH\",\"actorId\":\"1\",\"publishedAt\":\"2026-12-10T06:53:38.913882900Z\",\"projectRevision\":2}}"
     },
     {
       "name": "总览页就绪",

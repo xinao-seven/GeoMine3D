@@ -119,6 +119,7 @@ function eventOf(task: ModelingTaskView): ModelingTaskEvent {
         status: task.status,
         stage: task.stage,
         progress: task.progress,
+        message: task.message,
         attemptNo: task.attemptNo,
         retryable: task.retryable,
         versionId: task.versionId,

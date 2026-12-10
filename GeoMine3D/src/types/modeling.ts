@@ -96,6 +96,7 @@ export interface ModelingTaskEvent {
     status: ModelingTaskStatus
     stage: string
     progress: number
+    message: string | null
     attemptNo: number
     retryable: boolean
     versionId: string | null
@@ -129,10 +130,14 @@ export const MODELING_CONTRACT_VERSION = 'borehole-csv/v1'
 export const MODELING_DEPTH_CONVENTION = 'top_bottom'
 export const MODELING_DEFAULT_CRS = 'CGCS2000_GK_37'
 
-/** 论文 12-04 默认参数（与 ModelingParameters.defaults() 对齐）。 */
+/**
+ * 论文 12-04 默认参数（与 Java `ModelingParameters.defaults()` / 引擎一致）。
+ * `margin` 在引擎里是“冻结范围之外额外外扩”，论文口径为 0；
+ * 默认参数必须让产物 `thesisProfile=true`。
+ */
 export const MODELING_DEFAULT_PARAMETERS: ModelingParameters = {
     gridSpacing: 200,
-    margin: 200,
+    margin: 0,
     pinchThreshold: 0.15,
     displayScale: 20,
     externalCorrections: 'on',
@@ -173,6 +178,15 @@ export const MODELING_STATUS_LABELS: Record<ModelingTaskStatus, string> = {
 export function toDisplayStage(stage: string | null | undefined, status?: ModelingTaskStatus): ModelingDisplayStage {
     if (status === 'SUCCEEDED') return 'SUCCESS'
     const value = String(stage ?? '').toUpperCase()
+    // 失败时后端保留最后业务阶段（如 IMPORTING_FAILED），按前缀归位，
+    // 不能把导入失败画到“引擎建模”段。
+    if (value.endsWith('_FAILED')) {
+        const base = value.slice(0, -'_FAILED'.length)
+        if (base === 'VALIDATING_INPUT') return 'VALIDATING_INPUT'
+        if (base === 'PREPARING_PACKAGE') return 'PREPARING_PACKAGE'
+        if (base === 'IMPORTING') return 'IMPORTING'
+        return 'MODELING'
+    }
     if (!value || value === 'QUEUED' || value === 'PENDING') return 'QUEUED'
     if (value === 'VALIDATING_INPUT') return 'VALIDATING_INPUT'
     if (value === 'PREPARING_PACKAGE') return 'PREPARING_PACKAGE'

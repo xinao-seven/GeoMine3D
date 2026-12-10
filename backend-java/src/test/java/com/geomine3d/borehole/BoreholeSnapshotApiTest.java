@@ -152,6 +152,33 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
                 .isZero();
     }
 
+    @Test
+    void clampsRoundedNegativeTopDepthInsteadOfRejecting() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "borehole-depth-rounding", "Gauss-Kruger")
+                .path("id").asText();
+        ObjectNode root = (ObjectNode) objectMapper.readTree(snapshot());
+        JsonNode firstHole = root.path("holes").get(0);
+        String holeCode = firstHole.path("code").asText();
+        ObjectNode firstSegment = (ObjectNode) firstHole.path("segments").get(0);
+        // V02 真机样例：xlsx 厚度舍入后 top=-1.9539925233402755E-14。
+        firstSegment.put("topDepthM", -1.9539925233402755E-14d);
+        firstSegment.put("bottomDepthM", 13.269999999999982d);
+
+        MvcResult result = importPackage(admin, projectId,
+                PackageFixtures.singleLayer("L01", 6, true),
+                objectMapper.writeValueAsBytes(root));
+
+        assertThat(result.getResponse().getStatus()).isEqualTo(201);
+        String versionId = json(result).path("data").path("version").path("id").asText();
+        JsonNode holes = getJson("/api/v1/projects/{p}/versions/{v}/boreholes",
+                admin, projectId, versionId).path("data");
+        JsonNode segment = findHole(holes, holeCode).path("segments").get(0);
+        assertThat(segment.path("topDepthM").asDouble()).isZero();
+        assertThat(segment.path("topElevationM").asDouble())
+                .isEqualTo(findHole(holes, holeCode).path("collarZM").asDouble());
+    }
+
     // ------------------------------------------------------------------
 
     private byte[] snapshot() throws Exception {

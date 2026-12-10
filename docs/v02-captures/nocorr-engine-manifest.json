@@ -1,5 +1,5 @@
 {
-  "path": "C:\\Users\\xinao\\AppData\\Local\\Temp\\v02-modeling-work\\6\\out\\engine\\manifest.json",
+  "path": "C:\\Users\\xinao\\AppData\\Local\\Temp\\v02fix-modeling-work\\6\\out\\engine\\manifest.json",
   "thesisProfile": false,
   "deviations": [
     "externalCorrections=off（论文 on）"
@@ -20,9 +20,9 @@
     "road": false,
     "residualMedianM": null,
     "thresholdM": 18,
-    "note": "外部修正已启用",
+    "note": "未启用外部修正",
     "state": "off",
-    "checked": "off",
+    "checked": false,
     "support": {
       "enabled": false,
       "terrain": {

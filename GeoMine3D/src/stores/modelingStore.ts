@@ -126,6 +126,8 @@ export const useModelingStore = defineStore('modeling', () => {
             status: event.status,
             stage: event.stage,
             progress: event.progress,
+            // 引擎子阶段的文字进度也要随 SSE 更新；事件缺省时保留详情已取到的值。
+            message: event.message ?? current.message,
             attemptNo: event.attemptNo,
             retryable: event.retryable,
             versionId: event.versionId ?? current.versionId,

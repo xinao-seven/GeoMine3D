@@ -44,12 +44,12 @@
     {
       "name": "SSE 实时推送",
       "ok": true,
-      "detail": "SSE 已连接"
+      "detail": "SSE 连接中"
     },
     {
       "name": "登记 READY 版本",
       "ok": true,
-      "detail": "version=4 reused=false"
+      "detail": "version=4 reused=true"
     },
     {
       "name": "引擎论文口径标志",

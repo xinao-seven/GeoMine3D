@@ -54,8 +54,20 @@ public interface ModelingTaskMapper extends BaseMapper<ModelingTaskDO> {
                         @Param("logText") String logText,
                         @Param("now") LocalDateTime now);
 
-    /** PENDING/RUNNING → FAILED；清空去重键，允许用户修表或直接重试。 */
-    @Update("UPDATE modeling_tasks SET `status` = 'FAILED', stage = 'FAILED', "
+    /**
+     * PENDING/RUNNING → FAILED；清空去重键，允许用户修表或直接重试。
+     *
+     * <p>失败归因：保留最后已知业务阶段并加 {@code _FAILED} 后缀，前端据此把
+     * 引擎失败画在“引擎建模”、输入失败画在“校验输入”、导入失败画在“导入版本”，
+     * 不再一律显示为引擎失败。未知/排队阶段仍落 {@code FAILED}。</p>
+     */
+    @Update("UPDATE modeling_tasks SET `status` = 'FAILED', "
+            + "stage = CASE "
+            + "  WHEN stage IN ('IMPORTING','PREPARING_PACKAGE') THEN CONCAT(stage, '_FAILED') "
+            + "  WHEN stage = 'VALIDATING_INPUT' THEN 'VALIDATING_INPUT_FAILED' "
+            + "  WHEN stage IN ('PREPARING_INPUT','MODELING','EXPORTING','VERIFYING',"
+            + "'FINALIZING','SUCCESS') THEN 'MODELING_FAILED' "
+            + "  ELSE 'FAILED' END, "
             + "error_code = #{errorCode}, error_message = #{errorMessage}, "
             + "diagnostics = #{diagnostics}, log_text = #{logText}, message = #{message}, "
             + "finished_at = #{now}, updated_at = #{now}, dedupe_key = NULL "

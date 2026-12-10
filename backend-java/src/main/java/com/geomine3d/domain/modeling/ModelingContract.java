@@ -73,6 +73,13 @@ public final class ModelingContract {
     /** 深度比较容差（米）：小于 1 微米视为零厚或相接。 */
     public static final double DEPTH_EPSILON = 1.0e-6d;
 
+    /**
+     * 浮点舍入容差（米）：xlsx 把厚度四舍五入后再用“深度 − 厚度”派生层顶，
+     * 可能出现 -1.95e-14 这类微小负值。|depth| ≤ 该值按 0 处理并告警，
+     * 不能因此拒绝整表导入。
+     */
+    public static final double DEPTH_ROUNDING_EPSILON = 1.0e-9d;
+
     /** 坐标重合判定精度：按毫米取整后比较平面位置。 */
     public static final double COINCIDENT_SCALE = 1_000d;
 

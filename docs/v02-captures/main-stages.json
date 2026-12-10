@@ -1,114 +1,194 @@
 {
   "trail": [
     {
-      "at": "2026-12-10T06:24:39.303Z",
+      "at": "2026-12-10T06:52:33.225Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "5%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "任务目录就绪，启动建模引擎",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:24:40.870Z",
+      "at": "2026-12-10T06:52:35.040Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "14%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "解析任务输入（gridSpacing=200, margin=0, pinchThreshold=0.15, displayScale=20, externalCorrections=on）",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:24:41.399Z",
+      "at": "2026-12-10T06:52:35.307Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "21%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "输入就绪：182 孔、10087 个岩性样本；网格 4225 节点（delivery-12-04）",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:24:42.177Z",
+      "at": "2026-12-10T06:52:36.628Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "钻孔界面插值 + 煤 2-2 锥形收敛",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:26.073Z",
+      "at": "2026-12-10T06:52:45.037Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "24%",
+      "sse": "SSE 已连接",
+      "message": "钻孔界面插值 + 煤 2-2 锥形收敛（已运行 10 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:52:55.002Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "24%",
+      "sse": "SSE 已连接",
+      "message": "钻孔界面插值 + 煤 2-2 锥形收敛（已运行 20 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:05.000Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "24%",
+      "sse": "SSE 已连接",
+      "message": "钻孔界面插值 + 煤 2-2 锥形收敛（已运行 30 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:14.971Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "24%",
+      "sse": "SSE 已连接",
+      "message": "钻孔界面插值 + 煤 2-2 锥形收敛（已运行 40 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:20.980Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "65%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "导出 explicit（6 个对象）",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:27.385Z",
+      "at": "2026-12-10T06:53:22.303Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "77%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "导出 hybrid（8 个对象）",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:35.785Z",
+      "at": "2026-12-10T06:53:24.914Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "77%",
+      "sse": "SSE 已连接",
+      "message": "导出 hybrid（8 个对象）（已运行 50 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:30.079Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "83%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "核验 GLB 读回、水密性与共享层一致性",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:40.796Z",
+      "at": "2026-12-10T06:53:34.807Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "87%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "写入引擎清单与结果摘要",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:41.589Z",
+      "at": "2026-12-10T06:53:35.072Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "87%",
+      "sse": "SSE 已连接",
+      "message": "写入引擎清单与结果摘要（已运行 60 s）",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:35.603Z",
       "status": "RUNNING",
       "stage": "SUCCESS",
       "progress": "89%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "建模完成：72 个产物文件，59.8 s，外部修正 on，thesisProfile=true",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:42.114Z",
+      "at": "2026-12-10T06:53:35.870Z",
       "status": "RUNNING",
       "stage": "PREPARING_PACKAGE",
       "progress": "90%",
       "sse": "SSE 已连接",
-      "message": "已登记，等待执行",
+      "message": "引擎产物就绪，准备导入版本",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:25:42.880Z",
+      "at": "2026-12-10T06:53:36.897Z",
+      "status": "RUNNING",
+      "stage": "IMPORTING",
+      "progress": "95%",
+      "sse": "SSE 已连接",
+      "message": "STORING",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:37.427Z",
+      "status": "RUNNING",
+      "stage": "IMPORTING",
+      "progress": "98%",
+      "sse": "SSE 已连接",
+      "message": "REGISTERING",
+      "thesis": "论文口径",
+      "taskId": "1"
+    },
+    {
+      "at": "2026-12-10T06:53:38.726Z",
       "status": "SUCCEEDED",
       "stage": "SUCCESS",
       "progress": "100%",
       "sse": "未连接",
       "message": "建模完成，已生成 READY 版本",
       "thesis": "论文口径",
-      "taskId": "12"
+      "taskId": "1"
     }
   ],
   "final": {
@@ -118,7 +198,7 @@
     "sse": "未连接",
     "message": "建模完成，已生成 READY 版本",
     "thesis": "论文口径",
-    "taskId": "12"
+    "taskId": "1"
   },
   "timedOut": false
 }
