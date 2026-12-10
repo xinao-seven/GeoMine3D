@@ -9,6 +9,12 @@
             <div class="project-identity"><span>ACTIVE PROJECT</span><strong>{{ projectName }}</strong></div>
             <SourceBadge />
             <VersionSelector v-if="context.isJava && !context.isLocal" compact />
+            <!-- 工作模式段控件：与底部页签/工具箱联动，?mode= 可直达（设计稿 §4.3） -->
+            <div class="mode-seg" role="tablist" aria-label="工作模式">
+                <button v-for="item in WORK_MODES" :key="item.id" type="button" role="tab"
+                    :aria-selected="activeMode === item.id" :class="{ on: activeMode === item.id }"
+                    @click="setMode(item.id)">{{ item.label }}</button>
+            </div>
             <button class="command-trigger" @click="workspace.commandPaletteVisible = true"><el-icon>
                     <Search />
                 </el-icon><span>搜索对象或执行命令</span><kbd>Ctrl K</kbd></button>
@@ -63,6 +69,7 @@
         <!-- contextKey 变化时整块重挂：SceneCanvas / ECharts 统一走各自 onUnmounted 的释放链路 -->
         <section v-else class="workspace-grid"
             :key="context.contextKey"
+            :style="{ '--dock-h': `${dockHeight}px` }"
             :class="{ 'no-left': !leftVisible, 'no-right': !rightVisible, 'no-bottom': !bottomVisible, 'virtual-dock': workspace.activeDock === 'virtual' }">
             <ResourceExplorer v-if="leftVisible" class="left-dock" />
             <div class="viewport-shell">
@@ -72,7 +79,13 @@
                 <div class="viewport-badge"><i></i> WEBGL / PERSPECTIVE</div>
             </div>
             <InspectorPanel v-if="rightVisible" class="right-dock" />
-            <AnalysisDock v-if="bottomVisible" class="bottom-dock" />
+            <div v-if="bottomVisible" class="bottom-dock">
+                <!-- 底部分析区可拖高：200px ~ 60% 视口；虚拟钻孔默认 384px 保证邻孔与柱状图完整 -->
+                <div class="dock-resizer" role="separator" aria-orientation="horizontal"
+                    aria-label="调整底部分析区高度" title="拖动调整底部分析区高度"
+                    @pointerdown="startDockResize"></div>
+                <AnalysisDock class="dock-inner" />
+            </div>
         </section>
 
         <footer class="status-bar">
@@ -179,6 +192,83 @@ const commands = [
     { name: '退出当前工具', icon: 'Close', shortcut: 'Esc', run: () => sceneStore.activateTool(null) },
     { name: '打开性能面板', icon: 'Odometer', shortcut: '', run: () => workspace.openDock('performance') },
 ]
+
+// ==================== 工作模式与底部分析区高度（U03） ====================
+
+type WorkMode = 'browse' | 'section' | 'virtual' | 'measure'
+const WORK_MODES: Array<{ id: WorkMode; label: string }> = [
+    { id: 'browse', label: '浏览' },
+    { id: 'section', label: '剖面' },
+    { id: 'virtual', label: '虚拟孔' },
+    { id: 'measure', label: '测量' },
+]
+
+/** 当前模式由页签/工具状态推导，避免维护第二份权威状态 */
+const activeMode = computed<WorkMode>(() => {
+    if (workspace.activeDock === 'virtual') return 'virtual'
+    if (workspace.activeDock === 'records' || sceneStore.toolState.measureEnabled) return 'measure'
+    if (workspace.activeDock === 'section' || sectionStore.enabled) return 'section'
+    return 'browse'
+})
+
+/**
+ * 模式直达：
+ * - 剖面：打开剖面填充页签并启用三维填充面（结果同源到二维图）；
+ * - 虚拟孔：打开虚拟钻孔页签（面板挂载后自动取剖面中点）；
+ * - 测量：打开测量与标注页签并激活测距工具；
+ * - 浏览：只收起工具，不破坏现有图层/结果。
+ */
+function setMode(mode: WorkMode) {
+    if (mode === 'section') {
+        workspace.openDock('section')
+        sectionStore.setEnabled(true)
+        void sectionStore.ensureLoaded()
+    } else if (mode === 'virtual') {
+        workspace.openDock('virtual')
+        void sectionStore.ensureLoaded()
+    } else if (mode === 'measure') {
+        workspace.openDock('records')
+        sceneStore.activateTool('measure')
+    } else {
+        sceneStore.activateTool(null)
+    }
+    const query = { ...route.query, mode }
+    void router.replace({ query })
+}
+
+// 底部高度：默认 296px；虚拟孔需要 384px；拖动范围 200 ~ 60% 视口
+const dockHeight = ref(296)
+let dockDragStartY = 0
+let dockDragStartHeight = 0
+
+function clampDockHeight(value: number) {
+    const max = Math.max(260, Math.round(window.innerHeight * 0.6))
+    return Math.min(max, Math.max(200, Math.round(value)))
+}
+
+function startDockResize(event: PointerEvent) {
+    event.preventDefault()
+    dockDragStartY = event.clientY
+    dockDragStartHeight = dockHeight.value
+    const onMove = (moveEvent: PointerEvent) => {
+        dockHeight.value = clampDockHeight(dockDragStartHeight + (dockDragStartY - moveEvent.clientY))
+    }
+    const onUp = () => {
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerup', onUp)
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+    }
+    document.body.style.cursor = 'ns-resize'
+    document.body.style.userSelect = 'none'
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+}
+
+// 切到虚拟孔页签时保证默认高度足够（图 5-7 的邻孔 + 柱状图需要 ≥360px）
+watch(() => workspace.activeDock, (dock) => {
+    if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
+})
 const filteredCommands = computed(() => commands.filter(item => item.name.includes(command.value.trim())))
 function runCommand(item: typeof commands[number]) { item.run(); workspace.commandPaletteVisible = false; command.value = '' }
 function executeCommand() { if (filteredCommands.value[0]) runCommand(filteredCommands.value[0]) }
@@ -695,8 +785,11 @@ function applyModeQuery() {
     if (!mode) return
     if (mode === 'section' || mode === 'bookmarks') {
         workspace.openDock('section')
+        sectionStore.setEnabled(true)
+        void sectionStore.ensureLoaded()
     } else if (mode === 'virtual') {
         workspace.openDock('virtual')
+        void sectionStore.ensureLoaded()
     } else if (mode === 'measure') {
         workspace.openDock('records')
         sceneStore.activateTool('measure')
@@ -767,14 +860,29 @@ onUnmounted(() => {
 
 <style scoped>
 .geo-workspace {
+    /* 二期 U03：工作台外壳统一为深蓝黑 + 青色，内部引擎/选择器/验收类名保持不变 */
     width: 100vw;
     height: 100vh;
     display: grid;
-    grid-template-rows: 52px minmax(0, 1fr) 24px;
-    background: #0b0f0c;
-    color: #d8d9d2;
-    --studio-border: #29302a;
-    --studio-copper: #b57d3d
+    grid-template-rows: 52px minmax(0, 1fr) 26px;
+    background: #070c15;
+    color: #e8f0fa;
+    --studio-border: #1e3149;
+    --studio-copper: #57def4;
+    --panel-bg: #0d1726;
+    --panel-bg-2: #111d2e;
+    --line-2: #304760;
+    --text-2: #a9bed4;
+    /* 子组件（PropertyPanel 等）仍读首版全局变量，这里覆盖为二期主题 */
+    --color-bg-primary: #070c15;
+    --color-bg-secondary: #0a111d;
+    --color-bg-panel: #0d1726;
+    --color-bg-card: #111d2e;
+    --color-border: #1e3149;
+    --color-text-primary: #e8f0fa;
+    --color-text-secondary: #a9bed4;
+    --color-accent: #57def4;
+    --color-accent-hover: #7ee6f7;
 }
 
 /* 版本解析/切换中的 2px 顶部进度条（设计稿 §5.6） */
@@ -822,18 +930,19 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 0 10px;
     border-bottom: 1px solid var(--studio-border);
-    background: #101411;
+    background: linear-gradient(180deg, rgba(15, 26, 42, .98), rgba(10, 17, 29, .94));
     z-index: 5
 }
 
 .brand-button {
-    height: 100%;
-    width: 150px;
+    height: 34px;
+    width: 142px;
     border: 0;
     border-right: 1px solid var(--studio-border);
-    background: #151a16;
-    color: #e2ddd0;
+    background: transparent;
+    color: #e8f0fa;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -848,8 +957,10 @@ onUnmounted(() => {
     height: 24px;
     display: grid;
     place-items: center;
-    background: #a66f34;
-    color: #16120d;
+    border: 1px solid rgba(87, 222, 244, .5);
+    border-radius: 4px;
+    background: linear-gradient(145deg, rgba(87, 222, 244, .15), transparent);
+    color: #57def4;
     font-weight: 800
 }
 
@@ -865,7 +976,7 @@ onUnmounted(() => {
 .project-identity span {
     font: 8px Bahnschrift;
     letter-spacing: .16em;
-    color: #5f685f
+    color: #7c93ab
 }
 
 .project-identity strong {
@@ -874,15 +985,15 @@ onUnmounted(() => {
 }
 
 .command-trigger {
-    width: min(300px, 22vw);
+    width: min(260px, 20vw);
     min-width: 120px;
     flex: 0 1 auto;
-    height: 32px;
+    height: 30px;
     margin-left: 2px;
     padding: 0 10px;
-    border: 1px solid #303831;
-    background: #171c18;
-    color: #687168;
+    border: 1px solid #304760;
+    background: #0d1726;
+    color: #7c93ab;
     display: flex;
     align-items: center;
     gap: 9px;
@@ -923,9 +1034,9 @@ onUnmounted(() => {
 
 .header-tools button:hover,
 .header-tools button.active {
-    color: #d7d4ca;
-    background: #1d241e;
-    border-color: #333c34
+    color: #e8f0fa;
+    background: #16263a;
+    border-color: #304760
 }
 
 .header-tools .export-button {
@@ -933,37 +1044,64 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 6px;
-    border-color: #604927;
-    color: #d0a168
+    border-color: rgba(87, 222, 244, .5);
+    color: #57def4
 }
 
 .tool-divider {
     height: 22px;
     width: 1px;
-    background: #2b322c;
+    background: #1e3149;
     margin: 0 5px
+}
+
+/* 工作模式段控件（设计稿 §4.3） */
+.mode-seg {
+    display: flex;
+    height: 28px;
+    margin-left: 4px;
+    border: 1px solid #304760;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(10, 17, 29, .6);
+}
+
+.mode-seg button {
+    padding: 0 11px;
+    border: 0;
+    border-right: 1px solid #1e3149;
+    background: transparent;
+    color: #7c93ab;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+
+.mode-seg button:last-child { border-right: 0; }
+.mode-seg button:hover { color: #e8f0fa; }
+.mode-seg button.on {
+    color: #57def4;
+    background: rgba(87, 222, 244, .12);
+    box-shadow: inset 0 -2px 0 #57def4;
 }
 
 .workspace-grid {
     min-height: 0;
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr) 300px;
-    grid-template-rows: minmax(0, 1fr) 280px;
-    grid-template-areas: "left viewport right" "left bottom right"
+    grid-template-columns: 264px minmax(0, 1fr) 304px;
+    /* 底部可拖高：--dock-h 由脚本维护，默认 296；虚拟孔切到 384 */
+    grid-template-rows: minmax(0, 1fr) var(--dock-h, 296px);
+    grid-template-areas: "left viewport right" "left bottom right";
+    gap: 8px;
+    padding: 8px;
 }
 
 .workspace-grid.no-left {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 304px;
     grid-template-areas: "viewport right" "bottom right"
 }
 
-/* 虚拟钻孔面板需要容纳邻孔列表 + 层段柱状图，单独加高底部页签 */
-.workspace-grid.virtual-dock:not(.no-bottom) {
-    grid-template-rows: minmax(0, 1fr) 384px;
-}
-
 .workspace-grid.no-right {
-    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-columns: 264px minmax(0, 1fr);
     grid-template-areas: "left viewport" "left bottom"
 }
 
@@ -990,15 +1128,62 @@ onUnmounted(() => {
 }
 
 .left-dock {
-    grid-area: left
+    grid-area: left;
+    border: 1px solid #1e3149;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
 .right-dock {
-    grid-area: right
+    grid-area: right;
+    border: 1px solid #1e3149;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
 .bottom-dock {
-    grid-area: bottom
+    position: relative;
+    grid-area: bottom;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 1px solid #1e3149;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #0d1726;
+}
+
+.dock-inner {
+    flex: 1;
+    min-height: 0;
+}
+
+/* 底部分析区拖高手柄：6px 热区 + 2px 可视线 */
+.dock-resizer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -3px;
+    z-index: 6;
+    height: 7px;
+    cursor: ns-resize;
+}
+
+.dock-resizer::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 46px;
+    height: 2px;
+    border-radius: 1px;
+    transform: translateX(-50%);
+    background: #304760;
+    transition: background .15s ease;
+}
+
+.dock-resizer:hover::after {
+    background: #57def4;
 }
 
 .viewport-shell {
@@ -1007,7 +1192,9 @@ onUnmounted(() => {
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    background: #090d0b
+    border: 1px solid #1e3149;
+    border-radius: 4px;
+    background: #070c15
 }
 
 .viewport-shell::after {
@@ -1066,10 +1253,10 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 22px;
-    padding: 0 10px;
-    background: #151a16;
-    border-top: 1px solid #303731;
-    color: #697169;
+    padding: 0 12px;
+    background: #0a111d;
+    border-top: 1px solid #1e3149;
+    color: #7c93ab;
     font: 8px Bahnschrift;
     letter-spacing: .1em
 }
@@ -1083,7 +1270,7 @@ onUnmounted(() => {
 }
 
 .status-bar i.online {
-    background: #6c9672
+    background: #60d5a2
 }
 
 .cursor-coords {
@@ -1214,5 +1401,146 @@ onUnmounted(() => {
     .command-trigger {
         display: none
     }
+
+    .mode-seg {
+        display: none
+    }
+}
+
+/* ==================== 子组件主题对齐（保留原 DOM 结构与类名） ==================== */
+
+.geo-workspace :deep(.resource-explorer),
+.geo-workspace :deep(.inspector-panel),
+.geo-workspace :deep(.analysis-dock) {
+    background: #0d1726;
+    border-color: #1e3149;
+}
+
+.geo-workspace :deep(.analysis-dock) {
+    border-top: 0;
+}
+
+.geo-workspace :deep(.panel-heading),
+.geo-workspace :deep(.panel-tabs),
+.geo-workspace :deep(.tree-root),
+.geo-workspace :deep(.tree-group),
+.geo-workspace :deep(.tree-layer),
+.geo-workspace :deep(.inspector-section),
+.geo-workspace :deep(.selection-summary),
+.geo-workspace :deep(.empty-selection) {
+    border-color: #1e3149;
+}
+
+.geo-workspace :deep(.panel-kicker),
+.geo-workspace :deep(.panel-heading > span),
+.geo-workspace :deep(.source-note b),
+.geo-workspace :deep(.tree-caret),
+.geo-workspace :deep(.group-caret) {
+    color: #57def4;
+}
+
+.geo-workspace :deep(.panel-heading h2),
+.geo-workspace :deep(.selection-summary h3),
+.geo-workspace :deep(.tree-root),
+.geo-workspace :deep(.resource-name strong) {
+    color: #e8f0fa;
+}
+
+.geo-workspace :deep(.panel-tabs button),
+.geo-workspace :deep(.group-title),
+.geo-workspace :deep(.tree-layer),
+.geo-workspace :deep(.load-state),
+.geo-workspace :deep(.section-title),
+.geo-workspace :deep(.inspector-section label span) {
+    color: #a9bed4;
+}
+
+.geo-workspace :deep(.panel-tabs button.active) {
+    color: #e8f0fa;
+}
+
+.geo-workspace :deep(.panel-tabs button.active::after) {
+    background: #57def4;
+}
+
+.geo-workspace :deep(.resource-group),
+.geo-workspace :deep(.source-note),
+.geo-workspace :deep(.local-note),
+.geo-workspace :deep(.layer-editor) {
+    background: #111d2e;
+    border-color: #1e3149;
+}
+
+.geo-workspace :deep(.group-title) {
+    background: transparent;
+    border-bottom-color: #1e3149;
+}
+
+.geo-workspace :deep(.resource-row) {
+    border-top-color: #16263a;
+}
+
+.geo-workspace :deep(.resource-row:hover) {
+    background: #16263a;
+    color: #e8f0fa;
+}
+
+.geo-workspace :deep(.resource-row.selected),
+.geo-workspace :deep(.strata-row.active) {
+    background: rgba(87, 222, 244, .08);
+}
+
+.geo-workspace :deep(.dock-tabs) {
+    border-bottom-color: #1e3149;
+    background: #0a111d;
+}
+
+.geo-workspace :deep(.dock-tabs button) {
+    border-right-color: #16263a;
+    color: #7c93ab;
+}
+
+.geo-workspace :deep(.dock-tabs button.active) {
+    color: #57def4;
+    background: rgba(87, 222, 244, .07);
+    box-shadow: inset 0 2px #57def4;
+}
+
+.geo-workspace :deep(.dock-content) {
+    background: #0d1726;
+}
+
+.geo-workspace :deep(.metric),
+.geo-workspace :deep(.analysis-summary),
+.geo-workspace :deep(.records-column),
+.geo-workspace :deep(.borehole-brief) {
+    background: #111d2e;
+    border-left-color: #57def4;
+}
+
+.geo-workspace :deep(.metric span),
+.geo-workspace :deep(.metric small),
+.geo-workspace :deep(.summary-cell small) {
+    color: #7c93ab;
+}
+
+.geo-workspace :deep(.metric strong),
+.geo-workspace :deep(.summary-cell b) {
+    color: #e8f0fa;
+}
+
+.geo-workspace :deep(.records-head),
+.geo-workspace :deep(.record-row),
+.geo-workspace :deep(.borehole-brief > div) {
+    border-color: #1e3149;
+}
+
+.geo-workspace :deep(.el-slider__bar) {
+    background-color: #57def4;
+}
+
+.geo-workspace :deep(.el-switch.is-checked .el-switch__core) {
+    background-color: #2ec9e6;
+    border-color: #2ec9e6;
 }
 </style>

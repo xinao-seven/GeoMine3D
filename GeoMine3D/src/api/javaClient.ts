@@ -263,6 +263,22 @@ export interface JavaProjectInfo {
 }
 
 /**
+ * 项目列表（总览页的“项目切换”使用）。
+ * 后端返回 `{data, meta}`，javaRequest 只取 data；页面按需分页读取。
+ */
+export async function listJavaProjects(
+    page = 1,
+    pageSize = 50,
+    signal?: AbortSignal,
+): Promise<JavaProjectInfo[]> {
+    const projects = await javaRequest<JavaProjectInfo[]>(
+        `/projects?page=${page}&pageSize=${pageSize}`,
+        { signal },
+    )
+    return Array.isArray(projects) ? projects : []
+}
+
+/**
  * 读取当前上下文要求的 Java 项目 ID。
  * 上下文不是 Java 或未配置项目时给出明确中文错误，避免请求打到 `/projects//...`。
  */

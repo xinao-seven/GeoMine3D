@@ -25,6 +25,8 @@ export interface CapturePreset {
     /** 图注标题 */
     title: string
     kind: '3d' | '2d' | 'pair'
+    /** 渲染叠加类型：决定正文用三维、二维还是取样/沉陷叠加 */
+    overlay: 'section3d' | 'measure' | 'profile2d' | 'virtual' | 'settlement'
     /** 一句话说明图中应出现什么 */
     description: string
     /** 3D 图号固定相机；2D 图为 null */
@@ -60,6 +62,7 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
         shortLabel: '图5-4',
         title: '三维剖切（B—B′ 填充面）',
         kind: '3d',
+        overlay: 'section3d',
         description: '8 对象 + B—B′ 剖面填充面；保留侧为北半部。',
         camera: SECTION_VIEW_CAMERA,
         displayZScale: 20,
@@ -72,18 +75,20 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
         shortLabel: '图5-5',
         title: '三维测距（工程坐标读数）',
         kind: '3d',
-        description: '8 对象 + 剖面；P1/P2 点与工程距离 D = 8,422.837 m。',
+        overlay: 'measure',
+        description: '8 对象 + 剖面；固定取证点 P1/P2 与工程距离（本组点 D = 8,242.045 m）。',
         camera: SECTION_VIEW_CAMERA,
         displayZScale: 20,
         overlays: ['8 对象分层模型', 'B—B′ 剖面', 'P1/P2 与工程距离', '极简图例'],
         output: { width: 1920, height: 1080, count: 1, format: 'PNG', background: '#FFFFFF' },
-        notes: '显示距离 8,427.089 m 不入图；标注使用印刷可辨色 --anno。',
+        notes: '距离随点击点变化；本预设固定取证点，显示距离约 8,247.702 m（含 20× 竖向）不入图；标注使用印刷可辨色 --anno。',
     },
     {
         id: 'fig5-6',
         shortLabel: '图5-6',
         title: '二维剖面（B—B′）',
         kind: '2d',
+        overlay: 'profile2d',
         description: '8 对象 27 环 + 12 孔 268 段投影；横轴沿线距离、纵轴真实标高。',
         camera: null,
         displayZScale: 20,
@@ -96,6 +101,7 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
         shortLabel: '图5-7',
         title: '取样点与预测层段柱状图',
         kind: '3d',
+        overlay: 'virtual',
         description: '剖面中点取样、8 邻孔与 20 层柱状图 inset。',
         camera: SECTION_VIEW_CAMERA,
         displayZScale: 20,
@@ -108,6 +114,7 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
         shortLabel: '图5-8',
         title: '沉陷前后对比',
         kind: 'pair',
+        overlay: 'settlement',
         description: '旧 14 层基线包 t=0 与 t=1 两张同机位 PNG；色带 0→3.20 m。',
         camera: SECTION_VIEW_CAMERA,
         displayZScale: 20,
