@@ -1,0 +1,30 @@
+{
+  "interfaces": {
+    "1": {
+      "layer": "风积砂",
+      "edge": "bottom"
+    },
+    "2": {
+      "layer": "土层",
+      "edge": "bottom"
+    },
+    "4": {
+      "layer": "煤2-2",
+      "edge": "top"
+    },
+    "5": {
+      "layer": "煤2-2",
+      "edge": "bottom"
+    },
+    "9": {
+      "layer": "煤3-1顶",
+      "edge": "top"
+    },
+    "10": {
+      "layer": "煤3-1底",
+      "edge": "bottom"
+    }
+  },
+  "facies": {},
+  "note": "facies 为空时，岩性样本回退到冻结 training_samples.csv；若要由双表推导样本，请给 strata.csv 增加 facies 列，或在此填写 地层名->0/1/2 映射。"
+}

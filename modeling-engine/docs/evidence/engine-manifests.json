@@ -1,0 +1,261 @@
+{
+  "default": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 200.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on"
+    },
+    "caliber": "delivery-12-04",
+    "externalCorrection": {
+      "enabled": true,
+      "state": "on",
+      "note": "外部修正已启用"
+    },
+    "mesh": {
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "spacing_m": 200.0,
+      "margin_m": 200.0,
+      "nodes": 4225,
+      "triangles": 8192,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 79.83,
+    "outputFileCount": 72
+  },
+  "off": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 200.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "off"
+    },
+    "caliber": "delivery-12-04",
+    "externalCorrection": {
+      "enabled": false,
+      "state": "off",
+      "note": "未启用外部修正"
+    },
+    "mesh": {
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "spacing_m": 200.0,
+      "margin_m": 200.0,
+      "nodes": 4225,
+      "triangles": 8192,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 81.59,
+    "outputFileCount": 72
+  },
+  "custom": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 200.0,
+      "pinchThreshold": 0.2,
+      "displayScale": 10.0,
+      "externalCorrections": "on"
+    },
+    "caliber": "delivery-12-04",
+    "externalCorrection": {
+      "enabled": true,
+      "state": "on",
+      "note": "外部修正已启用"
+    },
+    "mesh": {
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "spacing_m": 200.0,
+      "margin_m": 200.0,
+      "nodes": 4225,
+      "triangles": 8192,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 80.2,
+    "outputFileCount": 72
+  },
+  "grid": {
+    "parameters": {
+      "gridSpacing": 400.0,
+      "margin": 300.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on"
+    },
+    "caliber": "custom",
+    "externalCorrection": {
+      "enabled": true,
+      "state": "on",
+      "note": "外部修正已启用"
+    },
+    "mesh": {
+      "source": "generated",
+      "caliber": "custom",
+      "spacing_m": 400.0,
+      "margin_m": 300.0,
+      "half_extent_m": 6500.0,
+      "nodes": 1156,
+      "triangles": 2178,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 25.62,
+    "outputFileCount": 72
+  },
+  "input": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 200.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on"
+    },
+    "caliber": "delivery-12-04",
+    "externalCorrection": {
+      "enabled": true,
+      "state": "on",
+      "note": "外部修正已启用"
+    },
+    "mesh": {
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "spacing_m": 200.0,
+      "margin_m": 200.0,
+      "nodes": 4225,
+      "triangles": 8192,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-m02-engine\\modeling-engine\\vendor\\provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 88.41,
+    "outputFileCount": 72
+  },
+  "docker": {
+    "parameters": {
+      "gridSpacing": 200.0,
+      "margin": 200.0,
+      "pinchThreshold": 0.15,
+      "displayScale": 20.0,
+      "externalCorrections": "on"
+    },
+    "caliber": "delivery-12-04",
+    "externalCorrection": {
+      "enabled": true,
+      "state": "on",
+      "note": "外部修正已启用"
+    },
+    "mesh": {
+      "source": "assets/mesh_support.npz",
+      "caliber": "delivery-12-04",
+      "spacing_m": 200.0,
+      "margin_m": 200.0,
+      "nodes": 4225,
+      "triangles": 8192,
+      "origin": [
+        37428072.48500001,
+        4300144.084999999,
+        1149.6585127075148
+      ]
+    },
+    "provenance": {
+      "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652",
+      "entry": "experiments/scripts/chapter04/build_gpr_engineering_delivery_20261204.py",
+      "vendored": true,
+      "files": 27,
+      "provenanceFile": "/opt/modeling-engine/vendor/provenance.json",
+      "worktreeCleanForClosure": true,
+      "verification": {
+        "verified": true,
+        "files": 27,
+        "commit": "48f8f0e4c73e7b1b867d80208d12ca3eff2e5652"
+      }
+    },
+    "durationSeconds": 61.62,
+    "outputFileCount": 72
+  }
+}
