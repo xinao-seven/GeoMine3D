@@ -91,7 +91,8 @@
             <footer class="form-foot">
                 <p class="foot-note">
                     提交后先暂存并做表头/行级校验；失败不创建任务行，可修正表格后重新提交。
-                    文件上限 64 MB，编码 UTF-8。
+                    CSV 为 UTF-8；也可直接上传 .xlsx（内容由服务端解析）。单文件上限 64 MB，
+                    不支持 .xls / .xlsm（宏）。
                 </p>
                 <button type="button" class="submit-button" :disabled="!canSubmit"
                     :title="submitDisabledReason" data-testid="modeling-submit" @click="submit">

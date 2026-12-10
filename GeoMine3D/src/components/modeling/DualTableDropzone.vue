@@ -1,5 +1,5 @@
 <template>
-    <div class="dropzone" :class="{ 'is-filled': !!modelValue, 'is-invalid': !!errorText, 'is-dragging': dragging, 'is-support': kind === 'support' }"
+    <div class="dropzone" :class="{ 'is-filled': !!modelValue, 'is-invalid': !!errorText || !!localError, 'is-dragging': dragging, 'is-support': kind === 'support' }"
         :data-testid="`dropzone-${kind}`"
         @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true"
         @dragleave.prevent="dragging = false" @drop.prevent="onDrop">
@@ -9,21 +9,28 @@
                 <span v-if="kind !== 'support'" class="req">REQUIRED</span>
                 <span v-else class="opt">OPTIONAL</span>
             </div>
-            <button type="button" class="template-link" :data-testid="`template-${kind}`" @click.stop="downloadTemplate">
-                下载模板
-            </button>
+            <div class="template-links">
+                <button type="button" class="template-link" :data-testid="`template-${kind}-csv`"
+                    @click.stop="downloadCsvTemplate">
+                    CSV 模板
+                </button>
+                <a class="template-link" :data-testid="`template-${kind}-xlsx`"
+                    :href="xlsxTemplateUrl" :download="meta.xlsxFileName" @click.stop>
+                    XLSX 模板
+                </a>
+            </div>
         </div>
         <p class="dz-hint">{{ meta.hint }}</p>
 
         <div v-if="!modelValue" class="dz-empty" role="button" tabindex="0" :aria-disabled="disabled"
             @click="openPicker" @keydown.enter.prevent="openPicker" @keydown.space.prevent="openPicker">
             <el-icon class="dz-icon"><UploadFilled /></el-icon>
-            <b>{{ disabled ? '当前不可上传' : '拖拽 CSV 到此处，或点击选择' }}</b>
-            <span>UTF-8 · 逗号分隔 · 表头 {{ meta.columns }}</span>
+            <b>{{ disabled ? '当前不可上传' : '拖拽 CSV / XLSX 到此处，或点击选择' }}</b>
+            <span>UTF-8 CSV 或 OOXML .xlsx · 表头 {{ meta.columns }}</span>
         </div>
 
         <div v-else class="file-card" :data-testid="`file-${kind}`">
-            <div class="file-icon">{{ kind === 'support' ? 'CSV' : 'CSV' }}</div>
+            <div class="file-icon">{{ fileFormat === 'xlsx' ? 'XLSX' : 'CSV' }}</div>
             <div class="file-meta">
                 <b :title="modelValue.name">{{ modelValue.name }}</b>
                 <span>
@@ -42,12 +49,12 @@
         </div>
 
         <p v-if="errorText" class="dz-error" :data-testid="`inspection-error-${kind}`">{{ errorText }}</p>
-        <p v-else-if="modelValue" class="dz-ok">
-            表头预校验通过：{{ (inspection?.header || []).join(' / ') || '—' }}
+        <p v-else-if="modelValue" class="dz-ok" :data-testid="`inspection-ok-${kind}`">
+            {{ inspectionSummary }}
         </p>
-        <p v-if="localError" class="dz-error">{{ localError }}</p>
+        <p v-if="localError" class="dz-error" :data-testid="`local-error-${kind}`">{{ localError }}</p>
 
-        <input ref="inputRef" class="hidden-input" type="file" accept=".csv,text/csv"
+        <input ref="inputRef" class="hidden-input" type="file" :accept="acceptAttribute"
             :data-testid="`file-input-${kind}`" :disabled="disabled" @change="onPick" />
     </div>
 </template>
@@ -57,19 +64,26 @@ import { computed, ref } from 'vue'
 import { UploadFilled } from '@element-plus/icons-vue'
 import {
     LOCATION_TEMPLATE,
+    MODELING_ACCEPT_ATTRIBUTE,
+    MODELING_FORMAT_UNSUPPORTED,
     STRATA_TEMPLATE,
     SUPPORT_TEMPLATE,
     describeInspectionError,
+    describeInspectionSummary,
     downloadTextFile,
     formatBytes,
-    inspectCsvFile,
+    inspectModelingFile,
+    modelingFileFormat,
+    modelingXlsxTemplateUrl,
     type CsvInspection,
+    type ModelingFileFormat,
     type TableKind,
 } from '@/utils/modelingCsv'
 
 /**
- * 单表单文件上传卡：文件选择 + 拖拽 + 模板下载 + 表头预校验。
- * 预校验只判断“列名/表头”，行级规则由 M01 在服务端执行（不伪造诊断）。
+ * 单表单文件上传卡：文件选择 + 拖拽 + 模板下载（CSV/XLSX）+ 预校验。
+ * - CSV：前端只判断“列名/表头”，行级规则由 M01 在服务端执行（不伪造诊断）。
+ * - XLSX：前端只校验扩展名与 64 MB 大小，内容解析与逐行诊断全部由服务端返回。
  */
 const props = withDefaults(defineProps<{
     kind: TableKind
@@ -93,13 +107,16 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
 const localError = ref('')
 
-const META: Record<TableKind, { title: string; hint: string; columns: string; template: string; fileName: string }> = {
+const META: Record<TableKind, {
+    title: string; hint: string; columns: string; template: string; fileName: string; xlsxFileName: string
+}> = {
     location: {
         title: '钻孔位置表',
         hint: 'x 东坐标、y 北坐标、z 孔口高程（m）；CGCS2000 高斯-克吕格 3 度带 37 带。',
         columns: 'borehole_id / x / y / z',
         template: LOCATION_TEMPLATE,
         fileName: 'location-template.csv',
+        xlsxFileName: 'location-template.xlsx',
     },
     strata: {
         title: '层段表（长表）',
@@ -107,6 +124,7 @@ const META: Record<TableKind, { title: string; hint: string; columns: string; te
         columns: 'borehole_id / layer_name / top_depth / bottom_depth',
         template: STRATA_TEMPLATE,
         fileName: 'strata-template.csv',
+        xlsxFileName: 'strata-template.xlsx',
     },
     support: {
         title: '外部修正支持表（可选）',
@@ -114,10 +132,16 @@ const META: Record<TableKind, { title: string; hint: string; columns: string; te
         columns: 'x / y / z',
         template: SUPPORT_TEMPLATE,
         fileName: 'support-template.csv',
+        xlsxFileName: 'support-template.xlsx',
     },
 }
 
 const meta = computed(() => META[props.kind])
+const fileFormat = computed<ModelingFileFormat | null>(
+    () => (props.modelValue ? modelingFileFormat(props.modelValue.name) : null))
+const inspectionSummary = computed(() => describeInspectionSummary(props.inspection))
+const xlsxTemplateUrl = computed(() => modelingXlsxTemplateUrl(props.kind))
+const acceptAttribute = MODELING_ACCEPT_ATTRIBUTE
 const errorText = computed(() => {
     // 未选文件时是空态，不是错误；表头还在异步解析时也不提前报“缺少列”
     if (!props.modelValue || !props.inspection) return ''
@@ -147,13 +171,13 @@ function onDrop(event: DragEvent) {
 
 async function accept(file: File) {
     localError.value = ''
-    if (!/\.csv$/i.test(file.name)) {
-        localError.value = '只接受 .csv 文件；旧 .xlsx 方言需先转换为 borehole-csv/v1'
+    if (!modelingFileFormat(file.name)) {
+        // 格式不支持属于前端本地拦截：不改变已选文件，也不进入表头/内容校验。
+        localError.value = MODELING_FORMAT_UNSUPPORTED
         return
     }
+    const inspection = await inspectModelingFile(file, props.kind)
     emit('update:modelValue', file)
-    emit('inspected', null)
-    const inspection = await inspectCsvFile(file, props.kind)
     emit('inspected', inspection)
 }
 
@@ -164,7 +188,7 @@ function remove() {
     emit('inspected', null)
 }
 
-function downloadTemplate() {
+function downloadCsvTemplate() {
     downloadTextFile(meta.value.fileName, meta.value.template)
 }
 </script>
@@ -232,6 +256,13 @@ function downloadTemplate() {
     border: 1px solid #304760;
 }
 
+.template-links {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: none;
+}
+
 .template-link {
     flex: none;
     padding: 0;
@@ -240,6 +271,7 @@ function downloadTemplate() {
     color: #57def4;
     font-size: 10px;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .template-link:hover { text-decoration: underline; }

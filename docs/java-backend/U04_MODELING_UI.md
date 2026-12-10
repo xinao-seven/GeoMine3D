@@ -12,14 +12,14 @@
 
 | 项 | 结果 |
 |---|---|
-| 建模任务页 `/projects/:projectId/modeling` | 双表/可选支持表上传、模板下载、列名预校验、4 参数面板、论文口径指示、任务进度、诊断、重试、打开版本 |
+| 建模任务页 `/projects/:projectId/modeling` | 双表/可选支持表上传（`.csv` / `.xlsx`）、CSV+XLSX 模板下载、CSV 表头预校验、4 参数面板、论文口径指示、任务进度、诊断、重试、打开版本 |
 | 任务状态 | 契约 4 态（PENDING/RUNNING/SUCCEEDED/FAILED）+ 未提交空态；六阶段时间线（QUEUED → VALIDATING_INPUT → MODELING → PREPARING_PACKAGE → IMPORTING → SUCCESS） |
 | 进度通道 | `fetch` + `ReadableStream` 读取 SSE（携带 Bearer）；断线 3 次重连后降级 3 s 轮询 |
 | 项目中心 | Java/Python 来源筛选；Java 卡显示活动版本、最近任务、总览/建模任务/工作台入口；Python 卡保留首版行为 |
 | API | `api/modeling.ts` 按 M01/M03 契约：提交 multipart、列表分页、详情、SSE、重试 |
 | mock | `api/modelingMock.ts`，`VITE_MODELING_MOCK=1` 或 `?modeling=mock` 开启；覆盖登录/项目/版本/建模任务 |
 | 构建 | `npm run build` 通过 |
-| 冒烟 | `node tools/verify-u04-modeling.mjs` 全部通过（40 项） |
+| 冒烟 | `node tools/verify-u04-modeling.mjs` 全部通过（46 项） |
 | 回归 | `verify-section-fill.mjs` 全部通过；`verify-u02-context.mjs` 全部通过（Java 段按既有约定 SKIP） |
 | 截图 | `docs/u04-captures/`：项目中心、成功、失败、422 诊断 |
 
@@ -39,7 +39,7 @@
 | 文件 | 职责 |
 |---|---|
 | `ModelingUploadForm.vue` | 项目/CRS/契约只读信息、版本标签、双表与支持表、参数面板、提交前校验、上传进度、422 错误摘要 |
-| `DualTableDropzone.vue` | 单表文件选择/拖拽/移除、模板下载（CSV）、表头列名预校验、文件元信息 |
+| `DualTableDropzone.vue` | 单表文件选择/拖拽/移除、模板下载（CSV 与 XLSX）、CSV 表头列名预校验、xlsx 仅类型/大小校验、文件元信息 |
 | `ParameterPanel.vue` | gridSpacing/margin/pinchThreshold/displayScale + externalCorrections；范围校验；论文/非论文口径即时指示；恢复默认 |
 | `JobProgressCard.vue` | 当前任务状态、阶段、百分比、六阶段时间线、SSE 状态、参数摘要、成功/失败终态动作 |
 | `StageTimeline.vue` | 六阶段时间线与 done/active/failed 状态 |
@@ -55,7 +55,7 @@
 | `types/modeling.ts` | M01/M03 类型、默认参数、六阶段与状态文案 |
 | `api/modeling.ts` | 提交（XHR 上传进度）、列表、详情、SSE、重试 |
 | `api/modelingMock.ts` | 无后端 mock：双表校验、任务状态机、SSE、失败/重试、版本登记 |
-| `utils/modelingCsv.ts` | RFC 4180 CSV 解析、表头预校验、模板、CSV 导出 |
+| `utils/modelingCsv.ts` | RFC 4180 CSV 解析、CSV/XLSX 文件类型与大小预校验、表头预校验、CSV/XLSX 模板、CSV 导出 |
 | `utils/modelingDiagnostics.ts` | 诊断聚合、诊断码中文说明、诊断 CSV |
 | `utils/modelingParameters.ts` | 参数范围校验、论文口径判定、偏离字段 |
 
@@ -80,7 +80,10 @@
 | `POST /api/v1/projects/{projectId}/modeling-tasks/{taskId}/retry` | 失败且 `retryable` 时允许；新 attempt 自动选中并接流 |
 | `GET /api/v1/projects`、`/projects/{id}`、`/versions` | 项目中心 Java 区 |
 
-提交前只做表头/列名预校验；行级规则（坐标带号、深度顺序、跨表孔号等）以服务端 M01 诊断为准，前端不重复判定、不伪造结果。
+提交前只做文件类型/大小与 CSV 表头预校验；`.xlsx` 内容（包括表头、中文别名与深度方言）
+完全由服务端 M01 解析。行级规则（坐标带号、深度顺序、跨表孔号等）以服务端诊断为准，
+前端不重复判定、不伪造结果。格式不支持（`.xls` / `.xlsm` 等）在前端直接提示，
+与服务端 422“校验失败”在文案和错误标题上明确区分。
 
 ---
 
@@ -91,6 +94,8 @@
 - 未覆盖路径返回 `null`，继续走真实请求，不会把整个 Java 数据源静默替换。
 - 行为：
   - 缺列、坐标带号越界、深度倒置、跨表孔号不存在 → 422 `MODELING_INPUT_INVALID` + `details`；
+  - `.xlsx` 是 ZIP/OOXML，mock 不内置解析器，会返回 `MOCK_XLSX_UNSUPPORTED` 并提示连接
+    真实 Java 后端；xlsx 的表头与逐行诊断以 M01 `XlsxReader` 为准；
   - 零厚层段、缺层段孔 → WARNING，随任务诊断返回；
   - 层段名含 `FAIL_ENGINE` 或标签含 `fail` → 引擎阶段失败（`CONTROLS_OBSERVED`，`retryable=true`）；
   - 重试生成 `attemptNo+1` / `retryOf` 新任务并成功登记 mock 版本 `8`；
@@ -117,7 +122,7 @@ npm run build
 # vue-tsc -b && vite build 通过
 ```
 
-### 5.2 U04 CDP 冒烟（全部 PASS，36 项）
+### 5.2 U04 CDP 冒烟（全部 PASS，46 项）
 
 脚本：`tools/verify-u04-modeling.mjs`；截图：`docs/u04-captures/`。
 
@@ -127,13 +132,16 @@ npm run build
 2. 点击建模任务进入页面，上下文 `java|7|7|7`；
 3. 默认参数显示“论文口径”，改 gridSpacing=300 即时变“非论文口径”，恢复默认回到论文口径；
 4. 拖放位置表/层段表 → 表头预校验通过；缺列文件被前端拦截且提交禁用；
-5. 可选外部支持表上传；
-6. 提交 → PENDING/RUNNING → SSE 已连接 → SUCCEEDED；
-7. 成功任务展示 2 条 M01 告警（ZERO_THICKNESS、BOREHOLE_WITHOUT_STRATA）；
-8. 点击“打开版本”跳到 `/workspace/7?version=8`，工作台挂载；
-9. 失败场景（FAIL_ENGINE）→ FAILED → 引擎诊断 CONTROLS_OBSERVED → 重试 → attempt 2 / retryOf → SUCCEEDED；
-10. 422 场景（x 不在 37 带）→ 提交错误面板 + 逐行诊断 COORDINATE_ZONE_MISMATCH + 不创建任务行；
-11. 页面无未捕获异常。
+5. 格式边界：`.xls` 提示“格式不支持”；`.xlsx` 仅做类型/大小校验并提示“服务端解析”；
+   CSV 与 XLSX 模板均可下载，XLSX 响应为有效 ZIP（`PK`）；
+6. 可选外部支持表上传；
+7. 提交 → PENDING/RUNNING → SSE 已连接 → SUCCEEDED；
+8. 成功任务展示 2 条 M01 告警（ZERO_THICKNESS、BOREHOLE_WITHOUT_STRATA）；
+9. 点击“打开版本”跳到 `/workspace/7?version=8`，工作台挂载；
+10. 失败场景（FAIL_ENGINE）→ FAILED → 引擎诊断 CONTROLS_OBSERVED → 重试 → attempt 2 / retryOf → SUCCEEDED；
+11. 422 场景（x 不在 37 带）→ 错误标题“服务端校验失败（422）” + 逐行诊断
+    COORDINATE_ZONE_MISMATCH + 不创建任务行；
+12. 页面无未捕获异常。
 
 ### 5.3 既有回归
 
@@ -168,7 +176,7 @@ node tools/verify-u02-context.mjs
 
 | 项 | 设计稿 | 实现 | 原因 |
 |---|---|---|---|
-| 输入格式/模板 | `.xlsx`、`borehole-xlsx/v1`、`name/x/y/z`、中文表头 | `.csv`、`borehole-csv/v1`、`borehole_id/x/y/z`、`top_depth/bottom_depth` | M01 明确只收 UTF-8 CSV + `top_bottom`；旧方言需 Q01 裁决后另加适配层。未引入 SheetJS 等新依赖 |
+| 输入格式/模板 | `.xlsx`、`borehole-xlsx/v1`、`name/x/y/z`、中文表头 | `.csv` 与 `.xlsx`、`borehole-csv/v1`、`borehole_id/x/y/z`、`top_depth/bottom_depth`；模板同时提供 CSV 与 XLSX | M01 契约固定 `borehole-csv/v1`，但已支持 `.xlsx` 与中文别名；前端不引入 SheetJS，xlsx 内容由服务端解析 |
 | 诊断错误码 | 设计稿示例 `DEPTH_ORDER_INVALID` 等 | 与 M01 稳定码一致（示例中的 `LAYER_NOT_FOUND`/`CRS_MISMATCH` 改为 M01 的 `BOREHOLE_WITHOUT_STRATA`/`COORDINATE_ZONE_MISMATCH`） | 以契约为准 |
 | 任务状态“六态” | 设计稿写作六态 | M03 状态机为 4 态 + 未提交空态；六阶段时间线单独表达 | 状态机是 M03 契约，阶段是界面口径 |
 | 任务历史分页 | 设计稿分页控件 | 一次取 50 条 + 本地状态筛选，页脚标注 | 首版任务量小；M03 支持分页，后续可加 |
@@ -179,7 +187,8 @@ node tools/verify-u02-context.mjs
 ## 8. 遗留与 OPEN QUESTIONS
 
 1. **M03 未并入交付线**：真实接口联调、SSE 头/事件与 422 明细字段需 V02 实测。
-2. **Q-U04-01 旧表方言**：业主是否需要前端做 `.xlsx`/中文表头转换？当前按 M01 拒绝并提示（Q01）。
+2. **Q-U04-01 旧表方言**：`.xlsx` 已支持；中文表头与 `深度/厚度` 方言由 M01 按整表数据
+   推断，前端不解析、不预判（Q01）。`.xls` / `.xlsm` 仍拒绝，需另存为 `.xlsx`。
 3. **Q-U04-02 上传 token 过期**：是否需要 XHR 401 自动重登并重传（大文件重传成本高）？
 4. **Q-U04-03 建模页无 READY 版本**：本实现允许首次建模；若产品要求先有版本，可改为禁用并提示。
 5. **Q-U04-04 VIEWER 诊断可见性**：当前依赖后端 403；是否允许 VIEWER 查看他人任务的逐行诊断（Q-U01-08）尚未裁决。

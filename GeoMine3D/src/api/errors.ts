@@ -181,6 +181,16 @@ export function describeApiError(error: unknown, path?: string): ApiErrorPresent
                 action: '', status: status ?? 413, code, traceId, detail, retryable: false,
             }
         case 'validation':
+            // M01 建模输入校验：服务端已逐行解析并返回 details，与前端“格式不支持”区分。
+            if (code === 'MODELING_INPUT_INVALID') {
+                return {
+                    kind: resolvedKind, title: `服务端校验失败（${status ?? 422}）`,
+                    message: `服务端逐行校验未通过${where}，本次未创建建模任务。`
+                        + '请按诊断明细修正表格后重新提交（格式问题请在本地先转换为 .csv 或 .xlsx）。',
+                    action: '按诊断修正后重试', status: status ?? 422, code, traceId, detail,
+                    retryable: false,
+                }
+            }
             return {
                 kind: resolvedKind, title: `请求被拒绝（${status ?? '参数错误'}）`,
                 message: `服务端未接受本次请求${where}。请检查项目、版本与请求参数。`,

@@ -10,8 +10,8 @@
  *   node tools/verify-u04-modeling.mjs
  *   U04_BASE=http://localhost:5179 node tools/verify-u04-modeling.mjs
  *
- * 覆盖：项目中心 Java 卡 → 建模页 → 双表拖放 → 表头预校验 → 参数口径 →
- * 提交 → SSE 进度 → 成功 → 打开版本跳转 → 失败诊断 → 重试 → 422 逐行诊断。
+ * 覆盖：项目中心 Java 卡 → 建模页 → 双表拖放 → 表头预校验 → 格式边界（.csv/.xlsx）
+ * → 参数口径 → 提交 → SSE 进度 → 成功 → 打开版本跳转 → 失败诊断 → 重试 → 422 逐行诊断。
  * 产物：docs/u04-captures/ 下截图。
  */
 import { spawn } from 'node:child_process'
@@ -54,7 +54,8 @@ const evaluate = async (expression) => {
     if (result.exceptionDetails) throw new Error(`eval failed: ${result.exceptionDetails.text} :: ${expression.slice(0, 160)}`)
     return result.result?.value
 }
-const evaluateJson = async (expression) => JSON.parse(await evaluate(`JSON.stringify(${expression})`))
+const evaluateJson = async (expression) =>
+    JSON.parse(await evaluate(`(async () => JSON.stringify(await (${expression})))()`))
 
 async function poll(expr, { timeout = 20000, interval = 150 } = {}) {
     const deadline = Date.now() + timeout
@@ -110,11 +111,25 @@ const FAIL_STRATA = 'borehole_id,layer_name,top_depth,bottom_depth\n'
 const BAD_ZONE_LOCATION = 'borehole_id,x,y,z\nJ001,120000.0,4300144.09,1149.66\nJ002,37433400.12,4300520.40,1151.20\n'
 
 /** 在页面内构造 File + DataTransfer，走真实拖放路径 */
-async function dropFile(kind, name, text) {
+async function dropFile(kind, name, text, mime = 'text/csv') {
     return evaluate(`(() => {
         const host = document.querySelector('[data-testid="dropzone-${kind}"]')
         if (!host) return 'no-dropzone'
-        const file = new File([${JSON.stringify(text)}], ${JSON.stringify(name)}, { type: 'text/csv' })
+        const file = new File([${JSON.stringify(text)}], ${JSON.stringify(name)}, { type: ${JSON.stringify(mime)} })
+        const dt = new DataTransfer()
+        dt.items.add(file)
+        host.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: dt }))
+        host.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }))
+        return 'ok'
+    })()`)
+}
+
+/** 用字节数组构造 .xlsx（前端只校验类型/大小，不解析 ZIP 内容） */
+async function dropFileBytes(kind, name, bytes, mime) {
+    return evaluate(`(() => {
+        const host = document.querySelector('[data-testid="dropzone-${kind}"]')
+        if (!host) return 'no-dropzone'
+        const file = new File([new Uint8Array(${JSON.stringify(bytes)})], ${JSON.stringify(name)}, { type: ${JSON.stringify(mime)} })
         const dt = new DataTransfer()
         dt.items.add(file)
         host.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: dt }))
@@ -209,6 +224,45 @@ try {
     check('恢复默认参数后回到论文口径',
         (await evaluate(`document.querySelector('[data-testid="thesis-profile"]')?.innerText || ''`)).includes('论文口径'))
 
+    // ==================== B2. 格式边界：仅 .csv/.xlsx；xlsx 内容交给服务端 ====================
+    check('拒绝 .xls（格式不支持）', await dropFile('location', 'location.xls', SUCCESS_LOCATION) === 'ok')
+    const formatError = await poll(`document.querySelector('[data-testid="local-error-location"]')?.innerText || ''`, { timeout: 6000 })
+    check('格式不支持提示与“服务端校验失败”区分', String(formatError).includes('格式不支持'), String(formatError))
+
+    check('接受 .xlsx（前端不解析内容）',
+        await dropFileBytes('location', 'location.xlsx', [0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') === 'ok')
+    const xlsxAccepted = await poll(`(() => {
+        const card = document.querySelector('[data-testid="file-location"]')
+        const ok = document.querySelector('[data-testid="inspection-ok-location"]')?.innerText || ''
+        const error = document.querySelector('[data-testid="inspection-error-location"]')
+        const local = document.querySelector('[data-testid="local-error-location"]')
+        return card && ok.includes('服务端解析') && !error && !local ? 1 : 0
+    })()`, { timeout: 6000 })
+    check('.xlsx 不做前端表头预校验并提示服务端解析', xlsxAccepted === 1,
+        await evaluate(`document.querySelector('[data-testid="inspection-ok-location"]')?.innerText || ''`))
+
+    const templateInfo = await evaluateJson(`(async () => {
+        const xlsx = document.querySelector('[data-testid="template-location-xlsx"]')
+        const csv = document.querySelector('[data-testid="template-location-csv"]')
+        if (!xlsx || !csv) return { ok: false, reason: 'missing-links' }
+        const response = await fetch(xlsx.getAttribute('href'))
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        return {
+            ok: response.ok,
+            status: response.status,
+            size: bytes.length,
+            magic: String.fromCharCode(bytes[0] || 0, bytes[1] || 0),
+        }
+    })()`)
+    check('模板同时提供 CSV 与 XLSX，XLSX 为有效 ZIP 容器',
+        templateInfo.ok === true && templateInfo.magic === 'PK' && templateInfo.size > 0,
+        JSON.stringify(templateInfo))
+
+    // 恢复为 CSV 有效文件，继续后续提交流程
+    await dropFile('location', 'location.csv', SUCCESS_LOCATION)
+    await poll(`document.querySelector('[data-testid="inspection-ok-location"]')?.innerText.includes('表头预校验通过') ? 1 : 0`, { timeout: 6000 })
+
     // ==================== C. 拖放双表 → 提交 → 进度 → 成功 ====================
     check('拖放位置表', await dropFile('location', 'location.csv', SUCCESS_LOCATION) === 'ok')
     check('拖放层段表', await dropFile('strata', 'strata.csv', SUCCESS_STRATA) === 'ok')
@@ -300,6 +354,9 @@ try {
     await click('[data-testid="modeling-submit"]')
     check('422 提交错误面板出现',
         await poll(`document.querySelector('[data-testid="modeling-submit-error"]') ? 1 : 0`, { timeout: 12000 }) === 1)
+    const submitErrorTitle = await evaluate(
+        `document.querySelector('[data-testid="modeling-submit-error"] b')?.innerText || ''`)
+    check('422 标题显示“服务端校验失败”', String(submitErrorTitle).includes('服务端校验失败'), String(submitErrorTitle))
     const validationText = await evaluate(`document.querySelector('[data-testid="modeling-diagnostics"]')?.innerText || ''`)
     check('422 诊断包含 COORDINATE_ZONE_MISMATCH', validationText.includes('COORDINATE_ZONE_MISMATCH'), validationText.slice(0, 160))
     const taskCountAfter = await evaluate(`document.querySelectorAll('[data-testid^="job-row-"]').length`)

@@ -208,6 +208,14 @@ interface ValidationOutcome {
     failEngine: boolean
 }
 
+/** xlsx 是 ZIP/OOXML；mock 不内置解析器，遇到时明确说明而非把二进制当 CSV 误报。 */
+async function looksLikeXlsx(file: File): Promise<boolean> {
+    if (!/\.xlsx$/i.test(file.name)) return false
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+    return head.length === 4 && head[0] === 0x50 && head[1] === 0x4b
+        && (head[2] === 0x03 || head[2] === 0x05) && (head[3] === 0x04 || head[3] === 0x06)
+}
+
 /** 双表逐行校验的 mock 版：覆盖 M01 最常见的错误/告警类别。 */
 async function validateUpload(
     locationFile: File,
@@ -628,6 +636,19 @@ export async function mockJavaFetch(path: string, init: RequestInit = {}): Promi
                 code: 'MODELING_INPUT_INVALID',
                 message: '建模参数不合法',
                 details: [parsedParams.issue],
+                traceId: MOCK_TRACE,
+            }, 422)
+        }
+        if (await looksLikeXlsx(locationFile) || await looksLikeXlsx(strataFile)) {
+            // mock 只模拟 CSV 逐行校验；.xlsx 解析属于真实 Java M01（XlsxReader）。
+            return json({
+                code: 'MODELING_INPUT_INVALID',
+                message: 'mock 适配器不解析 .xlsx 内容；请连接真实 Java 后端验证逐行诊断',
+                details: [{
+                    objectCode: null, field: null, path: 'mock',
+                    expected: '真实 Java M01（支持 .xlsx）', actual: 'mock 适配器',
+                    reason: 'MOCK_XLSX_UNSUPPORTED',
+                }],
                 traceId: MOCK_TRACE,
             }, 422)
         }
