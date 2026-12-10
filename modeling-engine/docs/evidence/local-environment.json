@@ -1,0 +1,18 @@
+{
+  "python": "3.12.11 | packaged by Anaconda, Inc. | (main, Jun  5 2025, 12:58:53) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+    "numpy": "2.3.3",
+    "pandas": "2.3.3",
+    "scipy": "1.16.2",
+    "scikit-learn": "1.8.0",
+    "pyvista": "0.46.3",
+    "vtk": "9.5.2",
+    "trimesh": "4.11.0",
+    "py3dtiles": "12.1.1",
+    "pykrige": "1.7.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "lockFile": "requirements.lock.txt",
+  "lockSha256": "32eeb4b24634f4ea98d5c7dd2d6a6c5de4d46211992c41da47ea3d8994270803"
+}
