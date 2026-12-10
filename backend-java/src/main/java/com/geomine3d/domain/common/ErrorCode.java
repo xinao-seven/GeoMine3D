@@ -34,6 +34,8 @@ public enum ErrorCode {
     PACKAGE_TOO_LARGE,
     /** 交付包目录、文件布局或字段校验失败（W2-01）。 */
     PACKAGE_INVALID,
+    /** 建模输入双表校验失败：缺列、孔号/坐标/层段错误等（M01）。 */
+    MODELING_INPUT_INVALID,
     /** GLB 容器或 accessor 组合超出最小解析器支持范围（W2-01、W3-02）。 */
     GLB_UNSUPPORTED,
     /** 传输格式不支持。 */
