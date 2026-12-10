@@ -78,6 +78,33 @@ export class RendererManager {
         this.composer.render()
     }
 
+    /**
+     * 以指定绘制缓冲尺寸渲染一帧并导出 PNG dataURL（论文截图 2× 超采样用）。
+     *
+     * 为什么不能直接用 domElement.toDataURL()：
+     * - 画布尺寸受容器与 devicePixelRatio 影响，无法保证 3840×2160；
+     * - 这里临时把 pixelRatio 固定为 1、按传入的物理尺寸渲染，导出后恢复原尺寸，
+     *   因此页面上的视口不会发生可见变化。
+     * 调用方负责在调用前设定相机宽高比，并在调用后恢复/重绘。
+     */
+    capturePng(width: number, height: number): string {
+        const prevSize = this.renderer.getSize(new THREE.Vector2())
+        const prevRatio = this.renderer.getPixelRatio()
+        try {
+            this.renderer.setPixelRatio(1)
+            this.renderer.setSize(width, height, false)
+            this.composer.setSize(width, height)
+            this.outlinePass.setSize(width, height)
+            this.composer.render()
+            return this.renderer.domElement.toDataURL('image/png')
+        } finally {
+            this.renderer.setPixelRatio(prevRatio)
+            this.renderer.setSize(prevSize.x, prevSize.y, false)
+            this.composer.setSize(prevSize.x, prevSize.y)
+            this.outlinePass.setSize(prevSize.x, prevSize.y)
+        }
+    }
+
     // 控制描边是否参与后处理。
     setOutlineEnabled(enabled: boolean) {
         this.outlinePass.enabled = enabled
