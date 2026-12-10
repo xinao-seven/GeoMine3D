@@ -188,6 +188,22 @@ app:
 
 `mvn test`：191 个用例通过（3 个依赖本机 `E:/thesis` 的实机用例按既有约定跳过）。
 
+### 7.1 实机引擎核对（2026-12-10）
+
+本机 Docker 29.9.2、镜像 `geomine3d/modeling-engine:0.1.0`
+（`sha256:d9cff42e…`）按本文命令形状实际执行：
+
+- 默认冻结资产运行约 57 s，退出码 0，写出 72 个产物文件；
+- `hybrid/catalog.json`：`schema_version=1.0`、8 层、`glb.path`/`shell_glb.path` 均为包内相对路径、
+  `origin_restore.display_recommendation.z_scale=20`，`hybrid/` 共 35 个文件 —— 可直接被
+  `JacksonDeliveryCatalogReader` 与 `PackageImportService` 接收；
+- 用示例双表加 `--input` 运行时，因“局部煤2-2底”实测控制点不足退出码 3，stdout 最后一条
+  `[progress]` 与 stderr 均给出 `CONTROLS_OBSERVED` 诊断 —— 与 M03 的
+  `MODELING_INPUT_INVALID` 映射一致。
+
+> B 管线要求 7 个界面各有 ≥2 个实测控制点。用户双表若缺少局部煤2-2等层位，
+> 引擎会以退出码 3 拒绝；这是输入数据问题，不是编排错误。
+
 ---
 
 ## 8. 遗留与 OPEN QUESTIONS
