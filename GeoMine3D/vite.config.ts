@@ -8,7 +8,22 @@ const backendTarget = process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000'
 const javaBackendTarget = process.env.VITE_JAVA_BACKEND_URL || 'http://127.0.0.1:18080'
 
 export default defineConfig({
-    plugins: [vue()],
+    // 静态原型目录索引：/v2-mock/ → /v2-mock/index.html。
+    // 仅影响开发服务器，不介入现有 Vue 页面逻辑。
+    plugins: [
+        vue(),
+        {
+            name: 'v2-mock-directory-index',
+            configureServer(server) {
+                server.middlewares.use((req, _res, next) => {
+                    if (req.url === '/v2-mock' || req.url === '/v2-mock/') {
+                        req.url = '/v2-mock/index.html'
+                    }
+                    next()
+                })
+            },
+        },
+    ],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src'),
