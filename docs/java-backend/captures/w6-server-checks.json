@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-12-09T18:24:34.101Z",
+  "editorLogin": {
+    "status": 200
+  },
+  "editorList": {
+    "status": 200,
+    "meta": {
+      "page": 1,
+      "pageSize": 50,
+      "total": 1
+    },
+    "ids": [
+      "6"
+    ],
+    "mainId": "6"
+  },
+  "create": {
+    "status": 201,
+    "traceId": "4498be2b843645e2ba0d607e489963e1",
+    "id": "7",
+    "retainedSide": "LEFT",
+    "modelVersionId": "7"
+  },
+  "update": {
+    "status": 200,
+    "name": "W6 CRUD 临时书签（已更新）",
+    "retainedSide": "RIGHT",
+    "displayZScale": 30
+  },
+  "getAfterUpdate": {
+    "status": 200,
+    "name": "W6 CRUD 临时书签（已更新）",
+    "retainedSide": "RIGHT"
+  },
+  "delete": {
+    "status": 204
+  },
+  "getAfterDelete": {
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  "viewerLogin": {
+    "status": 200
+  },
+  "viewerList": {
+    "status": 200,
+    "count": 0
+  },
+  "viewerGetOther": {
+    "status": 404,
+    "traceId": "ff64e5100aa845d79a793dc98494f54b, ff64e5100aa845d79a793dc98494f54b",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "书签不存在或不属于该项目",
+      "details": [],
+      "traceId": "ff64e5100aa845d79a793dc98494f54b"
+    }
+  },
+  "viewerCreate": {
+    "status": 403,
+    "traceId": "ca18885c839644c79f3ddec9b1e53c28, ca18885c839644c79f3ddec9b1e53c28",
+    "body": {
+      "code": "FORBIDDEN",
+      "message": "权限不足",
+      "details": [],
+      "traceId": "ca18885c839644c79f3ddec9b1e53c28"
+    }
+  },
+  "editor2Login": {
+    "status": 200
+  },
+  "editor2List": {
+    "status": 200,
+    "count": 0
+  },
+  "editor2GetOther": {
+    "status": 404,
+    "traceId": "02c0d8e647ff48a3b634e5a4aa10a87f, 02c0d8e647ff48a3b634e5a4aa10a87f",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "书签不存在或不属于该项目",
+      "details": [],
+      "traceId": "02c0d8e647ff48a3b634e5a4aa10a87f"
+    }
+  },
+  "editor2PutOther": {
+    "status": 404,
+    "traceId": "a5db5faf7d1441088828e8480bc9031a, a5db5faf7d1441088828e8480bc9031a",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "书签不存在或不属于该项目",
+      "details": [],
+      "traceId": "a5db5faf7d1441088828e8480bc9031a"
+    }
+  },
+  "adminLogin": {
+    "status": 200
+  },
+  "adminList": {
+    "status": 200,
+    "count": 1,
+    "ids": [
+      "6"
+    ]
+  }
+}
