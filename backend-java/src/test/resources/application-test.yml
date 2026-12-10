@@ -36,6 +36,25 @@ app:
     sse-timeout: 30s
     sse-poll-interval: 100ms
     stale-timeout: 10m
+  modeling:
+    executor-threads: 2
+    queue-capacity: 4
+    sse-timeout: 30s
+    sse-poll-interval: 100ms
+    stale-timeout: 10m
+    input-max-bytes: 67108864
+    engine:
+      # 契约测试使用 FakeModelingEngineRunner 写合成产物，不调用本机 Docker。
+      enabled: false
+      docker-executable: docker
+      image: geomine3d/modeling-engine:0.1.0
+      cpus: "1"
+      memory: 1g
+      pids-limit: 64
+      timeout: 30s
+      work-root: ""
+      keep-work: false
+      network: none
   bootstrap:
     admin:
       enabled: true

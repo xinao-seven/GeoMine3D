@@ -1,0 +1,341 @@
+package com.geomine3d.task;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.geomine3d.support.AbstractWebTest;
+import com.geomine3d.support.FakeModelingEngineConfiguration;
+import com.geomine3d.support.FakeModelingEngineRunner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * M03 建模任务 REST 契约测试（真实 MySQL + 假引擎，无事务）。
+ *
+ * <p>覆盖提交/列表/详情/SSE/重试/权限/去重、引擎失败诊断、成功导入为 READY
+ * 版本与 engineProfile 回写。假引擎直接写合成包，不依赖本机 Docker。</p>
+ */
+@Import(FakeModelingEngineConfiguration.class)
+class ModelingTaskApiTest extends AbstractWebTest {
+
+    private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "FAILED");
+
+    @BeforeEach
+    void resetFake() {
+        FakeModelingEngineRunner.instance().reset();
+    }
+
+    @Test
+    void submitRunsToSuccessImportsReadyVersionAndWritesEngineProfile() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-ok"), "Gauss-Kruger")
+                .path("id").asText();
+        byte[] terrain = "x,y,z\n37428000,4300100,1250\n".getBytes(StandardCharsets.UTF_8);
+
+        MvcResult submitted = mockMvc.perform(submitBuilder(projectId, location(), strata())
+                        .file(filePart("terrainSupportFile", "terrain_support.csv", terrain))
+                        .param("paramsJson", "{\"pinchThreshold\":0.2,\"displayScale\":20}")
+                        .param("label", "首采区建模")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        assertThat(submitted.getResponse().getHeader(HttpHeaders.LOCATION)).isNotBlank();
+        JsonNode job = json(submitted).path("data");
+        assertThat(job.path("status").asText()).isIn("PENDING", "RUNNING");
+        assertThat(job.path("attemptNo").asInt()).isEqualTo(1);
+        String taskId = job.path("id").asText();
+
+        JsonNode done = awaitTerminal(admin, projectId, taskId);
+        assertThat(done.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(done.path("stage").asText()).isEqualTo("SUCCEEDED");
+        assertThat(done.path("progress").asInt()).isEqualTo(100);
+        assertThat(done.path("versionId").asText()).isNotBlank();
+        assertThat(done.path("importRunId").asText()).isNotBlank();
+        assertThat(done.path("parameters").path("pinchThreshold").asDouble()).isEqualTo(0.2d);
+        assertThat(done.path("engineProfile").path("imageId").asText())
+                .isEqualTo("sha256:fake-engine");
+        assertThat(done.path("engineProfile").path("parameters").path("gridSpacing").asDouble())
+                .isEqualTo(200.0d);
+        assertThat(done.path("engineProfile").path("supportSha256").path("terrain").asText())
+                .isNotBlank();
+        assertThat(done.path("engineProfile").path("thesisProfile").path("verified").asBoolean())
+                .isTrue();
+        assertThat(done.path("logSummary").asText()).contains("stdout");
+
+        JsonNode version = getJson("/api/v1/projects/{p}/versions/{v}",
+                admin, projectId, done.path("versionId").asText()).path("data");
+        assertThat(version.path("state").asText()).isEqualTo("READY");
+        assertThat(version.path("displayZScale").asDouble()).isEqualTo(20.0d);
+
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isEqualTo(1);
+        String profile = jdbcTemplate.queryForObject(
+                "SELECT engine_profile FROM model_versions WHERE id = ?", String.class,
+                Long.parseLong(done.path("versionId").asText()));
+        assertThat(profile).contains("sha256:fake-engine").contains("fake-digest");
+
+        JsonNode audit = getJson("/api/v1/projects/{p}/audit-events", admin, projectId)
+                .path("data");
+        assertThat(audit.toString()).contains("MODELING_TASK_SUBMIT")
+                .contains("MODELING_TASK_FINISHED")
+                .contains("PACKAGE_IMPORT");
+
+        String events = events(admin, projectId, taskId);
+        assertThat(events).contains("event:progress").contains("event:done")
+                .contains("\"status\":\"SUCCEEDED\"");
+    }
+
+    @Test
+    void invalidInputReturns422AndDoesNotCreateTask() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-bad"), "Gauss-Kruger")
+                .path("id").asText();
+        byte[] brokenLocation = "borehole_id,x,y\nJ001,37433100.36,4295134.08\n"
+                .getBytes(StandardCharsets.UTF_8);
+
+        MvcResult result = mockMvc.perform(
+                        multipart("/api/v1/projects/{p}/modeling-tasks", projectId)
+                                .file(filePart("locationFile", "location.csv", brokenLocation))
+                                .file(filePart("strataFile", "strata.csv", strata()))
+                                .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isUnprocessableEntity())
+                .andReturn();
+
+        JsonNode body = json(result);
+        assertThat(body.path("code").asText()).isEqualTo("MODELING_INPUT_INVALID");
+        assertThat(body.path("details").toString()).contains("COLUMN_MISSING");
+        assertThat(count("SELECT COUNT(*) FROM modeling_tasks WHERE project_id = ?", projectId))
+                .isZero();
+    }
+
+    @Test
+    void engineInputFailureIsPersistedAsInputInvalidAndNotRetryable() throws Exception {
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.INPUT_FAILURE);
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-input-fail"), "Gauss-Kruger")
+                .path("id").asText();
+
+        String taskId = submit(admin, projectId).path("id").asText();
+        JsonNode failed = awaitTerminal(admin, projectId, taskId);
+
+        assertThat(failed.path("status").asText()).isEqualTo("FAILED");
+        assertThat(failed.path("errorCode").asText()).isEqualTo("MODELING_INPUT_INVALID");
+        assertThat(failed.path("retryable").asBoolean()).isFalse();
+        assertThat(failed.path("diagnostics").path("engineCode").asText())
+                .isEqualTo("INPUT_COLUMNS");
+        assertThat(failed.path("diagnostics").path("stderrTail").asText())
+                .contains("fake engine failure");
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isZero();
+
+        mockMvc.perform(post("/api/v1/projects/{p}/modeling-tasks/{id}/retry", projectId, taskId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void retryCreatesNewAttemptAndReusesInput() throws Exception {
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.ENGINE_FAILURE);
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-retry"), "Gauss-Kruger")
+                .path("id").asText();
+
+        String firstId = submit(admin, projectId).path("id").asText();
+        JsonNode failed = awaitTerminal(admin, projectId, firstId);
+        assertThat(failed.path("status").asText()).isEqualTo("FAILED");
+        assertThat(failed.path("errorCode").asText()).isEqualTo("MODELING_ENGINE_FAILED");
+        assertThat(failed.path("retryable").asBoolean()).isTrue();
+
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.SUCCESS);
+        MvcResult retried = mockMvc.perform(
+                        post("/api/v1/projects/{p}/modeling-tasks/{id}/retry", projectId, firstId)
+                                .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        JsonNode retryJob = json(retried).path("data");
+        assertThat(retryJob.path("id").asText()).isNotEqualTo(firstId);
+        assertThat(retryJob.path("attemptNo").asInt()).isEqualTo(2);
+        assertThat(retryJob.path("retryOf").asText()).isEqualTo(firstId);
+
+        JsonNode done = awaitTerminal(admin, projectId, retryJob.path("id").asText());
+        assertThat(done.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(done.path("versionId").asText()).isNotBlank();
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void duplicateInFlightSubmissionReturnsSameTask() throws Exception {
+        FakeModelingEngineRunner.instance().blockNext();
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-dedupe"), "Gauss-Kruger")
+                .path("id").asText();
+
+        String firstId = submit(admin, projectId).path("id").asText();
+        awaitStatus(admin, projectId, firstId, "RUNNING");
+
+        JsonNode second = submit(admin, projectId);
+        assertThat(second.path("id").asText()).isEqualTo(firstId);
+
+        FakeModelingEngineRunner.instance().release();
+        JsonNode done = awaitTerminal(admin, projectId, firstId);
+        assertThat(done.path("status").asText()).isEqualTo("SUCCEEDED");
+        assertThat(FakeModelingEngineRunner.instance().runs()).isEqualTo(1);
+    }
+
+    @Test
+    void viewerIsReadOnlyAndEditorCanSubmit() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-rbac"), "Gauss-Kruger")
+                .path("id").asText();
+        String editorName = unique("editor");
+        String viewerName = unique("viewer");
+        createUser(admin, editorName, "Password123", "EDITOR");
+        createUser(admin, viewerName, "Password123", "VIEWER");
+        String editor = login(editorName, "Password123");
+        String viewer = login(viewerName, "Password123");
+
+        assertThat(submit(editor, projectId).path("id").asText()).isNotBlank();
+
+        mockMvc.perform(submitBuilder(projectId, location(), strata())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/projects/{p}/modeling-tasks", projectId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/projects/{p}/modeling-tasks/{id}/retry", projectId, 1)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(viewer)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void listSupportsStatusFilterPagingAndRejectsUnknownStatus() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-list"), "Gauss-Kruger")
+                .path("id").asText();
+        String taskId = submit(admin, projectId).path("id").asText();
+        awaitTerminal(admin, projectId, taskId);
+
+        JsonNode page = getJson("/api/v1/projects/{p}/modeling-tasks?status=SUCCEEDED&page=1&pageSize=1",
+                admin, projectId);
+        assertThat(page.path("data")).hasSize(1);
+        assertThat(page.path("meta").path("total").asInt()).isEqualTo(1);
+        assertThat(page.path("data").get(0).path("id").asText()).isEqualTo(taskId);
+
+        mockMvc.perform(get("/api/v1/projects/{p}/modeling-tasks?status=BOGUS", projectId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void sseForUnknownTaskStreamsErrorEvent() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-sse-404"), "Gauss-Kruger")
+                .path("id").asText();
+
+        MvcResult result = mockMvc.perform(
+                        get("/api/v1/projects/{p}/modeling-tasks/{id}/events", projectId, 999999)
+                                .header(HttpHeaders.AUTHORIZATION, bearer(admin))
+                                .accept(MediaType.TEXT_EVENT_STREAM))
+                .andExpect(status().isOk())
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        result.getAsyncResult(20_000L);
+        assertThat(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("event:error");
+    }
+
+    // ------------------------------------------------------------------
+
+    private MockMultipartHttpServletRequestBuilder submitBuilder(String projectId,
+                                                                  byte[] location,
+                                                                  byte[] strata) {
+        return multipart("/api/v1/projects/{p}/modeling-tasks", projectId)
+                .file(filePart("locationFile", "location.csv", location))
+                .file(filePart("strataFile", "strata.csv", strata));
+    }
+
+    private JsonNode submit(String token, String projectId) throws Exception {
+        MvcResult result = mockMvc.perform(submitBuilder(projectId, location(), strata())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        return json(result).path("data");
+    }
+
+    private JsonNode awaitTerminal(String token, String projectId, String taskId) throws Exception {
+        long deadline = System.currentTimeMillis() + 30_000L;
+        JsonNode data = null;
+        while (System.currentTimeMillis() < deadline) {
+            data = getJson("/api/v1/projects/{p}/modeling-tasks/{id}", token, projectId, taskId)
+                    .path("data");
+            if (TERMINAL.contains(data.path("status").asText())) {
+                return data;
+            }
+            Thread.sleep(50L);
+        }
+        fail("建模任务未在 30 s 内进入终态：" + data);
+        return data;
+    }
+
+    private void awaitStatus(String token, String projectId, String taskId, String expected)
+            throws Exception {
+        long deadline = System.currentTimeMillis() + 20_000L;
+        JsonNode data = null;
+        while (System.currentTimeMillis() < deadline) {
+            data = getJson("/api/v1/projects/{p}/modeling-tasks/{id}", token, projectId, taskId)
+                    .path("data");
+            if (expected.equals(data.path("status").asText())) {
+                return;
+            }
+            Thread.sleep(30L);
+        }
+        fail("建模任务未在 20 s 内进入状态 " + expected + "：" + data);
+    }
+
+    private String events(String token, String projectId, String taskId) throws Exception {
+        MvcResult result = mockMvc.perform(
+                        get("/api/v1/projects/{p}/modeling-tasks/{id}/events", projectId, taskId)
+                                .header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        result.getAsyncResult(20_000L);
+        return result.getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private static byte[] location() throws Exception {
+        return resource("modeling/valid/location.csv");
+    }
+
+    private static byte[] strata() throws Exception {
+        return resource("modeling/valid/strata.csv");
+    }
+
+    private static byte[] resource(String path) throws Exception {
+        try (InputStream in = new ClassPathResource(path).getInputStream()) {
+            return in.readAllBytes();
+        }
+    }
+
+    private static String unique(String prefix) {
+        return prefix + "-" + UUID.randomUUID();
+    }
+}
