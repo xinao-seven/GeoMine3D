@@ -2,13 +2,13 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import {
     DEFAULT_SECTION_REQUEST,
-    SECTION_DATA_SOURCE,
     fetchSectionResult,
     getSectionSourceInfo,
     hasSectionProviderOverride,
     setSectionProviderOverride,
     type SectionProvider,
 } from '@/api/section'
+import { useWorkContextStore } from '@/stores/workContextStore'
 import type { SectionObject, SectionPoint2, SectionResult } from '@/types'
 
 /** 剖面线状态：端点、走廊半宽与保留侧（保留侧随 A→B 方向定义） */
@@ -53,13 +53,21 @@ export interface SectionRequestInfo {
  * - 请求节流采用“立即发 + 冷却窗口”，拖动过程中也会持续刷新，而不是等松手。
  */
 export const useSectionStore = defineStore('section', () => {
+    const workContext = useWorkContextStore()
+
     /** 后端（夹具或 Java W4 接口）返回的完整剖面环数据 */
     const result = ref<SectionResult | null>(null)
     const loading = ref(false)
     const loadError = ref<string | null>(null)
 
-    /** 本次数据源信息（fixture | java + 项目/版本/端点），供面板与取证脚本读取 */
-    const sourceInfo = getSectionSourceInfo()
+    /**
+     * 本次数据源信息（fixture | java + 项目/版本/端点），供面板与取证脚本读取。
+     * 依赖响应式的 contextKey：版本解析完成或切换项目后，面板文字立刻跟着变。
+     */
+    const sourceInfo = computed(() => {
+        void workContext.contextKey
+        return getSectionSourceInfo()
+    })
 
     /** 是否注入了测试/联调 provider（决定 fixture 下能否编辑任意线） */
     const hasCustomProvider = ref(hasSectionProviderOverride())
@@ -112,7 +120,10 @@ export const useSectionStore = defineStore('section', () => {
     const lineLengthM = computed(() => Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y))
 
     /** 任意线请求能力：Java 正式接口或注入的测试 provider */
-    const canEditLine = computed(() => SECTION_DATA_SOURCE === 'java' || hasCustomProvider.value)
+    const canEditLine = computed(() => {
+        void workContext.contextKey
+        return getSectionSourceInfo().source === 'java' || hasCustomProvider.value
+    })
 
     let controller: AbortController | null = null
     let requestSeq = 0
@@ -317,6 +328,9 @@ export const useSectionStore = defineStore('section', () => {
         highlightSource.value = null
         resetLine()
         pinnedModelVersionId.value = null
+        // 上下文切换/离开工作区时清掉测试 provider，避免把上一个项目的模拟数据带进新上下文
+        setSectionProviderOverride(null)
+        hasCustomProvider.value = false
         requestInfo.issued = 0
         requestInfo.applied = 0
         requestInfo.aborted = 0

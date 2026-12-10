@@ -1,0 +1,35 @@
+/**
+ * Vite 环境变量读取（二期 U02）。
+ *
+ * 为什么单独抽一层：项目上下文（source + projectId + versionId）与 Java 客户端
+ * 都要读取同一批 `VITE_*` 配置。集中在这里可以避免 `javaClient` 与
+ * `workContext` 互相 import 形成循环依赖。
+ *
+ * 兼容性约定：首版 `.env.java` 的 `VITE_SECTION_SOURCE`、`VITE_JAVA_PROJECT_ID`、
+ * `VITE_JAVA_VERSION_ID` 继续作为“未在路由中指定上下文”时的默认值；
+ * 旧脚本只改 URL（/workspace/local）也能得到与首版一致的行为。
+ */
+
+/** 读取 Vite 环境变量并去空白 */
+export function readEnv(key: string): string {
+    const value = (import.meta.env as Record<string, unknown>)[key]
+    return typeof value === 'string' ? value.trim() : ''
+}
+
+/** Java 接口根路径：开发环境走 Vite 代理 `/java-api` → `http://127.0.0.1:18080/api` */
+export const JAVA_API_BASE = (readEnv('VITE_JAVA_API_BASE') || '/java-api/v1').replace(/\/+$/, '')
+
+/** 环境变量里的默认数据源：只有显式写 `java` 才启用 Java，其余一律按夹具处理 */
+export const ENV_SECTION_SOURCE: 'java' | 'fixture' =
+    readEnv('VITE_SECTION_SOURCE').toLowerCase() === 'java' ? 'java' : 'fixture'
+
+/** 环境变量里的默认 Java 项目 ID（旧入口 / 本地演示使用） */
+export const ENV_JAVA_PROJECT_ID = readEnv('VITE_JAVA_PROJECT_ID')
+
+/** 环境变量里的默认固定版本 ID（可空；空时由项目 activeVersionId 解析） */
+export const ENV_JAVA_VERSION_ID = readEnv('VITE_JAVA_VERSION_ID')
+
+/** Java 登录凭据：优先静态令牌，否则用用户名/密码换取 JWT */
+export const ENV_JAVA_USERNAME = readEnv('VITE_JAVA_USERNAME') || 'admin'
+export const ENV_JAVA_PASSWORD = readEnv('VITE_JAVA_PASSWORD')
+export const ENV_JAVA_TOKEN = readEnv('VITE_JAVA_TOKEN')

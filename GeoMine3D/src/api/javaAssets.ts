@@ -5,19 +5,19 @@
  * - `GET /api/v1/projects/{p}/versions/{v}/assets` → `{data: AssetView[]}`
  * - `GET /api/v1/projects/{p}/versions/{v}/assets/{id}/file?variant=render|shell|vtu`
  *
- * 资产元数据只有 code / layerIndex / name / kind / colorHex 与文件哈希；
- * 坐标系约定来自导入包 catalog（局部米制、Z-up、真实竖向比例），
- * 显示倍率取版本 `displayZScale`（12-04 包为 20）。本模块把这些契约
- * 归一化成资源面板可直接消费的记录，三维加载只额外依赖 `render` 轨。
+ * U02 起项目与版本由 `api/workContext` 驱动：资产面板、三维下载不再读
+ * `VITE_JAVA_PROJECT_ID` 常量，而是读当前上下文，切版本时自动指向新版本。
  */
 import {
     JAVA_API_BASE,
-    JAVA_PROJECT_ID,
+    getJavaVersion,
     javaFetchBinary,
     javaRequest,
+    requireJavaProjectId,
     resolveJavaVersion,
     type JavaVersionInfo,
 } from './javaClient'
+import { getWorkContext, getContextSignal } from './workContext'
 
 /** Java `AssetView`（字段名与后端 record 序列化一致，camelCase） */
 export interface JavaAssetView {
@@ -44,17 +44,15 @@ export interface JavaAssetList {
 }
 
 /**
- * 读取当前目标版本的资产清单。
- * 版本解析复用 Java 数据源开关的既有逻辑：`VITE_JAVA_VERSION_ID` 优先，
- * 否则取项目 `activeVersionId`；结果在会话内缓存，避免面板反复请求。
+ * 读取当前上下文的资产清单。
+ * 版本解析顺序：上下文固定版本 → 项目 activeVersionId；
+ * 结果在会话内缓存，避免面板反复请求。
  */
 export async function listJavaAssets(signal?: AbortSignal): Promise<JavaAssetList> {
-    if (!JAVA_PROJECT_ID) {
-        throw new Error('Java 数据源缺少 VITE_JAVA_PROJECT_ID，无法读取资产清单')
-    }
+    const projectId = requireJavaProjectId()
     const version = await resolveJavaVersion(signal)
     const assets = await javaRequest<JavaAssetView[]>(
-        `/projects/${JAVA_PROJECT_ID}/versions/${version.id}/assets`,
+        `/projects/${projectId}/versions/${version.id}/assets`,
         { signal },
     )
     if (!Array.isArray(assets)) {
@@ -63,14 +61,19 @@ export async function listJavaAssets(signal?: AbortSignal): Promise<JavaAssetLis
     return { version, assets }
 }
 
-/** 资产文件在浏览器侧的地址（用于展示/取证；实际下载走 javaFetchBinary 带令牌） */
+/**
+ * 资产文件在浏览器侧的地址（用于展示/取证；实际下载走 javaFetchBinary 带令牌）。
+ * 项目 ID 在调用时从上下文读取，保证切项目后拼出的 URL 也是新项目。
+ */
 export function javaAssetFileUrl(assetId: string, versionId: string, variant: JavaAssetVariant = 'render') {
-    return `${JAVA_API_BASE}/projects/${JAVA_PROJECT_ID}/versions/${versionId}/assets/${assetId}/file?variant=${variant}`
+    const projectId = getWorkContext().projectId
+    return `${JAVA_API_BASE}/projects/${projectId}/versions/${versionId}/assets/${assetId}/file?variant=${variant}`
 }
 
 /**
  * 下载资产文件并返回 ArrayBuffer。
  * 三维加载用 `fetch + GLTFLoader.parse`，避开 GLTFLoader 无法携带 Bearer 的限制。
+ * 上下文切换时 `javaFetch` 会 abort 旧下载，防止旧版本 GLB 回填新场景。
  */
 export async function fetchJavaAssetFile(
     assetId: string,
@@ -78,11 +81,39 @@ export async function fetchJavaAssetFile(
     variant: JavaAssetVariant = 'render',
     signal?: AbortSignal,
 ): Promise<ArrayBuffer> {
-    if (!JAVA_PROJECT_ID) {
-        throw new Error('Java 数据源缺少 VITE_JAVA_PROJECT_ID，无法下载资产文件')
-    }
+    const projectId = requireJavaProjectId()
     return javaFetchBinary(
-        `/projects/${JAVA_PROJECT_ID}/versions/${versionId}/assets/${assetId}/file?variant=${variant}`,
+        `/projects/${projectId}/versions/${versionId}/assets/${assetId}/file?variant=${variant}`,
         { signal },
     )
+}
+
+/**
+ * 读取指定版本的资产清单（总览/论文截图按固定版本取数时使用）。
+ * 与 `listJavaAssets` 的区别：不解析活动版本，版本必须显式给出。
+ */
+export async function listJavaAssetsForVersion(
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<JavaAssetList> {
+    const projectId = requireJavaProjectId()
+    const version = await getJavaVersion(versionId, signal, projectId)
+    const assets = await javaRequest<JavaAssetView[]>(
+        `/projects/${projectId}/versions/${version.id}/assets`,
+        { signal },
+    )
+    if (!Array.isArray(assets)) {
+        throw new Error('Java 资产接口响应不是数组')
+    }
+    return { version, assets }
+}
+
+/** 当前上下文是否具备 Java 资产能力（fixture/python 不显示 Java 资产面板） */
+export function hasJavaAssets() {
+    return getWorkContext().source === 'java' && Boolean(getWorkContext().projectId)
+}
+
+/** 当前上下文取消信号（供组件在自定义 fetch 中复用，如 GLB 预取） */
+export function javaAssetContextSignal() {
+    return getContextSignal()
 }

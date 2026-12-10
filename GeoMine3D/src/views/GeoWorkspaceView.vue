@@ -1,9 +1,14 @@
 <template>
-    <main class="geo-workspace" @keydown.ctrl.k.prevent="workspace.commandPaletteVisible = true">
+    <main class="geo-workspace" data-testid="workspace-page" :data-context-key="context.contextKey"
+        :data-source="context.context.source"
+        @keydown.ctrl.k.prevent="workspace.commandPaletteVisible = true">
+        <div v-if="context.loading" class="context-progress" aria-hidden="true"></div>
         <header class="workspace-header">
             <button class="brand-button" @click="router.push('/projects')"><span
                     class="brand-glyph">G</span><b>GEOMINE</b></button>
             <div class="project-identity"><span>ACTIVE PROJECT</span><strong>{{ projectName }}</strong></div>
+            <SourceBadge />
+            <VersionSelector v-if="context.isJava && !context.isLocal" compact />
             <button class="command-trigger" @click="workspace.commandPaletteVisible = true"><el-icon>
                     <Search />
                 </el-icon><span>搜索对象或执行命令</span><kbd>Ctrl K</kbd></button>
@@ -21,13 +26,43 @@
                 <button title="保存场景 / 视角书签" @click="openSceneManager"><el-icon>
                         <Collection />
                     </el-icon></button>
+                <el-dropdown trigger="click" placement="bottom-end" @command="openThesis">
+                    <button title="论文出图（白底）" class="export-button"><el-icon>
+                            <Picture />
+                        </el-icon> 论文出图</button>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item v-for="item in CAPTURE_PRESETS" :key="item.id" :command="item.id">
+                                {{ item.shortLabel }} · {{ item.title }}
+                            </el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
                 <button class="export-button" @click="takeSnapshot"><el-icon>
                         <Camera />
                     </el-icon> 快照</button>
             </div>
         </header>
 
-        <section class="workspace-grid"
+        <!-- Java 上下文解析/失败：未就绪或有错误时先卸载三维，避免旧版本模型/资源残留 -->
+        <section v-if="context.isJava && (!context.ready || context.error || context.emptyReason)" class="context-gate">
+            <StatePanel v-if="context.error" :kind="contextStateKind" :title="context.error.title"
+                :message="context.error.message" :detail="context.error.detail ?? ''"
+                :trace-id="context.error.traceId ?? ''" :action-label="context.error.action || '同源重试'"
+                @action="handleContextAction">
+                <template #actions>
+                    <button type="button" class="gate-ghost" @click="router.push('/projects')">返回项目中心</button>
+                </template>
+            </StatePanel>
+            <StatePanel v-else-if="context.emptyReason" kind="empty" title="暂无可分析的版本"
+                :message="context.emptyReason" action-label="刷新版本" @action="context.retry" />
+            <StatePanel v-else kind="loading" title="正在解析项目与版本"
+                :message="`正在读取 project ${context.projectId || '—'} 的版本与资产…`" />
+        </section>
+
+        <!-- contextKey 变化时整块重挂：SceneCanvas / ECharts 统一走各自 onUnmounted 的释放链路 -->
+        <section v-else class="workspace-grid"
+            :key="context.contextKey"
             :class="{ 'no-left': !leftVisible, 'no-right': !rightVisible, 'no-bottom': !bottomVisible, 'virtual-dock': workspace.activeDock === 'virtual' }">
             <ResourceExplorer v-if="leftVisible" class="left-dock" />
             <div class="viewport-shell">
@@ -41,7 +76,9 @@
         </section>
 
         <footer class="status-bar">
-            <span><i class="online"></i> ENGINE READY</span><span>CRS {{ project?.coordinate_system || 'LOCAL' }}</span>
+            <span><i class="online"></i> ENGINE READY</span>
+            <span>CRS {{ project?.coordinate_system || context.project?.crsKey || 'LOCAL' }}</span>
+            <span v-if="context.isJava" class="status-context">{{ context.versionSummary }}</span>
             <span class="cursor-coords">{{ cursorText }}</span><span class="status-spacer"></span><span>FPS {{ performance.fps
                 }}</span><span>CALLS {{ performance.calls }}</span><span>TRI {{ compactNumber(performance.triangles)
                 }}</span>
@@ -51,9 +88,9 @@
             <div class="scene-save-row">
                 <el-input v-model="sceneName" placeholder="场景名称，例如：3号勘探线视角" maxlength="60"
                     @keyup.enter="saveScene" />
-                <el-button type="primary" :loading="sceneSaving" :disabled="isLocal" @click="saveScene">保存当前视角</el-button>
+                <el-button type="primary" :loading="sceneSaving" :disabled="sceneStorageUnavailable" @click="saveScene">保存当前视角</el-button>
             </div>
-            <p v-if="isLocal" class="scene-hint">本地演示模式不连接数据服务，无法保存场景；视角仍可在会话内切换。</p>
+            <p v-if="sceneStorageUnavailable" class="scene-hint">本地演示或 Java 项目暂不连接首版场景接口，无法保存场景；视角仍可在会话内切换。</p>
             <div class="scene-list">
                 <div v-for="item in scenes" :key="item.id" class="scene-item">
                     <div class="scene-item-info">
@@ -105,18 +142,36 @@ import SceneCanvas from '@/components/three/SceneCanvas.vue'
 import ResourceExplorer from '@/components/workspace/ResourceExplorer.vue'
 import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
 import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
+import SourceBadge from '@/components/common/SourceBadge.vue'
+import VersionSelector from '@/components/common/VersionSelector.vue'
+import StatePanel from '@/components/common/StatePanel.vue'
 import { workspaceApi, type ProjectRecord, type SceneRecord, type SectionProfileResponse } from '@/api/workspace'
 import { useSceneStore, useWorkspaceStore, useBoreholeStore } from '@/stores'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
+import { useSectionStore } from '@/stores/sectionStore'
+import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
+import { useSettlementStore } from '@/stores/settlementStore'
+import { useProjectContext } from '@/composables/useProjectContext'
+import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
+import { thesisLink } from '@/router/links'
 import type { SceneSnapshot } from '@/stores/sceneStore'
 import { boreholeLayerColor } from '@/constants/strataColors'
 import type { BoreholeLayer } from '@/types'
 
 const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore(); const boreholeStore = useBoreholeStore()
 const bookmarkStore = useBookmarkStore()
+const sectionStore = useSectionStore()
+const virtualBoreholeStore = useVirtualBoreholeStore()
+const settlementStore = useSettlementStore()
+const context = useProjectContext({ syncUrl: true, resolveVersion: true })
 const { leftVisible, rightVisible, bottomVisible, performance, cursorCoordinate } = storeToRefs(workspace); const project = ref<ProjectRecord | null>(null); const command = ref('')
-const projectName = computed(() => project.value?.name || (route.params.projectId === 'local' ? '本地演示工作区' : '三维地质项目'))
+const projectName = computed(() =>
+    context.project?.name
+    || project.value?.name
+    || (String(route.params.projectId) === 'local' ? '本地演示工作区' : '三维地质项目'))
 const isLocal = computed(() => String(route.params.projectId) === 'local')
+// 场景管理仍走首版 FastAPI 接口：Java 项目与 local 演示都没有该接口，统一禁用并说明
+const sceneStorageUnavailable = computed(() => isLocal.value || context.isJava)
 const commands = [
     { name: '启用三轴剖切', icon: 'Crop', shortcut: 'C', run: () => sceneStore.activateTool('clip') },
     { name: '开始距离测量', icon: 'ScaleToOriginal', shortcut: 'M', run: () => sceneStore.activateTool('measure') },
@@ -159,7 +214,7 @@ function takeSnapshot() {
 
 async function openSceneManager() {
     sceneDialogVisible.value = true
-    if (isLocal.value) return
+    if (sceneStorageUnavailable.value) return
     try {
         scenes.value = await workspaceApi.listScenes(String(route.params.projectId))
     } catch { /* 列表加载失败时保留空态 */ }
@@ -187,7 +242,7 @@ async function saveScene() {
         ElMessage.warning('请输入场景名称')
         return
     }
-    if (isLocal.value || !sceneCanvasRef.value) return
+    if (sceneStorageUnavailable.value || !sceneCanvasRef.value) return
     sceneSaving.value = true
     try {
         const existing = scenes.value.find(item => item.name === name)
@@ -322,7 +377,11 @@ async function loadSectionProfile() {
     const b = sceneStore.sectionState.pointB
     sectionProfile.value = null
     sectionProfileError.value = ''
-    if (projectId === 'local' || !a || !b) return
+    // Java 版剖面走底部「剖面填充」页签（W4-01 环数据），这里不请求首版 FastAPI 接口
+    if (context.isJava || projectId === 'local' || !a || !b) {
+        if (context.isJava) sectionProfileError.value = 'unavailable'
+        return
+    }
     sectionProfileLoading.value = true
     try {
         sectionProfile.value = await workspaceApi.getSectionProfile(projectId, {
@@ -539,6 +598,156 @@ watch(() => sceneStore.sectionState.pointB, (pointB) => {
 watch(() => workspace.sectionDialogVisible, (visible) => {
     if (visible) void renderSectionChart()
 })
+// ==================== 工作上下文与资源释放（U02） ====================
+
+/** 上下文错误 → 状态面板图标/颜色 */
+const contextStateKind = computed(() => {
+    switch (context.error?.kind) {
+        case 'forbidden': return 'forbidden' as const
+        case 'unauthorized': return 'unauthorized' as const
+        case 'not-found': return 'notfound' as const
+        default: return 'error' as const
+    }
+})
+
+function handleContextAction() {
+    if (context.error?.kind === 'forbidden' || context.error?.kind === 'not-found') {
+        router.push('/projects')
+        return
+    }
+    void context.retry()
+}
+
+/** 论文出图：把当前项目/版本带到截图路由，保证同一上下文 */
+function openThesis(command: string | number | Record<string, unknown>) {
+    const figureId = String(command) as FigureId
+    router.push(thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null))
+}
+
+/**
+ * 上下文切换/离开工作台时统一清理分析会话：
+ * - 剖面、虚拟孔、沉陷、书签 store 的 AbortController 会在 resetSession 里 abort；
+ * - 三维/图表实例随 workspace-grid 的 key 重挂而卸载，各自 onUnmounted 释放；
+ * - 这里再关掉剖面图对话框并 dispose 它的 ECharts，避免遗留 canvas。
+ */
+function teardownAnalysisSession() {
+    workspace.sectionDialogVisible = false
+    disposeSectionChart()
+    sectionStore.resetSession()
+    virtualBoreholeStore.resetSession()
+    settlementStore.resetSession()
+    bookmarkStore.resetSession()
+    sceneStore.resetSceneSession()
+    sceneStore.setCoordinateOrigin(null)
+    project.value = null
+}
+
+/**
+ * 按新上下文初始化工作台：
+ * - 历史 Python 项目沿用首版 FastAPI 项目原点；
+ * - 真实 Java 项目（非 local）用版本 originM / displayZScale 作为工程基准；
+ * - /workspace/local 的 Java 旧演示保持 coordinateOrigin=null，
+ *   让剖面/测距继续使用版本 provenance（W6/图 5-5 脚本按 basisSource=java 断言）。
+ */
+async function initWorkspaceContext() {
+    const token = ++initSeq
+    const routeProjectId = String(route.params.projectId ?? '')
+    if (context.isJava && routeProjectId !== 'local') {
+        const origin = context.version?.originM
+        sceneStore.setCoordinateOrigin(origin
+            ? {
+                x: origin.x,
+                y: origin.y,
+                z: origin.z,
+                verticalScale: context.version?.displayZScale ?? 20,
+            }
+            : null)
+    } else if (!context.isJava && routeProjectId !== 'local') {
+        try {
+            const loaded = await workspaceApi.getProject(routeProjectId)
+            if (token !== initSeq) return
+            project.value = loaded
+            sceneStore.setCoordinateOrigin({
+                x: loaded.origin_x,
+                y: loaded.origin_y,
+                z: loaded.origin_z,
+                verticalScale: loaded.vertical_scale,
+            })
+        } catch {
+            // 夹具验证项目（如 f3-autotest）没有 Python 项目记录：保持无原点
+        }
+    } else {
+        sceneStore.setCoordinateOrigin(null)
+    }
+
+    if (token !== initSeq) return
+    // 书签初始化放在工程原点就绪之后，保证自动恢复的相机换算基准正确。
+    // 自动恢复只恢复当前版本的书签；跨版本会在面板给出提示。
+    await bookmarkStore.initForProject(routeProjectId)
+    if (token !== initSeq) return
+    applyModeQuery()
+}
+
+/** 路由 ?mode= 直达：section / virtual / measure / bookmarks */
+function applyModeQuery() {
+    const raw = Array.isArray(route.query.mode) ? route.query.mode[0] : route.query.mode
+    const mode = String(raw ?? '').trim()
+    if (!mode) return
+    if (mode === 'section' || mode === 'bookmarks') {
+        workspace.openDock('section')
+    } else if (mode === 'virtual') {
+        workspace.openDock('virtual')
+    } else if (mode === 'measure') {
+        workspace.openDock('records')
+        sceneStore.activateTool('measure')
+    }
+}
+
+let initializedContextKey = ''
+let cleanedContextKey = ''
+// 初始化令牌：快速连续切项目时，旧的项目/书签异步结果不能覆盖新上下文
+let initSeq = 0
+
+/**
+ * 上下文变化的两阶段处理：
+ * 1. ready=false（切版本/切项目开始）→ 先清理旧分析会话；
+ * 2. ready=true（新版本元数据就绪）→ 初始化原点与书签，再让 grid 以新 key 挂载。
+ * 首次 Java 解析会经历同样的 1→2，但此时 grid 尚未挂载，清理是空操作。
+ */
+watch(
+    () => [context.contextKey, context.ready] as const,
+    async ([key, ready]) => {
+        if (!ready) {
+            if (key !== cleanedContextKey) {
+                teardownAnalysisSession()
+                cleanedContextKey = key
+            }
+            return
+        }
+        // 403/404/无 READY 版本：只保留状态面板，不初始化三维/书签
+        if (context.error || context.emptyReason) {
+            if (key !== cleanedContextKey) {
+                teardownAnalysisSession()
+                cleanedContextKey = key
+            }
+            return
+        }
+        if (key === initializedContextKey) return
+        if (key !== cleanedContextKey) {
+            teardownAnalysisSession()
+            cleanedContextKey = key
+        }
+        initializedContextKey = key
+        await initWorkspaceContext()
+    },
+    { immediate: true },
+)
+
+// 同版本内切换 ?mode= 直接联动页签/工具
+watch(() => route.query.mode, () => {
+    if (context.ready) applyModeQuery()
+})
+
 function onGlobalKeydown(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
@@ -546,24 +755,13 @@ function onGlobalKeydown(event: KeyboardEvent) {
     }
     if (event.key === 'Escape') workspace.commandPaletteVisible = false
 }
-onMounted(async () => {
+onMounted(() => {
     window.addEventListener('keydown', onGlobalKeydown)
-    const projectId = String(route.params.projectId)
-    if (route.params.projectId !== 'local') {
-        try {
-            project.value = await workspaceApi.getProject(String(route.params.projectId))
-            sceneStore.setCoordinateOrigin({ x: project.value.origin_x, y: project.value.origin_y, z: project.value.origin_z, verticalScale: project.value.vertical_scale })
-        } catch { }
-    } else {
-        sceneStore.setCoordinateOrigin(null)
-    }
-    // F3：书签初始化放在工程原点就绪之后，保证自动恢复的相机换算基准正确
-    await bookmarkStore.initForProject(projectId)
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', onGlobalKeydown)
-    bookmarkStore.resetSession()
-    sceneStore.setCoordinateOrigin(null)
+    // 离开工作台：终止所有分析请求并释放 ECharts；Three.js 由 SceneCanvas 自行 dispose
+    teardownAnalysisSession()
 })
 </script>
 
@@ -579,9 +777,51 @@ onUnmounted(() => {
     --studio-copper: #b57d3d
 }
 
+/* 版本解析/切换中的 2px 顶部进度条（设计稿 §5.6） */
+.context-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 30;
+    background: linear-gradient(90deg, transparent, #57def4, transparent);
+    animation: context-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes context-progress {
+    0% { transform: translateX(-40%); opacity: .4; }
+    50% { opacity: 1; }
+    100% { transform: translateX(40%); opacity: .4; }
+}
+
+/* Java 上下文未就绪时的统一状态面板：不挂载三维，避免旧资源残留 */
+.context-gate {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 32px;
+    overflow: auto;
+}
+
+.gate-ghost {
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid #304760;
+    border-radius: 3px;
+    background: transparent;
+    color: #a9bed4;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.gate-ghost:hover {
+    border-color: #57def4;
+    color: #e8f0fa;
+}
+
 .workspace-header {
     display: flex;
     align-items: center;
+    gap: 8px;
     border-bottom: 1px solid var(--studio-border);
     background: #101411;
     z-index: 5
@@ -634,9 +874,11 @@ onUnmounted(() => {
 }
 
 .command-trigger {
-    width: min(390px, 30vw);
+    width: min(300px, 22vw);
+    min-width: 120px;
+    flex: 0 1 auto;
     height: 32px;
-    margin-left: 18px;
+    margin-left: 2px;
     padding: 0 10px;
     border: 1px solid #303831;
     background: #171c18;
@@ -848,6 +1090,11 @@ onUnmounted(() => {
     color: #9aa39a;
     font-family: Consolas, monospace;
     letter-spacing: .02em
+}
+
+.status-context {
+    color: #57def4;
+    letter-spacing: .04em
 }
 
 .scene-save-row {

@@ -176,6 +176,7 @@ import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
+import { useWorkContextStore } from '@/stores/workContextStore'
 import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
@@ -191,6 +192,12 @@ const settlementStore = useSettlementStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const bookmarkStore = useBookmarkStore()
+const workContextStore = useWorkContextStore()
+// 本画布实例绑定的上下文：异步模型加载完成时若已切换上下文，结果必须丢弃
+const mountedContextKey = workContextStore.contextKey
+function isContextCurrent() {
+    return workContextStore.contextKey === mountedContextKey
+}
 const route = useRoute()
 const isProjectMode = computed(() => String(route.params.projectId) !== 'local')
 
@@ -391,6 +398,8 @@ async function loadStratumModel(model: ModelItem) {
                 model,
             )
             : await stratumLoader.load(model)
+        // 下载/解析期间切换了项目或版本：旧 GLB 不能再进新场景
+        if (!isContextCurrent()) return
         // 12-04 包 GLB 已是相对 originM 的局部坐标，alignProjectedModel 不会平移；
         // 若后续资产改为绝对投影坐标，则用 Java 版本 originM 作为回退基准。
         alignProjectedModel(object, javaAssetOrigin(model))
@@ -461,8 +470,10 @@ async function loadWorkingFaceModel(model: ModelItem, renderType: 'workingface' 
     const workingFaceLoader = new WorkingFaceModelLoader()
     try {
         const object = await workingFaceLoader.load(model)
+        if (!isContextCurrent()) return
         modelManager.addModel({ id: model.id, name: model.name, type: renderType, object })
     } catch {
+        if (!isContextCurrent()) return
         addPlaceholderWorkingFace(model)
     }
 }
@@ -509,12 +520,15 @@ async function loadAllBoreholeModels(boreholes: BoreholeItem[]) {
         }
         : undefined)
     for (let i = 0; i < boreholes.length; i += 1) {
+        // 批量加载可能跨越上下文切换：每一孔都确认仍属于本画布上下文
+        if (!isContextCurrent()) return
         const borehole = boreholes[i]
         if (modelManager.getModel(borehole.id)) {
             sceneStore.setModelLoadStatus('borehole', borehole.id, { loaded: true, loading: false })
             continue
         }
         await loadBoreholeModel(borehole, i, origin)
+        if (!isContextCurrent()) return
         sceneStore.setModelLoadStatus('borehole', borehole.id, { loaded: true, loading: false })
     }
 }
@@ -586,6 +600,7 @@ async function loadModelByRequest(req: ModelLoadRequest) {
             preferImmediateFocus = true
         }
 
+        if (!isContextCurrent()) return
         sceneManager.removeGrid()
         refreshSelectionPickTargets()
         sceneStore.setModelLoadStatus(req.type, req.id, { loaded: true, loading: false })
@@ -605,6 +620,8 @@ async function loadModelByRequest(req: ModelLoadRequest) {
             syncToolRuntimeState()
         }
     } catch (err) {
+        // 上下文已切换：失败属于旧请求，状态由新上下文的 store 重新初始化
+        if (!isContextCurrent()) return
         sceneStore.setModelLoadStatus(req.type, req.id, { loading: false })
         console.error(`[SceneCanvas] ${req.type} 模型加载失败`, err)
     } finally {
@@ -1251,7 +1268,8 @@ function pickGroundPoint(event: MouseEvent): THREE.Vector3 | null {
 
 const onVirtualBoreholeClick = async (event: MouseEvent) => {
     if (!cameraManager || !canvasRef.value || virtualBoreholeLoading.value) return
-    if (!isProjectMode.value) return
+    // Java 项目的虚拟孔走底部「虚拟钻孔」页签（W4-03）；这里只服务首版 Python 项目
+    if (!isProjectMode.value || workContextStore.isJava) return
     const world = pickGroundPoint(event)
     if (!world) return
     const projected = worldPointToProject(world)
@@ -1692,7 +1710,8 @@ function rebuildBoundaryOverlay() {
 }
 
 async function ensureBoundaries() {
-    if (!isProjectMode.value || boundariesData.value) return
+    // Java 版本没有首版矿区边界接口；不要拿同名 Python 项目数据补齐
+    if (!isProjectMode.value || workContextStore.isJava || boundariesData.value) return
     try {
         boundariesData.value = await workspaceApi.listBoundaries(String(route.params.projectId))
         rebuildBoundaryOverlay()
@@ -1744,7 +1763,7 @@ function rebuildContourOverlay() {
 }
 
 async function refreshContours() {
-    if (!isProjectMode.value || !currentContourLayer.value) return
+    if (!isProjectMode.value || workContextStore.isJava || !currentContourLayer.value) return
     contourLoading.value = true
     try {
         contourData.value = await workspaceApi.getContours(
@@ -2418,8 +2437,8 @@ function clearAnnotations() {
     annotationTool?.clear()
     annotationServerIds.clear()
     syncAnnotationsFromTool()
-    // 项目模式下同步删除服务端持久化记录
-    if (isProjectMode.value) {
+    // 项目模式下同步删除服务端持久化记录（Java 项目没有首版标注接口）
+    if (isProjectMode.value && !workContextStore.isJava) {
         for (const id of serverIds) {
             void workspaceApi.deleteAnnotation(id).catch(() => { /* 单条失败不阻塞 */ })
         }
@@ -2451,7 +2470,8 @@ function projectPointToWorld(x: number, y: number, z: number) {
 }
 
 async function persistAnnotation(result: AnnotationResult) {
-    if (!isProjectMode.value || restoringAnnotations) return
+    // 标注持久化是首版 FastAPI 能力；Java 项目只保留会话内标注
+    if (!isProjectMode.value || workContextStore.isJava || restoringAnnotations) return
     const projected = worldPointToProject(result.position)
     try {
         const created = await workspaceApi.createAnnotation(String(route.params.projectId), {
@@ -2468,7 +2488,7 @@ async function persistAnnotation(result: AnnotationResult) {
 }
 
 async function loadPersistedAnnotations() {
-    if (!isProjectMode.value || !annotationTool) return
+    if (!isProjectMode.value || workContextStore.isJava || !annotationTool) return
     try {
         const records = await workspaceApi.listAnnotations(String(route.params.projectId))
         restoringAnnotations = true
@@ -2655,6 +2675,7 @@ async function initScene() {
         getSectionFillManager: () => sectionFillManager,
         getSectionLineManager: () => sectionLineManager,
         getBookmarkStore: () => bookmarkStore,
+        getWorkContextStore: () => workContextStore,
         getMeasureTool: () => measureTool,
         getVirtualBoreholeStore: () => virtualBoreholeStore,
         getBvhStats,

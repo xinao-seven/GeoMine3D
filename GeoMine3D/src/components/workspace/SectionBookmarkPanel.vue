@@ -2,7 +2,10 @@
     <section class="bookmark-panel">
         <header class="bm-head">
             <span>SECTION BOOKMARKS</span>
-            <i :title="bookmark.storageLabel">{{ bookmark.mode === 'java' ? 'JAVA' : 'LOCAL' }}</i>
+            <i :title="bookmark.storageLabel">
+                {{ bookmark.mode === 'java' ? 'JAVA' : 'LOCAL' }}
+                <template v-if="bookmark.contextVersionLabel"> · {{ bookmark.contextVersionLabel }}</template>
+            </i>
         </header>
 
         <div class="bm-save">
@@ -29,6 +32,7 @@
 
         <p v-if="bookmark.autoRestoredId" class="bm-note">已自动恢复上次视图</p>
         <p v-if="bookmark.autoRestoreError" class="bm-note warn">自动恢复失败：{{ bookmark.autoRestoreError }}</p>
+        <p v-if="bookmark.versionNotice" class="bm-note warn">{{ bookmark.versionNotice }}</p>
         <p v-if="bookmark.error" class="bm-note warn">{{ bookmark.error }}</p>
     </section>
 </template>

@@ -1,37 +1,37 @@
 /**
- * Java W4/W6 后端通用客户端（BREAKDOWN §2.1 共通约定）。
+ * Java 后端通用客户端（BREAKDOWN §2.1 共通约定）。
  *
- * 为什么单独抽出来：剖面分析（F1/F3）和书签 CRUD（W6-01）都走同一套
- * `/api/v1` 信封、JWT 鉴权与 401 重登逻辑。放在这里可以让 api/section.ts
- * 与 api/bookmarks.ts 共用一份令牌，不必各自维护登录态。
+ * 二期 U02 起，项目与版本不再只来自 Vite 环境变量，而是由
+ * `api/workContext.ts` 的“路由上下文”驱动：
+ * - 请求路径里的 `{projectId}` 来自 `getWorkContext().projectId`；
+ * - 版本优先使用上下文里的 `versionId`，缺省时解析项目 `activeVersionId`；
+ * - 所有下载/请求都合并上下文取消信号，切项目/切版本时旧请求立即 abort。
  *
- * 配置来自 Vite 环境变量（只暴露 VITE_ 前缀）：
- * - `VITE_JAVA_API_BASE`：默认 `/java-api/v1`，由 vite.config.ts 代理到 18080；
- * - `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID`：目标项目与固定版本；
- * - `VITE_JAVA_TOKEN`，或 `VITE_JAVA_USERNAME` / `VITE_JAVA_PASSWORD`。
- *
- * 安全说明：Vite 环境变量会打进前端产物，本机制只用于本机联调/论文取证；
- * 生产部署应改由服务端网关或登录态注入令牌（见 W4-05 证据文档 OPEN QUESTIONS）。
+ * 首版兼容：
+ * - `JAVA_PROJECT_ID` / `JAVA_VERSION_ID` 仍导出为环境变量默认值，
+ *   旧组件/脚本可以继续 import；
+ * - `VITE_JAVA_API_BASE`、`VITE_JAVA_TOKEN`、用户名/密码登录逻辑不变。
  */
+import {
+    ENV_JAVA_PASSWORD,
+    ENV_JAVA_PROJECT_ID,
+    ENV_JAVA_TOKEN,
+    ENV_JAVA_USERNAME,
+    ENV_JAVA_VERSION_ID,
+    JAVA_API_BASE,
+    readEnv,
+} from './env'
+import { ApiError, describeApiError, isAbortError, toApiError } from './errors'
+import { combineSignals, getContextSignal, getWorkContext } from './workContext'
 
-/** 读取 Vite 环境变量并去空白 */
-export function readEnv(key: string): string {
-    const value = (import.meta.env as Record<string, unknown>)[key]
-    return typeof value === 'string' ? value.trim() : ''
-}
+// 兼容首版导出：常量只是环境变量默认值，运行期请使用 workContext
+export { JAVA_API_BASE, readEnv }
+export const JAVA_PROJECT_ID = ENV_JAVA_PROJECT_ID
+export const JAVA_VERSION_ID = ENV_JAVA_VERSION_ID
 
-/** Java 接口根路径：开发环境走 Vite 代理 `/java-api` → `http://127.0.0.1:18080/api` */
-export const JAVA_API_BASE = (readEnv('VITE_JAVA_API_BASE') || '/java-api/v1').replace(/\/+$/, '')
-
-/** 业务项目 ID（Java 侧）；空字符串表示未配置 */
-export const JAVA_PROJECT_ID = readEnv('VITE_JAVA_PROJECT_ID')
-
-/** 固定版本 ID（可选）；留空时由调用方解析项目 activeVersionId */
-export const JAVA_VERSION_ID = readEnv('VITE_JAVA_VERSION_ID')
-
-const JAVA_USERNAME = readEnv('VITE_JAVA_USERNAME') || 'admin'
-const JAVA_PASSWORD = readEnv('VITE_JAVA_PASSWORD')
-const JAVA_STATIC_TOKEN = readEnv('VITE_JAVA_TOKEN')
+const JAVA_USERNAME = ENV_JAVA_USERNAME
+const JAVA_PASSWORD = ENV_JAVA_PASSWORD
+const JAVA_STATIC_TOKEN = ENV_JAVA_TOKEN
 
 let accessToken: string | null = JAVA_STATIC_TOKEN || null
 let loginPromise: Promise<string> | null = null
@@ -53,9 +53,13 @@ export async function javaLogin(): Promise<string> {
         })
         const body = await response.json().catch(() => null)
         if (!response.ok) {
-            throw new Error(
-                `Java 登录失败: HTTP ${response.status} ${body?.message ?? response.statusText}`,
-            )
+            throw new ApiError({
+                status: response.status,
+                code: body?.code ?? null,
+                traceId: body?.traceId ?? null,
+                detail: body?.message ?? response.statusText,
+                path: '/auth/login',
+            })
         }
         const token = body?.data?.accessToken
         if (typeof token !== 'string' || !token) {
@@ -72,16 +76,19 @@ export async function javaLogin(): Promise<string> {
 }
 
 /**
- * 带 JWT 的 Java 原始 fetch：只负责鉴权与 401 重登，不解析响应体。
+ * 带 JWT 的 Java 原始 fetch：只负责鉴权、401 重登与上下文取消，不解析响应体。
  *
  * 抽出来的原因：剖面/书签读 JSON，而资产 GLB 是二进制（`variant=render`），
- * 两条路径共用同一份登录态与重登逻辑。`init.signal` 透传给 fetch，
- * 资产加载离开页面时可以用它取消下载。
+ * 两条路径共用同一份登录态与重登逻辑。`init.signal` 与上下文信号合并后透传，
+ * 资产加载离开页面或切换版本时可以用它取消下载。
  */
 export async function javaFetch(path: string, init: RequestInit = {}): Promise<Response> {
+    // 上下文信号保证“切项目/切版本”能取消所有在途请求
+    const signal = combineSignals(init.signal, getContextSignal())
     const send = (bearer: string) =>
         fetch(`${JAVA_API_BASE}${path}`, {
             ...init,
+            signal,
             headers: {
                 Accept: 'application/json',
                 ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -90,40 +97,58 @@ export async function javaFetch(path: string, init: RequestInit = {}): Promise<R
             },
         })
 
-    let response = await send(await javaLogin())
-    if (response.status === 401 && !JAVA_STATIC_TOKEN) {
-        accessToken = null
-        response = await send(await javaLogin())
+    try {
+        let response = await send(await javaLogin())
+        if (response.status === 401 && !JAVA_STATIC_TOKEN) {
+            accessToken = null
+            response = await send(await javaLogin())
+        }
+        return response
+    } catch (error) {
+        // 取消请求保持 AbortError 语义，避免界面把“切上下文”显示成失败
+        if (isAbortError(error)) throw error
+        throw toApiError(error, path)
     }
-    return response
 }
 
 /** 统一格式的 Java 错误信息（JSON 与二进制接口共用） */
-async function javaResponseError(path: string, response: Response): Promise<Error> {
+async function javaResponseError(path: string, response: Response): Promise<ApiError> {
     const body = await response.json().catch(() => null)
-    const message = body?.message || body?.code || response.statusText
-    const trace = body?.traceId ? `（traceId ${body.traceId}）` : ''
-    return new Error(`Java 接口 ${path} 失败: HTTP ${response.status} ${message}${trace}`)
+    return new ApiError({
+        status: response.status,
+        code: body?.code ?? null,
+        traceId: body?.traceId ?? null,
+        detail: body?.message ?? body?.code ?? response.statusText,
+        path,
+    })
 }
 
 /**
  * 带 JWT 的 Java 请求，统一解包 `{data}` 信封并保留 traceId。
  *
- * `init.signal` 会透传给 fetch，剖面联动用它来取消已经过期的请求。
+ * `init.signal` 会与上下文信号合并，剖面联动用它来取消已经过期的请求。
  * 401 只在“用户名/密码模式”自动重登一次；静态令牌过期需人工更换。
  */
 export async function javaRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await javaFetch(path, init)
     const body = await response.json().catch(() => null)
     if (!response.ok) {
-        const message = body?.message || body?.code || response.statusText
-        const trace = body?.traceId ? `（traceId ${body.traceId}）` : ''
-        throw new Error(`Java 接口 ${path} 失败: HTTP ${response.status} ${message}${trace}`)
+        throw new ApiError({
+            status: response.status,
+            code: body?.code ?? null,
+            traceId: body?.traceId ?? null,
+            detail: body?.message ?? body?.code ?? response.statusText,
+            path,
+        })
     }
     // DELETE 等 204 无响应体：契约允许，按 void 返回
     if (response.status === 204) return undefined as T
     if (!body || !('data' in body)) {
-        throw new Error(`Java 接口 ${path} 响应不是 {data} 信封`)
+        throw new ApiError({
+            status: response.status,
+            detail: '响应不是 {data} 信封',
+            path,
+        })
     }
     return body.data as T
 }
@@ -144,69 +169,164 @@ export async function javaFetchBinary(path: string, init: RequestInit = {}): Pro
     return response.arrayBuffer()
 }
 
-/** Java 版本读取结果中本前端用到的字段（BREAKDOWN §2.2 P0-1） */
+/** Java 版本读取结果中本前端用到的字段（BREAKDOWN §2.2 P0-1 / VersionView） */
 export interface JavaVersionInfo {
     id: string
+    projectId?: string
+    versionNo?: number
+    label?: string | null
     state: string
+    crsKey?: string
     originM?: { x: number; y: number; z: number } | null
     displayZScale?: number | null
+    catalogSha256?: string | null
+    packageManifestSha256?: string | null
+    boreholeSnapshotSha256?: string | null
+    sealedAt?: string | null
 }
 
-let cachedVersion: JavaVersionInfo | null = null
+/** Java 项目视图（ProjectView） */
+export interface JavaProjectInfo {
+    id: string
+    name: string
+    description: string | null
+    crsKey: string
+    activeVersionId: string | null
+    revision: number
+    updatedAt: string | null
+    archivedAt: string | null
+}
+
+/**
+ * 读取当前上下文要求的 Java 项目 ID。
+ * 上下文不是 Java 或未配置项目时给出明确中文错误，避免请求打到 `/projects//...`。
+ */
+export function requireJavaProjectId(): string {
+    const context = getWorkContext()
+    if (context.source !== 'java') {
+        throw new ApiError({
+            kind: 'validation',
+            detail: `当前数据源为 ${context.source}，Java 接口不可用；请用 ?source=java 或 VITE_SECTION_SOURCE=java 进入`,
+        })
+    }
+    if (!context.projectId) {
+        throw new ApiError({
+            kind: 'validation',
+            detail: 'Java 上下文缺少项目 ID：请在路由或 VITE_JAVA_PROJECT_ID 中指定项目',
+        })
+    }
+    return context.projectId
+}
+
+// 版本/项目元数据缓存：键包含项目 ID，避免切项目后读到上一个项目的版本
 const versionCache = new Map<string, JavaVersionInfo>()
+const projectCache = new Map<string, JavaProjectInfo>()
+
+function versionCacheKey(projectId: string, versionId: string) {
+    return `${projectId}:${versionId}`
+}
+
+function isReady(version: JavaVersionInfo) {
+    return version.state === 'READY'
+}
+
+/** 读取项目元数据（版本选择器、活动版本解析共用） */
+export async function getJavaProject(
+    projectId: string = requireJavaProjectId(),
+    signal?: AbortSignal,
+): Promise<JavaProjectInfo> {
+    const cached = projectCache.get(String(projectId))
+    if (cached) return cached
+    const project = await javaRequest<JavaProjectInfo>(`/projects/${projectId}`, { signal })
+    projectCache.set(String(project.id ?? projectId), project)
+    return project
+}
+
+/**
+ * 读取项目的版本列表（版本选择器用）。
+ * 列表里的每个版本顺带写入版本缓存，后续 `getJavaVersion` 不再重复请求。
+ */
+export async function listJavaVersions(
+    projectId: string = requireJavaProjectId(),
+    signal?: AbortSignal,
+): Promise<JavaVersionInfo[]> {
+    const versions = await javaRequest<JavaVersionInfo[]>(`/projects/${projectId}/versions`, { signal })
+    if (!Array.isArray(versions)) {
+        throw new ApiError({ detail: 'Java 版本列表响应不是数组', path: `/projects/${projectId}/versions` })
+    }
+    for (const version of versions) {
+        versionCache.set(versionCacheKey(projectId, String(version.id)), version)
+    }
+    return versions
+}
 
 /**
  * 按版本 ID 读取 READY 版本（书签恢复历史版本时使用）。
  * 结果在会话内缓存；旧书签恢复后固定到它保存时的版本，不随项目新发布漂移。
  */
-export async function getJavaVersion(versionId: string, signal?: AbortSignal): Promise<JavaVersionInfo> {
-    if (cachedVersion?.id === String(versionId)) return cachedVersion
-    const cached = versionCache.get(String(versionId))
-    if (cached) return cached
-    if (!JAVA_PROJECT_ID) {
-        throw new Error('Java 数据源缺少 VITE_JAVA_PROJECT_ID')
+export async function getJavaVersion(
+    versionId: string,
+    signal?: AbortSignal,
+    projectId: string = requireJavaProjectId(),
+): Promise<JavaVersionInfo> {
+    const key = versionCacheKey(projectId, String(versionId))
+    const cached = versionCache.get(key)
+    if (cached) {
+        if (!isReady(cached)) {
+            throw new ApiError({
+                kind: 'conflict',
+                detail: `版本 ${cached.id} 状态为 ${cached.state}，分析接口只接受 READY 版本`,
+                path: `/projects/${projectId}/versions/${versionId}`,
+            })
+        }
+        return cached
     }
     const version = await javaRequest<JavaVersionInfo>(
-        `/projects/${JAVA_PROJECT_ID}/versions/${versionId}`,
+        `/projects/${projectId}/versions/${versionId}`,
         { signal },
     )
-    if (version.state !== 'READY') {
-        throw new Error(`Java 版本 ${version.id} 状态为 ${version.state}，分析接口只接受 READY 版本`)
+    if (!isReady(version)) {
+        throw new ApiError({
+            kind: 'conflict',
+            detail: `版本 ${version.id} 状态为 ${version.state}，分析接口只接受 READY 版本`,
+            path: `/projects/${projectId}/versions/${versionId}`,
+        })
     }
-    versionCache.set(String(version.id), version)
+    versionCache.set(key, version)
     return version
 }
 
 /**
- * 解析本次操作固定的版本：优先 `VITE_JAVA_VERSION_ID`，否则取项目当前版本。
+ * 解析本次操作固定的版本：上下文已有 `versionId` 时用它，否则取项目当前版本。
+ *
  * 分析接口要求显式 modelVersionId，草稿版本会被后端以 409 拒绝，
  * 这里先读版本状态，给出比 HTTP 错误更直接的中文提示。
- *
- * 结果在会话内缓存：拖动剖面线会连续发分析请求，不必每次都多打两次元数据接口。
  */
 export async function resolveJavaVersion(signal?: AbortSignal): Promise<JavaVersionInfo> {
-    if (cachedVersion) return cachedVersion
-    if (!JAVA_PROJECT_ID) {
-        throw new Error('Java 数据源缺少 VITE_JAVA_PROJECT_ID')
-    }
-    let versionId = JAVA_VERSION_ID
+    const context = getWorkContext()
+    const projectId = requireJavaProjectId()
+    let versionId = context.versionId
     if (!versionId) {
-        const project = await javaRequest<{ activeVersionId?: string | null }>(
-            `/projects/${JAVA_PROJECT_ID}`,
-            { signal },
-        )
+        const project = await getJavaProject(projectId, signal)
         versionId = project?.activeVersionId ? String(project.activeVersionId) : ''
         if (!versionId) {
-            throw new Error(`Java 项目 ${JAVA_PROJECT_ID} 没有已发布版本（activeVersionId 为空）`)
+            throw new ApiError({
+                kind: 'not-found',
+                detail: `Java 项目 ${projectId} 没有已发布版本（activeVersionId 为空）`,
+                path: `/projects/${projectId}`,
+            })
         }
     }
-    const version = await getJavaVersion(versionId, signal)
-    cachedVersion = version
-    return version
+    return getJavaVersion(versionId, signal, projectId)
 }
 
-/** 仅测试/联调：清空版本缓存（远程控制桥使用） */
+/** 仅测试/联调：清空版本/项目缓存（远程控制桥使用） */
 export function resetJavaVersionCache() {
-    cachedVersion = null
     versionCache.clear()
+    projectCache.clear()
+}
+
+/** 供 UI 直接展示的错误说明（避免各面板重复写 401/403/404 文案） */
+export function explainJavaError(error: unknown, path?: string) {
+    return describeApiError(error, path)
 }
