@@ -35,6 +35,8 @@ export interface RemoteControlOptions {
     getSectionFillManager?: () => any
     /** F3 剖面线管理器（拖拽端点/保留侧裁剪的取证入口） */
     getSectionLineManager?: () => any
+    /** 轴向剖切封口面管理器（cap 取证：层数/环数/三角形/耗时） */
+    getAxialCapManager?: () => any
     /** F3 书签 store（保存/恢复/列表的取证入口） */
     getBookmarkStore?: () => any
     /** 测距工具（图 5-5 工程坐标读数取证入口） */
@@ -414,6 +416,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get sectionStore() { return options.getSectionStore?.() },
             get sectionFillManager() { return options.getSectionFillManager?.() },
             get sectionLineManager() { return options.getSectionLineManager?.() },
+            get axialCapManager() { return options.getAxialCapManager?.() },
             get bookmarkStore() { return options.getBookmarkStore?.() },
             get measureTool() { return options.getMeasureTool?.() },
             get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
@@ -712,6 +715,15 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     objectStates: { ...(s?.objectStates ?? {}) },
                     built: manager ? manager.getStats() : null,
                 }
+            },
+        },
+
+        /** 轴向三轴剖切封口面（不再依赖“含内部面”的合并模型） */
+        axialCap: {
+            /** 当前封口面统计：层数/环数/三角形/构建耗时/被节流丢弃次数 */
+            info() {
+                const manager = options.getAxialCapManager?.()
+                return manager ? manager.getStats() : null
             },
         },
 

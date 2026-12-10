@@ -153,6 +153,7 @@ import { BasemapOverlay } from '@/three/managers/BasemapOverlay'
 import type { SettlementIndex } from '@/three/managers/SettlementManager'
 import { SectionFillManager, type SectionFillOrigin, type SectionOriginSource } from '@/three/managers/SectionFillManager'
 import { SectionLineManager } from '@/three/managers/SectionLineManager'
+import { AxialCapManager } from '@/three/managers/AxialCapManager'
 import {
     engineeringDirectionToWorld,
     engineeringToWorld,
@@ -323,6 +324,7 @@ let selectionManager: SelectionManager
 let settlementManager: SettlementManager | null = null
 let sectionFillManager: SectionFillManager | null = null
 let sectionLineManager: SectionLineManager | null = null
+let axialCapManager: AxialCapManager | null = null
 /** 已经构建进场景的剖面结果，防止同一次 result 被 watcher 重复重建 */
 let lastBuiltSectionResult: SectionResult | null = null
 let clipTool: ClipTool
@@ -563,6 +565,8 @@ function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface
         syncToolRuntimeState()
     }
     syncSettlementBinding()
+    // 模型移除后封口面要重建（卸载图层不应留下悬空的切面）
+    scheduleAxialCap()
 }
 
 async function loadModelByRequest(req: ModelLoadRequest) {
@@ -604,8 +608,11 @@ async function loadModelByRequest(req: ModelLoadRequest) {
         sceneManager.removeGrid()
         refreshSelectionPickTargets()
         sceneStore.setModelLoadStatus(req.type, req.id, { loaded: true, loading: false })
-        // 新加载的模型同步套用所属图层的整体透明度
+        // 新加载的模型同步套用所属图层的整体透明度与模型级显隐
         applyGroupOpacityToModels()
+        applyModelVisibility()
+        // 剖切开启时，新加载/隐藏的地层要补进封口面
+        scheduleAxialCap()
 
         if (focusType) {
             fitCameraToType(focusType, preferImmediateFocus)
@@ -962,6 +969,10 @@ function buildSectionFill(result: SectionResult, origin: SectionFillOrigin, sour
 
 /** 启用：拉取环数据 → 解析定位基准 → 重建网格并同步显隐/高亮 */
 async function enableSectionFill() {
+    // 与轴向三轴剖切互斥：填充面是“任意剖面线”的读图产物，轴向剖切则靠
+    // 剖切平面处的封口面显示实体断面，两者叠加会互相裁切、也说不清当前剖面。
+    if (toolState.value.clipEnabled) sceneStore.activateTool(null)
+    if (sceneStore.sectionState.active) deactivateSection()
     const ok = await sectionStore.ensureLoaded()
     // 等待数据期间用户可能已关掉开关：此时不能再把填充面建出来
     if (!sectionStore.enabled) return
@@ -1002,6 +1013,48 @@ function disableSectionFill() {
     lastBuiltSectionResult = null
     refreshSelectionPickTargets()
     if (sectionHighlighted.value) sectionStore.setHighlighted(null)
+}
+
+// ==================== 轴向剖切封口面（cap） ====================
+// 正式 12-04 包没有“带内部面”的合并模型：逐对象 GLB 与 shells 逐字节相同。
+// 轴向剖切的实体感改由封口面提供——在当前位置对分层几何求交、拼环、三角化，
+// 与剖面填充面共用“环 → 填充多边形”的同一套思路；关闭剖切即释放。
+
+let axialCapTimer: ReturnType<typeof setTimeout> | null = null
+let axialCapToken = 0
+
+/** 立即按当前剖切平面重建封口面（无剖切/任意剖面模式时直接清空） */
+function rebuildAxialCapNow() {
+    if (!sceneManager || !modelManager || !clipTool) return
+    // 任意剖面线（setCustomPlane）走填充面/剖面工具，不在这里生成封口
+    if (!toolState.value.clipEnabled || clipTool.isCustomActive()) {
+        axialCapManager?.dispose()
+        return
+    }
+    if (!axialCapManager) axialCapManager = new AxialCapManager(sceneManager)
+    const models = modelManager.getModelsByType('stratum').map(item => item.object)
+    axialCapManager.build(models, clipTool.getPlane())
+}
+
+/**
+ * 节流重建：拖动剖切滑块时每帧求交会卡顿，合并到 120ms 内最后一次；
+ * token 保证过期的异步调度不会覆盖新平面。
+ */
+function scheduleAxialCap(delay = 120) {
+    if (!toolState.value.clipEnabled) {
+        if (axialCapTimer) clearTimeout(axialCapTimer)
+        axialCapTimer = null
+        axialCapToken += 1
+        axialCapManager?.dispose()
+        return
+    }
+    const token = ++axialCapToken
+    if (axialCapTimer) clearTimeout(axialCapTimer)
+    axialCapTimer = setTimeout(() => {
+        axialCapTimer = null
+        if (token !== axialCapToken) return
+        rebuildAxialCapNow()
+    }, delay)
 }
 
 /**
@@ -1356,6 +1409,10 @@ function openVirtualChart() {
 function toggleSectionTool() {
     const activating = !sceneStore.sectionState.active
     if (activating) {
+        // 任意剖面线与轴向三轴剖切、剖面填充面互斥：同一时刻只保留一种剖切语义，
+        // 避免两套裁剪平面叠加导致“切了两次”的读图歧义。
+        if (toolState.value.clipEnabled) sceneStore.activateTool(null)
+        if (sectionStore.enabled) sectionStore.setEnabled(false)
         sceneStore.setSectionActive(true)
         sectionWorldA.value = null
         sectionWorldB.value = null
@@ -1882,6 +1939,21 @@ function applyGroupOpacityToModels() {
     layerManager.setLayerOpacity('roadway', groupOpacity.value.roadway)
 }
 
+/**
+ * 单模型显隐（资源面板「辅助模型」三开关）。
+ * 一级图层开关（layerVisible）仍按类型整体控制；这里在同一模型上再乘一次
+ * 模型级开关，两者都开才可见 —— 这样“合并地层模型”能与其它地层单独开关。
+ */
+function applyModelVisibility() {
+    if (!modelManager) return
+    const layer = sceneStore.layerVisible
+    for (const model of modelManager.getAllModels()) {
+        const type = model.type as 'stratum' | 'borehole' | 'workingface' | 'roadway'
+        const layerOn = layer[type] !== false
+        model.object.visible = layerOn && sceneStore.isModelVisible(model.id)
+    }
+}
+
 // ==================== Tools ====================
 
 function syncToolRuntimeState() {
@@ -2071,6 +2143,12 @@ const toolGroups = computed<ToolGroup[]>(() => [
                 options: [{ value: 'lower', label: '下半' }, { value: 'upper', label: '上半' }],
                 event: 'clip-keep', disabled: !toolState.value.clipEnabled
             },
+            {
+                kind: 'note',
+                text: '轴向剖切在<b>剖切平面处实时生成封口面</b>（对分层几何求交→拼环→三角化），' +
+                    '剖开后看到的是实体断面；不依赖“含内部面”的合并模型。' +
+                    '与「剖面填充面」互斥，开启本剖切会自动关闭填充面。',
+            },
         ],
     },
     {
@@ -2131,6 +2209,11 @@ const toolGroups = computed<ToolGroup[]>(() => [
                     '与底部「剖面填充」页签的二维图共用同一份环数据。' +
                     '几何为真实标高，' + (sectionStore.result?.provenance?.originRestore?.displayZScale ?? 20) +
                     '× 竖向倍率只乘在显示节点上。',
+            },
+            {
+                kind: 'note',
+                text: '剖面填充面用于<b>任意剖面线</b>读图（环→填充网格）；与轴向三轴剖切互斥，' +
+                    '开启填充面会自动关闭轴向剖切。轴向剖切的实体断面由「剖切平面封口面」提供。',
             },
             ...(sectionStore.loadError
                 ? [{ kind: 'note' as const, text: sectionStore.loadError, warn: true }]
@@ -2674,6 +2757,7 @@ async function initScene() {
         getSectionStore: () => sectionStore,
         getSectionFillManager: () => sectionFillManager,
         getSectionLineManager: () => sectionLineManager,
+        getAxialCapManager: () => axialCapManager,
         getBookmarkStore: () => bookmarkStore,
         getWorkContextStore: () => workContextStore,
         getMeasureTool: () => measureTool,
@@ -2696,7 +2780,24 @@ watch(layerVisible, (val) => {
     layerManager.setLayerVisible('borehole', val.borehole)
     layerManager.setLayerVisible('workingface', val.workingface)
     layerManager.setLayerVisible('roadway', val.roadway)
+    // 模型级显隐要再叠一次，避免图层整体开/关覆盖掉「辅助模型」三开关
+    applyModelVisibility()
+    scheduleAxialCap()
 }, { deep: true })
+
+// 单模型显隐：资源面板「合并地层 / 巷道 / 工作面」三个独立开关
+watch(() => sceneStore.modelVisibility, () => {
+    applyModelVisibility()
+    scheduleAxialCap()
+}, { deep: true })
+
+// 剖切语义互斥：轴向三轴剖切（封口面）与剖面填充面（任意剖面线）
+// 只能有一个生效，避免两套裁剪平面叠加。
+watch(() => toolState.value.clipEnabled, (enabled) => {
+    if (!enabled) return
+    if (sectionStore.enabled) sectionStore.setEnabled(false)
+    if (sceneStore.sectionState.active) deactivateSection()
+})
 
 watch(showEdges, (visible) => {
     layerManager.setLayerEdgesVisible('stratum', visible)
@@ -2734,6 +2835,8 @@ watch(coordinateOrigin, (origin) => {
     rebuildBasemap()
     void ensureBoundaries()
     void ensureBasemapMeta()
+    // 原点变化会改变封口面的显示坐标
+    scheduleAxialCap()
 })
 
 // 沉陷对比:启用 → 拉位移场并绑定;参数变化 → 同步到几何
@@ -2825,6 +2928,7 @@ watch(verticalScale, (value) => {
     // 刻意**不**自动重新取景:若相机随比例一起退后,模型看上去大小不变,
     // 滑块就失去意义了。需要时用户点工具箱里的“重置视角”。
     sectionLineManager?.refreshPlane()
+    scheduleAxialCap()
 })
 
 watch(() => toolState.value.clipHeight, (height) => {
@@ -2848,6 +2952,14 @@ watch(
     }),
     () => { syncToolRuntimeState() },
     { deep: true }
+)
+
+// 轴向剖切封口面：剖切开关/轴/位置/保留侧任一变化都重建（节流合并拖动帧）。
+// 注册在 syncToolRuntimeState 之后，保证 clipTool 的平面已更新。
+watch(
+    () => [toolState.value.clipEnabled, toolState.value.clipAxis,
+        toolState.value.clipHeight, toolState.value.clipKeepLower] as const,
+    ([enabled]) => { scheduleAxialCap(enabled ? 60 : 0) },
 )
 
 watch(loadRequest, (req) => {
@@ -2935,6 +3047,12 @@ onUnmounted(() => {
     // 剖面填充面：离开工作区即整链释放并清空会话状态
     bookmarkStore.detachViewBridge()
     disableSectionFill()
+    if (axialCapTimer) {
+        clearTimeout(axialCapTimer)
+        axialCapTimer = null
+    }
+    axialCapManager?.dispose()
+    axialCapManager = null
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
     settlementManager?.restoreBase()

@@ -74,7 +74,7 @@ export class StratumModelLoader {
         const meta: Record<string, any> = model.metadata ?? {}
         // 双轨几何:shell = 闭合壳(空心版本),图层名/节点名加后缀以区分,并跳过 LOD
         const isShellVariant = meta.geometry_variant === 'shell'
-        const variantLabel = isShellVariant ? '（空心壳）' : ''
+        const variantLabel = isShellVariant ? '（闭合壳）' : ''
         const catalogColor = typeof meta.color_hex === 'string' && meta.color_hex
             ? new THREE.Color(meta.color_hex)
             : null

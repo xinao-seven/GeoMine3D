@@ -225,6 +225,81 @@ class TestImportPackage:
             finally:
                 await _drop_project(project.id)
 
+    async def test_import_registers_auxiliary_models(self) -> None:
+        """论文展示包的巷道/工作面/20× 预缩放合并模型注册为辅助资产。
+
+        它们不进入剖面对象契约(8 对象口径),只是同包发布的独立资产:
+        - roadways.glb  → model_type=roadway
+        - working_faces.glb → model_type=working_face
+        - z20/model_combined_z20.glb → 合并地层资产,vertical_scale=1(几何已预乘 20)
+        """
+        await _open_session_or_skip()
+        catalog = _make_catalog()
+        catalog["workings_glb"] = {
+            "roadways.glb": {"bytes": 6},
+            "working_faces.glb": {"bytes": 4},
+        }
+        catalog["combined_glb"] = {"path": "model_combined.glb", "bytes": 8}
+        catalog["z20_models"] = {"dir": "z20/", "scale_z": 20}
+        extra = [
+            _upload("roadways.glb", b"roadways"),
+            _upload("working_faces.glb", b"faces"),
+            _upload("z20/model_combined_z20.glb", b"combined-z20"),
+        ]
+        async with AsyncSessionFactory() as session:
+            project = await PackageImportService(session).import_package(
+                name=PROJECT_NAME,
+                description="",
+                files=_package_files(catalog=catalog, extra=extra),
+            )
+            try:
+                assets = list(
+                    await session.scalars(
+                        select(ModelAsset).where(ModelAsset.project_id == project.id)
+                    )
+                )
+                codes = sorted((a.metadata_json or {}).get("catalog_code") for a in assets)
+                assert codes == [
+                    "COMBINED",
+                    "COMBINED_Z20",
+                    "L01",
+                    "ROADWAYS",
+                    "WORKING_FACES",
+                ]
+                by_code = {
+                    (a.metadata_json or {}).get("catalog_code"): a for a in assets
+                }
+                assert by_code["ROADWAYS"].model_type == "roadway"
+                assert by_code["WORKING_FACES"].model_type == "working_face"
+                assert by_code["COMBINED_Z20"].metadata_json["z20"] is True
+                assert by_code["COMBINED_Z20"].metadata_json["vertical_scale"] == 1
+                assert by_code["COMBINED"].metadata_json["vertical_scale"] == 20
+
+                # 辅助模型同样走内容寻址:版本指向不可变包目录
+                for code in ("ROADWAYS", "WORKING_FACES", "COMBINED_Z20"):
+                    asset = by_code[code]
+                    version = await session.scalar(
+                        select(ModelVersion).where(ModelVersion.id == asset.current_version_id)
+                    )
+                    assert version is not None
+                    assert version.file_path.startswith(
+                        f"projects/{project.id}/packages/"
+                    )
+                assert by_code["COMBINED_Z20"].metadata_json["source_file"].endswith(
+                    "z20/model_combined_z20.glb"
+                )
+
+                run = (
+                    await session.scalars(
+                        select(ImportRun).where(ImportRun.project_id == project.id)
+                    )
+                ).first()
+                assert run is not None
+                assert run.summary_json["files"] == 9
+                assert run.summary_json["model_assets"] == 5
+            finally:
+                await _drop_project(project.id)
+
     async def test_import_is_idempotent_per_project(self) -> None:
         """同一份包对同一项目重复注册不应多出资产(引擎重建/重试同样复用此路径)。"""
         await _open_session_or_skip()
