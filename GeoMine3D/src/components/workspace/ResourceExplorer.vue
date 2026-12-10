@@ -133,8 +133,7 @@
                             @change="(value: boolean | string | number) => setAuxiliaryVisible(row, Boolean(value))" />
                     </div>
                     <p class="aux-note">
-                        合并地层/巷道/工作面与地层同一工程原点、同一 20× 显示倍率；巷道/工作面来自 QA 运行时配准文件（+0.321506 m 垂向，只施加一次）。
-                        12-04 正式包的渲染轨与闭合壳逐字节相同，轴向剖切靠「剖切平面封口面」而不是内部面模型。
+                        合并地层/巷道/工作面与地层共用同一工程原点与 20× 显示倍率；轴向剖切在剖切平面处实时生成封口面。
                     </p>
                 </section>
 
@@ -176,7 +175,7 @@
                                     :class="{ on: variantStatus(model, 'shell').loaded, loading: variantStatus(model, 'shell').loading }"
                                     :disabled="variantBusy(model)" :title="variantStatus(model, 'shell').loaded
                                         ? '移除闭合壳版本'
-                                        : '闭合壳：供剖面求交/体积分析；12-04 正式包与渲染轨逐字节相同'"
+                                        : '闭合壳：供剖面求交/体积分析'"
                                     @click="toggleVariant(model, 'shell')">
                                     {{ variantStatus(model, 'shell').loading ? '加载中' : '闭合壳' }}
                                 </button>
@@ -416,7 +415,7 @@ function loadModelVariant(asset: ModelAssetRecord, variant: GeometryVariant) {
         version: 'current',
         format: 'glb',
         description: isShell
-            ? '闭合壳：供剖面求交/体积分析（12-04 正式包与渲染轨逐字节相同）'
+            ? '闭合壳：供剖面求交/体积分析'
             : '渲染轨（对象表面）：轴向剖切封口面在平面处实时生成',
         fileName: isShell ? `${asset.name}_shell.glb` : `${asset.name}.glb`,
         // Java 模式必须走带 Bearer 的资产下载接口；Python 交付包走模型文件接口
