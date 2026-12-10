@@ -44,6 +44,7 @@ class OpenApiDocumentationTest extends AbstractApiTest {
             "/api/v1/projects/{projectId}/modeling-tasks/{taskId}",
             "/api/v1/projects/{projectId}/modeling-tasks/{taskId}/retry",
             "/api/v1/projects/{projectId}/modeling-tasks/{taskId}/events",
+            "/api/v1/projects/{projectId}/modeling-tasks/{taskId}/audit",
             "/api/v1/projects/{projectId}/analysis/section",
             "/api/v1/projects/{projectId}/analysis/section-boreholes",
             "/api/v1/projects/{projectId}/analysis/virtual-borehole",

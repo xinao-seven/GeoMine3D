@@ -168,7 +168,46 @@ class ModelingTaskStateTest {
                 .isEqualTo(ModelingTaskStatus.PENDING);
     }
 
+    @Test
+    void latestSucceededByInputIgnoresFailedTasksAndSelf() {
+        AppUser admin = admin();
+        Project project = project("recover");
+        String inputSha = "sha-" + UUID.randomUUID();
+        Instant now = Instant.now();
+
+        ModelingTask failed = tasks.insertPending(create(project, admin, "failed", inputSha,
+                "dedupe-" + UUID.randomUUID(), now));
+        tasks.completeFailure(failed.id(), "MODELING_ENGINE_FAILED", "引擎失败",
+                ModelingTaskDiagnostics.empty(), "log", Instant.now());
+
+        ModelingTask succeeded = tasks.insertPending(create(project, admin, "ok", inputSha,
+                "dedupe-" + UUID.randomUUID(), now));
+        assertThat(tasks.claimPending(succeeded.id(), Instant.now())).isTrue();
+        ModelVersion version = versionService.createDraft(project.id(), "v1", admin.id());
+        var importRun = importRuns.insertSuccess(project.id(), version.id(), admin.id(),
+                "trace-recover", List.of(), Instant.now());
+        tasks.completeSuccess(succeeded.id(), version.id(), importRun.id(),
+                java.util.Map.of("packageReused", false), "log", Instant.now());
+
+        // 同输入只认成功任务；排除自身后为空；不同输入不匹配
+        assertThat(tasks.findLatestSucceededByInputSha(project.id(), inputSha, failed.id()))
+                .map(ModelingTask::id).contains(succeeded.id());
+        assertThat(tasks.findLatestSucceededByInputSha(project.id(), inputSha, succeeded.id()))
+                .isEmpty();
+        assertThat(tasks.findLatestSucceededByInputSha(project.id(), "sha-other", failed.id()))
+                .isEmpty();
+    }
+
     // ------------------------------------------------------------------
+
+    private ModelingTaskCreate create(Project project, AppUser actor, String label,
+                                      String inputSha, String dedupeKey, Instant now) {
+        return new ModelingTaskCreate(project.id(), actor.id(), label,
+                1, null, null, inputSha, dedupeKey,
+                "borehole-csv/v1", "CGCS2000_GK_37", "top_bottom",
+                ModelingParameters.defaults(), ModelingTaskDiagnostics.empty(),
+                "trace-" + UUID.randomUUID(), now);
+    }
 
     private ModelingTask newTask(String prefix) {
         return newTask(prefix, "dedupe-" + UUID.randomUUID());

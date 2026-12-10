@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.geomine3d.support.AbstractWebTest;
 import com.geomine3d.support.FakeModelingEngineConfiguration;
 import com.geomine3d.support.FakeModelingEngineRunner;
+import com.geomine3d.support.PackageFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
@@ -16,6 +17,9 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -263,6 +267,135 @@ class ModelingTaskApiTest extends AbstractWebTest {
                 .contains("event:error");
     }
 
+    @Test
+    void sameInputAfterSuccessRunsAgainAndReusesContentAddressedVersion() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-rerun"), "Gauss-Kruger")
+                .path("id").asText();
+
+        String firstId = submit(admin, projectId).path("id").asText();
+        JsonNode first = awaitTerminal(admin, projectId, firstId);
+        assertThat(first.path("status").asText()).isEqualTo("SUCCEEDED");
+        String versionId = first.path("versionId").asText();
+        assertThat(first.path("versionReused").asBoolean()).isFalse();
+        assertThat(first.path("versionUrl").asText())
+                .isEqualTo("/api/v1/projects/" + projectId + "/versions/" + versionId);
+        assertThat(first.path("publishUrl").asText()).endsWith("/publish");
+        assertThat(first.path("rollbackUrl").asText()).endsWith("/rollback");
+        assertThat(first.path("auditUrl").asText()).endsWith("/" + firstId + "/audit");
+        assertThat(first.path("sameInputSuccess").isMissingNode()).isTrue();
+
+        // 成功终态后同一输入再次提交：允许重跑，并返回“已有同输入成功任务”的链接
+        MvcResult secondSubmit = mockMvc.perform(submitBuilder(projectId, location(), strata())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        JsonNode secondJob = json(secondSubmit).path("data");
+        String secondId = secondJob.path("id").asText();
+        assertThat(secondId).isNotEqualTo(firstId);
+        assertThat(secondJob.path("sameInputSuccess").path("taskId").asText()).isEqualTo(firstId);
+        assertThat(secondJob.path("sameInputSuccess").path("versionId").asText())
+                .isEqualTo(versionId);
+        assertThat(secondJob.path("sameInputSuccess").path("taskUrl").asText())
+                .isEqualTo("/api/v1/projects/" + projectId + "/modeling-tasks/" + firstId);
+
+        JsonNode second = awaitTerminal(admin, projectId, secondId);
+        assertThat(second.path("status").asText()).isEqualTo("SUCCEEDED");
+        // 假引擎产物逐字节一致 → 内容寻址复用同一 READY 版本，不重复建版本
+        assertThat(second.path("versionId").asText()).isEqualTo(versionId);
+        assertThat(second.path("versionReused").asBoolean()).isTrue();
+        assertThat(second.path("sameInputSuccess").path("taskId").asText()).isEqualTo(firstId);
+        assertThat(second.path("engineProfile").path("packageReused").asBoolean()).isTrue();
+        assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
+                .isEqualTo(1);
+        assertThat(FakeModelingEngineRunner.instance().runs()).isEqualTo(2);
+    }
+
+    @Test
+    void readyVersionFromModelingCanBePublishedAndRolledBackAndAuditChainIsComplete()
+            throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-publish"), "Gauss-Kruger")
+                .path("id").asText();
+        String taskId = submit(admin, projectId).path("id").asText();
+        JsonNode done = awaitTerminal(admin, projectId, taskId);
+        String versionId = done.path("versionId").asText();
+        assertThat(done.path("versionActive").asBoolean()).isFalse();
+        assertThat(done.path("versionPublished").asBoolean()).isFalse();
+        assertThat(done.path("projectRevision").asLong()).isEqualTo(revision(admin, projectId));
+
+        // 发布权限沿用既有 PUBLISH：EDITOR 可发布建模产出的 READY 版本
+        String editorName = unique("modeling-editor");
+        createUser(admin, editorName, "Password123", "EDITOR");
+        String editor = login(editorName, "Password123");
+        publish(editor, projectId, versionId, revision(admin, projectId));
+
+        JsonNode published = getJson("/api/v1/projects/{p}/modeling-tasks/{id}",
+                admin, projectId, taskId).path("data");
+        assertThat(published.path("versionActive").asBoolean()).isTrue();
+        assertThat(published.path("versionPublished").asBoolean()).isTrue();
+
+        // 再导入另一版本并发布，然后回滚到建模版本：任务审计链应包含发布与回滚
+        MvcResult imported = importPackage(admin, projectId,
+                PackageFixtures.twoLayers("manual-v2"), null);
+        assertThat(imported.getResponse().getStatus()).isEqualTo(201);
+        String secondVersionId = json(imported).path("data").path("version").path("id").asText();
+        publish(admin, projectId, secondVersionId, revision(admin, projectId));
+        rollback(admin, projectId, versionId, revision(admin, projectId));
+
+        JsonNode chain = getJson("/api/v1/projects/{p}/modeling-tasks/{id}/audit",
+                admin, projectId, taskId).path("data");
+        List<String> actions = new ArrayList<>();
+        long previousId = 0;
+        for (JsonNode event : chain) {
+            actions.add(event.path("action").asText());
+            long eventId = event.path("id").asLong();
+            assertThat(eventId).as("审计链按发生顺序返回").isGreaterThan(previousId);
+            previousId = eventId;
+        }
+        assertThat(actions).contains("MODELING_TASK_SUBMIT", "MODELING_TASK_FINISHED",
+                "PACKAGE_IMPORT", "VERSION_PUBLISH", "VERSION_ROLLBACK");
+        assertThat(actions.get(0)).isEqualTo("MODELING_TASK_SUBMIT");
+        // 发布与回滚都通过 modelVersionId 关联到任务产出的版本
+        for (JsonNode event : chain) {
+            String action = event.path("action").asText();
+            if ("VERSION_PUBLISH".equals(action) || "VERSION_ROLLBACK".equals(action)) {
+                assertThat(event.path("modelVersionId").asText()).isEqualTo(versionId);
+            }
+        }
+
+        JsonNode detail = getJson("/api/v1/projects/{p}/modeling-tasks/{id}",
+                admin, projectId, taskId).path("data");
+        assertThat(detail.path("versionActive").asBoolean()).isTrue();
+    }
+
+    @Test
+    void retryEntryIsExposedOnlyForRetryableTasks() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, unique("modeling-retry-entry"), "Gauss-Kruger")
+                .path("id").asText();
+
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.ENGINE_FAILURE);
+        String retryableId = submit(admin, projectId).path("id").asText();
+        JsonNode retryable = awaitTerminal(admin, projectId, retryableId);
+        assertThat(retryable.path("retryable").asBoolean()).isTrue();
+        assertThat(retryable.path("retryUrl").asText())
+                .isEqualTo("/api/v1/projects/" + projectId + "/modeling-tasks/"
+                        + retryableId + "/retry");
+
+        // 整任务重试后的新尝试仍指向同一版本链；这里只验证入口字段与审计链可读
+        JsonNode failedChain = getJson("/api/v1/projects/{p}/modeling-tasks/{id}/audit",
+                admin, projectId, retryableId).path("data");
+        assertThat(failedChain.toString()).contains("MODELING_TASK_SUBMIT")
+                .contains("MODELING_TASK_FINISHED");
+
+        FakeModelingEngineRunner.instance().enqueue(FakeModelingEngineRunner.Mode.INPUT_FAILURE);
+        String nonRetryableId = submit(admin, projectId).path("id").asText();
+        JsonNode nonRetryable = awaitTerminal(admin, projectId, nonRetryableId);
+        assertThat(nonRetryable.path("retryable").asBoolean()).isFalse();
+        assertThat(nonRetryable.path("retryUrl").isMissingNode()).isTrue();
+    }
+
     // ------------------------------------------------------------------
 
     private MockMultipartHttpServletRequestBuilder submitBuilder(String projectId,
@@ -279,6 +412,31 @@ class ModelingTaskApiTest extends AbstractWebTest {
                 .andExpect(status().isAccepted())
                 .andReturn();
         return json(result).path("data");
+    }
+
+    private long revision(String token, String projectId) throws Exception {
+        return getJson("/api/v1/projects/{p}", token, projectId)
+                .path("data").path("revision").asLong();
+    }
+
+    private void publish(String token, String projectId, String versionId, long revision)
+            throws Exception {
+        mockMvc.perform(post("/api/v1/projects/{p}/versions/{v}/publish", projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("expectedRevision", revision))))
+                .andExpect(status().isOk());
+    }
+
+    private void rollback(String token, String projectId, String versionId, long revision)
+            throws Exception {
+        mockMvc.perform(post("/api/v1/projects/{p}/versions/{v}/rollback", projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("expectedRevision", revision))))
+                .andExpect(status().isOk());
     }
 
     private JsonNode awaitTerminal(String token, String projectId, String taskId) throws Exception {
