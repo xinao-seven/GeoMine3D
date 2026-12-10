@@ -1,0 +1,115 @@
+{
+  "figureId": "fig5-7",
+  "projectId": "1",
+  "versionId": "1",
+  "source": "java",
+  "exportedAt": "2026-12-10T05:06:31.732Z",
+  "appCommit": "dev",
+  "output": {
+    "file": "fig5-7_virtual_borehole_v1_20261210.png",
+    "width": 1920,
+    "height": 1080,
+    "dpr": 2,
+    "background": "#FFFFFF",
+    "sha256": "86b5a48ff458e1cbd3a5818245ca4893a5b0ff8bfffb5c66ac5f9526e55495a8"
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [
+      0,
+      3999.750954794767,
+      9659.948883425399
+    ],
+    "target": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "fov": 45,
+    "near": 1,
+    "far": 500000
+  },
+  "displayZScale": 20,
+  "visibleLayers": [
+    "风积砂层",
+    "土层",
+    "砂岩",
+    "粉砂岩",
+    "泥岩",
+    "局部煤2-2",
+    "煤3-1",
+    "下伏岩层（理论层）"
+  ],
+  "section": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300,
+    "keepSide": "north"
+  },
+  "virtualBorehole": {
+    "point": {
+      "x": 37428072.485,
+      "y": 4300144.085
+    },
+    "neighbors": [
+      {
+        "code": "J707",
+        "distanceM": 186.95
+      },
+      {
+        "code": "J607",
+        "distanceM": 937.47
+      },
+      {
+        "code": "J807",
+        "distanceM": 1086.4
+      },
+      {
+        "code": "J507",
+        "distanceM": 1931.46
+      },
+      {
+        "code": "J907",
+        "distanceM": 2059.91
+      },
+      {
+        "code": "J407",
+        "distanceM": 2849.85
+      },
+      {
+        "code": "J307",
+        "distanceM": 3932.01
+      },
+      {
+        "code": "J1107",
+        "distanceM": 4081.36
+      }
+    ],
+    "coal31": {
+      "topDepthM": 104.8,
+      "bottomDepthM": 108.04,
+      "thicknessM": 3.23
+    },
+    "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d"
+  },
+  "measure": null,
+  "settlement": null,
+  "package": {
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "snapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53"
+  },
+  "chart": null,
+  "legend": {
+    "position": "bottom-right",
+    "items": 8,
+    "fontPx": 12
+  },
+  "notes": "煤3-1 顶/底/厚 104.80 / 108.04 / 3.23 m；柱状层色取虚拟孔 segment colorHex。"
+}

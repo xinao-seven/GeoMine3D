@@ -1,0 +1,64 @@
+{
+  "figureId": "fig5-6",
+  "projectId": "7",
+  "versionId": "8",
+  "source": "java",
+  "exportedAt": "2026-12-10T05:02:34.902Z",
+  "appCommit": "dev",
+  "output": {
+    "file": "fig5-6_BB_section_v8_20261210.png",
+    "width": 1920,
+    "height": 1080,
+    "dpr": 2,
+    "background": "#FFFFFF",
+    "sha256": "81999077ff3c71c81417e7ca4079141ca01d67fbc75edd3da02611a81d6b4d21"
+  },
+  "camera": null,
+  "displayZScale": 20,
+  "visibleLayers": [
+    "风积砂层",
+    "土层",
+    "煤3-1"
+  ],
+  "section": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300,
+    "keepSide": "north",
+    "objects": 8,
+    "rings": 27
+  },
+  "virtualBorehole": null,
+  "measure": null,
+  "settlement": null,
+  "package": {
+    "catalogSha256": "mock-catalog-8",
+    "snapshotSha256": "mock-snapshot-8",
+    "packageManifestSha256": "mock-package-8"
+  },
+  "chart": {
+    "xRangeM": [
+      0,
+      12800
+    ],
+    "zRangeM": [
+      1041,
+      1293.34
+    ],
+    "series": 8,
+    "boreholes": 2,
+    "segments": 5
+  },
+  "legend": {
+    "position": "bottom-right",
+    "items": 3,
+    "fontPx": 12
+  },
+  "notes": "与 3D 填充面同源；导出前等待 ECharts finished。"
+}

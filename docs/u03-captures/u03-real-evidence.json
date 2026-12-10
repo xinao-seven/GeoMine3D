@@ -1,0 +1,108 @@
+{
+  "base": "http://localhost:5178",
+  "projectId": "1",
+  "versionId": "1",
+  "results": [
+    {
+      "name": "总览三维舞台加载完成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "总览指标 8 对象 / 12 孔 / 268 段",
+      "ok": true,
+      "detail": "[\"8个\",\"8层\",\"12孔\",\"268段\"]"
+    },
+    {
+      "name": "总览资产清单 8 行",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "工作台加载 8 个 Java 资产",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "剖面填充面构建成功",
+      "ok": true,
+      "detail": "objects=8 rings=27 keys=enabled,highlighted,highlightSource,lineEditing,canEditLine,hasCustomProvider,line,pinnedModelVersionId,requestInfo,loading,loadError,source,modelVersionId,crsKey,algorithmVersion,a,b,objectCount,ringCount,netAreaM2,zRangeM,lengthM,objectStates,built"
+    },
+    {
+      "name": "fig5-4 三维出图就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-4_3d_section_v1_20261210.png fig5-4_3d_section_v1_20261210.provenance.json"
+    },
+    {
+      "name": "fig5-4 provenance 版本/哈希齐全",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-4_3d_section_v1_20261210.png\",\"width\":1920,\"height\":1080,\"dpr\":2,\"background\":\"#FFFFFF\",\"sha256\":\"fda2000fa42eac8100671160281ef6231aa9b48169e51cdc655559ca1692652c\"}"
+    },
+    {
+      "name": "fig5-5 三维出图就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-5_measure_v1_20261210.png fig5-5_measure_v1_20261210.provenance.json"
+    },
+    {
+      "name": "fig5-5 provenance 版本/哈希齐全",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-5_measure_v1_20261210.png\",\"width\":1920,\"height\":1080,\"dpr\":2,\"background\":\"#FFFFFF\",\"sha256\":\"daac86e5b87e77e2e691af584ab08ba1258d1d051925a32c8da6165aac8d0630\"}"
+    },
+    {
+      "name": "fig5-7 三维出图就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-7_virtual_borehole_v1_20261210.png fig5-7_virtual_borehole_v1_20261210.provenance.json"
+    },
+    {
+      "name": "fig5-7 provenance 版本/哈希齐全",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-7_virtual_borehole_v1_20261210.png\",\"width\":1920,\"height\":1080,\"dpr\":2,\"background\":\"#FFFFFF\",\"sha256\":\"86b5a48ff458e1cbd3a5818245ca4893a5b0ff8bfffb5c66ac5f9526e55495a8\"}"
+    },
+    {
+      "name": "图 5-6 画布纯白",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "图 5-6 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-4_3d_section_v1_20261210.png, fig5-4_3d_section_v1_20261210.provenance.json, fig5-5_measure_v1_20261210.png, fig5-5_measure_v1_20261210.provenance.json, fig5-6_BB_section_v1_20261210.png, fig5-6_BB_section_v1_20261210.provenance.json, fig5-7_virtual_borehole_v1_20261210.png, fig5-7_virtual_borehole_v1_20261210.provenance.json"
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": []
+}
