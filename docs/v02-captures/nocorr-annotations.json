@@ -1,0 +1,49 @@
+{
+  "catalog_external": {
+    "requested": "off",
+    "enabled": false,
+    "degraded": false,
+    "terrain": false,
+    "road": false,
+    "residualMedianM": null,
+    "thresholdM": 18.0,
+    "note": "外部修正已启用"
+  },
+  "catalog_notes": [
+    "五个主体几何单元及单列的局部煤2-2，采用共享200 m TIN。",
+    "钻孔直接GPR先拟合并保序，随后以地形更新地表及风积砂层底，以巷道修正煤3-1顶底，再复核层序。",
+    "煤上混合域用实测岩段中点，按本次骨架包络裁剪并重算煤顶相对高度后构建三类岩性场，在四面体内按得分切分。下伏理论层计算底高程1041 m。",
+    "标准GLB和VTU采用真实比例米制局部坐标，z20副本竖向放大20倍，坐标原点见catalog.json。",
+    "GLB用于三维浏览；尖灭与材料接触可出现非流形边，定量剖切和体积使用VTU。",
+    "未启用外部修正：本次为钻孔插值 + 煤 2-2 锥形收敛 + 保序口径。"
+  ],
+  "manifest_external": {
+    "requested": "off",
+    "enabled": false,
+    "degraded": false,
+    "terrain": false,
+    "road": false,
+    "residualMedianM": null,
+    "thresholdM": 18.0,
+    "note": "外部修正已启用",
+    "state": "off",
+    "checked": "off",
+    "support": {
+      "enabled": false,
+      "terrain": {
+        "path": null,
+        "points": 0
+      },
+      "road": {
+        "path": null,
+        "points": 0
+      }
+    },
+    "checks": {
+      "validated": false,
+      "reason": "externalCorrections=off",
+      "residualMedianM": null,
+      "thresholdM": 18.0
+    }
+  }
+}

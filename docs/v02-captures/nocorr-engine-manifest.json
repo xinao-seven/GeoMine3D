@@ -1,0 +1,45 @@
+{
+  "path": "C:\\Users\\xinao\\AppData\\Local\\Temp\\v02-modeling-work\\6\\out\\engine\\manifest.json",
+  "thesisProfile": false,
+  "deviations": [
+    "externalCorrections=off（论文 on）"
+  ],
+  "parameters": {
+    "gridSpacing": 200,
+    "margin": 0,
+    "pinchThreshold": 0.15,
+    "displayScale": 20,
+    "externalCorrections": "off",
+    "externalCorrectionResidualThreshold": 18
+  },
+  "externalCorrection": {
+    "requested": "off",
+    "enabled": false,
+    "degraded": false,
+    "terrain": false,
+    "road": false,
+    "residualMedianM": null,
+    "thresholdM": 18,
+    "note": "外部修正已启用",
+    "state": "off",
+    "checked": "off",
+    "support": {
+      "enabled": false,
+      "terrain": {
+        "path": null,
+        "points": 0
+      },
+      "road": {
+        "path": null,
+        "points": 0
+      }
+    },
+    "checks": {
+      "validated": false,
+      "reason": "externalCorrections=off",
+      "residualMedianM": null,
+      "thresholdM": 18
+    }
+  },
+  "degraded": []
+}

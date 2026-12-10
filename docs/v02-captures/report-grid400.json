@@ -1,0 +1,67 @@
+{
+  "scenario": "grid400",
+  "results": [
+    {
+      "name": "建模页上下文为 Java",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "参数面板口径提示（gridSpacing=400 / margin=0）",
+      "ok": true,
+      "detail": "非论文口径"
+    },
+    {
+      "name": "拖放位置表 CSV",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "拖放层段表 CSV（煤2-2 拆为顶/底界面）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "双表表头预校验通过（12-04 口径 182 孔 / 765 层段）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "提交按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "任务成功（SUCCEEDED）",
+      "ok": true,
+      "detail": "SUCCEEDED"
+    },
+    {
+      "name": "六阶段时间线完整",
+      "ok": true,
+      "detail": "✓ / 排队 / 0% / ✓ / 校验输入 / 1–9% / ✓ / 引擎建模 / 10–89% / ✓ / 准备打包 / 90% / ✓ / 导入版本 / 90–99% / 6 / 完成 / 100%"
+    },
+    {
+      "name": "SSE 实时推送",
+      "ok": true,
+      "detail": "SSE 已连接"
+    },
+    {
+      "name": "登记 READY 版本",
+      "ok": true,
+      "detail": "version=3 reused=false"
+    },
+    {
+      "name": "引擎论文口径标志",
+      "ok": true,
+      "detail": "{\"files\":27,\"commit\":\"48f8f0e4c73e7b1b867d80208d12ca3eff2e5652\",\"vendored\":true,\"verified\":true}"
+    },
+    {
+      "name": "grid400: 产物 thesisProfile=false",
+      "ok": true,
+      "detail": "[\"gridSpacing=400（论文 200）\"]"
+    }
+  ],
+  "consoleErrors": [],
+  "pageExceptions": []
+}

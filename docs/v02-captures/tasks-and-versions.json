@@ -1,0 +1,190 @@
+{
+  "tasks": [
+    {
+      "id": "12",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "1",
+      "versionReused": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:24:38.965146Z"
+    },
+    {
+      "id": "11",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "1",
+      "versionReused": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:23:00.786458Z"
+    },
+    {
+      "id": "10",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "2",
+      "versionReused": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:21:47.707158Z"
+    },
+    {
+      "id": "9",
+      "label": "xlsx 真机验收",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "5",
+      "versionReused": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:20:14.276831Z"
+    },
+    {
+      "id": "8",
+      "label": "xlsx 真机验收",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "5",
+      "versionReused": false,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:18:18.358180Z"
+    },
+    {
+      "id": "7",
+      "label": "xlsx 真机验收",
+      "status": "FAILED",
+      "stage": "FAILED",
+      "progress": 91,
+      "versionId": null,
+      "versionReused": false,
+      "errorCode": "MODELING_ENGINE_FAILED",
+      "errorMessage": "层段深度必须满足 0 ≤ 顶深 ≤ 底深 ≤ 孔深",
+      "createdAt": "2026-12-10T06:16:07.006355Z"
+    },
+    {
+      "id": "6",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "4",
+      "versionReused": false,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:13:58.012782Z"
+    },
+    {
+      "id": "5",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "3",
+      "versionReused": false,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:13:20.862526Z"
+    },
+    {
+      "id": "4",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "2",
+      "versionReused": false,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:11:06.942519Z"
+    },
+    {
+      "id": "3",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "1",
+      "versionReused": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:06:41.232737Z"
+    },
+    {
+      "id": "2",
+      "label": "建模任务",
+      "status": "SUCCEEDED",
+      "stage": "SUCCEEDED",
+      "progress": 100,
+      "versionId": "1",
+      "versionReused": false,
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-12-10T06:01:45.557573Z"
+    },
+    {
+      "id": "1",
+      "label": "建模任务",
+      "status": "FAILED",
+      "stage": "FAILED",
+      "progress": 14,
+      "versionId": null,
+      "versionReused": false,
+      "errorCode": "MODELING_INPUT_INVALID",
+      "errorMessage": "以下界面实测控制点少于 2 个，B 管线无法拟合: 局部煤2-2顶、局部煤2-2底、煤3-1底",
+      "createdAt": "2026-12-10T05:55:48.570111Z"
+    }
+  ],
+  "versions": [
+    {
+      "id": "5",
+      "versionNo": 5,
+      "label": "xlsx 真机验收",
+      "state": "READY",
+      "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+      "sealedAt": "2026-12-10T06:19:18.161084Z"
+    },
+    {
+      "id": "4",
+      "versionNo": 4,
+      "label": "建模任务",
+      "state": "READY",
+      "catalogSha256": "d41025548589dff61209d665f64f68ce27f460c0ee09f05ab43259edc49eb019",
+      "sealedAt": "2026-12-10T06:14:56.452196Z"
+    },
+    {
+      "id": "3",
+      "versionNo": 3,
+      "label": "建模任务",
+      "state": "READY",
+      "catalogSha256": "2fc771fd427eaac83d732af76d3dd1ddb66be9c44997824c812135ca0d55a418",
+      "sealedAt": "2026-12-10T06:13:42.797115Z"
+    },
+    {
+      "id": "2",
+      "versionNo": 2,
+      "label": "建模任务",
+      "state": "READY",
+      "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+      "sealedAt": "2026-12-10T06:12:07.207212Z"
+    },
+    {
+      "id": "1",
+      "versionNo": 1,
+      "label": "建模任务",
+      "state": "READY",
+      "catalogSha256": "251d7144b8238af9491bb9ee6bc3caa1be39f590a03b855451648eacd647bef8",
+      "sealedAt": "2026-12-10T06:02:49.582855Z"
+    }
+  ]
+}

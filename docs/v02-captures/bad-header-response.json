@@ -1,0 +1,15 @@
+{
+  "code": "MODELING_INPUT_INVALID",
+  "message": "建模输入校验失败：共 1 个错误",
+  "details": [
+    {
+      "objectCode": null,
+      "field": "borehole_id",
+      "path": "locationFile#L1",
+      "expected": "borehole_id / name / 钻孔名称 / 孔号 / 钻孔编号",
+      "actual": "wrong_name,x,y,z",
+      "reason": "COLUMN_MISSING"
+    }
+  ],
+  "traceId": "7b6c61af38c9469f91ac40625ece8aed"
+}

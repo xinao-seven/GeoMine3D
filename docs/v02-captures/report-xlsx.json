@@ -1,0 +1,62 @@
+{
+  "scenario": "xlsx",
+  "results": [
+    {
+      "name": "xlsx 通过拖放交给前端",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "前端拦截 .xlsx 并给出转换提示",
+      "ok": true,
+      "detail": "只接受 .csv 文件；旧 .xlsx 方言需先转换为 borehole-csv/v1"
+    },
+    {
+      "name": "xlsx 双表提交创建任务（202）",
+      "ok": true,
+      "detail": "HTTP 202 {\"data\":{\"id\":\"9\",\"projectId\":\"2\",\"label\":\"xlsx 真机验收\",\"status\":\"PENDING\",\"stage\":\"QUEUED\",\"progress\":0,\"message\":\"已登记，等待执行\",\"attemptNo\":1,\"retryable\":false,\"inputSha256\":\"dcb527f88d8fd95d1e440640fb87b"
+    },
+    {
+      "name": "任务历史出现 xlsx 任务",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "xlsx 任务成功（SUCCEEDED）",
+      "ok": true,
+      "detail": "SUCCEEDED"
+    },
+    {
+      "name": "xlsx 任务登记 READY 版本",
+      "ok": true,
+      "detail": "version=5 reused=true"
+    },
+    {
+      "name": "总览页就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "总览 KPI 非空",
+      "ok": true,
+      "detail": "地质对象 | 8个 | 按 catalog 层序登记 / 地层单元 | 8层 | 按资产层名去重 / 实测钻孔 | 182孔 | 版本钻孔快照 / 钻孔层段 | 765段 | 可逐段追溯 sourceRef"
+    },
+    {
+      "name": "3D 舞台已渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ECharts 两张图已渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "资产清单非空",
+      "ok": true,
+      "detail": "8 个"
+    }
+  ],
+  "consoleErrors": [],
+  "pageExceptions": []
+}

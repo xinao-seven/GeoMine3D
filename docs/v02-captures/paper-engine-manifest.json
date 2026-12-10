@@ -1,0 +1,44 @@
+{
+  "path": "C:\\Users\\xinao\\AppData\\Local\\Temp\\v02-modeling-work\\10\\out\\engine\\manifest.json",
+  "thesisProfile": true,
+  "deviations": [],
+  "parameters": {
+    "gridSpacing": 200,
+    "margin": 0,
+    "pinchThreshold": 0.15,
+    "displayScale": 20,
+    "externalCorrections": "on",
+    "externalCorrectionResidualThreshold": 18
+  },
+  "externalCorrection": {
+    "requested": "on",
+    "enabled": true,
+    "degraded": false,
+    "terrain": true,
+    "road": true,
+    "residualMedianM": 0.848501898764539,
+    "thresholdM": 18,
+    "note": "外部修正已启用",
+    "state": "on",
+    "checked": "on",
+    "support": {
+      "enabled": true,
+      "terrain": {
+        "path": "/opt/modeling-engine/assets/terrain_support.csv",
+        "points": 75539
+      },
+      "road": {
+        "path": "/opt/modeling-engine/assets/road_support.csv",
+        "points": 2126
+      }
+    },
+    "checks": {
+      "terrain_near_holes_450m": 182,
+      "road_near_floor_contacts_650m": 128,
+      "terrain_points": 75539,
+      "road_points": 2126,
+      "validated": true
+    }
+  },
+  "degraded": []
+}
