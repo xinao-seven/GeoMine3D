@@ -3,8 +3,8 @@
 > 本文记录二期 8 条分支并入 `xinao-seven/gemine3d-phase2-delivery` 的合并提交、
 > 冲突与解法、全量实跑验证、启动方式和已知限制。
 > 验证日期：2026-12-10（本机时区 UTC+8）。
-> **最终 HEAD 以 `git log -1` 为准**；本文写作时的代码合并状态为 `6755b71`
-> （其父为本文档提交前的 HEAD），文档提交位于其后。
+> **最终 HEAD 以 `git log -1` 为准**；本文写作时的 8 条分支合并完成点为 `6755b71`，
+> 其后依次是集成修复、W6 脚本适配与本文档提交。
 
 ---
 
@@ -14,7 +14,8 @@
 |---|---|
 | 交付分支 | `xinao-seven/gemine3d-phase2-delivery`（本地分支，未 push） |
 | 起点（首版交付线 HEAD） | `78143ae` docs(delivery): 并入 F5 GPU 沉陷后的交付线状态与最终验证表 |
-| 代码合并 HEAD | `6755b71` merge: 并入 gemine3d-chapter3-assessment（第三章评估与文档审计） |
+| 8 条分支合并完成点 | `6755b71` merge: 并入 gemine3d-chapter3-assessment（第三章评估与文档审计） |
+| 最终 HEAD | 合并完成点 + 集成修复（`4f94331`）+ W6 脚本适配（`5092f9b`）+ 本文档提交；以 `git log -1` 为准 |
 
 被并入分支（按合并顺序）：
 
