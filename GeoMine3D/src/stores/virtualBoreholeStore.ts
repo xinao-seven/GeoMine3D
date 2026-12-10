@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
     fetchVirtualBorehole,
     getVirtualBoreholeSourceInfo,
@@ -8,6 +8,7 @@ import {
     type VirtualBoreholeProvider,
 } from '@/api/virtualBorehole'
 import { useSectionStore } from '@/stores/sectionStore'
+import { useWorkContextStore } from '@/stores/workContextStore'
 import type { VirtualBoreholePoint, VirtualBoreholeResult } from '@/types'
 
 /** 请求流水账：与剖面 store 同口径，便于自动化核对取消/丢弃 */
@@ -29,6 +30,7 @@ export interface VirtualBoreholeRequestInfo {
  */
 export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
     const sectionStore = useSectionStore()
+    const workContext = useWorkContextStore()
 
     /** 本次 Java 虚拟孔响应 */
     const result = ref<VirtualBoreholeResult | null>(null)
@@ -43,8 +45,11 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
     /** 是否跟随剖面线中点自动重取样 */
     const autoFollowLine = ref(true)
 
-    /** 数据源信息（java / fixture） */
-    const sourceInfo = getVirtualBoreholeSourceInfo()
+    /** 数据源信息（java / fixture），随上下文版本解析与项目切换更新 */
+    const sourceInfo = computed(() => {
+        void workContext.contextKey
+        return getVirtualBoreholeSourceInfo()
+    })
 
     const requestInfo: VirtualBoreholeRequestInfo = {
         issued: 0,

@@ -1,5 +1,6 @@
 import type { SectionPoint2 } from '@/types'
-import { JAVA_PROJECT_ID, javaRequest } from './javaClient'
+import { javaRequest, requireJavaProjectId } from './javaClient'
+import { getWorkContext } from './workContext'
 
 /**
  * 剖面书签契约（BREAKDOWN §2.2 P0-6 / §2.3 BookmarkWrite）。
@@ -100,8 +101,20 @@ export function toWireBookmark(write: BookmarkWrite): BookmarkWrite {
 
 const LOCAL_KEY_PREFIX = 'geomine.section-bookmarks.v1.'
 
+/**
+ * 本地书签/视图旁路的存储作用域。
+ * - fixture / 历史项目：仍用路由项目 ID，保持首版键名不变（F3 脚本直接断言）；
+ * - Java 项目：附加 `@版本`，满足“书签的本地视图附加数据按项目/版本隔离”。
+ */
+function bookmarkStorageScope(projectId: string) {
+    const context = getWorkContext()
+    const version = context.source === 'java' ? context.versionId : null
+    const project = projectId || 'local'
+    return version ? `${project}@${version}` : project
+}
+
 function localKey(projectId: string) {
-    return `${LOCAL_KEY_PREFIX}${projectId}`
+    return `${LOCAL_KEY_PREFIX}${bookmarkStorageScope(projectId)}`
 }
 
 function readLocal(projectId: string): Bookmark[] {
@@ -191,11 +204,12 @@ const VIEW_STATE_KEY_PREFIX = 'geomine.section-bookmark-view.v1.'
 /**
  * 书签的场景级视图状态旁路。
  * Java 契约的 layerStates 只覆盖剖面对象；地层/钻孔/井巷等图层开关不属于
- * 服务端契约，因此统一由前端本地按“项目 + 书签 ID”保存，恢复时再合并。
+ * 服务端契约，因此统一由前端本地按“项目 [+ 版本] + 书签 ID”保存，恢复时再合并。
+ * 版本作用域只在 Java 上下文附加；fixture 的键名与首版完全一致。
  */
 export function saveViewStateSidecar(projectId: string, bookmarkId: string, state: BookmarkViewState) {
     try {
-        const key = `${VIEW_STATE_KEY_PREFIX}${projectId}`
+        const key = `${VIEW_STATE_KEY_PREFIX}${bookmarkStorageScope(projectId)}`
         const raw = localStorage.getItem(key)
         const map = raw ? JSON.parse(raw) : {}
         map[bookmarkId] = state
@@ -207,10 +221,16 @@ export function saveViewStateSidecar(projectId: string, bookmarkId: string, stat
 
 export function loadViewStateSidecar(projectId: string, bookmarkId: string): BookmarkViewState | null {
     try {
-        const raw = localStorage.getItem(`${VIEW_STATE_KEY_PREFIX}${projectId}`)
-        if (!raw) return null
-        const map = JSON.parse(raw)
-        return map?.[bookmarkId] ?? null
+        // 先读当前作用域（Java 带版本），再回退首版的“仅项目”键，旧书签仍可恢复
+        const scopedKey = `${VIEW_STATE_KEY_PREFIX}${bookmarkStorageScope(projectId)}`
+        const legacyKey = `${VIEW_STATE_KEY_PREFIX}${projectId}`
+        for (const key of scopedKey === legacyKey ? [scopedKey] : [scopedKey, legacyKey]) {
+            const raw = localStorage.getItem(key)
+            if (!raw) continue
+            const map = JSON.parse(raw)
+            if (map?.[bookmarkId]) return map[bookmarkId]
+        }
+        return null
     } catch {
         return null
     }
@@ -218,12 +238,17 @@ export function loadViewStateSidecar(projectId: string, bookmarkId: string): Boo
 
 export function removeViewStateSidecar(projectId: string, bookmarkId: string) {
     try {
-        const key = `${VIEW_STATE_KEY_PREFIX}${projectId}`
-        const raw = localStorage.getItem(key)
-        if (!raw) return
-        const map = JSON.parse(raw)
-        delete map[bookmarkId]
-        localStorage.setItem(key, JSON.stringify(map))
+        const keys = new Set([
+            `${VIEW_STATE_KEY_PREFIX}${bookmarkStorageScope(projectId)}`,
+            `${VIEW_STATE_KEY_PREFIX}${projectId}`,
+        ])
+        for (const key of keys) {
+            const raw = localStorage.getItem(key)
+            if (!raw) continue
+            const map = JSON.parse(raw)
+            delete map[bookmarkId]
+            localStorage.setItem(key, JSON.stringify(map))
+        }
     } catch {
         // 忽略存储不可用
     }
@@ -234,11 +259,11 @@ export function removeViewStateSidecar(projectId: string, bookmarkId: string) {
 /**
  * Java 书签适配器。
  * 路由：/projects/{p}/section-bookmarks 与 /projects/{p}/section-bookmarks/{b}
- * 项目 ID 用 Java 侧项目（VITE_JAVA_PROJECT_ID），不是 Python 项目中心的路由 ID。
+ * 项目 ID 从工作上下文读取（显式 Java 深链用路由项目，旧入口用环境变量项目）。
  */
-export function createJavaBookmarkAdapter(projectId: string = JAVA_PROJECT_ID): BookmarkAdapter {
+export function createJavaBookmarkAdapter(projectId: string = requireJavaProjectId()): BookmarkAdapter {
     if (!projectId) {
-        throw new Error('Java 书签缺少 VITE_JAVA_PROJECT_ID')
+        throw new Error('Java 书签缺少项目 ID：请检查工作上下文')
     }
     const base = `/projects/${projectId}/section-bookmarks`
     return {
@@ -273,8 +298,9 @@ export function createBookmarkAdapter(
     routeProjectId: string,
     mode: BookmarkStorageMode,
 ): BookmarkAdapter {
-    if (mode === 'java' && routeProjectId !== 'local' && JAVA_PROJECT_ID) {
-        return createJavaBookmarkAdapter(JAVA_PROJECT_ID)
+    const context = getWorkContext()
+    if (mode === 'java' && routeProjectId !== 'local' && context.projectId) {
+        return createJavaBookmarkAdapter(context.projectId)
     }
     return createLocalBookmarkAdapter(routeProjectId)
 }
@@ -283,9 +309,17 @@ export function createBookmarkAdapter(
 
 const LAST_VIEW_KEY_PREFIX = 'geomine.last-section-bookmark.v1.'
 
+/**
+ * “最后视图”指针的作用域：Java 按项目+版本隔离，fixture 保持首版键名。
+ * 这样切回同一个版本时恢复的是该版本的视图，而不是另一个版本的书签。
+ */
+function lastViewScope(projectId: string) {
+    return bookmarkStorageScope(projectId)
+}
+
 export function setLastBookmarkId(projectId: string, bookmarkId: string | null) {
     try {
-        const key = `${LAST_VIEW_KEY_PREFIX}${projectId}`
+        const key = `${LAST_VIEW_KEY_PREFIX}${lastViewScope(projectId)}`
         if (bookmarkId) localStorage.setItem(key, bookmarkId)
         else localStorage.removeItem(key)
     } catch {
@@ -295,6 +329,9 @@ export function setLastBookmarkId(projectId: string, bookmarkId: string | null) 
 
 export function getLastBookmarkId(projectId: string): string | null {
     try {
+        const scoped = localStorage.getItem(`${LAST_VIEW_KEY_PREFIX}${lastViewScope(projectId)}`)
+        if (scoped) return scoped
+        // 回退首版“仅项目”指针：老用户升级后仍能自动恢复上次视图
         return localStorage.getItem(`${LAST_VIEW_KEY_PREFIX}${projectId}`)
     } catch {
         return null

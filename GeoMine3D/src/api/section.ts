@@ -1,24 +1,15 @@
-import type { SectionPoint2, SectionResult } from '@/types'
-import {
-    JAVA_API_BASE,
-    JAVA_PROJECT_ID,
-    JAVA_VERSION_ID,
-    getJavaVersion,
-    javaRequest,
-    readEnv,
-    resolveJavaVersion,
-} from './javaClient'
-
 /**
  * 剖面环数据获取 —— 全应用唯一的数据源切换点。
  *
- * 两种数据源由 Vite 环境变量 `VITE_SECTION_SOURCE` 选择：
- * - `fixture`（默认）：B—B′ 论文口径开发夹具
- *   `public/fixtures/section-bb-prime.json`（12-04 包，8 对象 / 27 环），
- *   用于没有 Java 后端的本地演示；
+ * 数据源由工作上下文决定（`api/workContext`）：
+ * - `fixture` / `python`（历史项目）：B—B′ 论文口径开发夹具
+ *   `public/fixtures/section-bb-prime.json`（12-04 包，8 对象 / 27 环）；
  * - `java`：W4-01 正式分析接口
  *   `POST /api/v1/projects/{p}/analysis/section`（BREAKDOWN §2.2 P0-3 /
- *   W4-ACCEPTANCE §3.1），返回项目 CRS 真实坐标，消费方无感切换。
+ *   W4-ACCEPTANCE §3.1），返回项目 CRS 真实坐标。
+ *
+ * 首版 `VITE_SECTION_SOURCE` 仍作为“路由未指定 source 时”的默认值；
+ * 但请求路径里的项目与版本统一从上下文读取，不再读模块级常量。
  *
  * F3 追加：端点可拖拽后，`fetchSectionResult` 接收任意 A/B 与 AbortSignal。
  * - java 模式：把新端点直接发给 W4-01 接口；
@@ -27,15 +18,29 @@ import {
  * - 测试/联调用 `setSectionProviderOverride` 注入接口级 provider（不改变产物行为，
  *   默认恒为 null），F3 的自动化验证用它模拟 Java 返回与网络延迟。
  */
+import type { SectionPoint2, SectionResult } from '@/types'
+import {
+    JAVA_API_BASE,
+    getJavaVersion,
+    javaRequest,
+    resolveJavaVersion,
+} from './javaClient'
+import { ENV_SECTION_SOURCE, readEnv } from './env'
+import { combineSignals, getContextSignal, getWorkContext } from './workContext'
 
 export type SectionDataSource = 'fixture' | 'java'
 
-export const SECTION_DATA_SOURCE: SectionDataSource =
-    readEnv('VITE_SECTION_SOURCE').toLowerCase() === 'java' ? 'java' : 'fixture'
+/** 首版兼容导出：环境变量默认数据源；运行期判断请用 `getSectionDataSource()` */
+export const SECTION_DATA_SOURCE: SectionDataSource = ENV_SECTION_SOURCE
 
-/** 数据源展示名（面板与取证脚本读取） */
+/** 首版兼容导出：默认数据源展示名 */
 export const SECTION_DATA_SOURCE_LABEL =
     SECTION_DATA_SOURCE === 'java' ? 'Java W4 分析接口' : '冻结夹具'
+
+/** 数据源展示名（面板与取证脚本读取；java 以外的历史项目仍走夹具） */
+export function sectionSourceLabel(source: 'java' | 'fixture' | 'python'): string {
+    return source === 'java' ? 'Java W4 分析接口' : '冻结夹具'
+}
 
 const SECTION_FIXTURE_URL = '/fixtures/section-bb-prime.json'
 
@@ -57,7 +62,7 @@ export interface SectionRequest {
     a: SectionPoint2
     b: SectionPoint2
     corridorHalfWidthM?: number
-    /** 固定历史版本（书签恢复用）；缺省时用项目当前版本 */
+    /** 固定历史版本（书签恢复用）；缺省时用上下文版本 */
     modelVersionId?: string
 }
 
@@ -113,17 +118,23 @@ export function isDefaultSectionLine(a: SectionPoint2, b: SectionPoint2, toleran
     )
 }
 
+/** 当前上下文是否使用 Java 剖面接口 */
+export function getSectionDataSource(): SectionDataSource {
+    return getWorkContext().source === 'java' ? 'java' : 'fixture'
+}
+
 /** java 模式：调用正式剖面接口，并把版本原点补进 provenance 供 local 演示定位 */
 async function fetchJavaSectionResult(
     request: SectionRequest,
     signal?: AbortSignal,
 ): Promise<SectionResult> {
-    // 书签恢复时固定到保存时的版本；否则用项目当前版本
+    const context = getWorkContext()
+    // 书签恢复时固定到保存时的版本；否则用上下文版本（上下文缺省时解析活动版本）
     const version = request.modelVersionId
-        ? await getJavaVersion(request.modelVersionId, signal)
+        ? await getJavaVersion(request.modelVersionId, signal, context.projectId)
         : await resolveJavaVersion(signal)
     const result = await javaRequest<SectionResult>(
-        `/projects/${JAVA_PROJECT_ID}/analysis/section`,
+        `/projects/${context.projectId}/analysis/section`,
         {
             method: 'POST',
             signal,
@@ -140,10 +151,10 @@ async function fetchJavaSectionResult(
     }
     // Java 契约没有夹具的 provenance 字段。这里用版本 originM/displayZScale
     // 补一份“原点回退信息”，只服务于没有项目上下文的 /workspace/local；
-    // 真实项目仍由 SceneCanvas 优先使用项目 coordinateOrigin（§3.2.7）。
+    // 真实项目仍由 SceneCanvas 优先使用项目 coordinateOrigin。
     if (version.originM) {
         result.provenance = {
-            note: `Java W4-01 正式剖面接口：project ${JAVA_PROJECT_ID} / version ${version.id}`,
+            note: `Java W4-01 正式剖面接口：project ${context.projectId} / version ${version.id}`,
             frozenService: result.algorithmVersion,
             originRestore: {
                 x: version.originM.x,
@@ -156,23 +167,30 @@ async function fetchJavaSectionResult(
     return result
 }
 
-/** 本次数据源的关键信息，供工具箱/远程桥与取证脚本展示 */
+/**
+ * 本次数据源的关键信息，供工具箱/远程桥与取证脚本展示。
+ * 与首版不同：项目/版本从当前上下文读取，版本解析后会反映在面板上。
+ */
 export function getSectionSourceInfo() {
+    const context = getWorkContext()
+    const java = context.source === 'java'
     return {
-        source: SECTION_DATA_SOURCE,
-        label: SECTION_DATA_SOURCE_LABEL,
-        projectId: SECTION_DATA_SOURCE === 'java' ? JAVA_PROJECT_ID : null,
-        versionId: SECTION_DATA_SOURCE === 'java' ? JAVA_VERSION_ID || null : null,
-        endpoint:
-            SECTION_DATA_SOURCE === 'java'
-                ? `POST ${JAVA_API_BASE}/projects/${JAVA_PROJECT_ID || '{p}'}/analysis/section`
-                : SECTION_FIXTURE_URL,
+        source: context.source,
+        label: sectionSourceLabel(context.source),
+        projectId: java ? context.projectId : null,
+        versionId: java ? context.versionId : null,
+        routeProjectId: context.routeProjectId,
+        local: context.local,
+        endpoint: java
+            ? `POST ${JAVA_API_BASE}/projects/${context.projectId || '{p}'}/analysis/section`
+            : SECTION_FIXTURE_URL,
     }
 }
 
 /**
  * 拉取剖面结果（fixture 或 java，DTO 相同）。
  * 端点为任意 A/B 时：fixture 模式会明确拒绝，避免拿 B—B′ 的环冒充新剖面。
+ * 夹具 fetch 也合并上下文信号，切项目/切版本时在途请求会被取消。
  */
 export async function fetchSectionResult(
     request: SectionRequest = DEFAULT_SECTION_REQUEST,
@@ -181,15 +199,20 @@ export async function fetchSectionResult(
     if (providerOverride) {
         return providerOverride(request, options)
     }
-    if (SECTION_DATA_SOURCE === 'java') {
+    if (getSectionDataSource() === 'java') {
         return fetchJavaSectionResult(request, options.signal)
     }
     if (!isDefaultSectionLine(request.a, request.b)) {
         throw new SectionLineUnsupportedError()
     }
-    const response = await fetch(SECTION_FIXTURE_URL, { signal: options.signal })
+    const response = await fetch(SECTION_FIXTURE_URL, {
+        signal: combineSignals(options.signal, getContextSignal()),
+    })
     if (!response.ok) {
         throw new Error(`剖面数据加载失败: HTTP ${response.status}`)
     }
     return (await response.json()) as SectionResult
 }
+
+/** 首版兼容：便于旧代码继续读环境变量（新代码不要使用） */
+export const SECTION_ENV_SOURCE = readEnv('VITE_SECTION_SOURCE')

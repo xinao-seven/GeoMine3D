@@ -14,8 +14,7 @@ import {
     type BookmarkViewState,
     type BookmarkWrite,
 } from '@/api/bookmarks'
-import { JAVA_PROJECT_ID } from '@/api/javaClient'
-import { SECTION_DATA_SOURCE } from '@/api/section'
+import { useWorkContextStore } from '@/stores/workContextStore'
 
 /** 保存时的完整捕获：契约字段 + 本地扩展视图状态 */
 export interface BookmarkCapture extends BookmarkWrite {
@@ -42,6 +41,7 @@ export interface BookmarkViewBridge {
  *   工作区重新挂载后自动恢复同一视图。
  */
 export const useBookmarkStore = defineStore('bookmark', () => {
+    const workContext = useWorkContextStore()
     const projectId = ref('')
     const mode = ref<BookmarkStorageMode>('local')
     const list = ref<Bookmark[]>([])
@@ -56,21 +56,35 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     /** 重开项目自动恢复的结果 */
     const autoRestoredId = ref<string | null>(null)
     const autoRestoreError = ref<string | null>(null)
+    /** 手动恢复跨版本书签时的说明（不阻断恢复，只提示结果固定在书签版本） */
+    const versionNotice = ref<string | null>(null)
 
     let adapter: BookmarkAdapter | null = null
     let bridge: BookmarkViewBridge | null = null
     let pendingRestoreId: string | null = null
     let autoRestoreTask: Promise<void> | null = null
+    // 初始化代次：切项目/切版本后，旧适配器的异步列表结果不能覆盖新上下文
+    let initSeq = 0
 
     const storageLabel = computed(() => (mode.value === 'java' ? 'Java W6 书签接口' : '本机存储（演示）'))
     const activeBookmark = computed(() =>
         list.value.find(item => item.id === (lastRestoredId.value ?? lastSavedId.value)) ?? null)
+    /** 书签面板显示的当前上下文版本（Java 才有值） */
+    const contextVersionId = computed(() => (workContext.isJava ? workContext.versionId : null))
+    /** 版本短标签（v7）；用于面板标题，避免把版本 ID 当成版本号 */
+    const contextVersionLabel = computed(() => (workContext.isJava ? workContext.versionNoLabel : ''))
+    /** 判断书签是否属于当前版本（fixture 恒 true） */
+    function belongsToCurrentVersion(bookmark: Bookmark) {
+        return workContext.matchesVersion(bookmark.modelVersionId)
+    }
 
     /** 打开工作区时初始化：选适配器、拉列表、安排自动恢复 */
     async function initForProject(routeProjectId: string) {
+        const seq = ++initSeq
         projectId.value = routeProjectId
+        // U02：Java 模式由工作上下文决定；/workspace/local 的 Java 演示仍用本机存储
         mode.value =
-            SECTION_DATA_SOURCE === 'java' && routeProjectId !== 'local' && Boolean(JAVA_PROJECT_ID)
+            workContext.isJava && routeProjectId !== 'local' && Boolean(workContext.projectId)
                 ? 'java'
                 : 'local'
         error.value = null
@@ -82,6 +96,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
             return
         }
         await refresh()
+        if (seq !== initSeq) return
         // local 演示不自动恢复：同一台机器上的多组演示/验证脚本会互相干扰。
         if (routeProjectId !== 'local') {
             pendingRestoreId = getLastBookmarkId(routeProjectId)
@@ -101,14 +116,19 @@ export const useBookmarkStore = defineStore('bookmark', () => {
 
     async function refresh() {
         if (!adapter) return
+        const seq = initSeq
         loading.value = true
         error.value = null
         try {
-            list.value = await adapter.list()
+            const next = await adapter.list()
+            // 拉取期间切了项目：旧列表直接丢弃
+            if (seq !== initSeq) return
+            list.value = next
         } catch (err) {
+            if (seq !== initSeq) return
             error.value = err instanceof Error ? err.message : String(err)
         } finally {
-            loading.value = false
+            if (seq === initSeq) loading.value = false
         }
     }
 
@@ -159,6 +179,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         }
         loading.value = true
         error.value = null
+        versionNotice.value = null
         try {
             const bookmark = list.value.find(item => item.id === id) ?? await adapter.get(id)
             const sidecar = loadViewStateSidecar(projectId.value, bookmark.id)
@@ -166,6 +187,11 @@ export const useBookmarkStore = defineStore('bookmark', () => {
             await bridge.restore(bookmark, viewState)
             lastRestoredId.value = bookmark.id
             setLastBookmarkIdSafe(projectId.value, bookmark.id)
+            // 跨版本书签按书签自身版本固定分析结果（SceneCanvas 会写 pinnedModelVersionId）；
+            // 这里给出说明，避免用户以为当前顶栏版本已经切换。
+            if (!belongsToCurrentVersion(bookmark)) {
+                versionNotice.value = `该书签保存于版本 ${bookmark.modelVersionId}，已按书签版本固定分析结果；如需当前版本请用顶栏版本选择器。`
+            }
             return true
         } catch (err) {
             error.value = err instanceof Error ? err.message : String(err)
@@ -197,14 +223,24 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         const id = pendingRestoreId
         pendingRestoreId = null
         autoRestoreTask = (async () => {
+            const seq = initSeq
             try {
                 const bookmark = list.value.find(item => item.id === id) ?? await adapter!.get(id)
+                if (seq !== initSeq) return
+                // 自动恢复只恢复“当前上下文版本”的书签；跨版本静默套用会造成
+                // 顶栏版本与剖面结果对不上，这里明确提示而不是硬恢复。
+                if (!belongsToCurrentVersion(bookmark)) {
+                    autoRestoreError.value = `书签「${bookmark.name}」保存于版本 ${bookmark.modelVersionId}，与当前版本不一致，已跳过自动恢复`
+                    return
+                }
                 const viewState = bookmark.viewState ?? loadViewStateSidecar(projectId.value, bookmark.id)
                 await bridge!.restore(bookmark, viewState)
+                if (seq !== initSeq) return
                 lastRestoredId.value = bookmark.id
                 autoRestoredId.value = bookmark.id
                 autoRestoreError.value = null
             } catch (err) {
+                if (seq !== initSeq) return
                 autoRestoreError.value = err instanceof Error ? err.message : String(err)
             }
         })()
@@ -212,6 +248,8 @@ export const useBookmarkStore = defineStore('bookmark', () => {
 
     /** 离开工作区：清空会话，但保留 localStorage 里的书签与“最后视图”指针 */
     function resetSession() {
+        // 让仍在途的列表/适配器回调失效
+        initSeq += 1
         list.value = []
         loading.value = false
         saving.value = false
@@ -221,6 +259,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         lastRestoredId.value = null
         autoRestoredId.value = null
         autoRestoreError.value = null
+        versionNotice.value = null
         pendingRestoreId = null
         autoRestoreTask = null
         adapter = null
@@ -239,8 +278,12 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         lastRestoredId,
         autoRestoredId,
         autoRestoreError,
+        versionNotice,
         storageLabel,
         activeBookmark,
+        contextVersionId,
+        contextVersionLabel,
+        belongsToCurrentVersion,
         initForProject,
         attachViewBridge,
         detachViewBridge,
