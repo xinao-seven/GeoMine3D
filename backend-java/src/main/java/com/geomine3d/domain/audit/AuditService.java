@@ -42,6 +42,16 @@ public class AuditService {
         return auditRepository.findByProjectId(projectId, action, limit);
     }
 
+    /**
+     * 建模任务完整审计链（M05）：提交 → 终态 → 导入 → 发布/回滚。
+     *
+     * <p>按事件发生顺序返回，前端可直接展示为时间线。</p>
+     */
+    public List<AuditEvent> modelingTaskChain(long projectId, String traceId,
+                                              Long modelVersionId, int limit) {
+        return auditRepository.findModelingTaskChain(projectId, traceId, modelVersionId, limit);
+    }
+
     private AuditEvent append(long projectId, Long modelVersionId, long actorId, String action,
                               String traceId, String result, Map<String, Object> detail) {
         return auditRepository.append(new AuditEvent(0L, projectId, modelVersionId, actorId,

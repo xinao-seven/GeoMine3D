@@ -27,6 +27,8 @@ public class ModelVersionDO {
     private byte[] catalogSha256;
     private byte[] packageManifestSha256;
     private byte[] boreholeSnapshotSha256;
+    /** M03 建模引擎追溯信息；普通导入版本为 NULL。 */
+    private String engineProfile;
     private Long createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime sealedAt;

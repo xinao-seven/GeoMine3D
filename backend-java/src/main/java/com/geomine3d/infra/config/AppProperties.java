@@ -10,7 +10,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(Security security, Bootstrap bootstrap, ObjectStoreSettings objectStore,
                             PackageImportSettings packageImport, AnalysisCacheSettings analysisCache,
-                            JobSettings jobs) {
+                            JobSettings jobs, ModelingSettings modeling) {
 
     public record Security(Jwt jwt) {
         public record Jwt(String secret, Duration ttl) {
@@ -57,5 +57,40 @@ public record AppProperties(Security security, Bootstrap bootstrap, ObjectStoreS
      */
     public record JobSettings(Integer executorThreads, Integer queueCapacity, Duration sseTimeout,
                               Duration ssePollInterval, Duration staleTimeout) {
+    }
+
+    /**
+     * M03 建模任务编排策略。
+     *
+     * @param executorThreads  同时执行的建模任务数（默认 1，长任务避免打满机器）
+     * @param queueCapacity    等待队列；满后任务立即 FAILED 并返回 503
+     * @param sseTimeout       SSE 连接最长存活时间
+     * @param ssePollInterval  SSE 轮询数据库状态的间隔
+     * @param staleTimeout     启动补偿阈值：超过该时长未更新仍为 PENDING/RUNNING 的任务标记 FAILED
+     * @param inputMaxBytes    单个上传文件字节上限（默认 64 MB，与 M01 限额一致）
+     * @param engine           引擎容器执行配置
+     */
+    public record ModelingSettings(Integer executorThreads, Integer queueCapacity, Duration sseTimeout,
+                                   Duration ssePollInterval, Duration staleTimeout,
+                                   Long inputMaxBytes, EngineSettings engine) {
+    }
+
+    /**
+     * 建模引擎容器配置。
+     *
+     * @param enabled          是否启用真实 Docker 执行器；测试可关闭并注入假实现
+     * @param dockerExecutable docker CLI（默认 docker）
+     * @param image            引擎镜像（默认 geomine3d/modeling-engine:0.1.0）
+     * @param cpus             CPU 限额
+     * @param memory           内存限额
+     * @param pidsLimit        PID 限额
+     * @param timeout          单次执行超时（默认 30 分钟）
+     * @param workRoot         本地工作根目录；为空时用系统临时目录
+     * @param keepWork         是否保留任务目录便于排错
+     * @param network          Docker 网络模式；引擎不需要外网，默认 none
+     */
+    public record EngineSettings(Boolean enabled, String dockerExecutable, String image,
+                                 String cpus, String memory, Integer pidsLimit, Duration timeout,
+                                 String workRoot, Boolean keepWork, String network) {
     }
 }

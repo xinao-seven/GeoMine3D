@@ -105,6 +105,29 @@ app:
     sse-poll-interval: ${IMPORT_SSE_POLL:300ms}
     # 超过该时长仍为 PENDING/RUNNING 的任务在启动时标记 FAILED（可重新上传重试）。
     stale-timeout: ${IMPORT_JOB_STALE_TIMEOUT:10m}
+  modeling:
+    # M03 建模任务：默认单并发，避免 30 分钟级容器任务把导入/分析线程打满。
+    executor-threads: ${MODELING_TASK_THREADS:1}
+    queue-capacity: ${MODELING_TASK_QUEUE:8}
+    sse-timeout: ${MODELING_SSE_TIMEOUT:3m}
+    sse-poll-interval: ${MODELING_SSE_POLL:300ms}
+    # 引擎自身 30 分钟超时；补偿阈值略长，给容器清理与最后一次进度写回留余量。
+    stale-timeout: ${MODELING_STALE_TIMEOUT:35m}
+    input-max-bytes: ${MODELING_INPUT_MAX_BYTES:67108864}
+    engine:
+      # 关闭后必须由测试/部署侧提供 ModelingEngineRunner 实现，否则启动失败。
+      enabled: ${MODELING_ENGINE_ENABLED:true}
+      docker-executable: ${MODELING_DOCKER:docker}
+      image: ${MODELING_IMAGE:geomine3d/modeling-engine:0.1.0}
+      cpus: ${MODELING_CPUS:2}
+      memory: ${MODELING_MEMORY:4g}
+      pids-limit: ${MODELING_PIDS:256}
+      timeout: ${MODELING_TIMEOUT:30m}
+      # 留空表示 <java.io.tmpdir>/geomine3d-modeling
+      work-root: ${MODELING_WORK_ROOT:}
+      keep-work: ${MODELING_KEEP_WORK:false}
+      # 引擎不需要外网；none 可避免容器访问宿主网络。
+      network: ${MODELING_NETWORK:none}
 
 logging:
   pattern:

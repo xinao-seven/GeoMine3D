@@ -6,6 +6,16 @@ W1–W6 已交付：**骨架/启动、Flyway、JWT + RBAC、项目/版本/资产
 W7 交付工程化收口：**Docker 全栈一键启动与实机验证、E2E 主链（JUnit IT + 实机脚本）、
 OpenAPI 完整性、性能实测、README/已知限制**。
 
+二期 M03 并入建模任务编排：`/api/v1/projects/{p}/modeling-tasks` 提交双表与参数、
+`PENDING→RUNNING→SUCCEEDED/FAILED` 状态机、Docker 引擎执行、SSE 进度、失败重试与
+engineProfile 追溯；详见 [M03_MODELING_TASKS.md](../docs/java-backend/M03_MODELING_TASKS.md)。
+
+二期 M05 补齐结果回收与发布衔接：成功终态后同输入允许重跑、详情返回“已有同输入成功任务”
+链接；同产物哈希按内容寻址复用 READY 版本（`versionReused`）；详情给出
+版本/发布/回滚链接与 `projectRevision`；新增 `GET /modeling-tasks/{id}/audit`
+串联提交→导入→终态→发布/回滚。首版**只做整任务重试，不支持取消**；
+详见 [M05_RECOVERY_AND_RELEASE.md](../docs/java-backend/M05_RECOVERY_AND_RELEASE.md)。
+
 Python 后端仍是数据核验参照；两套后端的项目 ID 相互独立，映射方式见 §10.1。
 数据库只保存真实工程坐标；`display_z_scale`（正式包 20）只是显示属性，
 不参与几何计算、分析 DTO 或缓存键。这一约定在 W3/W4 的几何实现中同样适用。
@@ -707,6 +717,10 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
   `import_runs` 走 `PENDING → RUNNING → SUCCESS/FAILED`，`UPDATE ... WHERE status='PENDING'`
   CAS 认领，SSE 推送进度与终态；重启时超时任务标记 FAILED（需重新上传）。
   剖面任务入口仍未提供（V2 预留 `section_jobs`）。详见 `docs/java-backend/W7-02_ASYNC_SSE.md`。
+- **M05 建模回收的首版边界**：支持“失败任务整任务重试”，不支持“仅重试导入阶段”；
+  不支持用户主动取消建模任务（单次约 60–80 秒，超时由启动补偿标 FAILED）。
+  成功终态后同输入可再次提交并真实重跑；只有产物字节一致时才复用既有 READY 版本。
+  详见 `docs/java-backend/M05_RECOVERY_AND_RELEASE.md` §6。
 - **W6-02 坐标服务未实现（P1）**：只提供真实工程坐标；局部米制与 CGCS2000 3° 37 带
   的互逆平移未做接口。
 - **VTU 仅离线 QA**：生产导入只登记渲染轨与闭合壳；包内 `vtu/`、`z20/`、

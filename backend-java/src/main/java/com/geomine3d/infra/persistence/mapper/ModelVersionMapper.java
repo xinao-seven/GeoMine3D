@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.geomine3d.infra.persistence.ModelVersionDO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 /** model_versions 基础 CRUD + 版本号分配。 */
 public interface ModelVersionMapper extends BaseMapper<ModelVersionDO> {
@@ -24,4 +25,9 @@ public interface ModelVersionMapper extends BaseMapper<ModelVersionDO> {
     ModelVersionDO findByManifestAndSnapshot(@Param("projectId") long projectId,
                                              @Param("manifestSha256") byte[] manifestSha256,
                                              @Param("snapshotSha256") byte[] snapshotSha256);
+
+    /** M03：导入完成后把引擎追溯信息写入版本；不改变版本内容/状态。 */
+    @Update("UPDATE model_versions SET engine_profile = #{engineProfile} WHERE id = #{versionId}")
+    int updateEngineProfile(@Param("versionId") long versionId,
+                            @Param("engineProfile") String engineProfile);
 }
