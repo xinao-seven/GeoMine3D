@@ -1,0 +1,134 @@
+{
+  "trail": [
+    {
+      "at": "2026-12-10T06:13:58.338Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "5%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:13:59.902Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "21%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:00.959Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "24%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:41.282Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "65%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:42.328Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "77%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:49.889Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "83%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:54.328Z",
+      "status": "RUNNING",
+      "stage": "MODELING",
+      "progress": "87%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:55.098Z",
+      "status": "RUNNING",
+      "stage": "SUCCESS",
+      "progress": "89%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:55.626Z",
+      "status": "RUNNING",
+      "stage": "PREPARING_PACKAGE",
+      "progress": "90%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:56.143Z",
+      "status": "RUNNING",
+      "stage": "IMPORTING",
+      "progress": "95%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:56.669Z",
+      "status": "RUNNING",
+      "stage": "IMPORTING",
+      "progress": "98%",
+      "sse": "SSE 已连接",
+      "message": "已登记，等待执行",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    },
+    {
+      "at": "2026-12-10T06:14:57.725Z",
+      "status": "SUCCEEDED",
+      "stage": "SUCCESS",
+      "progress": "100%",
+      "sse": "未连接",
+      "message": "建模完成，已生成 READY 版本",
+      "thesis": "非论文口径",
+      "taskId": "6"
+    }
+  ],
+  "final": {
+    "status": "SUCCEEDED",
+    "stage": "SUCCESS",
+    "progress": "100%",
+    "sse": "未连接",
+    "message": "建模完成，已生成 READY 版本",
+    "thesis": "非论文口径",
+    "taskId": "6"
+  },
+  "timedOut": false
+}

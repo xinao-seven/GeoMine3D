@@ -1,0 +1,627 @@
+{
+  "12": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 59.91,
+      "outputFileCount": 72,
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "margin=200（论文 0）"
+      ]
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "margin=200（论文 0）"
+      ],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "generated",
+        "caliber": "custom",
+        "spacing_m": 200.0,
+        "margin_m": 200.0,
+        "half_extent_m": 6600.0,
+        "nodes": 4489,
+        "triangles": 8712,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 200.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "10": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 56.26,
+      "outputFileCount": 72,
+      "thesisProfile": true,
+      "thesisProfileDeviations": []
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": true,
+      "thesisProfileDeviations": [],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "assets/mesh_support.npz",
+        "caliber": "delivery-12-04",
+        "spacing_m": 200.0,
+        "margin_m": 0.0,
+        "nodes": 4225,
+        "triangles": 8192,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "5": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 18.46,
+      "outputFileCount": 72,
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "gridSpacing=400（论文 200）"
+      ]
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "gridSpacing=400（论文 200）"
+      ],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "generated",
+        "caliber": "custom",
+        "spacing_m": 400.0,
+        "margin_m": 0.0,
+        "half_extent_m": 6400.0,
+        "nodes": 1089,
+        "triangles": 2048,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 400.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "6": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 54.46,
+      "outputFileCount": 72,
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "externalCorrections=off（论文 on）"
+      ]
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": false,
+      "thesisProfileDeviations": [
+        "externalCorrections=off（论文 on）"
+      ],
+      "externalCorrection": {
+        "requested": "off",
+        "enabled": false,
+        "degraded": false,
+        "terrain": false,
+        "road": false,
+        "residualMedianM": null,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "off",
+        "checked": "off",
+        "support": {
+          "enabled": false,
+          "terrain": {
+            "path": null,
+            "points": 0
+          },
+          "road": {
+            "path": null,
+            "points": 0
+          }
+        },
+        "checks": {
+          "validated": false,
+          "reason": "externalCorrections=off",
+          "residualMedianM": null,
+          "thresholdM": 18.0
+        }
+      },
+      "mesh": {
+        "source": "assets/mesh_support.npz",
+        "caliber": "delivery-12-04",
+        "spacing_m": 200.0,
+        "margin_m": 0.0,
+        "nodes": 4225,
+        "triangles": 8192,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "off",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "9": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 56.36,
+      "outputFileCount": 72,
+      "thesisProfile": true,
+      "thesisProfileDeviations": []
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": true,
+      "thesisProfileDeviations": [],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "assets/mesh_support.npz",
+        "caliber": "delivery-12-04",
+        "spacing_m": 200.0,
+        "margin_m": 0.0,
+        "nodes": 4225,
+        "triangles": 8192,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "8": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 56.2,
+      "outputFileCount": 72,
+      "thesisProfile": true,
+      "thesisProfileDeviations": []
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": true,
+      "thesisProfileDeviations": [],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "assets/mesh_support.npz",
+        "caliber": "delivery-12-04",
+        "spacing_m": 200.0,
+        "margin_m": 0.0,
+        "nodes": 4225,
+        "triangles": 8192,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "7": {
+    "result": {
+      "contractVersion": "modeling-engine/v1",
+      "engineVersion": "0.1.0",
+      "durationSeconds": 56.12,
+      "outputFileCount": 72,
+      "thesisProfile": true,
+      "thesisProfileDeviations": []
+    },
+    "result_keys": [
+      "ok",
+      "contractVersion",
+      "engineVersion",
+      "outDir",
+      "manifest",
+      "parameters",
+      "requestedParameters",
+      "externalCorrection",
+      "externalCorrectionGate",
+      "thesisProfile",
+      "thesisProfileDeviations",
+      "diagnostics",
+      "mesh",
+      "durationSeconds",
+      "outputFileCount",
+      "package",
+      "catalog"
+    ],
+    "manifest": {
+      "thesisProfile": true,
+      "thesisProfileDeviations": [],
+      "externalCorrection": {
+        "requested": "on",
+        "enabled": true,
+        "degraded": false,
+        "terrain": true,
+        "road": true,
+        "residualMedianM": 0.848501898764539,
+        "thresholdM": 18.0,
+        "note": "外部修正已启用",
+        "state": "on",
+        "checked": "on",
+        "support": {
+          "enabled": true,
+          "terrain": {
+            "path": "/opt/modeling-engine/assets/terrain_support.csv",
+            "points": 75539
+          },
+          "road": {
+            "path": "/opt/modeling-engine/assets/road_support.csv",
+            "points": 2126
+          }
+        },
+        "checks": {
+          "terrain_near_holes_450m": 182,
+          "road_near_floor_contacts_650m": 128,
+          "terrain_points": 75539,
+          "road_points": 2126,
+          "validated": true
+        }
+      },
+      "mesh": {
+        "source": "assets/mesh_support.npz",
+        "caliber": "delivery-12-04",
+        "spacing_m": 200.0,
+        "margin_m": 0.0,
+        "nodes": 4225,
+        "triangles": 8192,
+        "origin": [
+          37428072.48500001,
+          4300144.084999999,
+          1149.6585127075148
+        ]
+      },
+      "parameters": {
+        "gridSpacing": 200.0,
+        "margin": 0.0,
+        "pinchThreshold": 0.15,
+        "displayScale": 20.0,
+        "externalCorrections": "on",
+        "externalCorrectionResidualThreshold": 18.0
+      },
+      "outputFileCount": 72
+    }
+  },
+  "1": {
+    "result": {
+      "contractVersion": null,
+      "engineVersion": null,
+      "durationSeconds": null,
+      "outputFileCount": null,
+      "thesisProfile": null,
+      "thesisProfileDeviations": null
+    },
+    "result_keys": [
+      "ok",
+      "code",
+      "message",
+      "details",
+      "outDir"
+    ]
+  }
+}

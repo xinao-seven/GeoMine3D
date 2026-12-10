@@ -1,0 +1,17 @@
+{
+  "loaded": [
+    "风积砂层",
+    "土层",
+    "砂岩",
+    "粉砂岩",
+    "泥岩",
+    "局部煤2-2",
+    "煤3-1",
+    "下伏岩层（理论层）"
+  ],
+  "loadState": "已加载,已加载,已加载,已加载,已加载,已加载,已加载,已加载",
+  "scene": {
+    "objects": "",
+    "text": "G\nGEOMINE\nACTIVE PROJECT\nV02 真机验收 2026-12-10\nJAVA\nv1 · READY · 活动\n浏览\n剖面\n虚拟孔\n测量\n搜索对象或执行命令\nCtrl K\n论文出图\n快照\nPROJECT DATA\n资源与图层\n场景\n资源\nJAVA ASSET API\n8 个模型资产 · project 2 / version 1\n原点 37428072.485, 4300144.085, 1149.659 m · 20× 显示\n⌄\n巷道模型\n0\n\n当前项目暂无巷道模型\n\n⌄\n工作面模型\n0\n\n当前项目暂无工作面模型\n\n⌄\n合并地层模型\n0\n\n当前项目暂无合并地层模型\n\n⌄\n分层地层模型\n8\nM\n风积砂层\nL01 · 层序 1 · L01.glb\n已加载\n移除\nM\n土层\nL02 · 层序 2 · L02.glb\n已加载\n移除\nM\n砂岩\nU04F1 · 层序 3 · U04F1.glb\n已加载\n移除\nM\n粉砂岩\nU04F2 · 层序 4 · U04F2.glb\n已加载\n移除\nM\n泥岩\nU04F3 · 层序 5 · U04F3.glb\n已加载\n移除\nM\n局部煤2-2\nC22 · 层序 6 · C22.glb\n已加载\n移除\nM\n煤3-1\nL06 · 层序 7 · L06.glb\n已加载\n移除\nM\n下伏岩层（理论层）\nL07 · 层序 8 · L07.glb\n已加载\n移除\n\nJava 模式下钻孔由剖面分析接口按走廊返回，左侧面板暂不单独列出孔位。\n\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\n WEBGL / PERSPECTIVE\nCONTEXT\n属性检查器\n＋\n没有选中对象\n在场景或图层树中选择对象以检查属性\n分析参数 · 剖面 B—B′\n端点 A\n37421672.485 / 4300144.085\n端点 B\n37434472.485 / 4300144.085\n走廊半宽\n±300 m\n保留侧\n左\n右\n竖向显示\n20× · 不进入计算\n结果来源\nJava W4 分析接口\n剖面对象 / 环\n尚未计算\n重算剖面\n取样虚拟孔\n显示参数\n边缘线\n场景概览\n钻孔柱状图\n剖面填充\n虚拟钻孔\n测量与标注\n体积与储量\n属性表\n性能\nSCENE OBJECTS\n8\n已登记对象\nACTIVE LAYERS\n4\n可见图层\nMEASUREMENTS\n0\n测量记录\n暂无统计数据\n ENGINE READY\nCRS CGCS2000_GK_37\nv1 · READY · 活动\nX — Y — 高程 —\nFPS 18\nCALLS 4\nTRI 6"
+  }
+}

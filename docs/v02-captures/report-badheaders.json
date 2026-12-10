@@ -1,0 +1,47 @@
+{
+  "scenario": "badheaders",
+  "results": [
+    {
+      "name": "错误列名 xlsx 返回 422",
+      "ok": true,
+      "detail": "HTTP 422"
+    },
+    {
+      "name": "422 携带诊断明细",
+      "ok": true,
+      "detail": "[{\"objectCode\":null,\"field\":\"borehole_id\",\"path\":\"locationFile#L1\",\"expected\":\"borehole_id / name / 钻孔名称 / 孔号 / 钻孔编号\",\"actual\":\"wrong_name,x,y,z\",\"reason\":\"COLUMN_MISSING\"}]"
+    },
+    {
+      "name": "拖放行级错误层段表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "拖放正确位置表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "提交按钮可用（前端只校验表头）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI 显示 422 提交错误",
+      "ok": true,
+      "detail": "请求被拒绝（422）\n\n建模输入校验失败：共 1 个错误\n\ntraceId b36b511121624e5fae88fcf19f631230\n已拒绝创建任务；具体行见右侧诊断明细（1 条）。"
+    },
+    {
+      "name": "诊断表列出逐行问题",
+      "ok": true,
+      "detail": "1 行"
+    },
+    {
+      "name": "点击诊断行定位到上传卡",
+      "ok": true,
+      "detail": "诊断定位：strataFile · 第 3 行\n清除"
+    }
+  ],
+  "consoleErrors": [],
+  "pageExceptions": []
+}

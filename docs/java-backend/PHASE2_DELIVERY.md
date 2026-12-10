@@ -323,6 +323,32 @@ CDP 端口；同一时间只跑一个脚本。W405/资产/图 5-5/5-7 需先清�
 23. **`.env.java.local` 不入库**：本地需自行填写项目/版本与凭据，否则 java 模式登录或
     project 选择失败（脚本默认 project 7 / version 7）。
 
+### 6.5 V02 真机验收新增限制（2026-12-10）
+
+详见 [V02_E2E_EVIDENCE.md](V02_E2E_EVIDENCE.md)。本轮真机跑通 CSV 双表主链、SSE、发布、
+总览与工作台剖面/虚拟孔，同时确认以下新增问题（未在本轮修改生产代码）：
+
+24. **默认 `margin` 与引擎论文口径相反**：前端/Java 默认 `margin=200`，引擎论文口径为
+    `margin=0`。默认参数产物 `thesisProfile=false`（偏离项 `margin=200（论文 0）`），
+    而 UI 仍显示“论文口径”；手动改 `margin=0` 时产物为 `thesisProfile=true`，UI 反而显示
+    “非论文口径”。默认值与徽标口径需统一后才能作为论文证据。
+25. **E: 盘“标准建模表”不能直接建模**：`J301-J1309...standardized.xlsx` 只有 `煤3-1`，
+    缺 `煤2-2` 顶/底与 `煤3-1底`，引擎以 `CONTROLS_OBSERVED` 拒绝；此外含
+    `J410/J706-1/J706-2` 三个孤儿孔（M01 返回 422）。M03 目前没有 `layer_mapping.json`
+    输入通道，换表/换矿需先补映射能力或补齐 7 个界面。
+26. **xlsx `bottom_thickness` 浮点负顶深**：厚度十进制舍入后 `top = 深度 - 厚度` 可能为
+    `-1.9e-14`，引擎成功但 W2 导入以 `DEPTH_RANGE_INVALID` 拒绝；建议 M01 对近零顶深钳制
+    或导入校验加容差。
+27. **`externalCorrections=off` 的结构化标注错误**：`manifest.externalCorrection.note` 与
+    `catalog.external_correction.note` 仍写“外部修正已启用”，与 `enabled=false` 矛盾；
+    只有 `catalog.notes[]` 文案正确。
+28. **SSE 不更新 message**：`modelingStore.mergeEvent` 只更新 status/stage/progress，
+    任务卡文字进度在整个运行期停留在初始“已登记/已认领”。
+29. **瞬时阶段顺序与失败归因**：引擎 `SUCCESS` 在 89% 先被显示为“完成”，随后才准备打包/导入；
+    导入阶段失败（如任务 #7）在时间线上高亮“引擎建模”，与实际阶段不符。
+30. **前端 xlsx 上传待小修合并**：当前 HEAD 仍只收 `.csv`；`gemine3d-phase2-fixes@d93e56f`
+    已补 `.xlsx`，合并后需复跑 UI 双 xlsx 上传（API 直传已在 V02 验证通过）。
+
 ---
 
 ## 7. 验证环境
