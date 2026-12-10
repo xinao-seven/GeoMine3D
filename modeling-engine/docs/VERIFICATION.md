@@ -15,6 +15,29 @@
 
 ---
 
+## 0. 裁决与等价口径（2026-12-10）
+
+* **canonical（唯一正式产物）**：
+  `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204`。
+  论文插图与正文数字只以它为来源；容器/任务链路产物是**部署等价实现**。
+* **默认参数等价证明**：69 个算法产物逐字节一致 + 3 个元数据文件
+  （`data/manifest.json`、`explicit/catalog.json`、`hybrid/catalog.json`）仅多出
+  `thesisProfile` / `thesisProfileDeviations` / `external_correction` /
+  `engine_parameters` 标注；剥离后与 canonical 完全相同，算法差异为 0。
+  写入 `thesisProfile` 与"原始字节 72/72"不可兼得，正式口径为 **69 + 3**。
+* **跨 OS 容差**（Linux 容器 vs Windows canonical）：
+  * 坐标：目标 ≤1e-10 m。float64 源面最大 **1.99e-10 m**（p99 8.75e-11；
+    99.43% 节点 ≤1e-10，192/33,800 略超）；导出 GLB/VTU 的 float32 坐标
+    **完全一致**。
+  * 体积：≤0.001%；实测相对差 **4.27e-14**。
+  * 元素数差异（必须列出）：explicit cells 82,139（相同）；hybrid cells
+    **2,602,964 → 2,602,851（少 113，0.0043%）**；对象数 6/8 相同；
+    网格 4,225 节点 / 8,192 三角形相同；crossing 305 相同。
+  * 边界：glibc vs MSVCRT 的 libm/BLAS 差异；`OPENBLAS_CORETYPE=Generic`、
+    `NPY_DISABLE_CPU_FEATURES=AVX512*` 均不能消除。
+
+---
+
 ## 1. 默认参数：与冻结交付的算法一致性
 
 ```powershell
@@ -167,16 +190,22 @@ docker run --rm -v "<abs>/_runs/docker-v2:/out" geomine3d/modeling-engine:0.1.1 
 * 退出码 0；**61.8 s**；72 个产物文件；`thesisProfile=true`；provenance 校验通过。
 * 与冻结交付对比：**33 个文件逐字节一致，1 个标注等价，2 个仅 CRLF/LF 差异
   （README.md、data/field_config.json），36 个有数值差异**。
-* 差异量级：`surfaces.npz` 最大 **1.99e-10 m**；体积差 ~0.0002%；
-  hybrid 四面体数 2,602,939（Windows 2,602,964，少 25 个）。
+* 差异量级（按 2026-12-10 裁决的容差口径）：
+  * 坐标：float64 源面最大 **1.99e-10 m**（`drill_only` 1.78e-10、
+    `engineering_before_final_order` 1.99e-10、`final` 1.99e-10）；
+    p99 = 8.75e-11，**99.43% 节点 ≤1e-10 m**，192/33,800 个节点略超；
+    导出 GLB/VTU 的 **float32 坐标完全一致**（`float32(a)==float32(b)` 为 True）。
+  * 体积：相对差 **4.27e-14**（裁决上限 0.001%）。
+  * 元素数：explicit cells **82,139（相同）**；hybrid cells **2,602,964（Windows）
+    vs 2,602,851（容器），少 113（0.0043%）**；对象数 6/8 相同；网格 4,225 节点 /
+    8,192 三角形相同；crossing 305 相同。
 * 原因：**跨操作系统平台差异**。容器已使用与 `model_env` 完全相同的
   Python 3.12.11 与 numpy/scipy/sklearn/vtk 版本；用最小 GP 探针在 Windows 与
   容器内复跑，预测值仍有 ~1.7e-11 的差异，且 `OPENBLAS_CORETYPE=Generic`、
   `NPY_DISABLE_CPU_FEATURES=AVX512*` 均不能消除 —— 属 glibc 与 MSVCRT 的
   libm/BLAS 实现差异，Linux 容器无法与 Windows 产出逐字节一致。
-* **结论**：容器方案算法等价（差异 ≤2e-10 m），但逐字节复现的锚点是 Windows
-  `model_env`。若必须容器内逐字节一致，需要使用 Windows 容器或接受该容差。
-  容器自身的重复运行确定性见 §7.1。
+* **结论**：容器方案按裁决容差等价；论文插图与正文数字仍以 Windows 冻结交付为
+  canonical。容器自身的重复运行确定性见 §7.1。
 
 ### 7.1 容器重复运行确定性
 
@@ -209,11 +238,15 @@ docker run --rm -v "<abs>/_runs/docker-v2:/out" geomine3d/modeling-engine:0.1.1 
 
 ## 9. 已知限制
 
-1. 跨 OS 逐字节复现不可达（§7）；同 OS 的 `model_env` 是复现锚点。
-2. `gridSpacing` / `margin` 非默认分支是非论文口径，`thesisProfile=false`。
-3. `margin` 在 B 管线没有原生语义，定义为冻结范围之外的额外外扩（默认 0）。
+1. 跨 OS 逐字节复现不可达（§7）；同 OS 的 `model_env` 是复现锚点。按 §0 容差
+   接受 Linux 容器产物为部署等价实现。
+2. `gridSpacing` 面板对外开放；非 200 时重建网格且 `thesisProfile=false`，
+   产物不可与论文数字直接比对。
+3. `margin` 是 B 口径 200 m 基础外扩之上的额外外扩，默认 0（完全复用冻结网格）；
+   非 0 时半宽 = 6400 + margin，`thesisProfile=false`。
 4. `displayScale` 通过后处理缩放 `z20/*.glb` 实现，文件名保持 `*_z20.glb`。
 5. B 管线是锦界固定输入口径；换矿需重做 CAD 图层映射与近煤校准。
 6. 闸门只衡量 bias 之外的残差离散度；常量高程偏移被 bias 吸收、不触发。
-7. 元数据新增 `thesisProfile` 后，原始字节不再可能 72/72；口径为
-   "69 逐字节 + 3 剥离标注后等同"。
+   阈值默认 18 m，可用 `externalCorrectionResidualThreshold` 配置。
+7. 元数据新增 `thesisProfile` 后，原始字节不再可能 72/72；正式口径为
+   "69 逐字节 + 3 剥离标注后等同"（§0）。

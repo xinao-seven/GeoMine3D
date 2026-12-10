@@ -49,9 +49,10 @@ pypi 包**。因此 `pip freeze` 就是忠实的环境锁；conda 的 win-64 exp
 上一版镜像（`0.1.0`）按 `environment.yml` 安装，容器内与冻结交付出现
 ~2e-10 m 的数值漂移、hybrid 少 25 个四面体。改用实测 lock 后，镜像内的
 Python 3.12.11 与 numpy/scipy/sklearn/vtk 版本已与 `model_env` 完全一致；
-但 Linux 容器 vs Windows 产出仍有 **1.99e-10 m** 的 libm/BLAS 平台差异
-（容器两次运行本身 72/72 逐字节一致）。也就是说，lock 消除了版本差异，
-但跨 OS 的逐字节复现不可达；详见 [VERIFICATION.md](VERIFICATION.md) §7。
+但 Linux 容器 vs Windows 产出仍有 **1.99e-10 m** 的 libm/BLAS 平台差异，
+hybrid 少 **113** 个四面体（0.0043%）、体积相对差 4.3e-14；容器两次运行本身
+72/72 逐字节一致。也就是说，lock 消除了版本差异，但跨 OS 的逐字节复现不可达；
+按容差接受，详见 [VERIFICATION.md](VERIFICATION.md) §0/§7。
 
 ## 4. 重建镜像
 

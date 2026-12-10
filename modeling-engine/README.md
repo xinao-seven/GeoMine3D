@@ -84,17 +84,19 @@ modeling-engine/
 
 | 字段 | 默认 | 范围 | 作用 | 实现位置 |
 |---|---:|---|---|---|
-| `gridSpacing` | 200 | 50–1000 m | 网格节点间距 | 默认值直接复用冻结 `mesh_support.npz`；非 200 时重建规则 TIN |
-| `margin` | 0 | 0–5000 m | 冻结范围之外的额外外扩 | 半宽 = 6400 + margin；0 即论文口径 |
+| `gridSpacing` | 200 | 50–1000 m | 网格节点间距；**面板对外开放** | 默认值直接复用冻结 `mesh_support.npz`；非 200 时重建规则 TIN，`thesisProfile=false` |
+| `margin` | 0 | 0–5000 m | 在 B 口径 200 m 基础外扩之上的**额外**外扩 | 半宽 = 6400 + margin；0 即论文口径 |
 | `pinchThreshold` | 0.15 | 0–10 m | 尖灭折叠阈值 | 传入 `project_surfaces(pinchout=...)` |
 | `displayScale` | 20 | 1–100 | z20 副本显示倍率 | 产物导出后重缩放 `z20/*.glb` 并改写 catalog |
 | `externalCorrections` | `"on"` | `on`/`off` | 地形/巷道外部修正 | `off` 时走钻孔插值 + 锥形收敛 + 保序的无修正臂 |
-| `externalCorrectionResidualThreshold` | 18 | 0–1000 m | 外部修正平面错位闸门 | 近孔残差中位数超阈值时自动降级为 off |
+| `externalCorrectionResidualThreshold` | 18 | 0–1000 m | 外部修正平面错位闸门 | 默认 18 m、可配置；近孔残差中位数超阈值时自动降级为 off |
 
-默认值组合 `200/0/0.15/20/on` 与论文 12-04 产物逐字节一致（算法产物，见 §6）。
+默认值组合 `200/0/0.15/20/on` 与论文 12-04 产物等价（69 个算法产物逐字节 + 3 个元数据剥离标注后等同，见 §6.1）。
 
-`margin` 在 B 管线里没有原生参数：冻结网格固定 12800 m 见方。引擎把它解释为
-"冻结范围之外的额外外扩"，默认 0；非 0 时重建更大网格，`thesisProfile` 变 false。
+`margin` 在 B 管线里没有原生参数：冻结网格固定 12800 m 见方，**已包含 B 口径的
+200 m 边界外扩**。引擎把 `margin` 定义为"在这 200 m 基准之上的额外外扩"，默认 0
+（完全复用冻结网格）；非 0 时半宽 = 6400 + margin，重建更大网格，
+`thesisProfile=false`。
 
 **外部修正闸门**：请求 `externalCorrections=on` 时，引擎先用与
 `road_geometry` 相同的 IDW/650 m 近孔口径计算 `median(|resid − bias|)`。
@@ -226,8 +228,33 @@ sklearn 1.8.0 / pyvista 0.46.3 / trimesh 4.11.0）实测结果见
 6. 外部修正闸门两分支：真实支持表 median 0.849 m 保持 on；10 m/km 倾斜表 median
    21.44 m 自动降级 off，写 `EXTERNAL_CORRECTION_DEGRADED`；
 7. Docker 镜像（实测 model_env lock，v0.1.1）内完整运行；容器**两次运行 72/72
-   逐字节一致**。容器 vs Windows 冻结交付仍有 1.99e-10 m 的平台差异（详见
-   VERIFICATION §7），逐字节复现锚点是同 OS 的 `model_env`。
+   逐字节一致**。容器 vs Windows 冻结交付存在跨 OS 平台差异，按 §6.1 容差接受。
+
+### 6.1 等价口径与 canonical 产物（2026-12-10 裁决）
+
+* **canonical（唯一正式产物）**：
+  `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204`。
+  论文插图与正文数字只以它为来源。容器/任务链路产物是**部署等价实现**，可用于
+  系统联调、版本管理与可视化，但不得反向作为论文数字依据。
+* **默认参数等价证明**：69 个算法产物逐字节一致 + 3 个元数据文件
+  （`data/manifest.json`、`explicit/catalog.json`、`hybrid/catalog.json`）仅多出
+  `thesisProfile` / `thesisProfileDeviations` / `external_correction` /
+  `engine_parameters` 标注；剥离这些字段后与冻结交付完全相同，算法差异为 0。
+  新增标注是任务要求，因此"原始字节 72/72"与"写入 thesisProfile"不可同时成立；
+  本项目的正式口径是 **69 + 3（剥离后等同）**。
+* **跨 OS 容差**（Linux 容器 vs Windows canonical）：
+  * 坐标：裁决目标 ≤1e-10 m。float64 源面实测最大 **1.99e-10 m**
+    （p99 8.75e-11；99.43% 节点 ≤1e-10，192/33,800 个节点略超）。
+    导出 GLB/VTU 的 float32 坐标**完全一致**；若按导出坐标验收则差异为 0，
+    按源面则记录为 ≤2e-10 m。
+  * 体积：裁决 ≤0.001%；实测相对差 **4.3e-14**。
+  * 元素数差异（必须列出）：explicit cells 82,139（相同）；hybrid cells
+    **2,602,964（Windows） vs 2,602,851（容器），少 113（0.0043%）**；
+    对象数 6/8 相同；网格 4,225 节点 / 8,192 三角形相同；crossing 305 相同。
+  * 原因与边界：Linux glibc 与 Windows MSVCRT 的 libm/BLAS 实现差异；
+    在 Python 与 numpy/scipy/sklearn 版本完全一致的情况下仍存在。
+    已尝试 `OPENBLAS_CORETYPE=Generic`、`NPY_DISABLE_CPU_FEATURES=AVX512*`，
+    均不能消除；Linux 容器**不可能**与 Windows 产出逐字节一致。
 
 Golden 对比脚本：
 
@@ -261,8 +288,9 @@ python -B scripts/compare_golden.py `
 1. **gridSpacing 的非 200 分支是非论文口径。** 冻结 TIN 是论文产物的一部分；重建网格
    只保证管线可运行，不保证与论文数字可比。`data/manifest.json` 的
    `mesh_spacing_m` 会写实际值。
-2. **margin 在 B 管线没有原生语义。** 本引擎定义为"冻结范围之外的额外外扩"，
-   论文口径为 0（直接复用冻结网格）；修改后网格范围变化，需要重新评估边界孔覆盖，
+2. **margin 在 B 管线没有原生语义。** 冻结网格 12800 m 见方已包含 B 口径的
+   200 m 边界外扩；`margin` 是在这 200 m 基准之上的**额外**外扩，默认 0（完全复用
+   冻结网格）。非 0 时半宽 = 6400 + margin，需要重新评估边界孔覆盖，
    且 `thesisProfile=false`。
 3. **displayScale 通过后处理缩放 z20 GLB** 实现，文件仍沿用 `*_z20.glb` 命名
    （Java/前端契约不变）；catalog 的 `origin_restore.display_recommendation.z_scale`
@@ -293,24 +321,15 @@ python -B scripts/compare_golden.py `
     闸门降级都会让标记为 false，但任务照常成功；Java 可据此决定是否允许与论文数字
     直接比对。
 
-## 9. OPEN QUESTIONS（需业主/建模方拍板）
+## 9. OPEN QUESTIONS（剩余待确认项）
 
-1. **`thesisProfile=true` 的产物是否要求逐字节复现？** 元数据新增
-   `thesisProfile` 后，`data/manifest.json` 与两份 catalog 不再可能与冻结交付
-   逐字节相同；当前口径是"69 个算法产物逐字节 + 3 个元数据剥离标注后等同"。
-   若业主要求严格 72/72，需要把标注移到独立文件。
-2. **B 管线的 `margin` 语义**：冻结 TIN 固定 12800 m 见方，没有"边界外扩"参数。
-   当前定义为"冻结范围之外的额外外扩，默认 0"；若业主要求 A 管线式 bbox+padding，
-   需要重新生成网格并重做论文数字对照。
-3. **`gridSpacing` 是否允许非 200？** 200 是论文口径；100 会让节点数 ×4、耗时显著
-   增加，且产物不可与论文数字直接比较。面板是否只读/枚举，需要产品决定。
-4. **闸门阈值 18 m 是否合适？** 真实支持表中位残差 0.849 m；10 m/km 倾斜错位才会
-   触发。若希望更早拦截，可下调阈值（参数已开放）。
-5. **换矿可移植性**：B 管线绑定锦界 CAD 图层与煤 2-2 标记；双表推导只覆盖结构，
+已裁决：默认等价口径（69 + 3）、canonical 以 Windows 冻结交付为准、跨 OS 容差
+（坐标/体积/元素数，见 §6.1）、`margin` 语义（B 200 m 基准 + 额外外扩，默认 0）、
+`gridSpacing` 面板开放（非 200 时 `thesisProfile=false`）、闸门阈值默认 18 m 可配置。
+
+仍待确认：
+
+1. **换矿可移植性**：B 管线绑定锦界 CAD 图层与煤 2-2 标记；双表推导只覆盖结构，
    不承诺自动适配新矿。
-6. **z20 命名**：`displayScale ≠ 20` 时文件仍叫 `*_z20.glb`（保持 Java/前端契约），
+2. **z20 命名**：`displayScale ≠ 20` 时文件仍叫 `*_z20.glb`（保持 Java/前端契约），
    是否改名为 `display/` 需要前端确认。
-7. **跨 OS 的逐字节复现**：Linux 容器已使用与 `model_env` 完全相同的 Python 与
-   数值栈版本，两次容器运行 72/72 一致；但与 Windows 冻结交付仍有 ≤1.99e-10 m
-   的 libm/BLAS 平台差异（hybrid 少 25 个四面体，体积差 ~0.0002%）。若要求容器内
-   与冻结交付逐字节一致，需要 Windows 容器或明确接受该容差；请拍板。
