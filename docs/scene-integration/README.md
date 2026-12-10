@@ -120,6 +120,15 @@ node tools/verify-section-fill.mjs     # F1 全部 PASS：8 对象 / 27 环 / �
 
 `verify-section-fill` 的 8 对象/27 环、洞环保留、面积与 GPU 几何不泄漏断言均未回归。
 
+后端回归：`pytest --ignore=tests/test_modeling_engine.py` → **128 passed**。
+（`test_modeling_engine.py` 在当前 Anaconda 环境因 NumPy 1.x/2.x 混编无法收集，
+与本次改动无关。）
+
+`verify-java-assets.mjs` **未实机执行**：本机没有启动 Java 18080 与 project 7/version 7。
+本次 Java 后端代码零改动，正式包 8 对象/27 环契约未触碰；前端 Java 路径只改了
+几何轨文案（渲染轨/闭合壳）与模型级显隐的默认值（默认可见），按代码路径不构成回归。
+建议在 Java 环境可用时补跑一次该脚本。
+
 ### 3.2 新功能 CDP 冒烟
 
 ```bash
