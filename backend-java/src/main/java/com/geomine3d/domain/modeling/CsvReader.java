@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 最小 CSV 解析器（UTF-8 文本已由调用方解码并去掉 BOM）。
+ * 最小 CSV 解析器（UTF-8 文本已由 {@link ModelingTableReader} 解码并去掉 BOM）。
  *
  * <p>设计目标：</p>
  * <ul>
@@ -14,16 +14,16 @@ import java.util.List;
  *   <li>不把数字/日期等类型语义带进解析层，交给校验器按字段处理。</li>
  * </ul>
  *
- * <p>无法恢复的语法错误（空文件、引号未闭合）抛 {@link CsvParseException}；
- * 其余问题（缺列、数值非法等）由校验器按行收集，避免一处错误掩盖整表。</p>
+ * <p>CSV 的表头固定为第一条记录（第 1 行）；XLSX 允许标题行下移，由
+ * {@link XlsxReader} 处理。</p>
  */
 final class CsvReader {
 
     private CsvReader() {
     }
 
-    static CsvTable read(String text) {
-        List<CsvRow> records = new ArrayList<>();
+    static TableData read(String text) {
+        List<TableRow> records = new ArrayList<>();
         List<String> fields = new ArrayList<>();
         StringBuilder field = new StringBuilder();
         boolean inQuotes = false;
@@ -77,7 +77,7 @@ final class CsvReader {
                     }
                     fields.add(field.toString().trim());
                     field.setLength(0);
-                    records.add(new CsvRow(recordLine, fields));
+                    records.add(new TableRow(recordLine, fields));
                     fields = new ArrayList<>();
                     line++;
                     recordLine = line;
@@ -90,30 +90,31 @@ final class CsvReader {
         }
 
         if (inQuotes) {
-            throw new CsvParseException(recordLine, ModelingDiagnosticCodes.CSV_UNTERMINATED_QUOTE,
-                    "第 " + recordLine + " 行的引号未闭合，无法继续解析");
+            throw new TableReadException(recordLine, ModelingDiagnosticCodes.CSV_UNTERMINATED_QUOTE,
+                    null, "第 " + recordLine + " 行的引号未闭合，无法继续解析");
         }
 
         // 文件末尾没有换行时，最后一个字段/记录尚未落盘
         if (field.length() > 0 || !fields.isEmpty()) {
             fields.add(field.toString().trim());
-            records.add(new CsvRow(recordLine, fields));
+            records.add(new TableRow(recordLine, fields));
         }
 
         if (records.isEmpty()) {
-            throw new CsvParseException(1, ModelingDiagnosticCodes.CSV_EMPTY, "CSV 文件为空");
+            throw new TableReadException(null, ModelingDiagnosticCodes.CSV_EMPTY,
+                    null, "CSV 文件为空");
         }
 
         // 第一条记录是表头；数据区的全空行直接忽略
-        CsvRow headerRow = records.get(0);
-        List<CsvRow> rows = new ArrayList<>();
+        TableRow headerRow = records.get(0);
+        List<TableRow> rows = new ArrayList<>();
         for (int i = 1; i < records.size(); i++) {
-            CsvRow row = records.get(i);
+            TableRow row = records.get(i);
             boolean blank = row.fields().stream().allMatch(String::isEmpty);
             if (!blank) {
                 rows.add(row);
             }
         }
-        return new CsvTable(headerRow.fields(), rows);
+        return new TableData(1, headerRow.fields(), rows);
     }
 }

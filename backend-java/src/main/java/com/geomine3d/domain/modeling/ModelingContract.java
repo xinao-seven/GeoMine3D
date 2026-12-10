@@ -28,6 +28,12 @@ public final class ModelingContract {
     /** 深度语义：层顶埋深 / 层底埋深。 */
     public static final String DEPTH_CONVENTION = "top_bottom";
 
+    /**
+     * 旧中文表的深度语义：{@code 深度}=层底埋深、{@code 厚度}=层厚。
+     * 仅在中文别名表头下按整表数据推断，推断后转换为规范 top/bottom。
+     */
+    public static final String DEPTH_CONVENTION_BOTTOM_THICKNESS = "bottom_thickness";
+
     /** 工程坐标系：CGCS2000 高斯-克吕格 3 度带 37 带。 */
     public static final String CRS_KEY = "CGCS2000_GK_37";
 

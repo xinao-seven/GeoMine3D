@@ -38,6 +38,25 @@ public final class ModelingDiagnosticCodes {
     public static final String ROW_LIMIT_EXCEEDED = "ROW_LIMIT_EXCEEDED";
 
     // ------------------------------------------------------------------
+    // XLSX / 文件格式
+    // ------------------------------------------------------------------
+
+    /** 不是有效的 .xlsx/OOXML（缺内容类型、坏 ZIP 等）。 */
+    public static final String XLSX_INVALID = "XLSX_INVALID";
+    /** 工作簿缺少必需部件（workbook.xml / 工作表 XML）。 */
+    public static final String XLSX_PART_MISSING = "XLSX_PART_MISSING";
+    /** OOXML 部件 XML 解析失败。 */
+    public static final String XLSX_XML_INVALID = "XLSX_XML_INVALID";
+    /** 工作簿没有任何工作表。 */
+    public static final String XLSX_SHEET_MISSING = "XLSX_SHEET_MISSING";
+    /** XLSX 条目数/解压总量/单元格文本超过上限。 */
+    public static final String XLSX_TOO_LARGE = "XLSX_TOO_LARGE";
+    /** 工作簿包含 VBA 宏。 */
+    public static final String XLSX_MACRO_UNSUPPORTED = "XLSX_MACRO_UNSUPPORTED";
+    /** 旧版 .xls 或加密工作簿，不是 OOXML .xlsx。 */
+    public static final String XLS_FORMAT_UNSUPPORTED = "XLS_FORMAT_UNSUPPORTED";
+
+    // ------------------------------------------------------------------
     // 字段与坐标
     // ------------------------------------------------------------------
 
@@ -80,8 +99,10 @@ public final class ModelingDiagnosticCodes {
     public static final String DUPLICATE_LAYER_NAME = "DUPLICATE_LAYER_NAME";
     /** 完全重复的层段行（告警，允许继续）。 */
     public static final String DUPLICATE_INTERVAL_ROW = "DUPLICATE_INTERVAL_ROW";
-    /** 位置表未提供终孔深，按最大层底埋深派生（告警，并写入摘要）。 */
+    /** 终孔深缺失，按最大层底埋深派生（告警，并写入摘要）。 */
     public static final String TOTAL_DEPTH_DERIVED = "TOTAL_DEPTH_DERIVED";
+    /** 中文“深度/厚度”表头按整表数据推断为 bottom_thickness 并转换（告警）。 */
+    public static final String DEPTH_DIALECT_INFERRED = "DEPTH_DIALECT_INFERRED";
     /** 清洗、匹配、排除后没有任何可建模的孔。 */
     public static final String NO_VALID_BOREHOLE = "NO_VALID_BOREHOLE";
 

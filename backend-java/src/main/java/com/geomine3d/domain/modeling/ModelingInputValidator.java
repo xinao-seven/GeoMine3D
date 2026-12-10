@@ -1,16 +1,11 @@
 package com.geomine3d.domain.modeling;
 
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,17 +14,27 @@ import java.util.regex.Pattern;
 /**
  * 双纵表解析与校验核心（M01）。
  *
- * <p>输入是位置表与层段表两个 CSV 文件字节，输出是逐行诊断和（校验通过时）
- * 规范化结果。所有业务规则集中在本类，不依赖 Spring、数据库或对象存储，
- * 便于单元测试和 M03 在任务线程内复用。</p>
+ * <p>输入是位置表与层段表两个文件字节（CSV 或 .xlsx，按内容识别），输出是
+ * 逐行诊断和（校验通过时）规范化结果。所有业务规则集中在本类，不依赖
+ * Spring、数据库或对象存储，便于单元测试和 M03 在任务线程内复用。</p>
+ *
+ * <p><b>表头：</b>按字段名匹配、列序不敏感；支持契约英文名与真实中文别名
+ * （{@code 钻孔名称/地层名称/深度/厚度} 等，见 {@link ModelingHeaderAliases}）。
+ * XLSX 允许表头位于前 10 个非空行内，并优先选择“包含全部必填列”的工作表。</p>
+ *
+ * <p><b>深度方言：</b>契约输出固定 {@code top_depth/bottom_depth}。当源表使用
+ * 中文歧义列名 {@code 深度/厚度} 时，按 Python 引擎同一判据（整表
+ * {@code 厚度 >= 深度} 为 top_bottom，否则为 bottom_thickness）推断并转换；
+ * 推断为 bottom_thickness 时给出告警并在摘要记录 {@code sourceDepthDialect}。</p>
  *
  * <p><b>阻断性错误</b>：缺列、孔号重复/清洗后碰撞、坐标越界或带号不符、
- * 数值非数、层段表引用了不存在的位置孔、层顶大于层底、负深度，以及清洗后
- * 没有任何可建模孔。出现任一错误时不生成规范化表，由调用方转成统一错误信封。</p>
+ * 数值非数、层段表引用了不存在的位置孔、层顶大于层底、负深度、文件格式/
+ * 编码错误，以及清洗后没有任何可建模孔。出现任一错误时不生成规范化表。</p>
  *
  * <p><b>告警（允许继续）</b>：坐标重合、位置孔缺层段（该孔被排除）、零厚层段、
- * 层段重叠、层段不连续/缺层、同名层重复、完全重复层段行，以及终孔深缺失
- * （按最大层底埋深派生并在摘要中标注）。</p>
+ * 层段重叠、层段不连续/缺层、同名层重复、完全重复层段行、终孔深缺失
+ * （按最大层底埋深派生并在摘要中标注），以及中文深度列推断为
+ * bottom_thickness 的转换提示。</p>
  */
 public class ModelingInputValidator {
 
@@ -59,8 +64,8 @@ public class ModelingInputValidator {
     /**
      * 校验双表。
      *
-     * @param locationCsv     位置表字节（UTF-8，可带 BOM）
-     * @param strataCsv       层段表字节（UTF-8，可带 BOM）
+     * @param locationCsv     位置表字节（UTF-8 CSV 或 .xlsx）
+     * @param strataCsv       层段表字节（UTF-8 CSV 或 .xlsx）
      * @param contractVersion 请求声明的契约版本；空表示使用 {@link ModelingContract#VERSION}
      * @param depthConvention 请求声明的深度方言；空表示使用
      *                        {@link ModelingContract#DEPTH_CONVENTION}
@@ -77,21 +82,16 @@ public class ModelingInputValidator {
             return collector.result(Optional.empty());
         }
 
-        // 2. 解码两个文件（UTF-8、去 BOM、拒绝 UTF-16/非法字节）
-        String locationText = decode(locationCsv, ModelingContract.LOCATION_FILE, collector);
-        String strataText = decode(strataCsv, ModelingContract.STRATA_FILE, collector);
-        if (locationText == null || strataText == null) {
-            return collector.result(Optional.empty());
-        }
-
-        // 3. CSV 语法解析
-        CsvTable locationTable = parse(locationText, ModelingContract.LOCATION_FILE, collector);
-        CsvTable strataTable = parse(strataText, ModelingContract.STRATA_FILE, collector);
+        // 2. 按内容识别 CSV/XLSX，解析为统一表格；编码/压缩格式错误在这里报告
+        TableData locationTable = readTable(locationCsv, ModelingContract.LOCATION_FILE,
+                ModelingContract.LOCATION_COLUMNS, limits.maxLocationRows(), collector);
+        TableData strataTable = readTable(strataCsv, ModelingContract.STRATA_FILE,
+                ModelingContract.STRATA_COLUMNS, limits.maxStrataRows(), collector);
         if (locationTable == null || strataTable == null) {
             return collector.result(Optional.empty());
         }
 
-        // 4. 表头：必填列、重复列、行数限额
+        // 3. 表头：必填列、重复列、行数限额
         Map<String, Integer> locationHeader = headerIndex(locationTable,
                 ModelingContract.LOCATION_FILE, ModelingContract.LOCATION_COLUMNS, collector);
         Map<String, Integer> strataHeader = headerIndex(strataTable,
@@ -106,24 +106,23 @@ public class ModelingInputValidator {
             return collector.result(Optional.empty());
         }
 
-        // 5. 逐行解析两张表
+        // 4. 逐行解析两张表
         Map<String, SeenLocation> seenLocations = new LinkedHashMap<>();
         Set<String> invalidLocationKeys = new LinkedHashSet<>();
         List<ParsedLocation> locationCandidates = new ArrayList<>();
         parseLocationRows(locationTable, locationHeader, seenLocations,
                 invalidLocationKeys, locationCandidates, collector);
 
-        Map<String, List<ParsedInterval>> intervalsByKey = new LinkedHashMap<>();
-        Map<String, Integer> firstStrataRowByKey = new LinkedHashMap<>();
-        Map<String, String> strataRawIdByKey = new LinkedHashMap<>();
-        parseStrataRows(strataTable, strataHeader, intervalsByKey,
-                firstStrataRowByKey, strataRawIdByKey, collector);
+        boolean legacyDepthColumns = hasLegacyDepthHeaders(strataTable);
+        StrataParseResult strata = parseStrataRows(strataTable, strataHeader,
+                legacyDepthColumns, collector);
+        Map<String, List<ParsedInterval>> intervalsByKey = strata.intervalsByKey();
 
-        // 6. 跨表关联：层段表不得出现位置表中没有的孔
-        for (Map.Entry<String, Integer> entry : firstStrataRowByKey.entrySet()) {
+        // 5. 跨表关联：层段表不得出现位置表中没有的孔
+        for (Map.Entry<String, Integer> entry : strata.firstRowByKey().entrySet()) {
             String key = entry.getKey();
             if (!seenLocations.containsKey(key) && !invalidLocationKeys.contains(key)) {
-                String rawId = strataRawIdByKey.get(key);
+                String rawId = strata.rawIdByKey().get(key);
                 collector.error(ModelingDiagnosticCodes.STRATA_HOLE_WITHOUT_LOCATION,
                         ModelingContract.STRATA_FILE, entry.getValue(), "borehole_id", rawId,
                         "位置表中存在该孔号", rawId,
@@ -131,16 +130,16 @@ public class ModelingInputValidator {
             }
         }
 
-        // 7. 只保留孔号与坐标都有效的行；重复/碰撞的孔整体排除
+        // 6. 只保留孔号与坐标都有效的行；重复/碰撞的孔整体排除
         List<ParsedLocation> validLocations = locationCandidates.stream()
                 .filter(location -> !invalidLocationKeys.contains(location.key()))
                 .sorted(LOCATION_ORDER)
                 .toList();
 
-        // 8. 坐标重合告警（按毫米取整比较平面位置）
+        // 7. 坐标重合告警（按毫米取整比较平面位置）
         reportCoincidentCoordinates(validLocations, collector);
 
-        // 9. 逐孔检查层段并构建规范化结果
+        // 8. 逐孔检查层段并构建规范化结果
         List<NormalizedBorehole> boreholes = new ArrayList<>();
         Set<String> excludedBoreholes = new LinkedHashSet<>();
         for (ParsedLocation location : validLocations) {
@@ -173,7 +172,7 @@ public class ModelingInputValidator {
                     ModelingContract.TOTAL_DEPTH_SOURCE_DERIVED, normalizedIntervals));
         }
 
-        // 10. 没有可建模孔是阻断性错误（例如位置表全空、全部缺层段）
+        // 9. 没有可建模孔是阻断性错误（例如位置表全空、全部缺层段）
         if (boreholes.isEmpty()) {
             collector.error(ModelingDiagnosticCodes.NO_VALID_BOREHOLE,
                     ModelingContract.LOCATION_FILE, null, null, null,
@@ -186,7 +185,7 @@ public class ModelingInputValidator {
             return collector.result(Optional.empty());
         }
 
-        // 11. 生成固定字段、字节稳定的两张标准 CSV 与摘要
+        // 10. 生成固定字段、字节稳定的两张标准 CSV 与摘要
         List<NormalizedBorehole> sortedBoreholes = boreholes.stream()
                 .sorted(Comparator.comparing(NormalizedBorehole::boreholeId))
                 .toList();
@@ -208,6 +207,7 @@ public class ModelingInputValidator {
                 ModelingContract.VERSION,
                 ModelingContract.CRS_KEY,
                 ModelingContract.DEPTH_CONVENTION,
+                strata.sourceDepthDialect(),
                 ModelingCsv.sha256Hex(locationCsv),
                 ModelingCsv.sha256Hex(strataCsv),
                 locationTable.rows().size(),
@@ -241,7 +241,7 @@ public class ModelingInputValidator {
     }
 
     // ------------------------------------------------------------------
-    // 契约、解码、表头
+    // 契约、读取、表头
     // ------------------------------------------------------------------
 
     private boolean checkContract(String contractVersion, String depthConvention,
@@ -259,8 +259,9 @@ public class ModelingInputValidator {
             collector.error(ModelingDiagnosticCodes.DEPTH_CONVENTION_UNSUPPORTED,
                     null, null, "depthConvention", null,
                     ModelingContract.DEPTH_CONVENTION, depthConvention.trim(),
-                    "M01 只接收 top_bottom（层顶/层底埋深）方言；"
-                            + "旧 bottom_thickness 需等 Q01 裁决后适配");
+                    "M01 请求只接收 top_bottom（层顶/层底埋深）；"
+                            + "源文件若使用旧 bottom_thickness，请保留 深度/厚度 表头，"
+                            + "由解析器按整表数据推断并转换");
             ok = false;
         }
         if (hasText(crsKey) && !ModelingContract.CRS_KEY.equalsIgnoreCase(crsKey.trim())) {
@@ -273,10 +274,11 @@ public class ModelingInputValidator {
         return ok;
     }
 
-    private String decode(byte[] bytes, String file, Collector collector) {
+    private TableData readTable(byte[] bytes, String file, List<String> requiredColumns,
+                                int maxRows, Collector collector) {
         if (bytes == null || bytes.length == 0) {
             collector.error(ModelingDiagnosticCodes.FILE_EMPTY, file, null, null, null,
-                    "非空 UTF-8 CSV 文件", "0 字节", "上传文件为空");
+                    "非空 UTF-8 CSV 或 .xlsx 文件", "0 字节", "上传文件为空");
             return null;
         }
         if (bytes.length > limits.maxFileBytes()) {
@@ -285,59 +287,36 @@ public class ModelingInputValidator {
                     "文件超过大小上限");
             return null;
         }
-        if (bytes.length >= 2
-                && ((bytes[0] == (byte) 0xFF && bytes[1] == (byte) 0xFE)
-                || (bytes[0] == (byte) 0xFE && bytes[1] == (byte) 0xFF))) {
-            collector.error(ModelingDiagnosticCodes.ENCODING_UNSUPPORTED, file, null, null, null,
-                    "UTF-8", "UTF-16 BOM", "仅支持 UTF-8 编码的 CSV");
-            return null;
-        }
         try {
-            String text = StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes))
-                    .toString();
-            if (!text.isEmpty() && text.charAt(0) == '﻿') {
-                text = text.substring(1);
-            }
-            return text;
-        } catch (CharacterCodingException e) {
-            collector.error(ModelingDiagnosticCodes.ENCODING_INVALID, file, null, null, null,
-                    "合法 UTF-8", null, "文件不是合法的 UTF-8 编码");
-            return null;
-        }
-    }
-
-    private CsvTable parse(String text, String file, Collector collector) {
-        try {
-            return CsvReader.read(text);
-        } catch (CsvParseException e) {
-            collector.error(e.code(), file,
-                    e.code().equals(ModelingDiagnosticCodes.CSV_EMPTY) ? null : e.lineNumber(),
-                    null, null, "可解析的 CSV", null, e.getMessage());
+            return ModelingTableReader.read(bytes, requiredColumns, maxRows,
+                    limits.maxUncompressedBytes());
+        } catch (TableReadException e) {
+            collector.error(e.code(), file, e.rowNumber(), e.column(), null,
+                    "合法的 UTF-8 CSV 或 .xlsx", null, e.getMessage());
             return null;
         }
     }
 
     /**
-     * 按字段名建立列索引。缺列/必填列重复都记错误并返回 null，避免后续按错位
-     * 读取产生误导性诊断。额外列忽略（真实样例表头尾部常有多余空列）。
+     * 按字段名（含中文别名）建立列索引。缺列/必填列重复都记错误并返回 null，
+     * 避免后续按错位读取产生误导性诊断。额外列忽略。
      */
-    private Map<String, Integer> headerIndex(CsvTable table, String file,
+    private Map<String, Integer> headerIndex(TableData table, String file,
                                              List<String> required, Collector collector) {
         Map<String, Integer> index = new HashMap<>();
         boolean ok = true;
         List<String> header = table.header();
         for (int column = 0; column < header.size(); column++) {
-            String name = normalizeHeader(header.get(column));
+            String name = ModelingHeaderAliases.canonical(header.get(column));
             if (name.isEmpty()) {
                 continue;
             }
             if (index.containsKey(name)) {
                 if (required.contains(name)) {
-                    collector.error(ModelingDiagnosticCodes.COLUMN_DUPLICATE, file, 1, name, null,
-                            "唯一的必填列", name, "表头中必填列重复出现");
+                    collector.error(ModelingDiagnosticCodes.COLUMN_DUPLICATE, file,
+                            table.headerRow(), name, null,
+                            "唯一的必填列", header.get(column),
+                            "表头中必填列重复出现（含中文别名）");
                     ok = false;
                 }
                 continue;
@@ -346,8 +325,10 @@ public class ModelingInputValidator {
         }
         for (String requiredName : required) {
             if (!index.containsKey(requiredName)) {
-                collector.error(ModelingDiagnosticCodes.COLUMN_MISSING, file, 1, requiredName, null,
-                        requiredName, String.join(",", header),
+                collector.error(ModelingDiagnosticCodes.COLUMN_MISSING, file,
+                        table.headerRow(), requiredName, null,
+                        ModelingHeaderAliases.displayName(requiredName),
+                        String.join(",", header),
                         "缺少必填列 " + requiredName);
                 ok = false;
             }
@@ -355,7 +336,7 @@ public class ModelingInputValidator {
         return ok ? index : null;
     }
 
-    private boolean checkRowLimit(CsvTable table, int max, String file, Collector collector) {
+    private boolean checkRowLimit(TableData table, int max, String file, Collector collector) {
         if (table.rows().size() > max) {
             collector.error(ModelingDiagnosticCodes.ROW_LIMIT_EXCEEDED, file, null, null, null,
                     "≤ " + max + " 行", table.rows().size() + " 行", "数据行数超过上限");
@@ -368,11 +349,15 @@ public class ModelingInputValidator {
     // 逐行解析
     // ------------------------------------------------------------------
 
-    private void parseLocationRows(CsvTable table, Map<String, Integer> header,
+    private void parseLocationRows(TableData table, Map<String, Integer> header,
                                    Map<String, SeenLocation> seenLocations,
                                    Set<String> invalidLocationKeys,
                                    List<ParsedLocation> candidates, Collector collector) {
-        for (CsvRow row : table.rows()) {
+        String idLabel = columnLabel(table, header, "borehole_id");
+        String xLabel = columnLabel(table, header, "x");
+        String yLabel = columnLabel(table, header, "y");
+        String zLabel = columnLabel(table, header, "z");
+        for (TableRow row : table.rows()) {
             String rawId = field(row, header, "borehole_id");
             String holeCode = rawId.isEmpty() ? null : rawId;
             String key = null;
@@ -380,14 +365,14 @@ public class ModelingInputValidator {
 
             if (rawId.isEmpty()) {
                 collector.error(ModelingDiagnosticCodes.VALUE_REQUIRED,
-                        ModelingContract.LOCATION_FILE, row.lineNumber(), "borehole_id", null,
+                        ModelingContract.LOCATION_FILE, row.rowNumber(), idLabel, null,
                         "非空孔号", "", "孔号不能为空");
                 idOk = false;
             } else {
                 key = cleanKey(rawId);
                 if (key.isEmpty() || rawId.length() > MAX_BOREHOLE_ID_LENGTH) {
                     collector.error(ModelingDiagnosticCodes.BOREHOLE_ID_INVALID,
-                            ModelingContract.LOCATION_FILE, row.lineNumber(), "borehole_id",
+                            ModelingContract.LOCATION_FILE, row.rowNumber(), idLabel,
                             holeCode, "1..64 个字母/数字/._-（清洗后非空）", rawId,
                             "孔号清洗后为空或长度超限");
                     idOk = false;
@@ -397,16 +382,16 @@ public class ModelingInputValidator {
                 } else {
                     SeenLocation first = seenLocations.get(key);
                     if (first == null) {
-                        seenLocations.put(key, new SeenLocation(rawId, row.lineNumber()));
+                        seenLocations.put(key, new SeenLocation(rawId, row.rowNumber()));
                     } else {
                         if (first.rawId().equals(rawId)) {
                             collector.error(ModelingDiagnosticCodes.DUPLICATE_BOREHOLE_ID,
-                                    ModelingContract.LOCATION_FILE, row.lineNumber(), "borehole_id",
+                                    ModelingContract.LOCATION_FILE, row.rowNumber(), idLabel,
                                     holeCode, "位置表内孔号唯一", rawId,
                                     "孔号重复，首次出现在第 " + first.row() + " 行");
                         } else {
                             collector.error(ModelingDiagnosticCodes.BOREHOLE_ID_COLLISION,
-                                    ModelingContract.LOCATION_FILE, row.lineNumber(), "borehole_id",
+                                    ModelingContract.LOCATION_FILE, row.rowNumber(), idLabel,
                                     holeCode, "清洗后孔号唯一",
                                     rawId + "（与 " + first.rawId() + " 碰撞）",
                                     "孔号清洗（仅保留字母数字并转大写）后与第 "
@@ -418,40 +403,46 @@ public class ModelingInputValidator {
                 }
             }
 
-            Double x = requiredNumber(row, header, "x", ModelingContract.LOCATION_FILE,
+            Double x = requiredNumber(row, header, "x", xLabel, ModelingContract.LOCATION_FILE,
                     holeCode, collector);
-            Double y = requiredNumber(row, header, "y", ModelingContract.LOCATION_FILE,
+            Double y = requiredNumber(row, header, "y", yLabel, ModelingContract.LOCATION_FILE,
                     holeCode, collector);
-            Double z = requiredNumber(row, header, "z", ModelingContract.LOCATION_FILE,
+            Double z = requiredNumber(row, header, "z", zLabel, ModelingContract.LOCATION_FILE,
                     holeCode, collector);
 
             boolean coordinatesOk = true;
             if (x != null) {
-                coordinatesOk &= checkEasting(row.lineNumber(), holeCode, x, collector);
+                coordinatesOk = checkEasting(row.rowNumber(), holeCode, x, xLabel, collector);
             }
             if (y != null) {
-                coordinatesOk &= checkRange(row.lineNumber(), holeCode, "y", "北坐标",
+                coordinatesOk &= checkRange(row.rowNumber(), holeCode, yLabel, "北坐标",
                         y, ModelingContract.MIN_NORTHING, ModelingContract.MAX_NORTHING,
                         collector);
             }
             if (z != null) {
-                coordinatesOk &= checkRange(row.lineNumber(), holeCode, "z", "孔口高程",
+                coordinatesOk &= checkRange(row.rowNumber(), holeCode, zLabel, "孔口高程",
                         z, ModelingContract.MIN_ELEVATION, ModelingContract.MAX_ELEVATION,
                         collector);
             }
 
             if (idOk && x != null && y != null && z != null && coordinatesOk) {
-                candidates.add(new ParsedLocation(rawId, key, x, y, z, row.lineNumber()));
+                candidates.add(new ParsedLocation(rawId, key, x, y, z, row.rowNumber()));
             }
         }
     }
 
-    private void parseStrataRows(CsvTable table, Map<String, Integer> header,
-                                 Map<String, List<ParsedInterval>> intervalsByKey,
-                                 Map<String, Integer> firstRowByKey,
-                                 Map<String, String> rawIdByKey,
-                                 Collector collector) {
-        for (CsvRow row : table.rows()) {
+    private StrataParseResult parseStrataRows(TableData table, Map<String, Integer> header,
+                                              boolean legacyDepthColumns, Collector collector) {
+        String idLabel = columnLabel(table, header, "borehole_id");
+        String layerLabel = columnLabel(table, header, "layer_name");
+        String depthLabel = columnLabel(table, header, "top_depth");
+        String thicknessLabel = columnLabel(table, header, "bottom_depth");
+
+        List<RawStrataRow> rawRows = new ArrayList<>();
+        Map<String, Integer> firstRowByKey = new LinkedHashMap<>();
+        Map<String, String> rawIdByKey = new LinkedHashMap<>();
+
+        for (TableRow row : table.rows()) {
             String rawId = field(row, header, "borehole_id");
             String holeCode = rawId.isEmpty() ? null : rawId;
             String key = rawId.isEmpty() ? null : cleanKey(rawId);
@@ -459,12 +450,12 @@ public class ModelingInputValidator {
 
             if (rawId.isEmpty()) {
                 collector.error(ModelingDiagnosticCodes.VALUE_REQUIRED,
-                        ModelingContract.STRATA_FILE, row.lineNumber(), "borehole_id", null,
+                        ModelingContract.STRATA_FILE, row.rowNumber(), idLabel, null,
                         "非空孔号", "", "孔号不能为空");
                 rowOk = false;
             } else if (key.isEmpty() || rawId.length() > MAX_BOREHOLE_ID_LENGTH) {
                 collector.error(ModelingDiagnosticCodes.BOREHOLE_ID_INVALID,
-                        ModelingContract.STRATA_FILE, row.lineNumber(), "borehole_id",
+                        ModelingContract.STRATA_FILE, row.rowNumber(), idLabel,
                         holeCode, "1..64 个字母/数字/._-（清洗后非空）", rawId,
                         "孔号清洗后为空或长度超限");
                 rowOk = false;
@@ -473,71 +464,137 @@ public class ModelingInputValidator {
             String layerName = field(row, header, "layer_name");
             if (layerName.isEmpty()) {
                 collector.error(ModelingDiagnosticCodes.VALUE_REQUIRED,
-                        ModelingContract.STRATA_FILE, row.lineNumber(), "layer_name", holeCode,
+                        ModelingContract.STRATA_FILE, row.rowNumber(), layerLabel, holeCode,
                         "非空地层名称", "", "地层名称不能为空");
                 rowOk = false;
             }
 
-            Double top = requiredNumber(row, header, "top_depth", ModelingContract.STRATA_FILE,
-                    holeCode, collector);
-            Double bottom = requiredNumber(row, header, "bottom_depth",
+            Double first = requiredNumber(row, header, "top_depth", depthLabel,
+                    ModelingContract.STRATA_FILE, holeCode, collector);
+            Double second = requiredNumber(row, header, "bottom_depth", thicknessLabel,
                     ModelingContract.STRATA_FILE, holeCode, collector);
 
-            if (top != null && top < 0) {
-                collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
-                        ModelingContract.STRATA_FILE, row.lineNumber(), "top_depth", holeCode,
-                        "≥ 0", ModelingCsv.formatNumber(top), "层顶埋深不能为负");
-                rowOk = false;
-            }
-            if (bottom != null && bottom < 0) {
-                collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
-                        ModelingContract.STRATA_FILE, row.lineNumber(), "bottom_depth", holeCode,
-                        "≥ 0", ModelingCsv.formatNumber(bottom), "层底埋深不能为负");
-                rowOk = false;
-            }
-            if (top != null && bottom != null && top > bottom) {
-                collector.error(ModelingDiagnosticCodes.DEPTH_ORDER_INVALID,
-                        ModelingContract.STRATA_FILE, row.lineNumber(),
-                        "top_depth/bottom_depth", holeCode, "top_depth ≤ bottom_depth",
-                        "top=" + ModelingCsv.formatNumber(top)
-                                + ", bottom=" + ModelingCsv.formatNumber(bottom),
-                        "层顶埋深必须小于或等于层底埋深");
-                rowOk = false;
-            }
-
-            if (rowOk && key != null) {
-                intervalsByKey.computeIfAbsent(key, ignored -> new ArrayList<>())
-                        .add(new ParsedInterval(rawId, layerName, top, bottom, row.lineNumber()));
-                firstRowByKey.putIfAbsent(key, row.lineNumber());
+            if (rowOk && key != null && first != null && second != null) {
+                rawRows.add(new RawStrataRow(rawId, key, layerName, first, second,
+                        row.rowNumber(), depthLabel, thicknessLabel));
+                firstRowByKey.putIfAbsent(key, row.rowNumber());
                 rawIdByKey.putIfAbsent(key, rawId);
             }
         }
+
+        // 中文歧义列名 深度/厚度：按整表数据推断方言，判据与 Python 引擎一致。
+        // 所有行 厚度 >= 深度 → top_bottom（深度=层顶、厚度=层底）；
+        // 否则 → bottom_thickness（深度=层底、厚度=层厚），转换为规范 top/bottom。
+        String sourceDialect = ModelingContract.DEPTH_CONVENTION;
+        if (legacyDepthColumns && !rawRows.isEmpty()) {
+            boolean allTopBottom = rawRows.stream()
+                    .allMatch(raw -> raw.second() >= raw.first());
+            if (!allTopBottom) {
+                sourceDialect = ModelingContract.DEPTH_CONVENTION_BOTTOM_THICKNESS;
+                collector.warning(ModelingDiagnosticCodes.DEPTH_DIALECT_INFERRED,
+                        ModelingContract.STRATA_FILE, table.headerRow(),
+                        depthLabel + "/" + thicknessLabel, null,
+                        "top_bottom（深度=层顶，厚度=层底）",
+                        "bottom_thickness（深度=层底，厚度=层厚）",
+                        "已按整表数据推断为 bottom_thickness 并转换为 top/bottom；"
+                                + "如原件语义不同请改用 top_depth/bottom_depth 列名");
+            }
+        }
+
+        boolean bottomThickness = ModelingContract.DEPTH_CONVENTION_BOTTOM_THICKNESS
+                .equals(sourceDialect);
+        Map<String, List<ParsedInterval>> intervalsByKey = new LinkedHashMap<>();
+        for (RawStrataRow raw : rawRows) {
+            double top;
+            double bottom;
+            boolean rowOk = true;
+            if (bottomThickness) {
+                double depth = raw.first();
+                double thickness = raw.second();
+                if (depth < 0) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
+                            ModelingContract.STRATA_FILE, raw.row(), raw.firstLabel(), raw.rawId(),
+                            "≥ 0", ModelingCsv.formatNumber(depth), "层底深度不能为负");
+                    rowOk = false;
+                }
+                if (thickness < 0) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
+                            ModelingContract.STRATA_FILE, raw.row(), raw.secondLabel(), raw.rawId(),
+                            "≥ 0", ModelingCsv.formatNumber(thickness), "层厚不能为负");
+                    rowOk = false;
+                }
+                if (thickness > depth + ModelingContract.DEPTH_EPSILON) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_ORDER_INVALID,
+                            ModelingContract.STRATA_FILE, raw.row(),
+                            raw.firstLabel() + "/" + raw.secondLabel(), raw.rawId(),
+                            "厚度 ≤ 深度",
+                            "深度=" + ModelingCsv.formatNumber(depth)
+                                    + ", 厚度=" + ModelingCsv.formatNumber(thickness),
+                            "层厚大于层底深度，派生层顶为负");
+                    rowOk = false;
+                }
+                top = depth - thickness;
+                bottom = depth;
+            } else {
+                top = raw.first();
+                bottom = raw.second();
+                if (top < 0) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
+                            ModelingContract.STRATA_FILE, raw.row(), raw.firstLabel(), raw.rawId(),
+                            "≥ 0", ModelingCsv.formatNumber(top), "层顶埋深不能为负");
+                    rowOk = false;
+                }
+                if (bottom < 0) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_NEGATIVE,
+                            ModelingContract.STRATA_FILE, raw.row(), raw.secondLabel(), raw.rawId(),
+                            "≥ 0", ModelingCsv.formatNumber(bottom), "层底埋深不能为负");
+                    rowOk = false;
+                }
+                if (top > bottom) {
+                    collector.error(ModelingDiagnosticCodes.DEPTH_ORDER_INVALID,
+                            ModelingContract.STRATA_FILE, raw.row(),
+                            raw.firstLabel() + "/" + raw.secondLabel(), raw.rawId(),
+                            "top_depth ≤ bottom_depth",
+                            "top=" + ModelingCsv.formatNumber(top)
+                                    + ", bottom=" + ModelingCsv.formatNumber(bottom),
+                            "层顶埋深必须小于或等于层底埋深");
+                    rowOk = false;
+                }
+            }
+            if (rowOk) {
+                intervalsByKey.computeIfAbsent(raw.key(), ignored -> new ArrayList<>())
+                        .add(new ParsedInterval(raw.rawId(), raw.layerName(), top, bottom,
+                                raw.row()));
+            }
+        }
+        return new StrataParseResult(intervalsByKey, firstRowByKey, rawIdByKey, sourceDialect);
     }
 
-    private Double requiredNumber(CsvRow row, Map<String, Integer> header, String column,
-                                  String file, String holeCode, Collector collector) {
-        String raw = field(row, header, column);
+    private Double requiredNumber(TableRow row, Map<String, Integer> header, String canonical,
+                                  String label, String file, String holeCode,
+                                  Collector collector) {
+        String raw = field(row, header, canonical);
         if (raw.isEmpty()) {
-            collector.error(ModelingDiagnosticCodes.VALUE_REQUIRED, file, row.lineNumber(),
-                    column, holeCode, "非空数值", "", column + " 不能为空");
+            collector.error(ModelingDiagnosticCodes.VALUE_REQUIRED, file, row.rowNumber(),
+                    label, holeCode, "非空数值", "", label + " 不能为空");
             return null;
         }
         if (!DECIMAL.matcher(raw).matches()) {
-            collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.lineNumber(),
-                    column, holeCode, "十进制有限数值", raw, column + " 不是合法数值");
+            collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.rowNumber(),
+                    label, holeCode, "十进制有限数值", raw, label + " 不是合法数值");
             return null;
         }
         try {
             double value = Double.parseDouble(raw);
             if (!Double.isFinite(value)) {
-                collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.lineNumber(),
-                        column, holeCode, "有限数值", raw, column + " 必须是有限数值");
+                collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.rowNumber(),
+                        label, holeCode, "有限数值", raw, label + " 必须是有限数值");
                 return null;
             }
             return value;
         } catch (NumberFormatException e) {
-            collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.lineNumber(),
-                    column, holeCode, "十进制有限数值", raw, column + " 不是合法数值");
+            collector.error(ModelingDiagnosticCodes.NUMBER_INVALID, file, row.rowNumber(),
+                    label, holeCode, "十进制有限数值", raw, label + " 不是合法数值");
             return null;
         }
     }
@@ -546,10 +603,11 @@ public class ModelingInputValidator {
     // 坐标与层段规则
     // ------------------------------------------------------------------
 
-    private boolean checkEasting(int row, String holeCode, double x, Collector collector) {
+    private boolean checkEasting(int row, String holeCode, double x, String label,
+                                 Collector collector) {
         if (x < ModelingContract.MIN_ZONED_EASTING || x >= ModelingContract.MAX_ZONED_EASTING) {
             collector.error(ModelingDiagnosticCodes.COORDINATE_ZONE_MISMATCH,
-                    ModelingContract.LOCATION_FILE, row, "x", holeCode,
+                    ModelingContract.LOCATION_FILE, row, label, holeCode,
                     "37,000,000 ≤ x < 38,000,000（CGCS2000 GK 37 带）",
                     ModelingCsv.formatNumber(x),
                     "x 东坐标不在 37 带；请检查带号前缀或坐标轴顺序");
@@ -557,7 +615,7 @@ public class ModelingInputValidator {
         }
         if (x < ModelingContract.MIN_EASTING || x > ModelingContract.MAX_EASTING) {
             collector.error(ModelingDiagnosticCodes.COORDINATE_OUT_OF_RANGE,
-                    ModelingContract.LOCATION_FILE, row, "x", holeCode,
+                    ModelingContract.LOCATION_FILE, row, label, holeCode,
                     "37,300,000 ≤ x ≤ 37,700,000", ModelingCsv.formatNumber(x),
                     "x 东坐标偏离 37 带中央经线过远，请检查 CRS/单位");
             return false;
@@ -565,15 +623,15 @@ public class ModelingInputValidator {
         return true;
     }
 
-    private boolean checkRange(int row, String holeCode, String column, String label,
+    private boolean checkRange(int row, String holeCode, String label, String fieldLabel,
                                double value, double min, double max, Collector collector) {
         if (value < min || value > max) {
             collector.error(ModelingDiagnosticCodes.COORDINATE_OUT_OF_RANGE,
-                    ModelingContract.LOCATION_FILE, row, column, holeCode,
-                    ModelingCsv.formatNumber(min) + " ≤ " + column + " ≤ "
+                    ModelingContract.LOCATION_FILE, row, label, holeCode,
+                    ModelingCsv.formatNumber(min) + " ≤ " + label + " ≤ "
                             + ModelingCsv.formatNumber(max),
                     ModelingCsv.formatNumber(value),
-                    label + "超出合理范围，请检查 CRS/单位");
+                    fieldLabel + "超出合理范围，请检查 CRS/单位");
             return false;
         }
         return true;
@@ -678,20 +736,32 @@ public class ModelingInputValidator {
     // 通用工具
     // ------------------------------------------------------------------
 
-    private static String field(CsvRow row, Map<String, Integer> header, String column) {
-        Integer index = header.get(column);
+    private static String field(TableRow row, Map<String, Integer> header, String canonical) {
+        Integer index = header.get(canonical);
         if (index == null || index >= row.fields().size()) {
             return "";
         }
         return row.fields().get(index).trim();
     }
 
-    private static String normalizeHeader(String value) {
-        String text = value == null ? "" : value.trim();
-        if (!text.isEmpty() && text.charAt(0) == '﻿') {
-            text = text.substring(1).trim();
+    /** 诊断里展示原始表头（中文别名时比契约字段名更易读）。 */
+    private static String columnLabel(TableData table, Map<String, Integer> header,
+                                      String canonical) {
+        Integer index = header.get(canonical);
+        if (index == null || index >= table.header().size()) {
+            return canonical;
         }
-        return text.toLowerCase(Locale.ROOT);
+        String original = table.header().get(index);
+        return original == null || original.isBlank() ? canonical : original.trim();
+    }
+
+    private static boolean hasLegacyDepthHeaders(TableData table) {
+        for (String cell : table.header()) {
+            if (ModelingHeaderAliases.isLegacyDepthHeader(cell)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 与 Python 引擎一致：仅保留 ASCII 字母数字并转大写。 */
@@ -723,6 +793,18 @@ public class ModelingInputValidator {
 
     private record ParsedInterval(
             String rawId, String layerName, double top, double bottom, int row) {
+    }
+
+    private record RawStrataRow(
+            String rawId, String key, String layerName, double first, double second, int row,
+            String firstLabel, String secondLabel) {
+    }
+
+    private record StrataParseResult(
+            Map<String, List<ParsedInterval>> intervalsByKey,
+            Map<String, Integer> firstRowByKey,
+            Map<String, String> rawIdByKey,
+            String sourceDepthDialect) {
     }
 
     private record SeenLocation(String rawId, int row) {

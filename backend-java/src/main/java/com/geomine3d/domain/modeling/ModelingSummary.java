@@ -9,6 +9,10 @@ import java.util.List;
  * 供 M03 任务详情、M04 钻孔快照和验收追溯使用。字段固定，JSON 由
  * {@code JsonPayloadCodec} 序列化。</p>
  *
+ * @param contractVersion      契约版本
+ * @param crsKey               坐标系
+ * @param depthConvention      规范化输出使用的深度语义（固定 top_bottom）
+ * @param sourceDepthDialect   源表实际深度语义：top_bottom 或 bottom_thickness
  * @param locationSourceSha256 原始位置表字节的 SHA-256（小写十六进制）
  * @param strataSourceSha256   原始层段表字节的 SHA-256
  * @param locationRowCount     位置表非空数据行数
@@ -27,6 +31,7 @@ public record ModelingSummary(
         String contractVersion,
         String crsKey,
         String depthConvention,
+        String sourceDepthDialect,
         String locationSourceSha256,
         String strataSourceSha256,
         int locationRowCount,
