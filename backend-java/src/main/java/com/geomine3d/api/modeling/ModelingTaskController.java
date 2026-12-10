@@ -2,6 +2,7 @@ package com.geomine3d.api.modeling;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.geomine3d.api.audit.dto.AuditEventView;
 import com.geomine3d.api.common.ApiResponse;
 import com.geomine3d.api.common.PageMeta;
 import com.geomine3d.api.common.SecurityContextUsers;
@@ -95,7 +96,7 @@ public class ModelingTaskController {
         ModelingTaskService.SubmitResult result = taskService.submit(projectId, label,
                 contractVersion, depthConvention, location, strata, terrain, road, parameters,
                 SecurityContextUsers.currentUserId());
-        return accepted(projectId, result.task());
+        return accepted(projectId, result.task(), result.sameInputSuccess());
     }
 
     @GetMapping
@@ -116,7 +117,21 @@ public class ModelingTaskController {
     @PreAuthorize("@authz.has('PROJECT_READ')")
     public ApiResponse<ModelingTaskView> get(@PathVariable long projectId,
                                              @PathVariable long taskId) {
-        return ApiResponse.of(ModelingTaskView.from(taskService.get(projectId, taskId)));
+        return ApiResponse.of(ModelingTaskView.from(taskService.detail(projectId, taskId)));
+    }
+
+    /**
+     * 任务审计链（M05）：提交/重试 → 终态 → 导入 → 发布/回滚。
+     *
+     * <p>只读；按事件发生顺序返回，detail 中保留版本、导入运行与错误定位信息。</p>
+     */
+    @GetMapping("/{taskId}/audit")
+    @PreAuthorize("@authz.has('PROJECT_READ')")
+    public ApiResponse<List<AuditEventView>> audit(@PathVariable long projectId,
+                                                   @PathVariable long taskId) {
+        return ApiResponse.of(taskService.auditChain(projectId, taskId).stream()
+                .map(AuditEventView::from)
+                .toList());
     }
 
     @PostMapping("/{taskId}/retry")
@@ -142,10 +157,16 @@ public class ModelingTaskController {
 
     private static ResponseEntity<ApiResponse<ModelingTaskView>> accepted(long projectId,
                                                                           ModelingTask task) {
+        return accepted(projectId, task, null);
+    }
+
+    private static ResponseEntity<ApiResponse<ModelingTaskView>> accepted(long projectId,
+                                                                          ModelingTask task,
+                                                                          ModelingTask sameInputSuccess) {
         String location = "/api/v1/projects/" + projectId + "/modeling-tasks/" + task.id();
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .header(HttpHeaders.LOCATION, location)
-                .body(ApiResponse.of(ModelingTaskView.from(task)));
+                .body(ApiResponse.of(ModelingTaskView.from(task, sameInputSuccess)));
     }
 
     private byte[] readRequired(MultipartFile file, String field) {

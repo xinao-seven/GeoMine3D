@@ -29,6 +29,15 @@ public interface ModelingTaskRepository {
     /** 进行中任务去重：同项目 + 同输入哈希只允许一个 PENDING/RUNNING。 */
     Optional<ModelingTask> findActiveByDedupeKey(String dedupeKey);
 
+    /**
+     * 同项目 + 同输入哈希的最近一次成功任务（M05 回收链）。
+     *
+     * <p>终态成功后同输入可以再次提交；详情用它给出“已有同输入成功任务”的
+     * 任务/版本链接。{@code excludeTaskId} 用于排除任务自身。</p>
+     */
+    Optional<ModelingTask> findLatestSucceededByInputSha(long projectId, String inputSha256,
+                                                        long excludeTaskId);
+
     List<ModelingTask> findPage(long projectId, ModelingTaskStatus status, int offset, int limit);
 
     long count(long projectId, ModelingTaskStatus status);

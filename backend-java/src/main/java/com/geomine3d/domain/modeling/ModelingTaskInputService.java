@@ -57,14 +57,18 @@ public class ModelingTaskInputService {
     /**
      * 保存一次任务的完整输入。
      *
-     * @param taskId     任务 ID（同时作为对象键目录）
-     * @param validation 已通过校验的 M01 结果
-     * @param parameters 已归一化的引擎参数
-     * @param terrain    可选地形支持表原始字节
-     * @param road       可选巷道支持表原始字节
-     * @param projectCrs 项目 CRS；快照写入该值，确保与 W2 导入的 CRS 校验一致
+     * @param taskId      任务 ID（同时作为对象键目录）
+     * @param inputSha256 任务输入总哈希；同时作为钻孔快照的稳定来源标识，
+     *                    使同一输入在不同任务/重跑下生成逐字节一致的快照，
+     *                    从而让 W2 的（包清单 + 快照）内容寻址去重真正生效
+     * @param validation  已通过校验的 M01 结果
+     * @param parameters  已归一化的引擎参数
+     * @param terrain     可选地形支持表原始字节
+     * @param road        可选巷道支持表原始字节
+     * @param projectCrs  项目 CRS；快照写入该值，确保与 W2 导入的 CRS 校验一致
      */
-    public StoredModelingInput store(long taskId, ModelingValidation validation,
+    public StoredModelingInput store(long taskId, String inputSha256,
+                                     ModelingValidation validation,
                                      ModelingParameters parameters, byte[] terrain, byte[] road,
                                      String projectCrs) {
         if (validation == null || validation.hasErrors()) {
@@ -81,7 +85,7 @@ public class ModelingTaskInputService {
                 .getBytes(StandardCharsets.UTF_8);
         byte[] engineStrata = EngineInputFiles.strataCsv(tables.boreholes())
                 .getBytes(StandardCharsets.UTF_8);
-        byte[] snapshot = snapshotJson(taskId, tables.boreholes(), projectCrs)
+        byte[] snapshot = snapshotJson(inputSha256, tables.boreholes(), projectCrs)
                 .getBytes(StandardCharsets.UTF_8);
         byte[] paramsJson = codec.encode(parameters.toMap()).getBytes(StandardCharsets.UTF_8);
 
@@ -163,9 +167,17 @@ public class ModelingTaskInputService {
         }
     }
 
-    private String snapshotJson(long taskId, List<NormalizedBorehole> boreholes, String projectCrs) {
+    /**
+     * 由实际纳入建模的孔生成 W2 钻孔快照。
+     *
+     * <p>来源标识使用输入总哈希而不是任务 ID：同输入重跑/重试会生成逐字节相同的
+     * 快照，W2 才能按（包清单、快照）复用同一 READY 版本（M05 内容寻址回收）。</p>
+     */
+    private String snapshotJson(String inputSha256, List<NormalizedBorehole> boreholes,
+                                String projectCrs) {
+        String inputRef = "modeling-input:" + inputSha256;
         Map<String, Object> root = new LinkedHashMap<>();
-        root.put("sourceRef", "modeling-task:" + taskId);
+        root.put("sourceRef", inputRef);
         root.put("crsKey", projectCrs);
         List<Map<String, Object>> holes = new ArrayList<>();
         for (NormalizedBorehole borehole : boreholes) {
@@ -178,7 +190,7 @@ public class ModelingTaskInputService {
             collar.put("z", borehole.z());
             hole.put("collar", collar);
             hole.put("totalDepthM", borehole.totalDepthM());
-            hole.put("sourceRef", "modeling-task:" + taskId + ":location");
+            hole.put("sourceRef", inputRef + ":location:" + borehole.boreholeId());
             List<Map<String, Object>> segments = new ArrayList<>();
             int sequence = 1;
             for (NormalizedInterval interval : borehole.intervals()) {
@@ -188,8 +200,8 @@ public class ModelingTaskInputService {
                 segment.put("layerName", interval.layerName());
                 segment.put("topDepthM", interval.topDepthM());
                 segment.put("bottomDepthM", interval.bottomDepthM());
-                segment.put("sourceRef", "modeling-task:" + taskId
-                        + ":strata:" + borehole.boreholeId() + ":" + sequenceNo);
+                segment.put("sourceRef", inputRef + ":strata:" + borehole.boreholeId()
+                        + ":" + sequenceNo);
                 segments.add(segment);
             }
             hole.put("segments", segments);

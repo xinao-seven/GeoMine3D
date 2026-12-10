@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.geomine3d.domain.audit.AuditAction;
 import com.geomine3d.domain.audit.AuditEvent;
 import com.geomine3d.domain.common.DomainException;
 import com.geomine3d.domain.common.ErrorCode;
@@ -57,6 +58,33 @@ public class MybatisAuditRepository implements AuditRepository {
             query.eq(AuditEventDO::getAction, action);
         }
         return mapper.selectList(query).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public List<AuditEvent> findModelingTaskChain(long projectId, String traceId,
+                                                  Long modelVersionId, int limit) {
+        boolean hasTrace = traceId != null && !traceId.isBlank();
+        if (!hasTrace && modelVersionId == null) {
+            return List.of();
+        }
+        int bounded = Math.min(Math.max(limit, 1), MAX_LIMIT);
+        LambdaQueryWrapper<AuditEventDO> query = Wrappers.<AuditEventDO>lambdaQuery()
+                .eq(AuditEventDO::getProjectId, projectId)
+                .in(AuditEventDO::getAction, AuditAction.MODELING_TASK_CHAIN);
+        if (hasTrace && modelVersionId != null) {
+            // 提交/终态/导入走 traceId；发布/回滚走版本，二者取并集
+            query.and(wrapper -> wrapper.eq(AuditEventDO::getTraceId, traceId)
+                    .or()
+                    .eq(AuditEventDO::getModelVersionId, modelVersionId));
+        } else if (hasTrace) {
+            query.eq(AuditEventDO::getTraceId, traceId);
+        } else {
+            query.eq(AuditEventDO::getModelVersionId, modelVersionId);
+        }
+        return mapper.selectList(query
+                        .orderByAsc(AuditEventDO::getId)
+                        .last("LIMIT " + bounded))
+                .stream().map(this::toDomain).toList();
     }
 
     private String serialize(Map<String, Object> detail) {

@@ -1,6 +1,7 @@
 package com.geomine3d.domain.modeling;
 
 import com.geomine3d.domain.audit.AuditAction;
+import com.geomine3d.domain.audit.AuditEvent;
 import com.geomine3d.domain.audit.AuditService;
 import com.geomine3d.domain.common.DomainException;
 import com.geomine3d.domain.common.ErrorCode;
@@ -9,6 +10,7 @@ import com.geomine3d.domain.common.PageResult;
 import com.geomine3d.domain.common.Validators;
 import com.geomine3d.domain.port.JsonPayloadCodec;
 import com.geomine3d.domain.port.ModelingTaskRepository;
+import com.geomine3d.domain.port.PublicationRepository;
 import com.geomine3d.domain.port.TraceContext;
 import com.geomine3d.domain.project.Project;
 import com.geomine3d.domain.project.ProjectService;
@@ -40,6 +42,7 @@ public class ModelingTaskService {
     private static final Logger log = LoggerFactory.getLogger(ModelingTaskService.class);
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MAX_LABEL_LENGTH = 120;
+    private static final int MAX_AUDIT_CHAIN = 200;
     private static final String DEFAULT_LABEL = "建模任务";
 
     private final ProjectService projectService;
@@ -47,6 +50,7 @@ public class ModelingTaskService {
     private final ModelingTaskInputService inputService;
     private final ModelingTaskRunner runner;
     private final AuditService auditService;
+    private final PublicationRepository publicationRepository;
     private final JsonPayloadCodec codec;
     private final ModelingTaskSettings settings;
     private final TraceContext traceContext;
@@ -58,6 +62,7 @@ public class ModelingTaskService {
                                ModelingTaskInputService inputService,
                                ModelingTaskRunner runner,
                                AuditService auditService,
+                               PublicationRepository publicationRepository,
                                JsonPayloadCodec codec,
                                ModelingTaskSettings settings,
                                TraceContext traceContext,
@@ -68,6 +73,7 @@ public class ModelingTaskService {
         this.inputService = inputService;
         this.runner = runner;
         this.auditService = auditService;
+        this.publicationRepository = publicationRepository;
         this.codec = codec;
         this.settings = settings;
         this.traceContext = traceContext;
@@ -79,7 +85,9 @@ public class ModelingTaskService {
      * 提交建模任务。
      *
      * <p>校验失败不落任务行，直接抛 {@code MODELING_INPUT_INVALID}（422）；
-     * 相同输入的进行中任务直接复用并返回 {@code reused=true}。</p>
+     * 相同输入的进行中任务直接复用并返回 {@code reused=true}。终态成功后再次
+     * 提交同一输入会创建新任务重跑（允许），并在返回值中带回同输入成功任务的
+     * 链接（M05 回收链）。</p>
      */
     public SubmitResult submit(long projectId, String label, String contractVersion,
                                String depthConvention, byte[] locationCsv, byte[] strataCsv,
@@ -101,7 +109,8 @@ public class ModelingTaskService {
         String dedupeKey = projectId + ":" + inputSha;
         var active = taskRepository.findActiveByDedupeKey(dedupeKey);
         if (active.isPresent()) {
-            return new SubmitResult(active.get(), true);
+            ModelingTask reused = active.get();
+            return new SubmitResult(reused, true, sameInputSuccess(projectId, reused));
         }
 
         String traceId = traceContext.currentTraceId();
@@ -121,12 +130,13 @@ public class ModelingTaskService {
             task = taskRepository.insertPending(create);
         } catch (DuplicateKeyException e) {
             // 并发提交同输入：唯一索引只允许一个 PENDING/RUNNING，复用已登记任务
-            return new SubmitResult(taskRepository.findActiveByDedupeKey(dedupeKey)
-                    .orElseThrow(() -> e), true);
+            ModelingTask reused = taskRepository.findActiveByDedupeKey(dedupeKey)
+                    .orElseThrow(() -> e);
+            return new SubmitResult(reused, true, sameInputSuccess(projectId, reused));
         }
 
         try {
-            StoredModelingInput stored = inputService.store(task.id(), validation,
+            StoredModelingInput stored = inputService.store(task.id(), inputSha, validation,
                     effectiveParameters, terrainSupport, roadSupport, project.crsKey());
             taskRepository.updateInputProfile(task.id(), stored.toProfile(), Instant.now(clock));
             task = taskRepository.findById(task.id()).orElse(task);
@@ -143,7 +153,7 @@ public class ModelingTaskService {
 
         audit(projectId, actorId, AuditAction.MODELING_TASK_SUBMIT, traceId, task, null);
         task = enqueue(task);
-        return new SubmitResult(task, false);
+        return new SubmitResult(task, false, sameInputSuccess(projectId, task));
     }
 
     /**
@@ -194,6 +204,37 @@ public class ModelingTaskService {
                 .orElseThrow(() -> DomainException.notFound("建模任务不存在或不属于该项目"));
     }
 
+    /**
+     * 任务详情（M05）：在任务快照之外补“同输入成功任务”与版本发布状态。
+     *
+     * <p>发布/回滚本身仍走既有 {@code /versions/{id}/publish|rollback} 接口，
+     * 权限不变；这里只提供可跳转的版本与项目当前修订号，避免前端额外拼装。</p>
+     */
+    public ModelingTaskDetail detail(long projectId, long taskId) {
+        Project project = projectService.get(projectId);
+        ModelingTask task = taskRepository.findByProjectIdAndId(projectId, taskId)
+                .orElseThrow(() -> DomainException.notFound("建模任务不存在或不属于该项目"));
+        Boolean versionActive = null;
+        Boolean versionPublished = null;
+        if (task.modelVersionId() != null) {
+            versionActive = task.modelVersionId().equals(project.activeVersionId());
+            versionPublished = publicationRepository.wasPublished(projectId, task.modelVersionId());
+        }
+        return new ModelingTaskDetail(task, sameInputSuccess(projectId, task),
+                versionActive, versionPublished, project.revision());
+    }
+
+    /**
+     * 任务审计链（M05）：提交/重试 → 终态 → 导入 → 发布/回滚。
+     *
+     * <p>只读；任务不存在或不属于该项目时 404。事件按发生顺序返回。</p>
+     */
+    public List<AuditEvent> auditChain(long projectId, long taskId) {
+        ModelingTask task = get(projectId, taskId);
+        return auditService.modelingTaskChain(projectId, task.traceId(), task.modelVersionId(),
+                MAX_AUDIT_CHAIN);
+    }
+
     public PageResult<ModelingTask> list(long projectId, String status, int page, int pageSize) {
         projectService.get(projectId);
         if (page < 1) {
@@ -215,6 +256,12 @@ public class ModelingTaskService {
     }
 
     // ------------------------------------------------------------------
+
+    /** 同项目 + 同输入哈希的最近一次成功任务（排除自身）；无则返回 null。 */
+    private ModelingTask sameInputSuccess(long projectId, ModelingTask task) {
+        return taskRepository.findLatestSucceededByInputSha(projectId, task.inputSha256(), task.id())
+                .orElse(null);
+    }
 
     private ModelingTask enqueue(ModelingTask task) {
         try {
@@ -277,7 +324,13 @@ public class ModelingTaskService {
         }
     }
 
-    /** 提交结果：{@code reused=true} 表示命中了同输入的进行中任务。 */
-    public record SubmitResult(ModelingTask task, boolean reused) {
+    /**
+     * 提交结果。
+     *
+     * @param reused           true 表示命中了同输入的进行中任务
+     * @param sameInputSuccess 同输入最近一次成功任务（可为 null），供“已有结果”提示
+     */
+    public record SubmitResult(ModelingTask task, boolean reused,
+                               ModelingTask sameInputSuccess) {
     }
 }

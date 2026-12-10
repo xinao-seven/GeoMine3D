@@ -98,6 +98,22 @@ public class MybatisModelingTaskRepository implements ModelingTaskRepository {
     }
 
     @Override
+    public Optional<ModelingTask> findLatestSucceededByInputSha(long projectId, String inputSha256,
+                                                               long excludeTaskId) {
+        if (inputSha256 == null || inputSha256.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(mapper.selectOne(Wrappers.<ModelingTaskDO>lambdaQuery()
+                        .eq(ModelingTaskDO::getProjectId, projectId)
+                        .eq(ModelingTaskDO::getInputSha256, inputSha256)
+                        .eq(ModelingTaskDO::getStatus, ModelingTaskStatus.SUCCEEDED.name())
+                        .ne(ModelingTaskDO::getId, excludeTaskId)
+                        .orderByDesc(ModelingTaskDO::getId)
+                        .last("LIMIT 1")))
+                .map(this::toDomain);
+    }
+
+    @Override
     public List<ModelingTask> findPage(long projectId, ModelingTaskStatus status,
                                        int offset, int limit) {
         LambdaQueryWrapper<ModelingTaskDO> query = Wrappers.<ModelingTaskDO>lambdaQuery()

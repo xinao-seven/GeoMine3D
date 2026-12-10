@@ -152,11 +152,16 @@ public class ModelingTaskRunner {
             }
 
             Map<String, Object> profile = engineProfile(task, result, imported);
-            try {
-                versionRepository.updateEngineProfile(imported.version().id(), codec.encode(profile));
-            } catch (RuntimeException e) {
-                // 元数据回写失败不应抹掉已经成功登记的 READY 版本；日志保留可追查
-                log.warn("建模任务 {} 写入版本 engineProfile 失败：{}", taskId, e.getMessage());
+            if (!imported.reused()) {
+                // 内容寻址复用已有版本时不覆盖它的 engineProfile：版本由首次导入的那次
+                // 执行产生，provenance 应保留首次记录；本次执行信息仍完整写在本任务行。
+                try {
+                    versionRepository.updateEngineProfile(imported.version().id(),
+                            codec.encode(profile));
+                } catch (RuntimeException e) {
+                    // 元数据回写失败不应抹掉已经成功登记的 READY 版本；日志保留可追查
+                    log.warn("建模任务 {} 写入版本 engineProfile 失败：{}", taskId, e.getMessage());
+                }
             }
 
             ModelingTask completed = taskRepository.completeSuccess(taskId,
@@ -297,6 +302,10 @@ public class ModelingTaskRunner {
         profile.put("durationSeconds", duration == null
                 ? result.durationMillis() / 1000.0d : duration);
         profile.put("packageMode", PACKAGE_MODE);
+        // M05：同产物哈希重复导入时 W2 会复用既有 READY 版本；把复用结果写进任务
+        // profile，详情据此提示“内容寻址复用、未重复建版本”。
+        profile.put("packageReused", imported.reused());
+        profile.put("packageWarnings", imported.warnings());
         profile.put("versionId", Long.toString(imported.version().id()));
         profile.put("importRunId", Long.toString(imported.run().id()));
         return profile;
