@@ -98,7 +98,7 @@ DB 冷层同样“失败即未命中”。因此 MySQL 正常、Redis 宕机时�
 | `AnalysisCacheDegradationIT`（1） | Redis 指向不可达端口且关闭冷层时，两次请求都直算且结果一致 |
 | `AnalysisCachePerformanceIT`（1，`-Dgeomine3d.perf=true`） | 下面性能对比 |
 
-回归：`mvn test` 全绿（143 tests，0 failures；其中性能取证默认跳过）。
+回归：`mvn test` 全绿（191 tests，0 failures，以最新 `mvn test` 为准；其中性能取证默认跳过）。
 
 ## 7. 性能对比（n=30）
 

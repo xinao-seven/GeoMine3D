@@ -135,7 +135,7 @@ UPDATE import_runs
 | `ImportJobApiTest`（3，真实 MySQL + MockMvc SSE） | 异步导入 202 → SUCCESS（version READY、progress=100）；坏包 → FAILED 且 errors 含 `MISSING_FILE`、无版本残留；SSE 收到 `event:done` / `event:failed`；未知任务 SSE 返回 404 |
 | `OpenApiDocumentationTest` | 新增路径出现在 `/v3/api-docs`，错误信封与 `X-Trace-Id` 文档完整 |
 
-回归：`mvn test` 全绿（143 tests，0 failures；其中性能取证默认跳过）。
+回归：`mvn test` 全绿（191 tests，0 failures，以最新 `mvn test` 为准；其中性能取证默认跳过）。
 
 ## 7. 已知限制 / OPEN QUESTIONS
 
