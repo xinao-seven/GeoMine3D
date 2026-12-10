@@ -10,8 +10,8 @@
                 </div>
             </div>
             <div class="header-actions">
-                <div class="service-state" :class="{ offline: !online }">
-                    <i></i>{{ online ? '数据服务已连接' : '本地工作模式' }}
+                <div class="service-state" :class="{ offline: !online && !javaOnline }">
+                    <i></i>{{ online || javaOnline ? '数据服务已连接' : '本地工作模式' }}
                 </div>
                 <button class="primary-action ghost-action" type="button" @click="openImportDialog">
                     <el-icon>
@@ -37,8 +37,20 @@
             <p class="hero-description">组织地层模型、钻孔与工作面，在统一的三维工作台中完成查看、剖切、测量和分析。</p>
         </section>
 
+        <div class="source-filter" role="group" aria-label="按数据源筛选项目">
+            <button v-for="item in SOURCE_FILTERS" :key="item.key" type="button" class="source-chip"
+                :class="{ on: sourceFilter === item.key }" :data-testid="`source-filter-${item.key}`"
+                @click="sourceFilter = item.key">
+                {{ item.label }}
+                <b>{{ sourceCount(item.key) }}</b>
+            </button>
+            <span class="source-note">
+                JAVA 走正式项目/版本接口；PYTHON 为首版 FastAPI 项目；FIXTURE 为本机演示。
+            </span>
+        </div>
+
         <section class="project-grid" v-loading="loading">
-            <button class="project-card local-card" type="button" @click="openProject('local')">
+            <button v-if="sourceFilter !== 'java'" class="project-card local-card" type="button" @click="openProject('local')">
                 <div class="card-topline"><span>LOCAL WORKSPACE</span><el-icon>
                         <Right />
                     </el-icon></div>
@@ -50,8 +62,68 @@
                 <div class="card-meta"><span>LOCAL</span><span>READY</span></div>
             </button>
 
-            <button v-for="(project, index) in projects" :key="project.id" class="project-card" type="button"
-                :style="{ '--delay': `${index * 70}ms` }" @click="openProject(project.id)">
+            <!-- Java 项目：版本、任务状态与总览/建模/工作台三个入口（U04 §3 项目中心改造） -->
+            <article v-for="item in filteredJavaCards" :key="`java-${item.project.id}`" class="project-card java-card"
+                :data-testid="`java-project-${item.project.id}`" tabindex="0" role="button"
+                @click="openJavaWorkspace(item)" @keydown.enter.self.prevent="openJavaWorkspace(item)">
+                <div class="card-topline">
+                    <span class="java-source">JAVA</span>
+                    <span class="card-state">
+                        <StatusChip v-if="item.task" :status="item.task.status" />
+                        <el-icon v-else><Right /></el-icon>
+                    </span>
+                </div>
+                <div class="strata-preview java-preview" aria-hidden="true">
+                    <span v-for="n in 5" :key="n"></span>
+                </div>
+                <div class="card-content">
+                    <h3>{{ item.project.name }}</h3>
+                    <p>{{ item.project.description || 'Java 项目；版本与任务由 M03 接口提供。' }}</p>
+                    <div class="java-version-row">
+                        <span class="version-pill" :class="{ 'is-missing': !item.version }"
+                            :data-testid="`java-version-${item.project.id}`">
+                            {{ javaVersionText(item) }}
+                        </span>
+                        <span v-if="item.task" class="task-hint">
+                            任务 #{{ item.task.id }} · {{ taskStageText(item.task) }}
+                        </span>
+                    </div>
+                </div>
+                <div class="java-actions" @click.stop>
+                    <button type="button" :disabled="!item.version" :title="item.version ? '进入总览' : '暂无 READY 版本'"
+                        :data-testid="`java-overview-${item.project.id}`" @click="openJavaOverview(item)">
+                        总览
+                    </button>
+                    <button type="button" class="is-primary" :data-testid="`java-modeling-${item.project.id}`"
+                        @click="openJavaModeling(item)">
+                        建模任务
+                    </button>
+                    <button type="button" :disabled="!item.version" :title="item.version ? '进入工作台' : '暂无 READY 版本'"
+                        :data-testid="`java-workspace-${item.project.id}`" @click="openJavaWorkspace(item)">
+                        工作台
+                    </button>
+                </div>
+                <div class="card-meta">
+                    <span>{{ formatJavaDate(item.project.updatedAt) }}</span>
+                    <span>{{ item.project.crsKey || 'JAVA' }}</span>
+                </div>
+            </article>
+
+            <div v-if="sourceFilter !== 'python' && javaLoading && !javaCards.length" class="java-placeholder">
+                正在读取 Java 项目与版本…
+            </div>
+            <div v-else-if="sourceFilter !== 'python' && javaError" class="java-placeholder is-error">
+                <b>Java 数据服务不可用</b>
+                <span>{{ javaError.title }}：{{ javaError.detail || javaError.message }}</span>
+                <button type="button" @click="loadJavaProjects">重试</button>
+            </div>
+            <div v-else-if="sourceFilter === 'java' && !javaCards.length" class="java-placeholder">
+                Java 数据服务没有可展示的项目。
+            </div>
+
+            <button v-for="(project, index) in pythonProjects" v-show="sourceFilter !== 'java'" :key="project.id"
+                class="project-card" type="button" :style="{ '--delay': `${index * 70}ms` }"
+                @click="openProject(project.id)">
                 <div class="card-topline"><span>{{ project.coordinate_system }}</span>
                     <span class="card-state">
                         <span v-if="jobStateOf(project.id) === 'pending'" class="build-chip building">排队中</span>
@@ -83,13 +155,13 @@
                         </span>
                     </div>
                 </div>
-                <div class="card-meta"><span>{{ formatDate(project.updated_at) }}</span><span>DATABASE</span></div>
+                <div class="card-meta"><span>{{ formatDate(project.updated_at) }}</span><span>PYTHON · DATABASE</span></div>
             </button>
         </section>
 
         <footer class="project-footer">
             <span>GEOMINE / WORKSPACE EDITION</span>
-            <span>{{ projects.length + 1 }} 个可用工作区</span>
+            <span>{{ projects.length + javaCards.length + 1 }} 个可用工作区</span>
         </footer>
 
         <el-dialog v-model="dialogVisible" title="建立矿区项目" width="480px" class="project-dialog">
@@ -218,6 +290,18 @@ import {
     type ModelingProgressFrame,
     type ModelingProgressSubscription,
 } from '@/api/modelingProgress'
+import StatusChip from '@/components/common/StatusChip.vue'
+import {
+    listJavaProjects,
+    listJavaVersions,
+    type JavaProjectInfo,
+    type JavaVersionInfo,
+} from '@/api/javaClient'
+import { listModelingTasks } from '@/api/modeling'
+import { describeApiError, isAbortError, type ApiErrorPresentation } from '@/api/errors'
+import { modelingLink, overviewLink, workspaceLink } from '@/router/links'
+import type { ModelingTaskView } from '@/types/modeling'
+import { toDisplayStage } from '@/types/modeling'
 
 const router = useRouter()
 const projects = ref<ProjectRecord[]>([])
@@ -226,6 +310,102 @@ const online = ref(false)
 const dialogVisible = ref(false)
 const creating = ref(false)
 const form = reactive({ name: '', description: '', coordinate_system: 'EPSG:2421' })
+
+// ---- Java 项目区（U04 §3：区分来源、版本与建模入口） ----
+type SourceFilter = 'all' | 'java' | 'python'
+interface JavaCard {
+    project: JavaProjectInfo
+    version: JavaVersionInfo | null
+    task: ModelingTaskView | null
+}
+
+const SOURCE_FILTERS: Array<{ key: SourceFilter; label: string }> = [
+    { key: 'all', label: '全部' },
+    { key: 'java', label: 'JAVA' },
+    { key: 'python', label: 'PYTHON' },
+]
+const sourceFilter = ref<SourceFilter>('all')
+const javaCards = ref<JavaCard[]>([])
+const javaLoading = ref(false)
+const javaOnline = ref(false)
+const javaError = ref<ApiErrorPresentation | null>(null)
+/** Python 项目列表保持首版行为；来源筛选只影响展示，不影响任务轮询 */
+const pythonProjects = computed(() => projects.value)
+const filteredJavaCards = computed(() => sourceFilter.value === 'python' ? [] : javaCards.value)
+
+function sourceCount(key: SourceFilter): number {
+    if (key === 'java') return javaCards.value.length
+    if (key === 'python') return projects.value.length
+    return javaCards.value.length + projects.value.length + 1
+}
+
+/** 读取 Java 项目、活动版本与最近任务；单个项目失败不拖垮整个项目中心。 */
+async function loadJavaProjects() {
+    javaLoading.value = true
+    javaError.value = null
+    try {
+        const items = await listJavaProjects()
+        const cards = await Promise.all(items.map(async project => {
+            const [versionsResult, taskResult] = await Promise.allSettled([
+                listJavaVersions(project.id),
+                listModelingTasks(project.id, { page: 1, pageSize: 1 }),
+            ])
+            const versions = versionsResult.status === 'fulfilled' ? versionsResult.value : []
+            const task = taskResult.status === 'fulfilled' ? (taskResult.value.items[0] ?? null) : null
+            const activeId = project.activeVersionId ? String(project.activeVersionId) : ''
+            const version = versions.find(item => String(item.id) === activeId)
+                ?? versions.find(item => item.state === 'READY')
+                ?? null
+            return { project, version, task } as JavaCard
+        }))
+        javaCards.value = cards
+        javaOnline.value = true
+    } catch (error) {
+        if (!isAbortError(error)) javaError.value = describeApiError(error, '/projects')
+        javaOnline.value = false
+    } finally {
+        javaLoading.value = false
+    }
+}
+
+function javaVersionText(item: JavaCard): string {
+    if (!item.version) return '无 READY 版本'
+    const no = item.version.versionNo ? `v${item.version.versionNo}` : `v${item.version.id}`
+    const active = item.project.activeVersionId
+        && String(item.project.activeVersionId) === String(item.version.id)
+    return [no, item.version.state, active ? '活动' : '历史版本'].filter(Boolean).join(' · ')
+}
+
+function taskStageText(task: ModelingTaskView): string {
+    return `${toDisplayStage(task.stage, task.status)} · ${Math.round(task.progress)}%`
+}
+
+function formatJavaDate(value: string | null): string {
+    if (!value) return 'JAVA'
+    try {
+        return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', year: 'numeric' }).format(new Date(value))
+    } catch {
+        return value
+    }
+}
+
+function openJavaOverview(item: JavaCard) {
+    if (!item.version) return
+    router.push(overviewLink(item.project.id, item.version.id))
+}
+
+function openJavaModeling(item: JavaCard) {
+    // 建模入口始终可用：项目还没有 READY 版本时正是首次建模的场景
+    router.push(modelingLink(item.project.id, item.version?.id ?? null))
+}
+
+function openJavaWorkspace(item: JavaCard) {
+    if (!item.version) {
+        openJavaModeling(item)
+        return
+    }
+    router.push(workspaceLink(item.project.id, item.version.id))
+}
 
 const modelingDialogVisible = ref(false)
 const modelingForm = reactive<{ name: string; description: string; strata: File | null; location: File | null }>({
@@ -651,7 +831,11 @@ async function createModelingProject() {
     }
 }
 
-onMounted(loadProjects)
+onMounted(() => {
+    void loadProjects()
+    // Java 项目与 Python 项目并行读取；任一来源不可用都不影响另一个
+    void loadJavaProjects()
+})
 onBeforeUnmount(() => {
     stopAllStreams()
     stopPolling()
@@ -1127,6 +1311,177 @@ onBeforeUnmount(() => {
     padding-top: 14px;
     border-top: 1px solid currentColor;
     opacity: .42;
+}
+
+.source-filter {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid #3a423b;
+    border-radius: 13px;
+    background: transparent;
+    color: #8f968e;
+    font: 600 10px/1 Bahnschrift, 'Noto Sans SC', sans-serif;
+    letter-spacing: .06em;
+    cursor: pointer;
+}
+
+.source-chip b {
+    color: #6c756e;
+    font-weight: 500;
+}
+
+.source-chip:hover {
+    border-color: #ba8845;
+    color: #deddd6;
+}
+
+.source-chip.on {
+    border-color: rgba(186, 136, 69, .65);
+    background: rgba(186, 136, 69, .1);
+    color: #e8b25f;
+}
+
+.source-chip.on b { color: #e8b25f; }
+
+.source-note {
+    margin-left: 8px;
+    color: #666e68;
+    font-size: 10px;
+}
+
+.java-card {
+    border-color: rgba(87, 222, 244, .28);
+    background: linear-gradient(145deg, #101c22, #0c141a);
+}
+
+.java-card:hover {
+    border-color: rgba(87, 222, 244, .65);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, .35);
+}
+
+.java-source {
+    padding: 2px 6px;
+    border: 1px solid rgba(87, 222, 244, .5);
+    border-radius: 2px;
+    color: #57def4;
+    font: 700 9px/1.4 Bahnschrift, sans-serif;
+    letter-spacing: .12em;
+    opacity: 1;
+}
+
+.java-preview span:nth-child(1) { background: #263841; }
+.java-preview span:nth-child(2) { background: #33505c; }
+.java-preview span:nth-child(3) { background: #1e2c34; }
+.java-preview span:nth-child(4) { background: #3c5b64; }
+.java-preview span:nth-child(5) { background: #162028; }
+
+.java-version-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.version-pill {
+    padding: 2px 7px;
+    border: 1px solid rgba(96, 213, 162, .45);
+    border-radius: 2px;
+    color: #60d5a2;
+    background: rgba(96, 213, 162, .07);
+    font: 600 9.5px/1.5 Bahnschrift, 'Noto Sans SC', sans-serif;
+    letter-spacing: .04em;
+}
+
+.version-pill.is-missing {
+    border-color: rgba(244, 196, 107, .45);
+    color: #f4c46b;
+    background: rgba(244, 196, 107, .07);
+}
+
+.task-hint {
+    color: #7c93ab;
+    font: 9px/1.5 Bahnschrift, 'Noto Sans SC', sans-serif;
+}
+
+.java-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 14px;
+}
+
+.java-actions button {
+    flex: 1;
+    height: 27px;
+    border: 1px solid #304760;
+    border-radius: 3px;
+    background: transparent;
+    color: #a9bed4;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.java-actions button:hover:not(:disabled) {
+    border-color: #57def4;
+    color: #e8f0fa;
+}
+
+.java-actions button.is-primary {
+    border-color: rgba(87, 222, 244, .55);
+    background: rgba(87, 222, 244, .12);
+    color: #57def4;
+    font-weight: 600;
+}
+
+.java-actions button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.java-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 340px;
+    padding: 20px;
+    border: 1px dashed #3a423b;
+    color: #8f968e;
+    font-size: 11px;
+    text-align: center;
+}
+
+.java-placeholder b { color: #deddd6; font-size: 12px; }
+.java-placeholder span { max-width: 340px; line-height: 1.6; }
+
+.java-placeholder.is-error {
+    border-color: rgba(255, 141, 150, .35);
+    color: #ffb9a8;
+}
+
+.java-placeholder button {
+    height: 25px;
+    padding: 0 10px;
+    border: 1px solid #6b3a2e;
+    border-radius: 3px;
+    background: transparent;
+    color: #ffb9a8;
+    font-size: 10px;
+    cursor: pointer;
 }
 
 .project-footer {
