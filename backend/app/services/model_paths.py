@@ -49,8 +49,9 @@ LEGACY_PACKAGE_DIR = "web_package"
 # 引擎输出先写到 projects/<pid>/.tmp-<job_id>/,校验后再搬进 packages/<hash>/
 STAGING_PREFIX = ".tmp-"
 # 参与内容指纹的产物(与注册进库、前端加载的集合一致)。
-# z20/ 与 vtu/ 是锦界专属额外交付物、不注册进库,故不计入指纹。
-HASHED_PATTERNS = ("*.glb", "shells/*.glb", "lods/*.glb")
+# z20/ 里的合并模型现在作为“辅助模型”注册进库(见 modeling_service),故计入指纹;
+# vtu/ 仍只用于数值分析,不注册、不计入指纹。
+HASHED_PATTERNS = ("*.glb", "shells/*.glb", "lods/*.glb", "z20/*.glb")
 
 VARIANTS = ("render", "shell")
 

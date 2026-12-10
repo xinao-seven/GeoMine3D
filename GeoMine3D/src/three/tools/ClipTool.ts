@@ -148,6 +148,15 @@ export class ClipTool {
         return this.position
     }
 
+    /**
+     * 获取当前裁剪平面（世界坐标副本）。
+     * 轴向封口面（AxialCapManager）用它求“当前剖切平面与地层的交线”，
+     * 不改动剖切工具内部状态。
+     */
+    getPlane() {
+        return this.clipPlane.clone()
+    }
+
     // 获取当前剖切轴。
     getAxis() {
         return this.axis

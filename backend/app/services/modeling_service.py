@@ -49,6 +49,7 @@ from app.services.model_paths import (
     project_dir,
     project_staging_dir,
     prune_packages,
+    public_url,
     publish_package,
     relative_to_root,
     variant_metadata,
@@ -581,6 +582,120 @@ async def register_models_from_catalog(
     )
 
 
+# ---------------------------------------------------------------------------
+# 辅助模型(巷道 / 工作面 / 合并地层 / 20× 预缩放合并模型)
+#
+# 论文第五章展示包除了逐层 GLB,还带井巷工程与合并场景。它们与地层共用同一
+# 工程原点,但不是剖面对象,因此**不进入** 8 对象契约:注册为独立资产
+# (roadway / working_face / stratum+combined),由前端资源面板按需加载。
+# catalog 里可显式声明,也兼容按约定文件名自动识别(缺省不报错)。
+# ---------------------------------------------------------------------------
+AUXILIARY_ROADWAYS_CODE = "ROADWAYS"
+AUXILIARY_WORKING_FACES_CODE = "WORKING_FACES"
+AUXILIARY_COMBINED_Z20_CODE = "COMBINED_Z20"
+
+# 声明的辅助文件缺失时不阻断地层导入(辅助模型是可选增强),按约定文件名探测即可。
+
+
+def _catalog_file_value(value: Any) -> tuple[str | None, dict[str, Any]]:
+    """把 catalog 里 ``{"path": "x.glb", ...}`` / ``{"file": "x.glb"}`` / "x.glb" 统一成 (相对路径, 元信息)。"""
+    if isinstance(value, str):
+        return value.strip() or None, {}
+    if isinstance(value, dict):
+        raw = value.get("path") or value.get("file")
+        return (str(raw).strip() if raw else None), value
+    return None, {}
+
+
+def _safe_package_path(package_dir: Path, relative: str | None) -> Path | None:
+    """包内相对路径 → 绝对路径;空值/越界/文件不存在返回 None(辅助模型按可选处理)。"""
+    if not relative:
+        return None
+    candidate = (package_dir / relative.replace("\\", "/")).resolve()
+    root = package_dir.resolve()
+    if root != candidate and root not in candidate.parents:
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def _auxiliary_specs(
+    package_dir: Path, catalog: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """解析交付包里的辅助模型清单(声明优先,未声明时按约定文件名探测)。
+
+    支持的 catalog 写法:
+    - ``workings`` / ``workings_glb``:``roadways``、``working_faces`` 分节或
+      ``roadways.glb`` / ``working_faces.glb`` 文件名直接作键(锦界旧包);
+    - ``auxiliary``:显式导入模式,可分别指定 combined / combined_z20 /
+      roadways / working_faces 的 path 与显示名;
+    - ``z20_models``:取其中 ``model_combined_z20.glb``(或 ``z20/`` 目录约定)。
+    """
+    auxiliary = catalog.get("auxiliary") or {}
+    workings = catalog.get("workings") or {}
+    workings_glb = catalog.get("workings_glb") or {}
+    specs: list[dict[str, Any]] = []
+
+    def _workings_entry(section: str) -> tuple[Path | None, dict[str, Any]]:
+        explicit = auxiliary.get(section)
+        if explicit is not None:
+            relative, info = _catalog_file_value(explicit)
+            return _safe_package_path(package_dir, relative), info
+        entry = workings.get(section)
+        if entry is not None:
+            relative, info = _catalog_file_value(entry)
+            return _safe_package_path(package_dir, relative), info
+        legacy = workings_glb.get(f"{section}.glb")
+        if legacy is not None:
+            _, info = _catalog_file_value(legacy)
+            return _safe_package_path(package_dir, f"{section}.glb"), info
+        # 未声明:按标准文件名探测(hybrid5 展示包即此形态)
+        return _safe_package_path(package_dir, f"{section}.glb"), {}
+
+    roadways_path, roadways_info = _workings_entry("roadways")
+    if roadways_path is not None:
+        specs.append({
+            "code": AUXILIARY_ROADWAYS_CODE,
+            "name": "巷道模型",
+            "model_type": "roadway",
+            "path": roadways_path,
+            "info": roadways_info,
+            "z20": False,
+        })
+
+    working_faces_path, working_faces_info = _workings_entry("working_faces")
+    if working_faces_path is not None:
+        specs.append({
+            "code": AUXILIARY_WORKING_FACES_CODE,
+            "name": "工作面模型",
+            "model_type": "working_face",
+            "path": working_faces_path,
+            "info": working_faces_info,
+            "z20": False,
+        })
+
+    # 20× 预缩放合并模型:几何已乘 20,注册时 vertical_scale=1,前端不能再放大。
+    z20_entry = auxiliary.get("combined_z20")
+    if z20_entry is not None:
+        relative, z20_info = _catalog_file_value(z20_entry)
+        z20_path = _safe_package_path(package_dir, relative)
+    else:
+        z20_models = catalog.get("z20_models") or {}
+        z20_dir = str(z20_models.get("dir") or "z20/").rstrip("/")
+        z20_path = _safe_package_path(package_dir, f"{z20_dir}/model_combined_z20.glb")
+        z20_info = z20_models
+    if z20_path is not None:
+        specs.append({
+            "code": AUXILIARY_COMBINED_Z20_CODE,
+            "name": "完整地层模型（20× 预缩放）",
+            "model_type": "stratum",
+            "path": z20_path,
+            "info": z20_info,
+            "z20": True,
+        })
+    return specs
+
+
+
 async def _register_models(
     session: AsyncSession,
     job: ModelingJob | None,
@@ -696,8 +811,13 @@ async def _register_models(
         await session.flush()
         await _assign_version(asset, glb_path, relative_path)
 
-    combined_path = package_dir / "model_combined.glb"
-    if combined_path.is_file():
+    combined_entry = catalog.get("combined_glb")
+    combined_relative, _ = _catalog_file_value(combined_entry)
+    combined_path = _safe_package_path(package_dir, combined_relative) or (
+        package_dir / "model_combined.glb" if (package_dir / "model_combined.glb").is_file() else None
+    )
+    registered = len(layers)
+    if combined_path is not None:
         relative_path = relative_to_root(combined_path)
         asset = existing.get("COMBINED")
         if asset is None:
@@ -726,8 +846,57 @@ async def _register_models(
         }
         await session.flush()
         await _assign_version(asset, combined_path, relative_path)
+        registered += 1
 
-    return len(layers) + 1
+    # 辅助模型:巷道 / 工作面 / 20× 预缩放合并模型。
+    # 它们与地层共用工程原点,但不参与剖面对象契约;未声明且文件缺失时静默跳过,
+    # 保证旧交付包的导入行为与数量完全不变。
+    for spec in _auxiliary_specs(package_dir, catalog):
+        glb_path: Path = spec["path"]
+        relative_path = relative_to_root(glb_path)
+        asset = existing.get(spec["code"])
+        if asset is None:
+            asset = ModelAsset(project_id=project.id)
+            session.add(asset)
+            existing[spec["code"]] = asset
+        asset.name = spec["name"]
+        asset.model_type = spec["model_type"]
+        asset.status = "ready"
+        info: dict[str, Any] = spec.get("info") or {}
+        # z20 几何已按 catalog 的 z_scale 预乘,显示倍率必须回到 1,否则会二次放大。
+        aux_vertical_scale = 1 if spec["z20"] else vertical_scale
+        metadata = {
+            **_base_metadata(relative_path),
+            "catalog_code": spec["code"],
+            "auxiliary": True,
+            "render_file": relative_path,
+            "variant_urls": {
+                "render": public_url(relative_path, url_version),
+                "shell": None,
+            },
+            "vertical_scale": aux_vertical_scale,
+            "color_hex": info.get("default_color") or info.get("color_hex"),
+            "stats": info,
+        }
+        if spec["z20"]:
+            metadata["z20"] = True
+            metadata["combined"] = True
+            metadata["layer_colors"] = {
+                str(layer.get("code")): layer.get("color_hex")
+                for layer in layers
+                if layer.get("code")
+            }
+            metadata["layer_names"] = {
+                str(layer.get("code")): layer.get("name_cn")
+                for layer in layers
+                if layer.get("code")
+            }
+        asset.metadata_json = metadata
+        await session.flush()
+        await _assign_version(asset, glb_path, relative_path)
+        registered += 1
+
+    return registered
 
 
 async def fail_stale_modeling_jobs() -> int:

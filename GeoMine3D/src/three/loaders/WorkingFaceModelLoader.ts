@@ -85,6 +85,17 @@ export class WorkingFaceModelLoader {
           if (meta.local_coordinates && verticalScale !== 1) {
             group.scale.z = verticalScale
           }
+          // 井巷工程垂向配准：QA engineering_alignment.json 给出 shift_m=[0,0,0.321506]。
+          // 模型局部坐标是真实米制，竖向显示倍率 20× 只乘在 scale.z 上；因此
+          // 真实垂向偏移要换算成显示单位（×verticalScale），水平偏移按原值。
+          const zOffset = Number(meta.z_offset_m) || 0
+          const xOffset = Number(meta.x_offset_m) || 0
+          const yOffset = Number(meta.y_offset_m) || 0
+          if (xOffset || yOffset || zOffset) {
+            group.position.x += xOffset
+            group.position.y += yOffset
+            group.position.z += zOffset * verticalScale
+          }
 
           resolve(group)
         },

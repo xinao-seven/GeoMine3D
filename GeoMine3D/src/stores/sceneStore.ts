@@ -77,6 +77,9 @@ export const useSceneStore = defineStore('scene', () => {
         workingface: 1,
         roadway: 1,
     })
+    // 单模型显隐（key 为模型 id）。资源面板「辅助模型」的三个开关用它做独立显隐：
+    // 合并地层与分层地层同属 stratum 类型，只靠 layerVisible.stratum 无法单独开关。
+    const modelVisibility = reactive<Record<string, boolean>>({})
     // 工具运行状态（剖切/测量/标注/炸开）
     const toolState = reactive<ToolState>({
         clipEnabled: false,
@@ -249,6 +252,15 @@ export const useSceneStore = defineStore('scene', () => {
         unloadRequest.value = { ...payload, requestId: Date.now() }
     }
 
+    /** 单模型显隐：默认可见；SceneCanvas 加载模型时读取一次，之后监听变化同步 */
+    function setModelVisible(id: string, visible: boolean) {
+        modelVisibility[id] = Boolean(visible)
+    }
+
+    function isModelVisible(id: string) {
+        return modelVisibility[id] !== false
+    }
+
     // 清除加载状态；不传参时清空全部（离开工作区时使用）
     function clearLoadStatus(type?: 'stratum' | 'borehole' | 'workingface' | 'roadway', id?: string) {
         if (!type) {
@@ -268,6 +280,7 @@ export const useSceneStore = defineStore('scene', () => {
     function resetSceneSession() {
         clearLoadStatus()
         stratumLayers.value = []
+        for (const key of Object.keys(modelVisibility)) delete modelVisibility[key]
         selectObject(null)
         measurements.value = []
         lastMeasurementDistance.value = null
@@ -350,6 +363,7 @@ export const useSceneStore = defineStore('scene', () => {
         measurementRemoveRequest,
         annotationRemoveRequest,
         modelLoadStatus,
+        modelVisibility,
         loadRequest,
         unloadRequest,
         focusRequest,
@@ -373,6 +387,8 @@ export const useSceneStore = defineStore('scene', () => {
         setClipHeight,
         requestUnloadModel,
         clearLoadStatus,
+        setModelVisible,
+        isModelVisible,
         removeStratumLayersByModel,
         resetSceneSession,
         setClipAxis,

@@ -110,6 +110,34 @@
 
                 <p v-if="javaError" class="empty-copy java-error">资产加载失败：{{ javaError }}</p>
 
+                <!-- 一键加载辅助模型：合并地层 / 巷道 / 工作面三个开关独立显隐。
+                     合并模型与逐层模型同属 stratum，因此模型级显隐单独走 sceneStore.modelVisibility。 -->
+                <section v-if="!javaMode" class="auxiliary-bar">
+                    <div class="aux-head">
+                        <span>辅助模型</span>
+                        <button class="ghost-button" type="button"
+                            :disabled="auxiliaryLoading || !auxiliaryRows.some(row => row.asset)"
+                            @click="loadAllAuxiliary">
+                            {{ auxiliaryLoading ? '加载中' : '一键加载' }}
+                        </button>
+                    </div>
+                    <div v-for="row in auxiliaryRows" :key="row.key" class="aux-row">
+                        <span class="group-dot" :class="row.key"></span>
+                        <span class="aux-label">{{ row.label }}</span>
+                        <small class="aux-count">{{ row.asset ? `${row.count} 个 · ${row.loaded ? '已加载' : '未加载'}` : '包内无' }}</small>
+                        <button class="aux-load" type="button" :disabled="!row.asset || row.busy"
+                            @click="toggleAuxiliary(row)">
+                            {{ row.loaded ? '移除' : row.busy ? '加载中' : '加载' }}
+                        </button>
+                        <el-switch :model-value="row.visible" :disabled="!row.loaded" size="small"
+                            @change="(value: boolean | string | number) => setAuxiliaryVisible(row, Boolean(value))" />
+                    </div>
+                    <p class="aux-note">
+                        合并地层/巷道/工作面与地层同一工程原点、同一 20× 显示倍率；巷道/工作面来自 QA 运行时配准文件（+0.321506 m 垂向，只施加一次）。
+                        12-04 正式包的渲染轨与闭合壳逐字节相同，轴向剖切靠「剖切平面封口面」而不是内部面模型。
+                    </p>
+                </section>
+
                 <section v-for="group in modelGroups" :key="group.key" class="resource-group">
                     <button class="group-title" type="button" @click="toggleGroup(panelKey('asset', group.key))">
                         <span class="group-caret"
@@ -126,7 +154,7 @@
                             }">
                             <button class="resource-main"
                                 :disabled="variantStatus(model, 'render').loaded || variantBusy(model)"
-                                :title="hasShell(model) ? '加载含内部棱柱壁版本(剖切后内部可见)' : undefined"
+                                :title="hasShell(model) ? '渲染轨（对象表面）：轴向剖切的封口面由切割平面实时生成' : undefined"
                                 @click="toggleVariant(model, 'render')">
                                 <span class="resource-symbol" :class="group.key" :style="symbolStyle(model)">{{
                                     group.symbol }}</span>
@@ -140,17 +168,17 @@
                             <div v-if="hasShell(model)" class="variant-seg">
                                 <button
                                     :class="{ on: variantStatus(model, 'render').loaded, loading: variantStatus(model, 'render').loading }"
-                                    :disabled="variantBusy(model)" title="含内部棱柱壁版本：剖切后内部呈柱状实体"
+                                    :disabled="variantBusy(model)" title="渲染轨（表面网格）：轴向剖切封口面在剖切平面处实时生成"
                                     @click="toggleVariant(model, 'render')">
-                                    {{ variantStatus(model, 'render').loading ? '加载中' : '含壁' }}
+                                    {{ variantStatus(model, 'render').loading ? '加载中' : '表面' }}
                                 </button>
                                 <button
                                     :class="{ on: variantStatus(model, 'shell').loaded, loading: variantStatus(model, 'shell').loading }"
                                     :disabled="variantBusy(model)" :title="variantStatus(model, 'shell').loaded
-                                        ? '移除空心版本(闭合壳)'
-                                        : '加载空心版本(闭合壳)：剖切后内部为空，用于对照/分析'"
+                                        ? '移除闭合壳版本'
+                                        : '闭合壳：供剖面求交/体积分析；12-04 正式包与渲染轨逐字节相同'"
                                     @click="toggleVariant(model, 'shell')">
-                                    {{ variantStatus(model, 'shell').loading ? '加载中' : '空心壳' }}
+                                    {{ variantStatus(model, 'shell').loading ? '加载中' : '闭合壳' }}
                                 </button>
                             </div>
                             <button v-if="!hasShell(model) && variantStatus(model, 'render').loaded" class="remove-state"
@@ -353,7 +381,7 @@ function readableOnDark(hex: string) {
 
 // ==================== 模型加载(双轨几何) ====================
 
-/** 几何轨:render = 含内部棱柱壁的渲染网格;shell = 闭合壳(空心版本) */
+/** 几何轨:render = 渲染轨（对象表面）;shell = 闭合壳（分析用；12-04 与渲染轨逐字节相同） */
 type GeometryVariant = 'render' | 'shell'
 
 /** 壳版本在场景/加载状态表中用独立 id,避免与含壁版本互相覆盖 */
@@ -383,11 +411,13 @@ function loadModelVariant(asset: ModelAssetRecord, variant: GeometryVariant) {
     const versionId = String(asset.current_version_id || javaVersion.value?.id || '')
     const model: ModelItem = {
         id,
-        name: isShell ? `${asset.name}（空心壳）` : asset.name,
+        name: isShell ? `${asset.name}（闭合壳）` : asset.name,
         type,
         version: 'current',
         format: 'glb',
-        description: isShell ? '闭合壳（剖切后内部为空，供对照/分析）' : '含内部棱柱壁（剖切后内部可见）',
+        description: isShell
+            ? '闭合壳：供剖面求交/体积分析（12-04 正式包与渲染轨逐字节相同）'
+            : '渲染轨（对象表面）：轴向剖切封口面在平面处实时生成',
         fileName: isShell ? `${asset.name}_shell.glb` : `${asset.name}.glb`,
         // Java 模式必须走带 Bearer 的资产下载接口；Python 交付包走模型文件接口
         fileUrl: javaMode.value
@@ -413,11 +443,124 @@ function toggleVariant(asset: ModelAssetRecord, variant: GeometryVariant) {
         sceneStore.requestUnloadModel({ type: renderType(asset), id: variantIdOf(asset, variant) })
         return
     }
+    // 轴向三轴剖切与几何轨无关：封口面由 SceneCanvas 在剖切平面处生成。
+    // 正式 12-04 包的渲染轨与闭合壳逐字节相同，切换只影响加载的文件。
     const other: GeometryVariant = variant === 'shell' ? 'render' : 'shell'
     if (variantStatus(asset, other).loaded) {
         sceneStore.requestUnloadModel({ type: renderType(asset), id: variantIdOf(asset, other) })
     }
     loadModelVariant(asset, variant)
+}
+
+// ==================== 辅助模型（合并地层 / 巷道 / 工作面） ====================
+
+type AuxiliaryKey = 'combined' | 'roadway' | 'workingface'
+
+interface AuxiliaryRow {
+    key: AuxiliaryKey
+    label: string
+    /** 该分组下的全部资产（合并组可能同时有含壁壳与 z20 预缩放副本） */
+    assets: ModelAssetRecord[]
+    /** 一键加载优先使用的资产（合并组优先非 z20 版本） */
+    asset: ModelAssetRecord | null
+    count: number
+    loaded: boolean
+    busy: boolean
+    visible: boolean
+}
+
+const AUXILIARY_DEFS: Array<{ key: AuxiliaryKey; label: string }> = [
+    { key: 'combined', label: '合并地层模型' },
+    { key: 'roadway', label: '巷道模型' },
+    { key: 'workingface', label: '工作面模型' },
+]
+
+/** 合并组优先真实比例版本；z20 只有几何预缩放、没有信息增量，放在后面备选 */
+function auxiliaryAssets(key: AuxiliaryKey) {
+    return models.value
+        .filter(asset => groupOf(asset) === key)
+        .sort((a, b) => Number(Boolean(a.metadata_json?.z20)) - Number(Boolean(b.metadata_json?.z20)))
+}
+
+const auxiliaryRows = computed<AuxiliaryRow[]>(() => AUXILIARY_DEFS.map(def => {
+    const assets = auxiliaryAssets(def.key)
+    const variants = assets.flatMap(asset => (['render', 'shell'] as GeometryVariant[])
+        .map(variant => ({ asset, variant, status: variantStatus(asset, variant) })))
+    const loaded = variants.some(item => item.status.loaded)
+    return {
+        ...def,
+        assets,
+        asset: assets[0] ?? null,
+        count: assets.length,
+        loaded,
+        busy: variants.some(item => item.status.loading),
+        // 模型级开关同时作用于含壁/空心壳与 z20 副本，避免切换几何轨时“偷偷又显示”
+        visible: !loaded || assets.every(asset =>
+            sceneStore.isModelVisible(asset.id) && sceneStore.isModelVisible(variantIdOf(asset, 'shell'))),
+    }
+}))
+
+const auxiliaryLoading = ref(false)
+
+/**
+ * 一键加载：对尚未加载的分组各加载一个首选资产（已加载的保持不动）。
+ *
+ * sceneStore.loadRequest 是单槽位：同时发三个请求只有最后一个会被 SceneCanvas
+ * 消费，前两个会永远停在“加载中”。因此这里按组串行，等上一组真正 settled 再发下一组。
+ */
+async function loadAllAuxiliary() {
+    if (auxiliaryLoading.value) return
+    auxiliaryLoading.value = true
+    try {
+        for (const row of auxiliaryRows.value) {
+            if (!row.asset || row.loaded || row.busy) continue
+            loadModelVariant(row.asset, 'render')
+            await waitVariantSettled(row.asset, 'render')
+        }
+    } finally {
+        auxiliaryLoading.value = false
+    }
+}
+
+/** 轮询等待某资产某几何轨离开 loading 状态（成功或失败都返回，失败由 UI 状态体现） */
+function waitVariantSettled(asset: ModelAssetRecord, variant: GeometryVariant, timeoutMs = 90000) {
+    const deadline = Date.now() + timeoutMs
+    return new Promise<void>((resolve) => {
+        const tick = () => {
+            const status = variantStatus(asset, variant)
+            // loading 结束即视为“已结算”：成功时 loaded=true，失败时 loaded=false，
+            // 都不能把一键加载继续堵在上一组。
+            if (!status.loading || Date.now() > deadline) {
+                resolve()
+                return
+            }
+            window.setTimeout(tick, 200)
+        }
+        window.setTimeout(tick, 200)
+    })
+}
+
+/** 单组加载/移除：加载用首选资产；移除会清掉该组已加载的全部几何轨 */
+function toggleAuxiliary(row: AuxiliaryRow) {
+    if (row.loaded) {
+        for (const asset of row.assets) {
+            for (const variant of ['render', 'shell'] as GeometryVariant[]) {
+                if (variantStatus(asset, variant).loaded || variantStatus(asset, variant).loading) {
+                    sceneStore.requestUnloadModel({ type: renderType(asset), id: variantIdOf(asset, variant) })
+                }
+            }
+        }
+        return
+    }
+    if (row.asset) loadModelVariant(row.asset, 'render')
+}
+
+/** 三个开关独立显隐：写模型级可见性，含壁/空心壳两个 id 都写，几何轨切换后状态仍成立 */
+function setAuxiliaryVisible(row: AuxiliaryRow, visible: boolean) {
+    for (const asset of row.assets) {
+        sceneStore.setModelVisible(asset.id, visible)
+        sceneStore.setModelVisible(variantIdOf(asset, 'shell'), visible)
+    }
 }
 
 async function loadResources() {
@@ -558,7 +701,7 @@ function loadedChildren(type: SceneType): SceneChild[] {
             .filter(variant => variantStatus(asset, variant).loaded)
             .map((variant): SceneChild => ({
                 key: variantIdOf(asset, variant),
-                label: variant === 'shell' ? `${asset.name}（空心壳）` : asset.name,
+                label: variant === 'shell' ? `${asset.name}（闭合壳）` : asset.name,
                 color: asset.metadata_json?.color_hex || DEFAULT_CHILD_COLOR[type],
                 remove: () => toggleVariant(asset, variant),
             })))
@@ -948,6 +1091,85 @@ onMounted(loadResources)
 .source-note span {
     font-size: 9px;
     color: #687169;
+}
+
+/* ---------- 辅助模型一键加载 ---------- */
+.auxiliary-bar {
+    margin: 10px 0 12px;
+    padding: 9px 10px 8px;
+    border: 1px solid #2c332d;
+    background: #151b16;
+}
+
+.aux-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font: 9px Bahnschrift, sans-serif;
+    letter-spacing: .16em;
+    color: var(--studio-copper);
+    text-transform: uppercase;
+}
+
+.aux-head .ghost-button {
+    height: 22px;
+    padding: 0 8px;
+}
+
+.aux-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+}
+
+.aux-row + .aux-row {
+    border-top: 1px solid #232923;
+}
+
+.aux-label {
+    flex: none;
+    font-size: 11px;
+    color: #c9cec7;
+}
+
+.aux-count {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    color: #6f7971;
+}
+
+.aux-load {
+    flex: none;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid #3a443b;
+    background: #1b221c;
+    color: #aab4ab;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.aux-load:hover:not(:disabled) {
+    border-color: var(--studio-copper);
+    color: #e5dcc9;
+}
+
+.aux-load:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.aux-note {
+    margin: 7px 0 0;
+    font-size: 9px;
+    line-height: 1.6;
+    color: #626c64;
 }
 
 .resource-group {
