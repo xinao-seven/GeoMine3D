@@ -6,8 +6,21 @@
         <header class="workspace-header">
             <button class="brand-button" @click="router.push('/projects')"><span
                     class="brand-glyph">G</span><b>GEOMINE</b></button>
-            <div class="project-identity"><span>ACTIVE PROJECT</span><strong>{{ projectName }}</strong></div>
-            <SourceBadge />
+            <div v-if="javaProjects.length <= 1" class="project-identity"><span>ACTIVE PROJECT</span><strong>{{ projectName }}</strong></div>
+            <el-dropdown v-else trigger="click" placement="bottom-start"
+                class="project-switch" @command="switchProject">
+                <button class="project-identity project-identity-btn" type="button" title="切换项目">
+                    <span>ACTIVE PROJECT</span>
+                    <strong>{{ projectName }} <el-icon><ArrowDown /></el-icon></strong>
+                </button>
+                <template #dropdown>
+                    <el-dropdown-menu>
+                        <el-dropdown-item v-for="item in javaProjects" :key="item.id" :command="String(item.id)">
+                            {{ item.name }}
+                        </el-dropdown-item>
+                    </el-dropdown-menu>
+                </template>
+            </el-dropdown>
             <VersionSelector v-if="context.isJava && !context.isLocal" compact />
             <!-- 工作模式段控件：与底部页签/工具箱联动，?mode= 可直达（设计稿 §4.3） -->
             <div class="mode-seg" role="tablist" aria-label="工作模式">
@@ -29,16 +42,16 @@
                         <Operation />
                     </el-icon></button>
                 <span class="tool-divider"></span>
-                <button title="保存场景 / 视角书签" @click="openSceneManager"><el-icon>
-                        <Collection />
-                    </el-icon></button>
+                <button class="export-button" title="打开大屏展示模式" @click="openOverviewMode"><el-icon>
+                        <Monitor />
+                    </el-icon> 大屏</button>
                 <el-dropdown trigger="click" placement="bottom-end" @command="openThesis">
-                    <button title="论文出图（白底）" class="export-button"><el-icon>
+                    <button title="白底出图（论文/报告）" class="export-button"><el-icon>
                             <Picture />
-                        </el-icon> 论文出图</button>
+                        </el-icon> 白底出图</button>
                     <template #dropdown>
                         <el-dropdown-menu>
-                            <el-dropdown-item v-for="item in CAPTURE_PRESETS" :key="item.id" :command="item.id">
+                            <el-dropdown-item v-for="item in visibleCapturePresets" :key="item.id" :command="item.id">
                                 {{ item.shortLabel }} · {{ item.title }}
                             </el-dropdown-item>
                         </el-dropdown-menu>
@@ -57,7 +70,7 @@
                 :trace-id="context.error.traceId ?? ''" :action-label="context.error.action || '同源重试'"
                 @action="handleContextAction">
                 <template #actions>
-                    <button type="button" class="gate-ghost" @click="router.push('/projects')">返回项目中心</button>
+                    <button type="button" class="gate-ghost" @click="router.push('/projects')">返回工作台</button>
                 </template>
             </StatePanel>
             <StatePanel v-else-if="context.emptyReason" kind="empty" title="暂无可分析的版本"
@@ -97,7 +110,7 @@
                 }}</span>
         </footer>
 
-        <el-dialog v-model="sceneDialogVisible" title="场景管理" width="500px" class="scene-dialog" append-to-body>
+        <el-dialog v-if="legacyBackendEnabled" v-model="sceneDialogVisible" title="场景管理" width="500px" class="scene-dialog" append-to-body>
             <div class="scene-save-row">
                 <el-input v-model="sceneName" placeholder="场景名称，例如：3号勘探线视角" maxlength="60"
                     @keyup.enter="saveScene" />
@@ -155,7 +168,6 @@ import SceneCanvas from '@/components/three/SceneCanvas.vue'
 import ResourceExplorer from '@/components/workspace/ResourceExplorer.vue'
 import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
 import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
-import SourceBadge from '@/components/common/SourceBadge.vue'
 import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
 import { workspaceApi, type ProjectRecord, type SceneRecord, type SectionProfileResponse } from '@/api/workspace'
@@ -166,7 +178,9 @@ import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
-import { thesisLink } from '@/router/links'
+import { overviewLink, thesisLink, workspaceLink } from '@/router/links'
+import { LEGACY_BACKEND_ENABLED, SETTLEMENT_ENABLED } from '@/config/features'
+import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
 import type { SceneSnapshot } from '@/stores/sceneStore'
 import { boreholeLayerColor } from '@/constants/strataColors'
 import type { BoreholeLayer } from '@/types'
@@ -183,6 +197,23 @@ const projectName = computed(() =>
     || project.value?.name
     || (String(route.params.projectId) === 'local' ? '本地演示工作区' : '三维地质项目'))
 const isLocal = computed(() => String(route.params.projectId) === 'local')
+// 首版场景管理（Python FastAPI）默认不暴露；沉陷图 5-8 入口随沉陷开关隐藏。
+const legacyBackendEnabled = LEGACY_BACKEND_ENABLED
+const visibleCapturePresets = computed(() =>
+    CAPTURE_PRESETS.filter(item => SETTLEMENT_ENABLED || item.id !== 'fig5-8'))
+
+// 顶栏轻量项目切换：只有多项目时才显示下拉；版本切换继续由 VersionSelector 负责。
+const javaProjects = ref<JavaProjectInfo[]>([])
+async function loadProjectSwitcher() {
+    try {
+        javaProjects.value = await listJavaProjects()
+    } catch {
+        // 数据服务不可用时保持单项目显示，不影响工作台
+    }
+}
+function switchProject(projectId: string) {
+    router.push(workspaceLink(projectId, null))
+}
 // 场景管理仍走首版 FastAPI 接口：Java 项目与 local 演示都没有该接口，统一禁用并说明
 const sceneStorageUnavailable = computed(() => isLocal.value || context.isJava)
 const commands = [
@@ -708,6 +739,11 @@ function handleContextAction() {
     void context.retry()
 }
 
+/** 大屏展示：保持同一项目/版本上下文 */
+function openOverviewMode() {
+    router.push(overviewLink(String(route.params.projectId ?? ''), context.isJava ? context.versionId : null))
+}
+
 /** 论文出图：把当前项目/版本带到截图路由，保证同一上下文 */
 function openThesis(command: string | number | Record<string, unknown>) {
     const figureId = String(command) as FigureId
@@ -850,6 +886,9 @@ function onGlobalKeydown(event: KeyboardEvent) {
 }
 onMounted(() => {
     window.addEventListener('keydown', onGlobalKeydown)
+    void loadProjectSwitcher()
+    const unavailable = String(route.query.unavailable ?? '')
+    if (unavailable === 'modeling') ElMessage.info('该功能暂未开放')
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', onGlobalKeydown)
@@ -982,6 +1021,26 @@ onUnmounted(() => {
 .project-identity strong {
     font-size: 12px;
     margin-top: 2px
+}
+
+/* 顶栏轻量项目切换：外观与项目身份块一致，仅多一个下拉箭头 */
+.project-switch {
+    height: 100%;
+}
+
+.project-identity-btn {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.project-identity-btn strong {
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .command-trigger {

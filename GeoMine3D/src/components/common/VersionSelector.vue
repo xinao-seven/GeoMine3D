@@ -65,7 +65,7 @@ const triggerText = computed(() => {
 })
 
 const triggerTitle = computed(() => {
-    if (!context.isJava) return '当前数据源没有 Java 版本'
+    if (!context.isJava) return '当前数据源没有可用版本'
     const project = context.project
     return [
         project ? `${project.name}（project ${project.id}）` : `project ${context.projectId || '—'}`,

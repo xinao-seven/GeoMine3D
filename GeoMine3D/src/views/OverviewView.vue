@@ -5,30 +5,17 @@
         <div v-if="context.loading || dataLoading" class="context-progress" aria-hidden="true"></div>
 
         <header class="overview-header">
-            <button class="brand-button" type="button" @click="router.push(projectsLink())" title="返回项目中心">
+            <button class="brand-button" type="button" @click="openWorkspace()" title="返回工作台">
                 <span class="brand-glyph">G</span>
-                <span class="brand-copy"><b>GEOMINE</b><small>PHASE II · OVERVIEW</small></span>
+                <span class="brand-copy"><b>GEOMINE</b><small>三维地质模型 · 总览</small></span>
             </button>
 
             <div class="project-identity">
                 <span>ACTIVE PROJECT</span>
                 <div class="project-line">
                     <strong>{{ projectName }}</strong>
-                    <SourceBadge />
                 </div>
             </div>
-
-            <!-- 项目切换：同一 Java 后端下的其它项目；版本由右侧 VersionSelector 切换 -->
-            <label v-if="projects.length > 1" class="project-switch" title="切换项目（保持当前页面）">
-                <span>项目</span>
-                <select :value="String(context.projectId || '')" @change="onProjectChange">
-                    <option v-for="item in projects" :key="item.id" :value="String(item.id)">
-                        {{ item.name }}（project {{ item.id }}）
-                    </option>
-                </select>
-            </label>
-
-            <VersionSelector v-if="context.isJava && !context.isLocal" />
 
             <div class="header-spacer"></div>
             <div class="header-actions">
@@ -38,7 +25,7 @@
                 </button>
                 <button type="button" class="ghost-button" :disabled="!context.isJava" title="按 fig5-4 ~ fig5-8 预设出图"
                     @click="openThesis">
-                    论文出图
+                    白底出图
                 </button>
                 <button type="button" class="primary-button" @click="openWorkspace()">
                     进入分析工作台
@@ -58,7 +45,7 @@
                 :detail="context.error.detail ?? ''" :trace-id="context.error.traceId ?? ''"
                 :action-label="context.error.action || '同源重试'" @action="handleStateAction">
                 <template #actions>
-                    <button type="button" class="state-ghost" @click="router.push(projectsLink())">返回项目中心</button>
+                    <button type="button" class="state-ghost" @click="openWorkspace()">返回工作台</button>
                 </template>
             </StatePanel>
         </section>
@@ -68,7 +55,8 @@
             <StatePanel kind="empty" title="暂无可展示的版本" :message="context.emptyReason"
                 action-label="刷新版本" @action="context.retry">
                 <template #actions>
-                    <button v-if="context.isJava" type="button" class="state-ghost" @click="openModeling">去建模任务</button>
+                    <button v-if="context.isJava && modelingEnabled" type="button" class="state-ghost"
+                        @click="openModeling">去建模任务</button>
                 </template>
             </StatePanel>
         </section>
@@ -76,10 +64,10 @@
         <!-- 非 Java：总览需要版本资产/钻孔快照，明确说明而不是伪造数字 -->
         <section v-else-if="!context.isJava" class="state-wrap">
             <StatePanel kind="empty" title="总览需要 Java 项目与 READY 版本"
-                message="当前为夹具/历史项目上下文：可以进入分析工作台查看冻结 B—B′ 剖面，但指标、资产与版本动态需要 Java 正式接口。">
+                message="当前数据源没有可展示的版本指标。请从工作台顶栏选择正式项目与已发布版本后重试。">
                 <template #actions>
                     <button type="button" class="state-ghost" @click="openWorkspace()">进入分析工作台</button>
-                    <button type="button" class="state-ghost" @click="router.push(projectsLink())">返回项目中心</button>
+                    <button type="button" class="state-ghost" @click="openWorkspace()">返回工作台</button>
                 </template>
             </StatePanel>
         </section>
@@ -100,7 +88,7 @@
                     <section class="panel version-card">
                         <header class="panel-head">
                             <span>VERSION CONTEXT</span>
-                            <SourceBadge :source="context.context.source" />
+                            <small>{{ context.versionNoLabel }}</small>
                         </header>
                         <div class="v-head">
                             <div>
@@ -119,7 +107,7 @@
                             <div><dt>钻孔快照</dt><dd class="mono">{{ shortHash(snapshot?.version.boreholeSnapshotSha256) }}</dd></div>
                             <div><dt>原点</dt><dd class="mono small">{{ originText }}</dd></div>
                         </dl>
-                        <button type="button" class="link-button" @click="openModeling">建模任务 →</button>
+                        <button v-if="modelingEnabled" type="button" class="link-button" @click="openModeling">建模任务 →</button>
                     </section>
 
                     <section class="panel asset-panel">
@@ -182,7 +170,7 @@
                         </div>
 
                         <div class="stage-foot">
-                            <span>SOURCE <b>{{ context.isJava ? `JAVA · ${context.versionNoLabel}` : context.sourceText }}</b></span>
+                            <span>版本 <b>{{ context.isJava ? context.versionNoLabel : '本地演示' }}</b></span>
                             <span class="sep"></span>
                             <span>ASSETS <b>{{ assets.length }}/{{ assets.length }}</b></span>
                             <span class="sep"></span>
@@ -257,13 +245,12 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import ModelStage from '@/components/overview/ModelStage.vue'
-import SourceBadge from '@/components/common/SourceBadge.vue'
-import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { loadOverviewSnapshot, type JavaPublication, type OverviewSnapshot } from '@/api/overview'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
-import { modelingLink, overviewLink, projectsLink, thesisLink, workspaceLink } from '@/router/links'
+import { modelingLink, overviewLink, thesisLink, workspaceLink } from '@/router/links'
+import { MODELING_ENABLED } from '@/config/features'
 import type { WorkspaceDock } from '@/stores/workspaceStore'
 
 /**
@@ -281,6 +268,7 @@ import type { WorkspaceDock } from '@/stores/workspaceStore'
 const route = useRoute()
 const router = useRouter()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
+const modelingEnabled = MODELING_ENABLED
 
 const snapshot = ref<OverviewSnapshot | null>(null)
 const dataLoading = ref(false)
@@ -654,7 +642,7 @@ function openThesis() {
 
 function handleStateAction() {
     if (context.error?.kind === 'forbidden' || context.error?.kind === 'not-found') {
-        router.push(projectsLink())
+        router.push('/')
         return
     }
     void context.retry()

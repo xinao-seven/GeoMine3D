@@ -44,7 +44,7 @@ export type VirtualBoreholeProvider = (
 export class VirtualBoreholeUnavailableError extends Error {
     readonly code = 'VIRTUAL_BOREHOLE_UNAVAILABLE'
 
-    constructor(message = '虚拟钻孔查询需要 Java 数据源（?source=java 或 VITE_SECTION_SOURCE=java）；当前为冻结夹具模式') {
+    constructor(message = '当前数据源不支持虚拟钻孔：请从正式项目与已发布版本进入') {
         super(message)
         this.name = 'VirtualBoreholeUnavailableError'
     }
@@ -67,7 +67,7 @@ export function getVirtualBoreholeSourceInfo() {
     const java = context.source === 'java'
     return {
         source: context.source,
-        label: java ? 'Java W4-03 虚拟孔接口' : `冻结夹具（${sectionSourceLabel(context.source)}，无虚拟孔数据源）`,
+        label: java ? '版本虚拟孔接口' : '本地冻结数据（无虚拟孔数据源）',
         projectId: java ? context.projectId : null,
         versionId: java ? context.versionId : null,
         routeProjectId: context.routeProjectId,
@@ -115,7 +115,7 @@ export async function fetchVirtualBorehole(
         },
     )
     if (!result || !Array.isArray(result.neighbors) || !Array.isArray(result.layers)) {
-        throw new Error('Java 虚拟孔响应缺少 neighbors/layers')
+        throw new Error('虚拟孔响应缺少 neighbors/layers')
     }
     return result
 }

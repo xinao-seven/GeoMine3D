@@ -2,13 +2,17 @@
  * U02 冒烟：路由骨架 / 工作上下文 / 版本切换 / 资源清理。
  *
  * 运行前置：
- *   1) 夹具 dev server：`npm run dev`（默认 5173）；
+ *   1) 夹具 dev server（二期.5 需显式声明夹具 + 开启调试桥）：
+ *        VITE_SECTION_SOURCE=fixture VITE_DEBUG_UI=1 npm run dev
  *   2) （可选）Java 冒烟环境：
  *        node tools/u02-mock-java.mjs
  *        VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 VITE_JAVA_VERSION_ID= \
  *        VITE_JAVA_TOKEN=u02-mock-token VITE_JAVA_BACKEND_URL=http://127.0.0.1:18081 \
- *        npm run dev -- --port 5178
+ *        VITE_DEBUG_UI=1 npm run dev -- --port 5178
  *      然后 `U02_JAVA_BASE=http://localhost:5178 node tools/verify-u02-context.mjs`
+ *
+ * 二期.5：项目中心从可见应用移除，`/projects` 与未知路径直接进入工作台；
+ * 建模任务默认关闭，深链会回到工作台并提示“该功能暂未开放”。
  *
  * 产物：docs/u02-captures/ 下截图（总览、论文纯白态等）。
  */
@@ -107,9 +111,12 @@ try {
     await send('Page.enable')
     await send('Runtime.enable')
 
-    // ==================== A. 路由骨架（夹具） ====================
+    // ==================== A. 默认入口（夹具） ====================
     await navigate(`${BASE}/projects`)
-    check('项目中心路由 /projects', await poll(`document.querySelector('.project-center') ? 1 : 0`) === 1)
+    check('/projects 重定向到默认工作台',
+        await poll(`location.pathname.startsWith('/workspace/') ? 1 : 0`, { timeout: 20000 }) === 1,
+        await evaluate('location.pathname + location.search'))
+    check('项目中心页面不再渲染', await evaluate(`!document.querySelector('.project-center')`))
 
     await navigate(`${BASE}/overview/local`)
     check('总览路由 /overview/:projectId', await poll(`document.querySelector('[data-testid="overview-page"]') ? 1 : 0`) === 1)
@@ -120,14 +127,15 @@ try {
     check('总览上下文 = fixture/local', overviewFixture.source === 'fixture' && overviewFixture.key.includes('|local'),
         `${overviewFixture.source} ${overviewFixture.key}`)
     check('总览显示项目/版本上下文信息',
-        (await evaluate(`document.body.innerText.includes('本地演示工作区') && document.body.innerText.includes('FIXTURE')`)))
+        (await evaluate(`document.body.innerText.includes('本地演示工作区') && document.body.innerText.includes('总览需要')`)))
     await savePageShot('u02-overview-fixture')
 
+    // 建模任务默认关闭：深链回到默认工作台并提示“该功能暂未开放”
     await navigate(`${BASE}/projects/local/modeling`)
-    check('建模任务路由 /projects/:projectId/modeling',
-        await poll(`document.querySelector('[data-testid="modeling-page"]') ? 1 : 0`) === 1)
-    const modelingSource = await evaluate(`document.querySelector('[data-testid="modeling-page"]')?.dataset.source`)
-    check('建模任务上下文 = fixture', modelingSource === 'fixture', String(modelingSource))
+    check('建模任务深链默认关闭并回到工作台',
+        await poll(`location.pathname.startsWith('/workspace/') ? 1 : 0`, { timeout: 15000 }) === 1,
+        await evaluate('location.pathname + location.search'))
+    check('建模页面不再渲染', await evaluate(`!document.querySelector('[data-testid="modeling-page"]')`))
 
     // ==================== B. 工作台项目切换 + 在途请求取消 ====================
     await navigate(`${BASE}/workspace/local`)
@@ -203,7 +211,9 @@ try {
     check('?fig=fig5-8 预设解析', figFromQuery === 1)
 
     await navigate(`${BASE}/does-not-exist`)
-    check('未知路由回退项目中心', await poll(`location.pathname === '/projects' ? 1 : 0`, { timeout: 10000 }) === 1)
+    check('未知路由回退默认工作台',
+        await poll(`location.pathname.startsWith('/workspace/') ? 1 : 0`, { timeout: 10000 }) === 1,
+        await evaluate('location.pathname + location.search'))
 
     // ==================== D. Java 版本上下文（可选） ====================
     if (!JAVA_BASE) {

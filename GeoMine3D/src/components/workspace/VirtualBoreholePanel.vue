@@ -3,7 +3,7 @@
         <!-- 左：接口结果摘要 + 煤3-1 关键三项 + 来源追溯 -->
         <aside class="vb-brief">
             <div class="vb-source">
-                <span class="vb-badge">JAVA VIRTUAL-BOREHOLE</span>
+                <span class="vb-badge">VIRTUAL BOREHOLE</span>
                 <strong>{{ store.sourceInfo.label }}</strong>
                 <small>
                     project {{ store.sourceInfo.projectId || '—' }} / version
@@ -49,7 +49,7 @@
 
             <p v-else-if="store.error" class="vb-error">{{ store.error }}</p>
             <p v-else-if="unavailableMessage" class="vb-error">{{ unavailableMessage }}</p>
-            <p v-else class="vb-loading">{{ store.loading ? '正在调用 Java 虚拟孔接口…' : '等待剖面线取样' }}</p>
+            <p v-else class="vb-loading">{{ store.loading ? '正在计算虚拟钻孔…' : '等待剖面线取样' }}</p>
         </aside>
 
         <!-- 中：最近 8 邻孔（距离） -->
@@ -72,7 +72,7 @@
         <div class="vb-chart-wrap">
             <div ref="chartRef" class="vb-chart"></div>
             <div class="vb-chart-note">
-                层段厚度对比（m）· 颜色取 Java 层段 colorHex · 煤3-1 以青色描边标出
+                层段厚度对比（m）· 颜色取层段色值 · 煤3-1 以青色描边标出
             </div>
         </div>
     </section>
@@ -102,7 +102,7 @@ const { line } = storeToRefs(sectionStore)
 /** fixture 模式且未注入 provider 时的说明（不伪造 Java 插值结果） */
 const unavailableMessage = computed(() => {
     if (store.sourceInfo.source === 'java' || hasVirtualBoreholeProviderOverride()) return ''
-    return '当前为冻结夹具模式：虚拟钻孔需要 Java W4-03 接口（npm run dev:java）。'
+    return '当前数据源不支持虚拟钻孔，请从正式项目与已发布版本进入。'
 })
 
 const chartRef = ref<HTMLDivElement>()

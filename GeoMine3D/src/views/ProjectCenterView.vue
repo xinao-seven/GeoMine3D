@@ -10,24 +10,28 @@
                 </div>
             </div>
             <div class="header-actions">
-                <div class="service-state" :class="{ offline: !online && !javaOnline }">
-                    <i></i>{{ online || javaOnline ? '数据服务已连接' : '本地工作模式' }}
+                <div class="service-state" :class="{ offline: !javaOnline }">
+                    <i></i>{{ javaOnline ? '数据服务已连接' : '数据服务未连接' }}
                 </div>
-                <button class="primary-action ghost-action" type="button" @click="openImportDialog">
-                    <el-icon>
-                        <FolderOpened />
-                    </el-icon> 导入交付包
-                </button>
-                <button class="primary-action ghost-action" type="button" @click="modelingDialogVisible = true">
-                    <el-icon>
-                        <Upload />
-                    </el-icon> 上传钻孔建模
-                </button>
-                <button class="primary-action" type="button" @click="dialogVisible = true">
-                    <el-icon>
-                        <Plus />
-                    </el-icon> 新建矿区项目
-                </button>
+                <!-- 首版 Python/FastAPI 入口默认关闭：代码保留，仅开发排障时用
+                     VITE_LEGACY_BACKEND_ENABLED=1 打开 -->
+                <template v-if="legacyBackendEnabled">
+                    <button class="primary-action ghost-action" type="button" @click="openImportDialog">
+                        <el-icon>
+                            <FolderOpened />
+                        </el-icon> 导入交付包
+                    </button>
+                    <button class="primary-action ghost-action" type="button" @click="modelingDialogVisible = true">
+                        <el-icon>
+                            <Upload />
+                        </el-icon> 上传钻孔建模
+                    </button>
+                    <button class="primary-action" type="button" @click="dialogVisible = true">
+                        <el-icon>
+                            <Plus />
+                        </el-icon> 新建矿区项目
+                    </button>
+                </template>
             </div>
         </header>
 
@@ -37,55 +41,26 @@
             <p class="hero-description">组织地层模型、钻孔与工作面，在统一的三维工作台中完成查看、剖切、测量和分析。</p>
         </section>
 
-        <div class="source-filter" role="group" aria-label="按数据源筛选项目">
-            <button v-for="item in SOURCE_FILTERS" :key="item.key" type="button" class="source-chip"
-                :class="{ on: sourceFilter === item.key }" :data-testid="`source-filter-${item.key}`"
-                @click="sourceFilter = item.key">
-                {{ item.label }}
-                <b>{{ sourceCount(item.key) }}</b>
-            </button>
-            <span class="source-note">
-                JAVA 走正式项目/版本接口；PYTHON 为首版 FastAPI 项目；FIXTURE 为本机演示。
-            </span>
-        </div>
-
         <section class="project-grid" v-loading="loading">
-            <button v-if="sourceFilter !== 'java'" class="project-card local-card" type="button" @click="openProject('local')">
-                <div class="card-topline"><span>LOCAL WORKSPACE</span><el-icon>
-                        <Right />
-                    </el-icon></div>
-                <div class="local-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
-                <div class="card-content">
-                    <h3>本地演示工作区</h3>
-                    <p>仅用于拖放电脑中的 GLB；server 静态模型与钻孔请打开 DATABASE 项目。</p>
-                </div>
-                <div class="card-meta"><span>LOCAL</span><span>READY</span></div>
-            </button>
 
-            <!-- Java 项目：版本、任务状态与总览/建模/工作台三个入口（U04 §3 项目中心改造） -->
-            <article v-for="item in filteredJavaCards" :key="`java-${item.project.id}`" class="project-card java-card"
+            <!-- 项目卡：版本、总览与工作台入口（建模任务默认关闭，入口不展示） -->
+            <article v-for="item in javaCards" :key="`java-${item.project.id}`" class="project-card java-card"
                 :data-testid="`java-project-${item.project.id}`" tabindex="0" role="button"
                 @click="openJavaWorkspace(item)" @keydown.enter.self.prevent="openJavaWorkspace(item)">
                 <div class="card-topline">
-                    <span class="java-source">JAVA</span>
-                    <span class="card-state">
-                        <StatusChip v-if="item.task" :status="item.task.status" />
-                        <el-icon v-else><Right /></el-icon>
-                    </span>
+                    <span class="card-crs">{{ item.project.crsKey || '三维地质模型' }}</span>
+                    <span class="card-state"><el-icon><Right /></el-icon></span>
                 </div>
                 <div class="strata-preview java-preview" aria-hidden="true">
                     <span v-for="n in 5" :key="n"></span>
                 </div>
                 <div class="card-content">
                     <h3>{{ item.project.name }}</h3>
-                    <p>{{ item.project.description || 'Java 项目；版本与任务由 M03 接口提供。' }}</p>
+                    <p>{{ item.project.description || '12-04 正式版本与三维模型资产。' }}</p>
                     <div class="java-version-row">
                         <span class="version-pill" :class="{ 'is-missing': !item.version }"
                             :data-testid="`java-version-${item.project.id}`">
                             {{ javaVersionText(item) }}
-                        </span>
-                        <span v-if="item.task" class="task-hint">
-                            任务 #{{ item.task.id }} · {{ taskStageText(item.task) }}
                         </span>
                     </div>
                 </div>
@@ -94,77 +69,37 @@
                         :data-testid="`java-overview-${item.project.id}`" @click="openJavaOverview(item)">
                         总览
                     </button>
-                    <button type="button" class="is-primary" :data-testid="`java-modeling-${item.project.id}`"
-                        @click="openJavaModeling(item)">
-                        建模任务
-                    </button>
-                    <button type="button" :disabled="!item.version" :title="item.version ? '进入工作台' : '暂无 READY 版本'"
+                    <button type="button" class="is-primary" :disabled="!item.version"
+                        :title="item.version ? '进入工作台' : '暂无 READY 版本'"
                         :data-testid="`java-workspace-${item.project.id}`" @click="openJavaWorkspace(item)">
                         工作台
                     </button>
                 </div>
                 <div class="card-meta">
                     <span>{{ formatJavaDate(item.project.updatedAt) }}</span>
-                    <span>{{ item.project.crsKey || 'JAVA' }}</span>
+                    <span>{{ item.project.crsKey || '' }}</span>
                 </div>
             </article>
 
-            <div v-if="sourceFilter !== 'python' && javaLoading && !javaCards.length" class="java-placeholder">
-                正在读取 Java 项目与版本…
+            <div v-if="javaLoading && !javaCards.length" class="java-placeholder">
+                正在读取项目与版本…
             </div>
-            <div v-else-if="sourceFilter !== 'python' && javaError" class="java-placeholder is-error">
-                <b>Java 数据服务不可用</b>
+            <div v-else-if="javaError" class="java-placeholder is-error">
+                <b>数据服务不可用</b>
                 <span>{{ javaError.title }}：{{ javaError.detail || javaError.message }}</span>
                 <button type="button" @click="loadJavaProjects">重试</button>
             </div>
-            <div v-else-if="sourceFilter === 'java' && !javaCards.length" class="java-placeholder">
-                Java 数据服务没有可展示的项目。
+            <div v-else-if="!javaCards.length" class="java-placeholder">
+                数据服务没有可展示的项目。
             </div>
-
-            <button v-for="(project, index) in pythonProjects" v-show="sourceFilter !== 'java'" :key="project.id"
-                class="project-card" type="button" :style="{ '--delay': `${index * 70}ms` }"
-                @click="openProject(project.id)">
-                <div class="card-topline"><span>{{ project.coordinate_system }}</span>
-                    <span class="card-state">
-                        <span v-if="jobStateOf(project.id) === 'pending'" class="build-chip building">排队中</span>
-                        <span v-else-if="jobStateOf(project.id) === 'running'" class="build-chip building">
-                            <i class="pulse"></i>建模中
-                        </span>
-                        <span v-else-if="jobStateOf(project.id) === 'failed'" class="build-chip failed">建模失败</span>
-                        <el-icon v-else>
-                            <Right />
-                        </el-icon>
-                    </span>
-                </div>
-                <div class="strata-preview" aria-hidden="true">
-                    <span v-for="n in 5" :key="n"></span>
-                </div>
-                <div class="card-content">
-                    <h3>{{ project.name }}</h3>
-                    <p v-if="activeJobOf(project.id)">{{ activeJobOf(project.id)!.message || '建模进行中…' }}</p>
-                    <p v-else>{{ project.description || '尚未填写项目说明。' }}</p>
-                    <div v-if="activeJobOf(project.id)" class="build-progress">
-                        <el-progress :percentage="jobPercent(project.id)" :stroke-width="6" :show-text="false"
-                            color="#e8b25f" />
-                        <span class="build-progress-meta">
-                            <b>{{ jobPercent(project.id) }}%</b>
-                            <span>{{ activeJobOf(project.id)!.stage || '排队中' }}</span>
-                            <span v-if="(activeJobOf(project.id)!.attempts || 0) > 1" class="build-progress-retry">
-                                第 {{ activeJobOf(project.id)!.attempts }} 次尝试
-                            </span>
-                        </span>
-                    </div>
-                </div>
-                <div class="card-meta"><span>{{ formatDate(project.updated_at) }}</span><span>PYTHON · DATABASE</span></div>
-            </button>
         </section>
 
         <footer class="project-footer">
-            <span>GEOMINE / WORKSPACE EDITION</span>
-            <span>{{ projects.length + javaCards.length + 1 }} 个可用工作区</span>
+            <span>GEOMINE · 三维地质模型平台</span>
+            <span>{{ javaCards.length }} 个项目</span>
         </footer>
 
-        <el-dialog v-model="dialogVisible" title="建立矿区项目" width="480px" class="project-dialog">
+        <el-dialog v-if="legacyBackendEnabled" v-model="dialogVisible" title="建立矿区项目" width="480px" class="project-dialog">
             <el-form label-position="top">
                 <el-form-item label="项目名称"><el-input v-model="form.name" placeholder="例如：北翼采区三维地质模型" /></el-form-item>
                 <el-form-item label="项目说明"><el-input v-model="form.description" type="textarea"
@@ -178,7 +113,7 @@
             </template>
         </el-dialog>
 
-        <el-dialog v-model="modelingDialogVisible" title="上传钻孔数据建模" width="540px" class="project-dialog">
+        <el-dialog v-if="legacyBackendEnabled" v-model="modelingDialogVisible" title="上传钻孔数据建模" width="540px" class="project-dialog">
             <el-form label-position="top">
                 <el-form-item label="项目名称"><el-input v-model="modelingForm.name"
                         placeholder="例如：西翼三盘区钻孔地质模型" /></el-form-item>
@@ -214,7 +149,7 @@
             </template>
         </el-dialog>
 
-        <el-dialog v-model="importDialogVisible" title="从交付包导入项目" width="560px" class="project-dialog"
+        <el-dialog v-if="legacyBackendEnabled" v-model="importDialogVisible" title="从交付包导入项目" width="560px" class="project-dialog"
             @closed="resetImportState">
             <el-form label-position="top">
                 <el-form-item label="交付包文件夹">
@@ -282,7 +217,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { workspaceApi, type ModelingJobRecord, type ProjectRecord } from '@/api/workspace'
 import {
@@ -290,7 +225,6 @@ import {
     type ModelingProgressFrame,
     type ModelingProgressSubscription,
 } from '@/api/modelingProgress'
-import StatusChip from '@/components/common/StatusChip.vue'
 import {
     listJavaProjects,
     listJavaVersions,
@@ -300,10 +234,14 @@ import {
 import { listModelingTasks } from '@/api/modeling'
 import { describeApiError, isAbortError, type ApiErrorPresentation } from '@/api/errors'
 import { modelingLink, overviewLink, workspaceLink } from '@/router/links'
+import { LEGACY_BACKEND_ENABLED } from '@/config/features'
 import type { ModelingTaskView } from '@/types/modeling'
 import { toDisplayStage } from '@/types/modeling'
 
+const route = useRoute()
 const router = useRouter()
+// 首版 Python/FastAPI 入口默认关闭；保留代码，开发排障时用环境变量打开。
+const legacyBackendEnabled = LEGACY_BACKEND_ENABLED
 const projects = ref<ProjectRecord[]>([])
 const loading = ref(true)
 const online = ref(false)
@@ -832,9 +770,12 @@ async function createModelingProject() {
 }
 
 onMounted(() => {
-    void loadProjects()
-    // Java 项目与 Python 项目并行读取；任一来源不可用都不影响另一个
+    // 交付版只读取 Java 项目；首版 Python 列表不再发起请求（代码保留在下方）。
     void loadJavaProjects()
+    const unavailable = String(route.query.unavailable ?? '')
+    if (unavailable === 'modeling') {
+        ElMessage.info('该功能暂未开放')
+    }
 })
 onBeforeUnmount(() => {
     stopAllStreams()
@@ -1370,6 +1311,13 @@ onBeforeUnmount(() => {
 .java-card:hover {
     border-color: rgba(87, 222, 244, .65);
     box-shadow: 0 24px 50px rgba(0, 0, 0, .35);
+}
+
+.card-crs {
+    color: #7c93ab;
+    font: 600 9px/1.5 Bahnschrift, 'Noto Sans SC', sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
 }
 
 .java-source {

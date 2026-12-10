@@ -3,14 +3,17 @@
  *
  * 前置：
  *   cd GeoMine3D
- *   VITE_MODELING_MOCK=1 VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 \
- *   VITE_JAVA_TOKEN=u04-mock-token npm run dev -- --port 5179
+ *   VITE_MODELING_MOCK=1 VITE_MODELING_ENABLED=1 VITE_SECTION_SOURCE=java \
+ *   VITE_JAVA_PROJECT_ID=7 VITE_JAVA_TOKEN=u04-mock-token npm run dev -- --port 5179
  *
  * 运行：
  *   node tools/verify-u04-modeling.mjs
  *   U04_BASE=http://localhost:5179 node tools/verify-u04-modeling.mjs
  *
- * 覆盖：项目中心 Java 卡 → 建模页 → 双表拖放 → 表头预校验 → 格式边界（.csv/.xlsx）
+ * 二期.5：项目中心不再作为独立页面，/projects 直接进入工作台；建模任务默认关闭，
+ * 本脚本用 VITE_MODELING_ENABLED=1 打开后通过深链验证完整建模流程。
+ *
+ * 覆盖：默认入口 → 建模深链 → 双表拖放 → 表头预校验 → 格式边界（.csv/.xlsx）
  * → 参数口径 → 提交 → SSE 进度 → 成功 → 打开版本跳转 → 失败诊断 → 重试 → 422 逐行诊断。
  * 产物：docs/u04-captures/ 下截图。
  */
@@ -184,19 +187,19 @@ try {
     await send('Page.enable')
     await send('Runtime.enable')
 
-    // ==================== A. 项目中心：Java 项目与建模入口 ====================
+    // ==================== A. 默认入口 + 建模深链 ====================
+    // 二期.5：项目中心从可见应用移除，/projects 直接进入工作台。
     await navigate(`${BASE}/projects`)
-    await poll(`document.querySelector('.project-center') ? 1 : 0`, { timeout: 20000 })
-    const javaCard = await poll(`document.querySelector('[data-testid="java-project-7"]') ? 1 : 0`, { timeout: 20000 })
-    check('项目中心展示 Java 项目卡', javaCard === 1)
-    const cardText = await evaluate(`document.querySelector('[data-testid="java-project-7"]')?.innerText || ''`)
-    check('Java 卡显示活动版本 v7', /v7\s*·\s*READY\s*·\s*活动/.test(cardText), cardText.slice(0, 120))
-    check('Java 卡提供总览/建模/工作台入口',
-        await evaluate(`!!document.querySelector('[data-testid="java-overview-7"]') && !!document.querySelector('[data-testid="java-modeling-7"]') && !!document.querySelector('[data-testid="java-workspace-7"]')`))
-    await saveShot('u04-project-center-java')
+    check('/projects 重定向到工作台',
+        await poll(`location.pathname.startsWith('/workspace/') ? 1 : 0`, { timeout: 20000 }) === 1,
+        await evaluate('location.pathname + location.search'))
+    check('项目中心页面不再渲染',
+        await evaluate(`!document.querySelector('.project-center')`))
+    await saveShot('u04-default-workspace')
 
-    await click('[data-testid="java-modeling-7"]')
-    check('点击建模任务进入建模页',
+    // 建模任务默认关闭；本脚本用 VITE_MODELING_ENABLED=1 打开后走深链（入口不暴露在界面）。
+    await navigate(`${BASE}/projects/7/modeling?source=java`)
+    check('建模任务深链进入建模页',
         await poll(`document.querySelector('[data-testid="modeling-page"]') ? 1 : 0`, { timeout: 20000 }) === 1)
     check('建模页上下文为 Java project 7',
         await evaluate(`document.querySelector('[data-testid="modeling-page"]')?.dataset.source`) === 'java')

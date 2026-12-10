@@ -1,36 +1,55 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { isFigureId, resolveFigureId } from '@/capture/presets'
+import { MODELING_ENABLED } from '@/config/features'
+import { ENV_JAVA_PROJECT_ID, ENV_JAVA_VERSION_ID, ENV_SECTION_SOURCE } from '@/api/env'
+import { workspaceLink } from '@/router/links'
 
 /**
- * 二期路由表（U01 设计稿 §2.1）。
+ * 二期.5 路由表：全站只剩「工作台 + 大屏展示 + 白底出图」三种可见页面。
  *
- * 保留：
- * - `/workspace/local`（首版拖放 GLB 演示）；
- * - 首版深链参数（`?toolbox=settlement`、`?remote=1`、`?version=` 等原样透传）；
- * - `VITE_SECTION_SOURCE=fixture|java` 的默认数据源行为（由 workContext 解析）。
+ * - `/`、`/projects`、未知路径都直接进入工作台（按环境变量或演示项目/活动版本）；
+ * - `/overview/:projectId` 为工作台顶栏「大屏」模式；
+ * - `/thesis/:projectId/:figureId` 为「白底出图」模式；
+ * - `/projects/:projectId/modeling` 代码保留但默认关闭（`VITE_MODELING_ENABLED`）；
+ * - `/workspace/local` 仅保留给开发/验收脚本直达。
  *
- * 新增：
- * - `/overview/:projectId` 总览（U03 落地内容，U02 提供路由与上下文骨架）；
- * - `/projects/:projectId/modeling` 建模任务（U04 落地内容）；
- * - `/thesis/:projectId/:figureId` 论文截图（白底干净模式）；
- * - `/workspace/:projectId?capture=fig5-6` 重定向到论文截图，避免两套截图态。
+ * 首版深链参数（`?remote=1`、`?version=`、`?capture=fig5-6` 等）继续透传。
  */
+
+/** 交付演示项目：唯一保留的正式项目（锦界煤矿三维地质模型）。 */
+const DELIVERED_DEMO_PROJECT_ID = '7'
+
+/**
+ * 默认首屏工作台：
+ * - 夹具开发环境回到 `/workspace/local`；
+ * - 交付环境按 `VITE_JAVA_PROJECT_ID` 打开演示项目；版本为空时由上下文解析活动版本。
+ */
+function defaultWorkspacePath(): string {
+    if (ENV_SECTION_SOURCE === 'fixture') return '/workspace/local'
+    return workspaceLink(ENV_JAVA_PROJECT_ID || DELIVERED_DEMO_PROJECT_ID, ENV_JAVA_VERSION_ID || null)
+}
+
+/** 给默认工作台追加提示参数（路径可能已带 ?version=）。 */
+function defaultWorkspaceWithNotice(notice: string): string {
+    const path = defaultWorkspacePath()
+    return `${path}${path.includes('?') ? '&' : '?'}unavailable=${notice}`
+}
+
 const routes = [
     {
         path: '/',
-        redirect: '/projects',
+        redirect: () => defaultWorkspacePath(),
     },
     {
+        // 项目中心不再作为独立页面；旧链接统一回工作台。
         path: '/projects',
-        name: 'ProjectCenter',
-        component: () => import('@/views/ProjectCenterView.vue'),
-        meta: { title: '项目中心' },
+        redirect: () => defaultWorkspacePath(),
     },
     {
         path: '/overview/:projectId',
         name: 'Overview',
         component: () => import('@/views/OverviewView.vue'),
-        meta: { title: '项目总览' },
+        meta: { title: '大屏展示' },
     },
     {
         path: '/workspace/:projectId',
@@ -75,12 +94,12 @@ const routes = [
         path: '/thesis/:projectId/:figureId',
         name: 'ThesisCapture',
         component: () => import('@/views/ThesisCaptureView.vue'),
-        meta: { title: '论文截图' },
+        meta: { title: '白底出图' },
     },
     {
-        // 未知路径回到项目中心，避免刷新深链后白屏
+        // 未知路径回到默认工作台，避免刷新深链后白屏
         path: '/:pathMatch(.*)*',
-        redirect: '/projects',
+        redirect: () => defaultWorkspacePath(),
     },
 ]
 
@@ -91,6 +110,25 @@ const router = createRouter({
     scrollBehavior(_to, _from, savedPosition) {
         return savedPosition ?? { top: 0 }
     },
+})
+
+/** 统一页面标题：不再使用工程代号，避免测试字样出现在浏览器标签/收藏夹。 */
+const SITE_TITLE = '锦界煤矿三维地质模型'
+
+/**
+ * 功能开关在路由层生效：
+ * 建模任务默认关闭，直接输入深链也回到工作台，并提示“该功能暂未开放”。
+ */
+router.beforeEach((to) => {
+    if (to.name === 'ModelingTask' && !MODELING_ENABLED) {
+        return defaultWorkspaceWithNotice('modeling')
+    }
+    return true
+})
+
+router.afterEach((to) => {
+    const title = typeof to.meta.title === 'string' ? to.meta.title : ''
+    document.title = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE
 })
 
 export default router

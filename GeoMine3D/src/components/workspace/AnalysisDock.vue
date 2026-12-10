@@ -32,7 +32,7 @@
                     <div ref="thicknessChartRef" class="thickness-chart"></div>
                 </div>
                 <div class="dock-empty analysis-empty" v-else>
-                    {{ analysisLoading ? '统计数据加载中...' : (isLocal ? '本地演示模式无统计数据' : '暂无统计数据') }}
+                    {{ analysisLoading ? '统计数据加载中...' : (isJava ? '版本统计请在大屏展示查看' : (isLocal ? '本地演示模式无统计数据' : '暂无统计数据')) }}
                 </div>
             </template>
             <template v-else-if="activeDock === 'borehole'">
@@ -169,8 +169,10 @@ import SectionProfileChart from '@/components/workspace/SectionProfileChart.vue'
 import VirtualBoreholePanel from '@/components/workspace/VirtualBoreholePanel.vue'
 import { workspaceApi, type AnalysisOverview } from '@/api/workspace'
 import { useBoreholeStore, useSceneStore, useWorkspaceStore } from '@/stores'
+import { useWorkContextStore } from '@/stores/workContextStore'
 import type { WorkspaceDock } from '@/stores/workspaceStore'
 const store = useWorkspaceStore(); const sceneStore = useSceneStore(); const boreholeStore = useBoreholeStore()
+const workContextStore = useWorkContextStore()
 const route = useRoute()
 const { activeDock, performance } = storeToRefs(store); const { selectedObject, layerVisible, measurements, modelLoadStatus, annotations, coordinateOrigin, verticalScale, stratumVolumes, volumeComputing } = storeToRefs(sceneStore); const { currentDetail } = storeToRefs(boreholeStore)
 // 交付线合并：F1/F3/图5-5 的剖面填充、虚拟钻孔页签与 P0/P1 的测量标注、体积储量页签并存
@@ -179,6 +181,8 @@ const activeLayerCount = computed(() => Object.values(layerVisible.value).filter
 const objectCount = computed(() => Object.values(modelLoadStatus.value).filter(item => item.loaded).length)
 const isLocal = computed(() => String(route.params.projectId) === 'local')
 const isProjectMode = computed(() => !isLocal.value)
+// 交付版业务数据只来自 Java；首版 FastAPI 统计/储量接口在 Java 上下文不再请求。
+const isJava = computed(() => workContextStore.isJava)
 function compactNumber(value: number) { return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value) }
 function formatMeters(value: number) {
     return value >= 10000 ? compactNumber(value) : String(Math.round(value))
@@ -191,7 +195,7 @@ const thicknessChartRef = ref<HTMLDivElement>()
 let thicknessChart: echarts.ECharts | null = null
 
 async function loadOverview() {
-    if (isLocal.value || overview.value || analysisLoading.value) return
+    if (isLocal.value || isJava.value || overview.value || analysisLoading.value) return
     analysisLoading.value = true
     try {
         overview.value = await workspaceApi.getAnalysisOverview(String(route.params.projectId))
@@ -312,7 +316,7 @@ const reservesLoading = ref(false)
 let reservesRequested = false
 
 async function loadReserves() {
-    if (isLocal.value || reservesLoading.value) return
+    if (isLocal.value || isJava.value || reservesLoading.value) return
     reservesLoading.value = true
     try {
         reserves.value = await workspaceApi.getReserves(String(route.params.projectId))

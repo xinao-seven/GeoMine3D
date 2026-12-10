@@ -11,7 +11,6 @@
                 <span>MODELING TASK · 建模任务</span>
                 <strong>{{ projectName }}</strong>
             </div>
-            <SourceBadge />
             <VersionSelector v-if="context.isJava && !context.isLocal && context.version" />
             <div class="header-spacer"></div>
             <div class="header-actions">
@@ -32,16 +31,16 @@
                 :detail="context.error.detail ?? ''" :trace-id="context.error.traceId ?? ''"
                 :action-label="context.error.action || '同源重试'" @action="handleStateAction">
                 <template #actions>
-                    <button type="button" class="state-ghost" @click="router.push(projectsLink())">返回项目中心</button>
+                    <button type="button" class="state-ghost" @click="router.push(projectsLink())">返回工作台</button>
                 </template>
             </StatePanel>
         </section>
 
-        <!-- 建模入口只对 Java 数据源开放：Python/Fixture 保留首版建模弹窗，不混用两套任务 -->
+        <!-- 建模入口只对正式数据源开放：未接入的上下文给出说明，不混用两套任务 -->
         <section v-else-if="!context.isJava" class="state-wrap">
-            <StatePanel kind="info" title="建模任务需要 Java 数据服务"
-                message="当前为历史 Python 项目或夹具模式。二期建模任务走 Java M03 接口：请从项目中心的 Java 项目卡进入，或使用 ?source=java 打开。"
-                action-label="返回项目中心" @action="router.push(projectsLink())" />
+            <StatePanel kind="info" title="建模任务需要正式数据服务"
+                message="当前数据源不支持建模任务：请从工作台顶栏选择正式项目，或使用 ?source=java 打开。"
+                action-label="返回工作台" @action="router.push(projectsLink())" />
         </section>
 
         <section v-else class="modeling-body">
@@ -50,7 +49,7 @@
                     <p class="eyebrow">PROJECT DATA · MODELING</p>
                     <h1>钻孔建模任务</h1>
                     <p class="lead">
-                        上传位置表与层段表 → M01 逐行校验 → Python 引擎建模 → W2 导入 → READY 版本。
+                        上传位置表与层段表 → 逐行校验 → 建模引擎计算 → 导入 → READY 版本。
                         上传传输与后台任务进度分开显示；失败可用原输入重试。
                     </p>
                     <div class="head-chips">
@@ -100,7 +99,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import SourceBadge from '@/components/common/SourceBadge.vue'
 import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
 import ModelingUploadForm from '@/components/modeling/ModelingUploadForm.vue'

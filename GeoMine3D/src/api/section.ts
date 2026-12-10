@@ -33,13 +33,13 @@ export type SectionDataSource = 'fixture' | 'java'
 /** 首版兼容导出：环境变量默认数据源；运行期判断请用 `getSectionDataSource()` */
 export const SECTION_DATA_SOURCE: SectionDataSource = ENV_SECTION_SOURCE
 
-/** 首版兼容导出：默认数据源展示名 */
+/** 首版兼容导出：默认数据源展示名（界面只出现正式口径，不暴露实现来源） */
 export const SECTION_DATA_SOURCE_LABEL =
-    SECTION_DATA_SOURCE === 'java' ? 'Java W4 分析接口' : '冻结夹具'
+    SECTION_DATA_SOURCE === 'java' ? '版本分析接口' : '本地冻结数据'
 
 /** 数据源展示名（面板与取证脚本读取；java 以外的历史项目仍走夹具） */
 export function sectionSourceLabel(source: 'java' | 'fixture' | 'python'): string {
-    return source === 'java' ? 'Java W4 分析接口' : '冻结夹具'
+    return source === 'java' ? '版本分析接口' : '本地冻结数据'
 }
 
 const SECTION_FIXTURE_URL = '/fixtures/section-bb-prime.json'

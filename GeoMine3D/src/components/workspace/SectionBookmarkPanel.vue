@@ -3,8 +3,7 @@
         <header class="bm-head">
             <span>SECTION BOOKMARKS</span>
             <i :title="bookmark.storageLabel">
-                {{ bookmark.mode === 'java' ? 'JAVA' : 'LOCAL' }}
-                <template v-if="bookmark.contextVersionLabel"> · {{ bookmark.contextVersionLabel }}</template>
+                <template v-if="bookmark.contextVersionLabel">{{ bookmark.contextVersionLabel }}</template>
             </i>
         </header>
 

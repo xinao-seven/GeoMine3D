@@ -66,7 +66,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     // 初始化代次：切项目/切版本后，旧适配器的异步列表结果不能覆盖新上下文
     let initSeq = 0
 
-    const storageLabel = computed(() => (mode.value === 'java' ? 'Java W6 书签接口' : '本机存储（演示）'))
+    const storageLabel = computed(() => (mode.value === 'java' ? '服务端书签' : '本机书签'))
     const activeBookmark = computed(() =>
         list.value.find(item => item.id === (lastRestoredId.value ?? lastSavedId.value)) ?? null)
     /** 书签面板显示的当前上下文版本（Java 才有值） */

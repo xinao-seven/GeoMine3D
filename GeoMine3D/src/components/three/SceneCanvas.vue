@@ -38,7 +38,7 @@
         <div v-if="settlementStore.enabled" class="settlement-legend">
             <div class="sl-head">
                 <span>SETTLEMENT OVERLAY</span>
-                <b>沉陷对比 · t={{ Math.round(settlementStore.timePercent) }}%</b>
+                <b>沉陷对比（模拟数据） · t={{ Math.round(settlementStore.timePercent) }}%</b>
             </div>
             <template v-if="settlementStore.colorMode !== 'original'">
                 <div class="sl-bar"></div>
@@ -179,6 +179,7 @@ import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useWorkContextStore } from '@/stores/workContextStore'
 import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
+import { SETTLEMENT_ENABLED } from '@/config/features'
 import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
 import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -234,12 +235,12 @@ const lastMeasurementEngineering = computed(() => {
     return { points: [record.startEngineering, record.endEngineering] }
 })
 
-/** 读数基准标签：论文截图据此说明坐标来自哪一份原点 */
+/** 读数基准标签：论文截图据此说明坐标来自哪一份原点（正式界面不出现数据源名称） */
 const measurementBasisLabel = computed(() => {
     switch (lastMeasurement.value?.basisSource) {
         case 'project': return '项目原点'
-        case 'java': return 'JAVA 版本原点'
-        case 'fixture': return '夹具原点'
+        case 'java': return '版本原点'
+        case 'fixture': return '本地基准'
         default: return '场景局部坐标'
     }
 })
@@ -1975,8 +1976,16 @@ function onClipHeightChange(value: number | undefined) {
 
 // ==================== 工具箱 ====================
 
-/** 默认展开的工具分组;默认收起(减少对三维视野的占用),可用 ?toolbox=settlement 直接打开某组(便于演示/截图) */
-const initialToolGroup = new URLSearchParams(location.search).get('toolbox') || ''
+/** 默认展开的工具分组;默认收起(减少对三维视野的占用)。
+ * 二期.5：剖面/测距/分析已分别收敛到底部分析区、测量模式与分析页签，
+ * 旧工具箱分组与沉陷入口不再从 URL 直接打开（代码保留，开关打开时可用）。 */
+const LEGACY_TOOL_GROUPS = new Set(['section', 'measure', 'analysis'])
+const initialToolGroup = (() => {
+    const requested = new URLSearchParams(location.search).get('toolbox') || ''
+    if (!requested || LEGACY_TOOL_GROUPS.has(requested)) return ''
+    if (requested === 'settlement' && !SETTLEMENT_ENABLED) return ''
+    return requested
+})()
 
 /** 项目/catalog 建议的竖向夸张基准(通常 20),作为滑块“默认”与倍率分母 */
 const baseVerticalScale = computed(
@@ -1988,7 +1997,7 @@ const baseVerticalScale = computed(
  * 好处:控件增删只改这一处,SceneToolbox 不需要知道任何三维逻辑;
  * 也把原先贴在视口顶部的一长条按钮(会和其它浮层抢位置)收进一个竖向导航。
  */
-const toolGroups = computed<ToolGroup[]>(() => [
+const allToolGroups = computed<ToolGroup[]>(() => [
     {
         key: 'model', label: '模型', icon: 'FolderOpened',
         controls: [
@@ -2273,6 +2282,10 @@ const toolGroups = computed<ToolGroup[]>(() => [
         key: 'settlement', label: '沉陷', icon: 'Odometer', toggleable: true, engaged: settlementStore.enabled,
         controls: [
             {
+                kind: 'note',
+                text: '当前为<b>模拟数据</b>：旧 14 层基线包位移场；正式 8 对象模拟位移场接入后按同一面板替换。',
+            },
+            {
                 kind: 'switch', label: '启用沉陷对比', value: settlementStore.enabled, event: 'settlement-toggle',
                 disabled: settlementStore.loading
             },
@@ -2321,7 +2334,7 @@ const toolGroups = computed<ToolGroup[]>(() => [
             },
             {
                 kind: 'note',
-                text: '位移场来自<b>旧 14 层基线包</b>（历史演示）。正式 12-04 融合包没有配套位移数组。' +
+                text: '位移场为<b>模拟数据</b>（旧 14 层基线包）。正式 8 对象模拟位移场接入后替换。' +
                     (settlementStore.renderMode === 'gpu'
                         ? ' GPU 路径不回写几何，拾取/剖切仍按基线表面。'
                         : '')
@@ -2350,6 +2363,18 @@ const toolGroups = computed<ToolGroup[]>(() => [
         ],
     },
 ])
+
+/**
+ * 二期.5 统一入口：同一功能只保留一个位置。
+ * - 剖面 → 底部分析区「剖面填充」页签；
+ * - 虚拟孔 → 底部分析区「虚拟钻孔」页签；
+ * - 测距 → 顶栏「测量」模式；
+ * - 书签 → 剖面页签左侧操作区。
+ * 旧工具箱分组保留在 allToolGroups 中（代码不删），默认不渲染。
+ */
+const toolGroups = computed(() => allToolGroups.value.filter(group =>
+    !LEGACY_TOOL_GROUPS.has(group.key)
+    && (group.key !== 'settlement' || SETTLEMENT_ENABLED)))
 
 function onToolEvent(event: string, payload?: any) {
     switch (event) {

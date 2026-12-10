@@ -90,12 +90,12 @@
                 <div class="local-note"><el-icon>
                         <UploadFilled />
                     </el-icon><strong>本地临时工作区</strong><span>这里只用于拖入电脑中的 GLB。要加载 server
-                        静态模型和钻孔，请从项目中心进入数据库项目。</span><button @click="router.push('/projects')">返回项目中心</button></div>
+                        静态模型和钻孔，请从工作台顶栏选择正式项目。</span><button @click="router.push('/')">返回工作台</button></div>
             </template>
             <template v-else>
                 <div class="source-note">
                     <template v-if="javaMode">
-                        <b>JAVA ASSET API</b>
+                        <b>模型资产</b>
                         <span>{{ models.length }} 个模型资产 · project {{ workContext.projectId || '—' }} / version
                             {{ javaVersion?.id || workContext.versionId || '—' }}</span>
                         <span v-if="javaVersion?.originM">原点 {{ javaVersion.originM.x.toFixed(3) }},
@@ -108,7 +108,7 @@
                     </template>
                 </div>
 
-                <p v-if="javaError" class="empty-copy java-error">Java 资产加载失败：{{ javaError }}</p>
+                <p v-if="javaError" class="empty-copy java-error">资产加载失败：{{ javaError }}</p>
 
                 <section v-for="group in modelGroups" :key="group.key" class="resource-group">
                     <button class="group-title" type="button" @click="toggleGroup(panelKey('asset', group.key))">
@@ -203,7 +203,7 @@
                     </div>
                 </section>
                 <p v-if="javaMode" class="empty-copy">
-                    Java 模式下钻孔由剖面分析接口按走廊返回，左侧面板暂不单独列出孔位。
+                    钻孔由剖面分析接口按走廊返回，左侧面板暂不单独列出孔位。
                 </p>
             </template>
         </div>

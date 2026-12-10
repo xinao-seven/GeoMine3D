@@ -3,12 +3,14 @@ import * as THREE from 'three'
 import { installBridgeTelemetry } from './bridgeTelemetry'
 import { startRemoteBridgeClient } from './remoteBridgeClient'
 import { getContextKey, getWorkContext } from '@/api/workContext'
+import { DEBUG_UI_ENABLED } from '@/config/features'
 
 /**
  * 远程控制桥：把场景引擎的关键能力暴露到 `window.__geomine`，
  * 供浏览器控制台、自动化截图脚本和演示工具调用。
  *
- * 安装条件：开发环境，或 URL 显式带 `?remote=1`（生产构建下默认不安装）。
+ * 安装条件（默认关闭）：URL 显式带 `?remote=1`，或构建时 `VITE_DEBUG_UI=1`。
+ * 交付构建不安装，界面也不会出现任何调试面板。
  * 启用时还会通过 remoteBridgeClient 连接后端 WS 中继（/api/v1/remote/ws），
  * 使 MCP 服务（backend/mcp_server.py）能远程调用这些命令，见
  * docs/远程调试MCP指南.md。`eval` 逃生舱仅在 URL 显式带 ?remote=1 时放行。
@@ -49,8 +51,10 @@ export interface RemoteControlOptions {
 
 export function installRemoteControl(options: RemoteControlOptions): () => void {
     const params = new URLSearchParams(window.location.search)
+    // 默认关闭：只有 URL 显式 ?remote=1，或构建时显式 VITE_DEBUG_UI=1 才安装。
+    // 交付界面不暴露 window.__geomine，验收/排障脚本按需开启。
     const explicitRemote = params.has('remote')
-    const enabled = import.meta.env.DEV || explicitRemote
+    const enabled = explicitRemote || DEBUG_UI_ENABLED
     if (!enabled) return () => {}
 
     const { sceneManager, cameraManager, rendererManager, controlsManager, modelManager } = options

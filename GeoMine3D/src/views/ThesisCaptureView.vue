@@ -9,7 +9,6 @@
                 <span>论文截图模式</span>
                 <b>{{ preset.shortLabel }} · {{ preset.title }}</b>
             </div>
-            <SourceBadge />
             <span v-if="context.isJava" class="bar-version">{{ context.versionSummary }}</span>
             <div class="bar-chips" role="tablist" aria-label="图号预设">
                 <button v-for="item in CAPTURE_PRESETS" :key="item.id" type="button" role="tab"
@@ -108,12 +107,12 @@
                         </div>
                     </template>
 
-                    <!-- 图 5-8：旧 14 层基线包位移场在当前 Java 版本中不存在，明确说明 -->
+                    <!-- 图 5-8：旧 14 层基线包模拟位移场在当前正式版本中不存在，明确说明 -->
                     <div v-else class="settlement-unavailable">
-                        <b>图 5-8 需要旧 14 层基线包的位移场</b>
+                        <b>图 5-8 需要旧 14 层基线包的模拟位移场</b>
                         <span>
                             当前版本是 8 对象正式融合包，没有配套沉陷位移数组。请在工作台的“沉陷”工具中
-                            加载旧 14 层基线包后，再回到本预设导出 t=0 / t=1 同机位配对图。
+                            加载模拟位移场后，再回到本预设导出 t=0 / t=1 同机位配对图。
                         </span>
                         <button type="button" @click="openSettlementWorkspace">去工作台启用沉陷对比</button>
                     </div>
@@ -156,7 +155,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
-import SourceBadge from '@/components/common/SourceBadge.vue'
 import ModelStage from '@/components/overview/ModelStage.vue'
 import PaperSectionChart from '@/components/capture/PaperSectionChart.vue'
 import { CAPTURE_PRESETS, findCapturePreset, isFigureId, resolveFigureId, type FigureId } from '@/capture/presets'
@@ -248,7 +246,7 @@ const fatalTitle = computed(() => {
 const fatalMessage = computed(() => {
     if (context.error) return context.error.message
     if (!context.isJava && is3d.value) {
-        return '当前为夹具/历史项目上下文。图 5-6 可直接使用冻结剖面数据；图 5-4/5-5/5-7/5-8 需要 Java 项目与 READY 版本。'
+        return '当前数据源不包含版本资产。图 5-4/5-5/5-7/5-8 需要正式项目与 READY 版本。'
     }
     return dataError.value
 })

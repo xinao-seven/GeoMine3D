@@ -19,9 +19,14 @@ export function readEnv(key: string): string {
 /** Java 接口根路径：开发环境走 Vite 代理 `/java-api` → `http://127.0.0.1:18080/api` */
 export const JAVA_API_BASE = (readEnv('VITE_JAVA_API_BASE') || '/java-api/v1').replace(/\/+$/, '')
 
-/** 环境变量里的默认数据源：只有显式写 `java` 才启用 Java，其余一律按夹具处理 */
+/**
+ * 默认数据源：交付版唯一业务来源是 Java。
+ * 只有显式配置 `VITE_SECTION_SOURCE=fixture` 才进入冻结夹具（开发/验收用），
+ * 未配置或配置为 `java` 都按 Java 处理。
+ */
+const SECTION_SOURCE_RAW = readEnv('VITE_SECTION_SOURCE').toLowerCase()
 export const ENV_SECTION_SOURCE: 'java' | 'fixture' =
-    readEnv('VITE_SECTION_SOURCE').toLowerCase() === 'java' ? 'java' : 'fixture'
+    SECTION_SOURCE_RAW === 'fixture' ? 'fixture' : 'java'
 
 /** 环境变量里的默认 Java 项目 ID（旧入口 / 本地演示使用） */
 export const ENV_JAVA_PROJECT_ID = readEnv('VITE_JAVA_PROJECT_ID')

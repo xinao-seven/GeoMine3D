@@ -160,13 +160,13 @@ export function describeApiError(error: unknown, path?: string): ApiErrorPresent
             return {
                 kind: resolvedKind, title: '无权限（403）',
                 message: `当前账号无权访问该项目、版本或执行该操作${where}。请申请权限或切换到有权限的项目。`,
-                action: '返回项目中心', status: status ?? 403, code, traceId, detail, retryable: false,
+                action: '返回工作台', status: status ?? 403, code, traceId, detail, retryable: false,
             }
         case 'not-found':
             return {
                 kind: resolvedKind, title: '未找到（404）',
                 message: `项目、版本或对象不存在，也可能无权查看${where}。请确认链接中的项目与版本后重试。`,
-                action: '返回项目中心', status: status ?? 404, code, traceId, detail, retryable: false,
+                action: '返回工作台', status: status ?? 404, code, traceId, detail, retryable: false,
             }
         case 'conflict':
             return {

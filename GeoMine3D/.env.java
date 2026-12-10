@@ -13,6 +13,12 @@ VITE_JAVA_API_BASE=/java-api/v1
 VITE_JAVA_PROJECT_ID=
 VITE_JAVA_VERSION_ID=
 
+# 二期.5 UI 收整开关（默认：建模关闭、沉陷开启、调试界面关闭、首版后端入口关闭）
+# VITE_MODELING_ENABLED=false
+# VITE_SETTLEMENT_ENABLED=true
+# VITE_DEBUG_UI=false
+# VITE_LEGACY_BACKEND_ENABLED=false
+
 # 鉴权：优先使用 VITE_JAVA_TOKEN；否则用用户名/密码登录换取 JWT。
 # 密码不要提交到仓库，放在 .env.java.local（.gitignore 的 *.local 已覆盖）。
 VITE_JAVA_USERNAME=admin

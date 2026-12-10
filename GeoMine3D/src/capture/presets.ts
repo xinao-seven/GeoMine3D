@@ -115,12 +115,12 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
         title: '沉陷前后对比',
         kind: 'pair',
         overlay: 'settlement',
-        description: '旧 14 层基线包 t=0 与 t=1 两张同机位 PNG；色带 0→3.20 m。',
+        description: '模拟数据：旧 14 层基线包 t=0 与 t=1 两张同机位 PNG；色带 0→3.20 m。',
         camera: SECTION_VIEW_CAMERA,
         displayZScale: 20,
-        overlays: ['旧 14 层包', 't=0 / t=1', '沉陷色带 0→3.20 m'],
+        overlays: ['旧 14 层包（模拟数据）', 't=0 / t=1', '沉陷色带 0→3.20 m'],
         output: { width: 1920, height: 1080, count: 2, format: 'PNG', background: '#FFFFFF' },
-        notes: '文件名分别带 _t0 / _t1；图注标注“旧 14 层基线包历史演示”。',
+        notes: '文件名分别带 _t0 / _t1；图注标注“模拟数据（旧 14 层基线包）”。',
     },
 ] as const
 

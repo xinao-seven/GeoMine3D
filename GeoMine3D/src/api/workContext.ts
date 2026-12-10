@@ -45,8 +45,8 @@ export interface WorkContextRouteInput {
 
 const SOURCE_LABELS: Record<WorkSource, string> = {
     java: 'Java',
-    fixture: 'Fixture',
-    python: 'Python',
+    fixture: '本地数据',
+    python: '本地数据',
 }
 
 /** 数据源展示名（徽标与溯源文案共用） */
@@ -56,25 +56,23 @@ export function sourceLabel(source: WorkSource): string {
 
 function parseSource(value?: string | null): WorkSource | null {
     const text = String(value ?? '').trim().toLowerCase()
-    if (text === 'java' || text === 'fixture' || text === 'python') return text
+    // 历史 `?source=python` 链接统一落到夹具：界面不再有 Python 数据源入口。
+    if (text === 'python') return 'fixture'
+    if (text === 'java' || text === 'fixture') return text
     return null
 }
 
 /**
  * 从路由参数推导工作上下文（纯函数，便于单测与冒烟脚本核对）。
  *
- * 兼容规则（与首版脚本共存）：
- * 1. `/workspace/local` 在没有显式 `?source=` 时仍按夹具处理；
- *     若 `VITE_SECTION_SOURCE=java`，则沿用环境变量里的 Java 项目/版本
- *     （W6/图 5-5/图 5-7 的取证脚本就是这样进入 /workspace/local 的）。
- * 2. 非 local 路由在夹具模式下视为“历史 Python 项目”（Python 徽标）；
- *     分析仍走冻结夹具，不拿 Java 数据补齐。
- * 3. 只有显式 `?source=java` 或环境变量 `VITE_SECTION_SOURCE=java` 才启用 Java。
- * 4. 显式 `?source=java` 且路由带真实项目 ID 时，路由项目优先于环境变量项目，
- *     这是二期“Java 正常入口从路由获得真实项目与版本”的约定；
- *     未显式声明时保留首版“环境变量项目”行为，避免旧脚本失效。
+ * 二期.5 的数据源规则：
+ * 1. 交付版默认且唯一业务来源是 Java（`VITE_SECTION_SOURCE` 未配置时也是 Java）；
+ * 2. `/workspace/local` 与显式 `VITE_SECTION_SOURCE=fixture` 保留冻结夹具，
+ *    仅用于开发/验收，不作为用户界面入口；
+ * 3. 历史 `?source=python` 链接按夹具处理，界面不再出现 Python 徽标；
+ * 4. 显式 `?source=java` 且路由带真实项目 ID 时，路由项目优先于环境变量项目；
  * 5. 版本只对 Java 有意义：query.version 优先，其次环境变量固定版本；
- *     都没有时保持 null，由 store 解析项目 activeVersionId 后回写 URL。
+ *    都没有时保持 null，由 store 解析项目 activeVersionId 后回写 URL。
  */
 export function deriveWorkContext(input: WorkContextRouteInput): WorkContext {
     const routeProjectId = String(input.routeProjectId ?? '').trim()
@@ -82,9 +80,8 @@ export function deriveWorkContext(input: WorkContextRouteInput): WorkContext {
     const explicitSource = parseSource(input.source)
     const local = !routeProjectId || routeProjectId === 'local'
 
-    // 默认数据源：环境变量 java 优先；否则 local=fixture、非 local=python
-    const source: WorkSource = explicitSource
-        ?? (ENV_SECTION_SOURCE === 'java' ? 'java' : (local ? 'fixture' : 'python'))
+    // local 在夹具环境走夹具；在 Java 环境（含旧验收脚本的 /workspace/local）仍走 Java。
+    const source: WorkSource = explicitSource ?? ENV_SECTION_SOURCE
 
     if (source !== 'java') {
         return {
