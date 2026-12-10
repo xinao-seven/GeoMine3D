@@ -81,7 +81,7 @@ cd backend-java && mvn -B test
 
 | 指标 | 结果 |
 |---|---|
-| 用例总数 | **210（二期总集成实测，2026-12-10；首版交付线时为 143）** |
+| 用例总数 | **220（二期总集成 + V02 修复实测，2026-12-10；首版交付线时为 143）** |
 | Failures | **0** |
 | Errors | **0** |
 | Skipped | **3**（真实 12-04 包缺失时的条件跳过，属预期） |
@@ -143,7 +143,7 @@ cd GeoMine3D && npm ci && npm run build
 
 | 检查 | 结果 |
 |---|---|
-| 后端 `mvn test` | 210 / 0 / 0 / 3（二期总集成实测；本表阶段为 143，BUILD SUCCESS） |
+| 后端 `mvn test` | 220 / 0 / 0 / 3（二期总集成 + V02 修复实测；本表阶段为 143，BUILD SUCCESS） |
 | 后端 Compose 干净起 | readiness / OpenAPI / liveness 均 200（独立项目 `delivery-verify`，已清理） |
 | 前端 `npm run build` | 通过（vue-tsc + vite） |
 | F1 剖面填充 | 33/33 |
@@ -278,9 +278,9 @@ FIG58_BASE=http://localhost:5176 node tools/verify-fig5-8-settlement-gpu.mjs
     否则 java 模式登录/project 选择会失败（脚本默认 project 7 / version 7）。
 19. **README 测试口径仍为历史值**：`backend-java/README.md` §2.3 仍写 104 用例 /
     2 skipped（W7 时点证据）；`W8_THESIS_SWITCH.md` 已随 w8-evidence 线更新为
-    **210 用例 / 3 skipped（二期总集成实测，以最新 `mvn test` 为准）**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
+    **220 用例 / 3 skipped（二期总集成 + V02 修复实测，以最新 `mvn test` 为准）**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
     `import_runs` 任务状态口径同步修正），本交付线首版实测 143、二期总集成实测见 §3.1 与
-    `PHASE2_DELIVERY.md`，后续论文数字统一采用 210。
+    `PHASE2_DELIVERY.md`，后续论文数字统一采用 220。
 20. **F5 GPU 路径不回写几何**：沉陷位移只在顶点着色器中施加，`geometry.position`
     保持基线；因此拾取、剖切、BVH 与包围盒仍按基线几何计算，GPU 模式下点击位置与
     视觉变形最多相差一个位移量。CPU 路径仍是默认路径，需要精确交互时用 CPU。

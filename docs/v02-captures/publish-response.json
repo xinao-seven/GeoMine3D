@@ -1,11 +1,12 @@
 {
   "data": {
-    "id": "1",
-    "projectId": "1",
-    "toVersionId": "1",
+    "id": "8",
+    "projectId": "7",
+    "fromVersionId": "7",
+    "toVersionId": "8",
     "action": "PUBLISH",
     "actorId": "1",
-    "publishedAt": "2026-12-10T06:53:38.913882900Z",
-    "projectRevision": 2
+    "publishedAt": "2026-12-10T07:10:28.547638Z",
+    "projectRevision": 4
   }
 }

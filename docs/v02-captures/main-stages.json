@@ -1,7 +1,7 @@
 {
   "trail": [
     {
-      "at": "2026-12-10T06:52:33.225Z",
+      "at": "2026-12-10T07:09:23.727Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "5%",
@@ -11,17 +11,17 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:52:35.040Z",
+      "at": "2026-12-10T07:09:25.316Z",
       "status": "RUNNING",
-      "stage": "MODELING",
-      "progress": "14%",
+      "stage": "VALIDATING_INPUT",
+      "progress": "12%",
       "sse": "SSE 已连接",
-      "message": "解析任务输入（gridSpacing=200, margin=0, pinchThreshold=0.15, displayScale=20, externalCorrections=on）",
+      "message": "读取参数文件",
       "thesis": "论文口径",
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:52:35.307Z",
+      "at": "2026-12-10T07:09:25.580Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "21%",
@@ -31,7 +31,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:52:36.628Z",
+      "at": "2026-12-10T07:09:26.898Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
@@ -41,7 +41,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:52:45.037Z",
+      "at": "2026-12-10T07:09:35.340Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
@@ -51,7 +51,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:52:55.002Z",
+      "at": "2026-12-10T07:09:45.589Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
@@ -61,7 +61,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:05.000Z",
+      "at": "2026-12-10T07:09:55.573Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
@@ -71,7 +71,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:14.971Z",
+      "at": "2026-12-10T07:10:05.539Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "24%",
@@ -81,7 +81,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:20.980Z",
+      "at": "2026-12-10T07:10:11.560Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "65%",
@@ -91,7 +91,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:22.303Z",
+      "at": "2026-12-10T07:10:12.350Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "77%",
@@ -101,7 +101,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:24.914Z",
+      "at": "2026-12-10T07:10:15.482Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "77%",
@@ -111,7 +111,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:30.079Z",
+      "at": "2026-12-10T07:10:20.484Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "83%",
@@ -121,7 +121,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:34.807Z",
+      "at": "2026-12-10T07:10:24.945Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "87%",
@@ -131,7 +131,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:35.072Z",
+      "at": "2026-12-10T07:10:25.472Z",
       "status": "RUNNING",
       "stage": "MODELING",
       "progress": "87%",
@@ -141,17 +141,17 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:35.603Z",
+      "at": "2026-12-10T07:10:25.732Z",
       "status": "RUNNING",
       "stage": "SUCCESS",
       "progress": "89%",
       "sse": "SSE 已连接",
-      "message": "建模完成：72 个产物文件，59.8 s，外部修正 on，thesisProfile=true",
+      "message": "建模完成：72 个产物文件，59.4 s，外部修正 on，thesisProfile=true",
       "thesis": "论文口径",
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:35.870Z",
+      "at": "2026-12-10T07:10:26.256Z",
       "status": "RUNNING",
       "stage": "PREPARING_PACKAGE",
       "progress": "90%",
@@ -161,7 +161,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:36.897Z",
+      "at": "2026-12-10T07:10:26.774Z",
       "status": "RUNNING",
       "stage": "IMPORTING",
       "progress": "95%",
@@ -171,7 +171,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:37.427Z",
+      "at": "2026-12-10T07:10:27.301Z",
       "status": "RUNNING",
       "stage": "IMPORTING",
       "progress": "98%",
@@ -181,7 +181,7 @@
       "taskId": "1"
     },
     {
-      "at": "2026-12-10T06:53:38.726Z",
+      "at": "2026-12-10T07:10:28.347Z",
       "status": "SUCCEEDED",
       "stage": "SUCCESS",
       "progress": "100%",

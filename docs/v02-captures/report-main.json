@@ -49,7 +49,7 @@
     {
       "name": "登记 READY 版本",
       "ok": true,
-      "detail": "version=1 reused=false"
+      "detail": "version=8 reused=false"
     },
     {
       "name": "引擎论文口径标志",
@@ -74,7 +74,7 @@
     {
       "name": "发布 READY 版本（已生效视为幂等成功）",
       "ok": true,
-      "detail": "HTTP 200 {\"data\":{\"id\":\"1\",\"projectId\":\"1\",\"toVersionId\":\"1\",\"action\":\"PUBLISH\",\"actorId\":\"1\",\"publishedAt\":\"2026-12-10T06:53:38.913882900Z\",\"projectRevision\":2}}"
+      "detail": "HTTP 200 {\"data\":{\"id\":\"8\",\"projectId\":\"7\",\"fromVersionId\":\"7\",\"toVersionId\":\"8\",\"action\":\"PUBLISH\",\"actorId\":\"1\",\"publishedAt\":\"2026-12-10T07:10:28.547638Z\",\"projectRev"
     },
     {
       "name": "总览页就绪",

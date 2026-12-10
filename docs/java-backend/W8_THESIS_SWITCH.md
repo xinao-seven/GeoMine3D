@@ -22,7 +22,7 @@
 
 > 纪律说明
 > 1. 本文主体只写文档；2026-12-10 的 F5 分支追加了 GPU 沉陷实现（`SettlementManager.ts`）与图 5-8 证据，所有数字均来自仓库内证据文件，未伪造实验。
-> 2. 测试口径：交付线最新 HEAD 实测 **210 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准）**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 210 tests / 0 failures（二期总集成口径）；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 收口时的 104 为旧基线，简历与论文统一写 **210（以最新 `mvn test` 为准）**；后续若新增用例以最新 `mvn test` 输出为准。
+> 2. 测试口径：交付线最新 HEAD 实测 **220 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准）**（含 W4-04 缓存、W7-02 异步、书签与 E2E 全套；`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6 记 220 tests / 0 failures（二期总集成口径）；3 个 skip 为需外部冻结输入的 Golden 用例按 `Assumptions` 跳过）。W7 收口时的 104 为旧基线，简历与论文统一写 **220（以最新 `mvn test` 为准）**；后续若新增用例以最新 `mvn test` 输出为准。
 > 3. 前端证据文档与截图位于前端分支；本工作区是 Java worktree，合并后路径才完整。文中路径按“合并后仓库路径”书写，并在 §6 标注归属。为简洁，`captures/...` 均指 `docs/java-backend/captures/...`；`W4-05_BROWSER_EVIDENCE.md`、`W6_*` 等均指 `docs/java-backend/` 下的同名文件。
 > 4. 无法从现有证据确认的读数标为 **待核**，并写出依据；不把规划项写成已实现。
 
@@ -192,7 +192,7 @@ node tools/verify-java-assets.mjs
 **复跑命令**：
 
 ```bash
-# Java 全量测试（210 用例，3 个需外部冻结输入的 Golden 用例按假设跳过；以最新 `mvn test` 为准）
+# Java 全量测试（220 用例，3 个需外部冻结输入的 Golden 用例按假设跳过；以最新 `mvn test` 为准）
 cd backend-java && mvn test
 
 # 实机主链：导入→发布→剖面→走廊→虚拟孔→书签
@@ -484,7 +484,7 @@ flowchart TB
 | 18 | 走廊 P50 / P95 | 48.1 / 50.8 ms（P99 51.6；payload 79,905 B） | 同上 | 同上 | Java 实测 |
 | 19 | 虚拟孔 P50 / P95 | 48.1 / 51.7 ms（P99 51.9；payload 22,561 B） | 同上 | 同上 | Java 实测 |
 | 20 | 顺序吞吐 | 剖面 6.55 req/s；走廊 20.69；虚拟孔 21.01 | `W7-PERFORMANCE.md` §4 | 同上 | Java 实测 |
-| 21 | 测试总数 | 210 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准） | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` | `cd backend-java && mvn test` | 交付线实测；3 个 Golden 用例按假设跳过 |
+| 21 | 测试总数 | 220 tests / 0 failures / 0 errors / 3 skipped（以最新 `mvn test` 为准） | `W4-04_CACHE.md` §6；`W7-02_ASYNC_SSE.md` §6；交付线 `mvn test` | `cd backend-java && mvn test` | 交付线实测；3 个 Golden 用例按假设跳过 |
 | 22 | OpenAPI | 25 条业务路径；统一错误信封 | `backend-java/README.md` §6.8/§9；`OpenApiDocumentationTest` | `curl /v3/api-docs` | 交付线已复现 |
 | 23 | Docker 启动 | 干净环境 24 s；应用启动 5.226 s；readiness 200 | `W7-ACCEPTANCE.md` §1.2 | `docker compose --profile app up -d --build --wait` | Java 实测（镜像层已缓存） |
 | 24 | Flyway / 表 | V1/V2，13 张表，schema v2 | `W7-ACCEPTANCE.md` §1.2；`README.md` §5 | `mvn -Dtest=FlywayMigrationTest test` | Java 已复现 |
@@ -509,7 +509,7 @@ flowchart TB
 # ---------- 后端 ----------
 cd backend-java
 
-# 1) 全量测试（Testcontainers 需要 Docker；210 用例，3 个 Golden 按假设跳过；以最新 `mvn test` 为准）
+# 1) 全量测试（Testcontainers 需要 Docker；220 用例，3 个 Golden 按假设跳过；以最新 `mvn test` 为准）
 mvn test
 
 # 2) 干净环境一键起全栈（MySQL/Redis/MinIO/app，--wait 等 readiness）
@@ -574,7 +574,7 @@ node ../tools/verify-fig5-8-settlement-gpu.mjs
 
 | # | 缺口 / 待核项 | 影响 | 依据 | 建议 |
 |---:|---|---|---|---|
-| 1 | 测试口径曾出现 108/104/106 多个数 | 简历/论文数字口径 | 交付线实测 210（以最新 `mvn test` 为准）（`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6）；W7 的 104、W6 的 106 均为旧基线 | 统一写 210（以最新 `mvn test` 为准）；3 个需外部冻结输入的 Golden 用例按假设跳过；后续以最新 `mvn test` 为准 |
+| 1 | 测试口径曾出现 108/104/106 多个数 | 简历/论文数字口径 | 交付线实测 220（以最新 `mvn test` 为准）（`W4-04_CACHE.md` §6、`W7-02_ASYNC_SSE.md` §6）；W7 的 104、W6 的 106 均为旧基线 | 统一写 220（以最新 `mvn test` 为准）；3 个需外部冻结输入的 Golden 用例按假设跳过；后续以最新 `mvn test` 为准 |
 | 2 | 图 5-5 测距截图缺失（**2026-12-10 已解决**） | 已补齐工程坐标读数 UI 与 BVH 后测距截图 | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-5-measure-engineering.png`；复跑 `node tools/verify-fig5-measure-virtual.mjs` |
 | 3 | 图 5-7 虚拟钻孔无前端 UI / 截图（**2026-12-10 已解决**） | 已新增 java 模式「虚拟钻孔」面板（8 邻孔 + 煤3-1 三项 + ECharts） | 前端分支 `xinao-seven/gemine3d-fig-ui`；`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` | 用 `captures/fig5-7-virtual-borehole-*.png`；fixture 模式面板显示说明，不伪造 Java 数据 |
 | 4 | 图 5-8 沉陷为旧 14 层包（**2026-12-10 GPU 版已实现**） | 图注仍须写“旧 14 层基线包历史演示”，不能写成正式 12-04 融合包结果 | 前端分支 `xinao-seven/gemine3d-f5-settlement-gpu`；`SettlementManager.ts` GPU 路径；`captures/fig5-8-*`、`fig5-8-browser-evidence.json` | 用 `fig5-8-settlement-cpu-before.png` / `fig5-8-settlement-gpu-after.png` 作前后对比；图注注明“旧 14 层基线包历史演示（GPU 着色）”；GPU 模式下拾取按基线几何，需在正文说明 |
@@ -601,6 +601,6 @@ node ../tools/verify-fig5-8-settlement-gpu.mjs
 - [ ] 摘要/绪论/第六章按 §1.5 替换（摘要原文位置待核）
 - [ ] 5.2.2 “渲染轨保留内部棱柱壁”已按 12-04 包修正（§1.6）
 - [x] 图 5-5、5-7 已按 §3 补充（工程坐标读数 / 虚拟孔面板+柱状图）；图 5-8 已按 §3.1 补 GPU 前后对比截图（旧 14 层包历史演示）；新增填充面图已选定
-- [ ] 硬指标表（§4）逐项与论文数字核对，210 测试口径统一（以最新 `mvn test` 为准）
+- [ ] 硬指标表（§4）逐项与论文数字核对，220 测试口径统一（以最新 `mvn test` 为准）
 - [ ] 证据缺口（§6）逐项有处理结论，未决项在正文标注“待核/未实现”
 - [ ] 业主按《方案》§6.3 完成正式签收后，再锁定 Java 版正文

@@ -136,8 +136,8 @@ modeling-input:<inputSha256>:strata:<boreholeId>:<sequenceNo>
 | `ModelingTaskStateTest.latestSucceededByInputIgnoresFailedTasksAndSelf` | 仓储查询只认成功任务、排除自身、忽略失败任务 |
 | 既有 M03 用例 | 进行中同输入去重、整任务重试、422 不落任务、成功导入 READY 等全部保持 |
 
-`mvn test`：二期总集成实测 **210 个用例通过，0 失败，3 跳过**（M05 分支交付时为
-195 = M03 基线 191 + M05 新增 4；并入 M01/M02 全量后为 210；跳过的仍是依赖本机
+`mvn test`：二期总集成 + V02 修复实测 **220 个用例通过，0 失败，3 跳过**（M05 分支交付时为
+195 = M03 基线 191 + M05 新增 4；并入 M01/M02 全量后为 220；跳过的仍是依赖本机
 `E:/thesis` 的实机用例，按既有约定）。
 
 ---

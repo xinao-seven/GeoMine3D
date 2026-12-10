@@ -3,8 +3,8 @@
 - 审计时间：2026-12-10（首次）；2026-12-10 二期总集成后复审
 - 审计范围：`docs/java-backend/*.md`（二期总集成后共 26 个 Markdown 文件）
 - 审计方式：静态扫描（`grep`/人工复核）+ 二期总集成全量实跑
-- 当前基线（二期总集成实测）：后端 **210 个用例、0 failures、0 errors、3 skipped**（条件跳过，按 `Assumptions` 跳过；以最新 `mvn test` 为准）。
-  演进：104（W7）→ 143（首版交付线）→ 191（chapter3 审计时点）→ 210（二期总集成）。
+- 当前基线（二期总集成 + V02 修复实测）：后端 **220 个用例、0 failures、0 errors、3 skipped**（条件跳过，按 `Assumptions` 跳过；以最新 `mvn test` 为准）。
+  演进：104（W7）→ 143（首版交付线）→ 191（chapter3 审计时点）→ 210（二期总集成）→ 220（V02 修复）。
 
 ## 1. 核查表
 
@@ -56,10 +56,10 @@
 
 | 项 | 复核结果 | 处理 |
 |---|---|---|
-| 测试口径 | `mvn test` 实跑 **210 tests / 0 failures / 0 errors / 3 skipped**（47 个测试类） | 当前口径统一为 210；104/143/191 保留为演进记录 |
+| 测试口径 | `mvn test` 实跑 **220 tests / 0 failures / 0 errors / 3 skipped**（V02 修复后） | 当前口径统一为 220；104/143/191 保留为演进记录 |
 | `W6_E2E_EVIDENCE.md` | 随 `gemine3d-w6-e2e` 并入，文件已存在（359 行 + captures） | 第 25 行“缺失引用”已解除 |
 | `W1-ACCEPTANCE.md` | 首版 W1 验收报告已补入 `docs/java-backend/W1-ACCEPTANCE.md`（261 行） | 补齐首版 W1 证据；历史审计中的 `W1_ACCEPTANCE_REPORT.md` 名称以本文件为准 |
-| M01/M02/M03/M05 文档 | `M01_MODELING_INPUT_CONTRACT.md`、M02 说明、`M03_MODELING_TASKS.md`、`M05_RECOVERY_AND_RELEASE.md` 均在 | M05 的 195 用例为分支时点值，已注明二期总集成实测 210 |
+| M01/M02/M03/M05 文档 | `M01_MODELING_INPUT_CONTRACT.md`、M02 说明、`M03_MODELING_TASKS.md`、`M05_RECOVERY_AND_RELEASE.md` 均在 | M05 的 195 用例为分支时点值，已注明二期总集成 + V02 修复实测 220 |
 | U02/U03/U04 文档 | `U02_CONTEXT_SMOKE.md`、`U03_OVERVIEW_THESIS.md`、`U04_MODELING_UI.md` 均在 | 验收数字以 `PHASE2_DELIVERY.md` 的全量实跑表为准 |
 | 文档总数 | `docs/java-backend/*.md` 共 26 个 | 首次审计的 18 个为 chapter3 时点数，保留为历史 |
 | 当前分支/HEAD | `xinao-seven/gemine3d-phase2-delivery`，最终 HEAD 以 `git log -1` 为准 | 最终合并提交与验证表见 `PHASE2_DELIVERY.md` |
