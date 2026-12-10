@@ -1,10 +1,10 @@
 {
-  "capturedAt": "2026-12-10T05:00:33.648Z",
-  "page": "http://localhost:5178/workspace/local",
+  "capturedAt": "2026-12-10T05:23:25.332Z",
+  "page": "http://localhost:5177/workspace/local",
   "java": {
     "base": "http://127.0.0.1:18080/api/v1",
-    "projectId": "1",
-    "versionId": "1"
+    "projectId": "7",
+    "versionId": "7"
   },
   "measure": {
     "clicks": {
@@ -18,7 +18,7 @@
       }
     },
     "record": {
-      "id": "measure_1796878830841_1",
+      "id": "measure_1796880202532_1",
       "distance": 8252.937429514197,
       "sceneDistance": 8258.692435964462,
       "start": {
@@ -75,66 +75,66 @@
       "aborted": 0,
       "dropped": 0,
       "lastReason": "panel-open",
-      "lastLatencyMs": 177.80000001192093
+      "lastLatencyMs": 178.40000000596046
     },
     "source": {
       "source": "java",
       "label": "Java W4-03 虚拟孔接口",
-      "projectId": "1",
-      "versionId": "1",
+      "projectId": "7",
+      "versionId": "7",
       "routeProjectId": "local",
       "local": true,
-      "endpoint": "POST /java-api/v1/projects/1/analysis/virtual-borehole"
+      "endpoint": "POST /java-api/v1/projects/7/analysis/virtual-borehole"
     },
-    "modelVersionId": "1",
+    "modelVersionId": "7",
     "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
     "usedNeighbors": 8,
     "nearestDistanceM": 186.95,
     "neighbors": [
       {
-        "boreholeId": "9",
+        "boreholeId": "45",
         "code": "J707",
         "distanceM": 186.95,
         "sourceRef": "sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "8",
+        "boreholeId": "44",
         "code": "J607",
         "distanceM": 937.47,
         "sourceRef": "sqlite:boreholes/787a2b2d-7063-4c6b-b67a-344b07b3bfb6#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "10",
+        "boreholeId": "46",
         "code": "J807",
         "distanceM": 1086.4,
         "sourceRef": "sqlite:boreholes/482ad05d-e441-4f3f-81d3-d7ff437baed9#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "7",
+        "boreholeId": "43",
         "code": "J507",
         "distanceM": 1931.46,
         "sourceRef": "sqlite:boreholes/9102187d-79fc-487f-a168-d1af089a79eb#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "11",
+        "boreholeId": "47",
         "code": "J907",
         "distanceM": 2059.91,
         "sourceRef": "sqlite:boreholes/4b715097-8d9f-4f50-8ed8-1511f26cff54#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "6",
+        "boreholeId": "42",
         "code": "J407",
         "distanceM": 2849.85,
         "sourceRef": "sqlite:boreholes/ecb55677-620a-4d2a-ba54-4a0a9f527c3e#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "5",
+        "boreholeId": "41",
         "code": "J307",
         "distanceM": 3932.01,
         "sourceRef": "sqlite:boreholes/111d00c1-0111-4824-99f4-a73329f77ab0#J301-J1309钻孔地层统计.xlsx"
       },
       {
-        "boreholeId": "2",
+        "boreholeId": "38",
         "code": "J1107",
         "distanceM": 4081.36,
         "sourceRef": "sqlite:boreholes/dfa70585-4c38-4034-af19-3b3f6328e1d8#J301-J1309钻孔地层统计.xlsx"
@@ -150,43 +150,43 @@
       "contributingNeighborCount": 8,
       "sources": [
         {
-          "boreholeId": "9",
-          "segmentId": "191",
+          "boreholeId": "45",
+          "segmentId": "995",
           "sourceRef": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac"
         },
         {
-          "boreholeId": "8",
-          "segmentId": "180",
+          "boreholeId": "44",
+          "segmentId": "984",
           "sourceRef": "sqlite:borehole_segments/09f8a2a7-d17f-41f9-9081-2ed70cc77d37"
         },
         {
-          "boreholeId": "10",
-          "segmentId": "213",
+          "boreholeId": "46",
+          "segmentId": "1017",
           "sourceRef": "sqlite:borehole_segments/3fe5caf9-1234-4867-8fa9-e26a0ce27d05"
         },
         {
-          "boreholeId": "7",
-          "segmentId": "168",
+          "boreholeId": "43",
+          "segmentId": "972",
           "sourceRef": "sqlite:borehole_segments/4e002273-6c00-4a40-bfde-e124bac1cc7f"
         },
         {
-          "boreholeId": "11",
-          "segmentId": "240",
+          "boreholeId": "47",
+          "segmentId": "1044",
           "sourceRef": "sqlite:borehole_segments/4479c248-4959-4972-b91a-bf033c3b9ffe"
         },
         {
-          "boreholeId": "6",
-          "segmentId": "148",
+          "boreholeId": "42",
+          "segmentId": "952",
           "sourceRef": "sqlite:borehole_segments/2c3611c7-dcca-45ee-8cfe-8e98f417a4f1"
         },
         {
-          "boreholeId": "5",
-          "segmentId": "127",
+          "boreholeId": "41",
+          "segmentId": "931",
           "sourceRef": "sqlite:borehole_segments/11bb0d6d-69c0-4fbf-82bf-78ba3e1e2e67"
         },
         {
-          "boreholeId": "2",
-          "segmentId": "46",
+          "boreholeId": "38",
+          "segmentId": "850",
           "sourceRef": "sqlite:borehole_segments/c4cae28a-7725-417d-bd0b-83a0b60220d0"
         }
       ]
@@ -310,7 +310,7 @@
     },
     "network": [
       {
-        "url": "http://localhost:5178/java-api/v1/projects/1/analysis/virtual-borehole",
+        "url": "http://localhost:5177/java-api/v1/projects/7/analysis/virtual-borehole",
         "status": 200
       }
     ]
@@ -320,7 +320,7 @@
     "ringCount": 27,
     "network": [
       {
-        "url": "http://localhost:5178/java-api/v1/projects/1/analysis/section",
+        "url": "http://localhost:5177/java-api/v1/projects/7/analysis/section",
         "status": 200
       }
     ]
@@ -394,7 +394,7 @@
     {
       "name": "剖面数据源 = Java，版本 7",
       "ok": true,
-      "detail": "source=java version=1"
+      "detail": "source=java version=7"
     },
     {
       "name": "剖面 8 对象 / 27 环（与图 5-4 同源）",
@@ -484,7 +484,7 @@
     {
       "name": "虚拟孔使用同一模型版本",
       "ok": true,
-      "detail": "1"
+      "detail": "7"
     },
     {
       "name": "最近 8 邻孔编码与距离 = Java 响应",
@@ -514,7 +514,7 @@
     {
       "name": "浏览器实际请求 Java 虚拟孔接口（HTTP 200）",
       "ok": true,
-      "detail": "200 http://localhost:5178/java-api/v1/projects/1/analysis/virtual-borehole"
+      "detail": "200 http://localhost:5177/java-api/v1/projects/7/analysis/virtual-borehole"
     },
     {
       "name": "面板显示剖面中点坐标",

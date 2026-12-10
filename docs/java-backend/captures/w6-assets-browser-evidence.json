@@ -1,10 +1,10 @@
 {
-  "capturedAt": "2026-12-10T05:00:14.622Z",
-  "page": "http://localhost:5178/workspace/local",
+  "capturedAt": "2026-12-10T05:23:08.664Z",
+  "page": "http://localhost:5177/workspace/local",
   "java": {
     "base": "http://127.0.0.1:18080/api/v1",
-    "projectId": "1",
-    "versionId": "1"
+    "projectId": "7",
+    "versionId": "7"
   },
   "expected": {
     "assetCount": 8,
@@ -39,56 +39,56 @@
     "localHalfExtent": 6400,
     "assets": [
       {
-        "id": "1",
+        "id": "35",
         "code": "L01",
         "name": "风积砂层",
         "layerIndex": 1,
         "colorHex": "#ead4aa"
       },
       {
-        "id": "2",
+        "id": "36",
         "code": "L02",
         "name": "土层",
         "layerIndex": 2,
         "colorHex": "#ad7954"
       },
       {
-        "id": "3",
+        "id": "37",
         "code": "U04F1",
         "name": "砂岩",
         "layerIndex": 3,
         "colorHex": "#e5b65a"
       },
       {
-        "id": "4",
+        "id": "38",
         "code": "U04F2",
         "name": "粉砂岩",
         "layerIndex": 4,
         "colorHex": "#59a8a0"
       },
       {
-        "id": "5",
+        "id": "39",
         "code": "U04F3",
         "name": "泥岩",
         "layerIndex": 5,
         "colorHex": "#4a6f9c"
       },
       {
-        "id": "6",
+        "id": "40",
         "code": "C22",
         "name": "局部煤2-2",
         "layerIndex": 6,
         "colorHex": "#68516e"
       },
       {
-        "id": "7",
+        "id": "41",
         "code": "L06",
         "name": "煤3-1",
         "layerIndex": 7,
         "colorHex": "#30343b"
       },
       {
-        "id": "8",
+        "id": "42",
         "code": "L07",
         "name": "下伏岩层（理论层）",
         "layerIndex": 8,
@@ -156,7 +156,7 @@
   ],
   "modelStats": [
     {
-      "id": "1",
+      "id": "35",
       "name": "风积砂层",
       "meshes": 1,
       "triangles": 2801,
@@ -175,7 +175,7 @@
       }
     },
     {
-      "id": "2",
+      "id": "36",
       "name": "土层",
       "meshes": 1,
       "triangles": 2701.6666666666665,
@@ -194,7 +194,7 @@
       }
     },
     {
-      "id": "3",
+      "id": "37",
       "name": "砂岩",
       "meshes": 1,
       "triangles": 40495,
@@ -213,7 +213,7 @@
       }
     },
     {
-      "id": "4",
+      "id": "38",
       "name": "粉砂岩",
       "meshes": 1,
       "triangles": 35288.666666666664,
@@ -232,7 +232,7 @@
       }
     },
     {
-      "id": "5",
+      "id": "39",
       "name": "泥岩",
       "meshes": 1,
       "triangles": 26467.333333333332,
@@ -251,7 +251,7 @@
       }
     },
     {
-      "id": "6",
+      "id": "40",
       "name": "局部煤2-2",
       "meshes": 1,
       "triangles": 1463.6666666666667,
@@ -270,7 +270,7 @@
       }
     },
     {
-      "id": "7",
+      "id": "41",
       "name": "煤3-1",
       "meshes": 1,
       "triangles": 2648.3333333333335,
@@ -289,7 +289,7 @@
       }
     },
     {
-      "id": "8",
+      "id": "42",
       "name": "下伏岩层（理论层）",
       "meshes": 1,
       "triangles": 2816.6666666666665,
@@ -373,21 +373,21 @@
   "network": {
     "assetList": [
       {
-        "url": "http://localhost:5178/java-api/v1/projects/1/versions/1/assets",
+        "url": "http://localhost:5177/java-api/v1/projects/7/versions/7/assets",
         "status": 200,
         "type": "application/json"
       }
     ],
     "assetFileCount": 8,
     "assetFiles": [
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/1/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/2/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/3/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/4/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/5/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/6/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/7/file?variant=render",
-      "http://localhost:5178/java-api/v1/projects/1/versions/1/assets/8/file?variant=render"
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5177/java-api/v1/projects/7/versions/7/assets/42/file?variant=render"
     ]
   },
   "geometries": {
@@ -445,7 +445,7 @@
     {
       "name": "浏览器实际请求 Java 资产清单（HTTP 200）",
       "ok": true,
-      "detail": "200 http://localhost:5178/java-api/v1/projects/1/versions/1/assets"
+      "detail": "200 http://localhost:5177/java-api/v1/projects/7/versions/7/assets"
     },
     {
       "name": "第 1 个资产加载完成（L01）",
@@ -525,7 +525,7 @@
     {
       "name": "下载地址覆盖全部 8 个资产 ID",
       "ok": true,
-      "detail": "1,2,3,4,5,6,7,8"
+      "detail": "35,36,37,38,39,40,41,42"
     },
     {
       "name": "加载后 GPU 几何数增加",

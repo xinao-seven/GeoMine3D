@@ -1,6 +1,6 @@
 {
-  "projectId": "86acd7b5-9cab-4ac7-b35d-89468c07f43f",
-  "generatedAt": "2026-12-10T05:01:43.558Z",
+  "projectId": "c4450ed7-1bec-4ad9-a91a-9ae597870fd1",
+  "generatedAt": "2026-12-10T05:29:41.709Z",
   "dataNote": "位移场来自旧 14 层基线包，正式 12-04 融合包无配套位移数组；论文标注“历史演示”。",
   "camera": {
     "position": [
@@ -85,8 +85,8 @@
         "pixelRatio": 1
       },
       "fps": {
-        "fps": 3,
-        "frameMs": 329.1
+        "fps": 3.9,
+        "frameMs": 255.5
       }
     },
     "after": {
@@ -107,8 +107,8 @@
         "pixelRatio": 1
       },
       "fps": {
-        "fps": 2.7,
-        "frameMs": 369.4
+        "fps": 3.5,
+        "frameMs": 281.8
       }
     }
   },

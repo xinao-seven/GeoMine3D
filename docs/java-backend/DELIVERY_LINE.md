@@ -18,7 +18,7 @@
 | 合并基点 | `8d8a6fbe`（main：远程控制桥 + 沉陷图例） |
 | **合并提交** | **`f0f92ab`** merge: 合并 java-backend-integration，形成 GeoMine3D 交付线 |
 | 合并方式 | `git merge --no-ff xinao-seven/java-backend-integration`（保留两条线的历史） |
-| 后续并入：W8 文档线 | `47167dd`（W8 测试口径 104→143→191（以最新 `mvn test` 为准）、Redis/MySQL 任务状态、OpenAPI 25 paths）→ 合并提交 `1f97524` |
+| 后续并入：W8 文档线 | `47167dd`（W8 测试口径 104→143、Redis/MySQL 任务状态、OpenAPI 25 paths）→ 合并提交 `1f97524` |
 | 后续并入：F5 沉陷 GPU | `e3d1ef4`（GPU 位移着色、CPU/GPU 双路径、图 5-8）→ 合并提交 `4749bc7`（父 `1b746f1` + `e3d1ef4`） |
 | 最终 HEAD | 本文档提交（`git log -1`），代码状态 = `4749bc7` |
 
@@ -62,7 +62,7 @@ F5 分支基于交付线 `5e024d5`，代码（`SettlementManager.ts`、`SceneCan
 | # | 冲突位置 | 解法 |
 |---:|---|---|
 | 1 | 文档头“后端/前端基线” | 后端基线保留交付线的 `f9c02b8`（含缓存/异步）；前端基线保留 fig-ui 内容并追加“F5 GPU 沉陷在 `xinao-seven/gemine3d-f5-settlement-gpu`” |
-| 2 | “纪律说明”第 1–2 条 | 第 1 条取 F5 版（说明 F5 分支追加 GPU 实现与图 5-8 证据）；第 2 条保留交付线的 **191 tests / 3 skipped（以最新 `mvn test` 为准）** 口径，不退回 F5 分支携带的旧 104 |
+| 2 | “纪律说明”第 1–2 条 | 第 1 条取 F5 版（说明 F5 分支追加 GPU 实现与图 5-8 证据）；第 2 条保留交付线的 **143 tests / 3 skipped** 口径，不退回 F5 分支携带的旧 104 |
 | 3 | §6 缺口清单复选行 | 取 F5 版“图 5-8 已按 §3.1 补 GPU 前后对比截图（旧 14 层包历史演示）”，测试口径行保留 143 |
 
 > 缺口表第 4 行（图 5-8）由 F5 的“GPU 着色未实现”自动更新为“GPU 版已实现”，
@@ -81,7 +81,7 @@ cd backend-java && mvn -B test
 
 | 指标 | 结果 |
 |---|---|
-| 用例总数 | **191（以最新 `mvn test` 为准）** |
+| 用例总数 | **210（二期总集成实测，2026-12-10；首版交付线时为 143）** |
 | Failures | **0** |
 | Errors | **0** |
 | Skipped | **3**（真实 12-04 包缺失时的条件跳过，属预期） |
@@ -139,11 +139,11 @@ cd GeoMine3D && npm ci && npm run build
 > 并为 `verify-section-fill.mjs` 增加 `F1_BASE` 覆盖（默认仍为 5173）；
 > 验收完成后 5176/5178/18080 均已关闭，未杀 5173、8000 或其它既有服务。
 
-### 3.5 交付线最终验证汇总（代码状态 `4749bc7`）
+### 3.5 交付线最终验证汇总（代码状态 `4749bc7`；二期总集成后代码状态见 `PHASE2_DELIVERY.md`）
 
 | 检查 | 结果 |
 |---|---|
-| 后端 `mvn test` | 191 / 0 / 0 / 3（BUILD SUCCESS，以最新 `mvn test` 为准） |
+| 后端 `mvn test` | 210 / 0 / 0 / 3（二期总集成实测；本表阶段为 143，BUILD SUCCESS） |
 | 后端 Compose 干净起 | readiness / OpenAPI / liveness 均 200（独立项目 `delivery-verify`，已清理） |
 | 前端 `npm run build` | 通过（vue-tsc + vite） |
 | F1 剖面填充 | 33/33 |
@@ -278,8 +278,9 @@ FIG58_BASE=http://localhost:5176 node tools/verify-fig5-8-settlement-gpu.mjs
     否则 java 模式登录/project 选择会失败（脚本默认 project 7 / version 7）。
 19. **README 测试口径仍为历史值**：`backend-java/README.md` §2.3 仍写 104 用例 /
     2 skipped（W7 时点证据）；`W8_THESIS_SWITCH.md` 已随 w8-evidence 线更新为
-    **191 用例 / 3 skipped（以最新 `mvn test` 为准）**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
-    `import_runs` 任务状态口径同步修正），本交付线实测见 §3.1，后续论文数字统一采用 143。
+    **210 用例 / 3 skipped（二期总集成实测，以最新 `mvn test` 为准）**（OpenAPI 25 paths、Redis 缓存/健康探针与 MySQL
+    `import_runs` 任务状态口径同步修正），本交付线首版实测 143、二期总集成实测见 §3.1 与
+    `PHASE2_DELIVERY.md`，后续论文数字统一采用 210。
 20. **F5 GPU 路径不回写几何**：沉陷位移只在顶点着色器中施加，`geometry.position`
     保持基线；因此拾取、剖切、BVH 与包围盒仍按基线几何计算，GPU 模式下点击位置与
     视觉变形最多相差一个位移量。CPU 路径仍是默认路径，需要精确交互时用 CPU。

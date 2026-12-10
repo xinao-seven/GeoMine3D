@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-12-10T05:00:49.027Z",
-  "page": "http://localhost:5178/workspace/local",
+  "capturedAt": "2026-12-10T05:26:20.835Z",
+  "page": "http://localhost:5177/workspace/local",
   "expected": {
-    "modelVersionId": "1",
+    "modelVersionId": "7",
     "lengthM": 12800,
     "objectCount": 8,
     "ringCount": 27,
@@ -50,22 +50,22 @@
       "aborted": 0,
       "dropped": 0,
       "lastReason": "initial",
-      "lastRequestedAt": 1796878843944,
-      "lastAppliedAt": 1796878843993,
-      "lastLatencyMs": 49.5
+      "lastRequestedAt": 1796880375920,
+      "lastAppliedAt": 1796880375997,
+      "lastLatencyMs": 77.2999999821186
     },
     "loading": false,
     "loadError": null,
     "source": {
       "source": "java",
       "label": "Java W4 分析接口",
-      "projectId": "1",
-      "versionId": "1",
+      "projectId": "7",
+      "versionId": "7",
       "routeProjectId": "local",
       "local": true,
-      "endpoint": "POST /java-api/v1/projects/1/analysis/section"
+      "endpoint": "POST /java-api/v1/projects/7/analysis/section"
     },
-    "modelVersionId": "1",
+    "modelVersionId": "7",
     "crsKey": "Gauss-Kruger",
     "algorithmVersion": "frozen-python-section-v1",
     "a": {
@@ -194,11 +194,11 @@
     }
   ],
   "network": {
-    "url": "http://localhost:5178/java-api/v1/projects/1/analysis/section",
+    "url": "http://localhost:5177/java-api/v1/projects/7/analysis/section",
     "method": "POST",
-    "postData": "{\"modelVersionId\":\"1\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+    "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
     "status": 200,
-    "traceId": "34dcd3a2ad60446eb39a1e8e8104c51c"
+    "traceId": "1ad67522cceb44509cae9cb05d823f76"
   },
   "checks": [
     {
@@ -214,12 +214,12 @@
     {
       "name": "数据源为 Java W4 分析接口",
       "ok": true,
-      "detail": "{\"source\":\"java\",\"label\":\"Java W4 分析接口\",\"projectId\":\"1\",\"versionId\":\"1\",\"routeProjectId\":\"local\",\"local\":true,\"endpoint\":\"POST /java-api/v1/projects/1/analysis/section\"}"
+      "detail": "{\"source\":\"java\",\"label\":\"Java W4 分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"local\",\"local\":true,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"}"
     },
     {
-      "name": "响应 modelVersionId = 1",
+      "name": "响应 modelVersionId = 7",
       "ok": true,
-      "detail": "modelVersionId=1"
+      "detail": "modelVersionId=7"
     },
     {
       "name": "响应端点 A = 请求端点 A",
@@ -299,12 +299,12 @@
     {
       "name": "捕获浏览器发往 Java 的 POST /analysis/section",
       "ok": true,
-      "detail": "200 http://localhost:5178/java-api/v1/projects/1/analysis/section"
+      "detail": "200 http://localhost:5177/java-api/v1/projects/7/analysis/section"
     },
     {
       "name": "请求 modelVersionId = 目标版本",
       "ok": true,
-      "detail": "modelVersionId=1"
+      "detail": "modelVersionId=7"
     },
     {
       "name": "请求端点 A/B 为 B—B′ 精确值",
@@ -319,7 +319,7 @@
     {
       "name": "响应 HTTP 200 且带 X-Trace-Id",
       "ok": true,
-      "detail": "HTTP 200 traceId=34dcd3a2ad60446eb39a1e8e8104c51c"
+      "detail": "HTTP 200 traceId=1ad67522cceb44509cae9cb05d823f76"
     },
     {
       "name": "浏览器收到的响应 = 8 对象 / 27 环",
