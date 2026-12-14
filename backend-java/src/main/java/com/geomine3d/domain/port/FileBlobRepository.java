@@ -13,7 +13,7 @@ public interface FileBlobRepository {
     void insertIfAbsent(byte[] sha256, long sizeBytes, Instant createdAt);
 
     /**
-     * 统计该哈希在 model_assets 三轨与 model_versions 三个快照字段中的引用数。
+     * 统计该哈希在地层资产、版本快照和附属资产中的引用数。
      * 用于删除草稿资产后的按引用回收。
      */
     long countReferences(byte[] sha256);

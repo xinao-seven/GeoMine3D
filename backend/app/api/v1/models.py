@@ -20,7 +20,6 @@ from app.schemas.asset import (
     ModelUploadResult,
 )
 from app.schemas.common import DataResponse
-from app.services.auxiliary_import_service import AuxiliaryImportService
 from app.services.model_paths import PUBLIC_PREFIX, resolve_model_file, resolve_variant_path
 from app.services.workspace_service import ModelService
 
@@ -66,30 +65,6 @@ async def list_models(project_id: str, session: DbSession):
 )
 async def create_model(project_id: str, payload: ModelAssetCreate, session: DbSession):
     return DataResponse(data=await ModelService(session).create(project_id, payload))
-
-
-@router.post(
-    "/projects/{project_id}/auxiliary-models",
-    response_model=DataResponse[list[ModelAssetRead]],
-    status_code=status.HTTP_201_CREATED,
-)
-async def import_auxiliary_models(
-    project_id: str,
-    session: DbSession,
-    files: Annotated[list[UploadFile], File(description="辅助模型 GLB（巷道/工作面/合并浏览）")],
-    alignment: Annotated[UploadFile | None, File(description="engineering_alignment.json")] = None,
-    z_offset_m: Annotated[float, Form(description="统一垂向配准偏移（米）")] = 0.0,
-):
-    """显式导入辅助模型（不属于剖面 8 对象契约）。
-
-    12-04 展示包的巷道/工作面来自 QA 运行时目录，与历史 web_package 同名文件
-    哈希不同；调用方同时上传 ``engineering_alignment.json`` 时按文件写入
-    ``shift_m``，前端只施加一次垂向配准。
-    """
-    assets = await AuxiliaryImportService(session).import_files(
-        project_id, files, alignment=alignment, z_offset_m=z_offset_m
-    )
-    return DataResponse(data=[ModelAssetRead.model_validate(asset) for asset in assets])
 
 
 @router.get("/models/{model_id}", response_model=DataResponse[ModelAssetRead])

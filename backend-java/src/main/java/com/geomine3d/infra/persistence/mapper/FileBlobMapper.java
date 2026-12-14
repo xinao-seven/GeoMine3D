@@ -23,7 +23,7 @@ public interface FileBlobMapper {
     FileBlobDO find(@Param("sha256") byte[] sha256);
 
     /**
-     * 引用计数：资产三轨 + 版本三个快照哈希。
+     * 引用计数：资产三轨 + 版本三个快照哈希 + 附属 GLB 及其配准依据。
      * 只要任一引用存在，就不删除 file_blobs 与 MinIO 对象。
      */
     @Select("""
@@ -32,6 +32,8 @@ public interface FileBlobMapper {
                 WHERE render_sha256 = #{sha256}
                    OR shell_sha256 = #{sha256}
                    OR vtu_sha256 = #{sha256})
+            + (SELECT COUNT(*) FROM auxiliary_models
+                WHERE file_sha256 = #{sha256} OR alignment_sha256 = #{sha256})
             + (SELECT COUNT(*) FROM model_versions
                 WHERE catalog_sha256 = #{sha256}
                    OR package_manifest_sha256 = #{sha256}

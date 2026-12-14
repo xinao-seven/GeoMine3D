@@ -583,15 +583,7 @@ async def register_models_from_catalog(
 
 
 # ---------------------------------------------------------------------------
-# 辅助模型(巷道 / 工作面 / 合并地层 / 20× 预缩放合并模型)
-#
-# 论文第五章展示包除了逐层 GLB,还带井巷工程与合并场景。它们与地层共用同一
-# 工程原点,但不是剖面对象,因此**不进入** 8 对象契约:注册为独立资产
-# (roadway / working_face / stratum+combined),由前端资源面板按需加载。
-# catalog 里可显式声明,也兼容按约定文件名自动识别(缺省不报错)。
-# ---------------------------------------------------------------------------
-AUXILIARY_ROADWAYS_CODE = "ROADWAYS"
-AUXILIARY_WORKING_FACES_CODE = "WORKING_FACES"
+# 历史合并地层副本。巷道、工作面只允许在 Java 对封存版本成对补录。
 AUXILIARY_COMBINED_Z20_CODE = "COMBINED_Z20"
 
 # 声明的辅助文件缺失时不阻断地层导入(辅助模型是可选增强),按约定文件名探测即可。
@@ -621,57 +613,9 @@ def _safe_package_path(package_dir: Path, relative: str | None) -> Path | None:
 def _auxiliary_specs(
     package_dir: Path, catalog: dict[str, Any]
 ) -> list[dict[str, Any]]:
-    """解析交付包里的辅助模型清单(声明优先,未声明时按约定文件名探测)。
-
-    支持的 catalog 写法:
-    - ``workings`` / ``workings_glb``:``roadways``、``working_faces`` 分节或
-      ``roadways.glb`` / ``working_faces.glb`` 文件名直接作键(锦界旧包);
-    - ``auxiliary``:显式导入模式,可分别指定 combined / combined_z20 /
-      roadways / working_faces 的 path 与显示名;
-    - ``z20_models``:取其中 ``model_combined_z20.glb``(或 ``z20/`` 目录约定)。
-    """
+    """旧包仅识别合并地层副本，不注册井巷工程文件。"""
     auxiliary = catalog.get("auxiliary") or {}
-    workings = catalog.get("workings") or {}
-    workings_glb = catalog.get("workings_glb") or {}
     specs: list[dict[str, Any]] = []
-
-    def _workings_entry(section: str) -> tuple[Path | None, dict[str, Any]]:
-        explicit = auxiliary.get(section)
-        if explicit is not None:
-            relative, info = _catalog_file_value(explicit)
-            return _safe_package_path(package_dir, relative), info
-        entry = workings.get(section)
-        if entry is not None:
-            relative, info = _catalog_file_value(entry)
-            return _safe_package_path(package_dir, relative), info
-        legacy = workings_glb.get(f"{section}.glb")
-        if legacy is not None:
-            _, info = _catalog_file_value(legacy)
-            return _safe_package_path(package_dir, f"{section}.glb"), info
-        # 未声明:按标准文件名探测(hybrid5 展示包即此形态)
-        return _safe_package_path(package_dir, f"{section}.glb"), {}
-
-    roadways_path, roadways_info = _workings_entry("roadways")
-    if roadways_path is not None:
-        specs.append({
-            "code": AUXILIARY_ROADWAYS_CODE,
-            "name": "巷道模型",
-            "model_type": "roadway",
-            "path": roadways_path,
-            "info": roadways_info,
-            "z20": False,
-        })
-
-    working_faces_path, working_faces_info = _workings_entry("working_faces")
-    if working_faces_path is not None:
-        specs.append({
-            "code": AUXILIARY_WORKING_FACES_CODE,
-            "name": "工作面模型",
-            "model_type": "working_face",
-            "path": working_faces_path,
-            "info": working_faces_info,
-            "z20": False,
-        })
 
     # 20× 预缩放合并模型:几何已乘 20,注册时 vertical_scale=1,前端不能再放大。
     z20_entry = auxiliary.get("combined_z20")
@@ -848,7 +792,7 @@ async def _register_models(
         await _assign_version(asset, combined_path, relative_path)
         registered += 1
 
-    # 辅助模型:巷道 / 工作面 / 20× 预缩放合并模型。
+    # 历史 20× 预缩放合并模型。
     # 它们与地层共用工程原点,但不参与剖面对象契约;未声明且文件缺失时静默跳过,
     # 保证旧交付包的导入行为与数量完全不变。
     for spec in _auxiliary_specs(package_dir, catalog):
