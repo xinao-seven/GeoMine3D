@@ -30,6 +30,8 @@ interface LayerField {
     offsets: Float32Array
     /** 全阶段最大 |dz|（真实米） */
     maxDzM: number
+    /** 逐阶段最大 |dz|（真实米）；P5-3a 标量 |dz| 图例/着色读取。 */
+    stageMaxDzM: Float32Array
 }
 
 interface GpuUniforms {
@@ -188,6 +190,36 @@ export class SettlementFieldManager {
     get boundVertices() {
         return this.states.reduce((sum, state) => sum + state.layer.count, 0)
     }
+    /** 逐对象当前阶段最大 |dz|（真实米），供 P5-3a 标量着色/图例读取，不要求已 attach。 */
+    layerMaxDzAt(stageIndex = this._stageIndex): Map<string, number> {
+        const stage = Math.min(this.stages.length - 1, Math.max(0, Math.round(stageIndex)))
+        const result = new Map<string, number>()
+        for (const layer of this.layers.values()) {
+            result.set(layer.code, layer.stageMaxDzM[stage] ?? 0)
+        }
+        return result
+    }
+
+    /** 已加载场在某一阶段的全局最大 |dz|。 */
+    stageMaxDzAt(stageIndex = this._stageIndex): number {
+        const stage = Math.min(this.stages.length - 1, Math.max(0, Math.round(stageIndex)))
+        let max = 0
+        for (const layer of this.layers.values()) max = Math.max(max, layer.stageMaxDzM[stage] ?? 0)
+        return max
+    }
+
+    /**
+     * 悬停读数：命中的三角面顶点在某一阶段的竖向位移（真实米，带符号）。
+     * 只读 CPU 端 offset 数组，不依赖 GPU 绑定。
+     */
+    dzAt(mesh: THREE.Mesh, vertexIndex: number, stageIndex = this._stageIndex): number | null {
+        const state = this.states.find(item => item.mesh === mesh)
+        if (!state) return null
+        const stage = Math.min(this.stages.length - 1, Math.max(0, Math.round(stageIndex)))
+        if (vertexIndex < 0 || vertexIndex >= state.layer.count) return null
+        const index = stage * state.layer.count * 3 + vertexIndex * 3 + 2
+        return state.layer.offsets[index] ?? null
+    }
     get gpuStats() {
         let meshes = 0
         let texels = 0
@@ -242,11 +274,18 @@ export class SettlementFieldManager {
             const view = floats.subarray(startFloat, startFloat + stageFloats * stages.length)
             if (view.length < count * 3 * stages.length) continue
             let maxDzM = 0
-            for (let index = 0; index < view.length; index += 3) {
-                const abs = Math.abs(view[index + 2])
-                if (abs > maxDzM) maxDzM = abs
+            const stageMaxDzM = new Float32Array(stages.length)
+            for (let stage = 0; stage < stages.length; stage += 1) {
+                const base = stage * count * 3
+                let stageMax = 0
+                for (let vertex = 0; vertex < count; vertex += 1) {
+                    const abs = Math.abs(view[base + vertex * 3 + 2])
+                    if (abs > stageMax) stageMax = abs
+                }
+                stageMaxDzM[stage] = stageMax
+                if (stageMax > maxDzM) maxDzM = stageMax
             }
-            layers.set(code, { code, count, offsets: view, maxDzM })
+            layers.set(code, { code, count, offsets: view, maxDzM, stageMaxDzM })
         }
         if (!layers.size) throw new Error('沉陷场 manifest 没有可用的 data.layers')
 
@@ -487,12 +526,21 @@ export class SettlementFieldManager {
         state.gpu = null
     }
 
-    /** 退出沉陷：摘除注入、释放纹理、移除采样属性。 */
-    detach() {
+    /**
+     * 退出沉陷渲染，但保留 CPU 端 manifest / 逐层位移数组。
+     * P5-3a 的 |dz| 标量着色在沉陷对比关闭后仍需要逐对象最大 |dz|；
+     * GPU 纹理、aSettleUv 与着色器注入仍全部释放。
+     */
+    releaseRenderBinding() {
         for (const state of this.states) this.disposeGpuState(state)
         this.states = []
         this.issues = []
         this._baselineCompare = false
+    }
+
+    /** 退出沉陷：摘除注入、释放纹理、移除采样属性。 */
+    detach() {
+        this.releaseRenderBinding()
         this.manifest = null
         this.layers.clear()
         this.stages = []

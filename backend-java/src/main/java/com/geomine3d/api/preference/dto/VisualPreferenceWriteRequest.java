@@ -18,7 +18,9 @@ public record VisualPreferenceWriteRequest(
         JsonNode representation,
         JsonNode scalarColoring,
         JsonNode opacityMapping,
-        JsonNode featureAngle
+        JsonNode featureAngle,
+        JsonNode labels,
+        JsonNode scalarLegend
 ) {
 
     public VisualPreferences toDomain() {
@@ -27,6 +29,8 @@ public record VisualPreferenceWriteRequest(
         putIfPresent(reserved, VisualPreferences.GROUP_SCALAR_COLORING, scalarColoring);
         putIfPresent(reserved, VisualPreferences.GROUP_OPACITY_MAPPING, opacityMapping);
         putIfPresent(reserved, VisualPreferences.GROUP_FEATURE_ANGLE, featureAngle);
+        putIfPresent(reserved, VisualPreferences.GROUP_LABELS, labels);
+        putIfPresent(reserved, VisualPreferences.GROUP_SCALAR_LEGEND, scalarLegend);
 
         return new VisualPreferences(
                 displayZScale == null ? Double.NaN : displayZScale,

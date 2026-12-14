@@ -43,15 +43,135 @@ export function resolveStyle(config: Representation, kind: Kind, key?: string): 
         opacity: group.opacity * (own?.opacity ?? 1) }
 }
 
+// ==================== P5-3a：标量着色 / 透明度映射 / 三维标签 / 色带图例 ====================
+
+/** 标量属性：纯色（关闭）、高程、层厚、沉陷 |dz|、埋深 */
+export const scalarAttributes = ['off', 'elevation', 'thickness', 'settlementDz', 'burialDepth'] as const
+export type ScalarAttribute = typeof scalarAttributes[number]
+export const scalarAttributeLabels: Record<ScalarAttribute, string> = {
+    off: '纯色（不按属性着色）',
+    elevation: '高程 Z',
+    thickness: '层厚',
+    settlementDz: '|dz|（沉陷场）',
+    burialDepth: '埋深',
+}
+/** 标量属性的物理单位；off 无单位。 */
+export const scalarAttributeUnits: Record<ScalarAttribute, string> = {
+    off: '',
+    elevation: 'm',
+    thickness: 'm',
+    settlementDz: 'm',
+    burialDepth: 'm',
+}
+/** 可用于透明度映射的属性（纯色不参与映射）。 */
+export const opacityAttributes = scalarAttributes.filter(item => item !== 'off') as Exclude<ScalarAttribute, 'off'>[]
+
+export const scalarRamps = ['turbo', 'viridis', 'plasma', 'grayscale'] as const
+export type ScalarRamp = typeof scalarRamps[number]
+export const scalarRampLabels: Record<ScalarRamp, string> = {
+    turbo: 'Turbo（蓝→绿→黄→红）',
+    viridis: 'Viridis（紫→蓝→绿→黄）',
+    plasma: 'Plasma（深紫→橙→黄）',
+    grayscale: '灰度',
+}
+
+export interface ScalarRule {
+    attribute: ScalarAttribute
+    ramp: ScalarRamp
+    /** auto：按当前已加载地层数据实时求范围；locked：使用 min/max。 */
+    rangeMode: 'auto' | 'locked'
+    min: number
+    max: number
+    /** 0 = 连续色带；2..16 = 离散分级档数。 */
+    bins: number
+    unit: string
+}
+
+export interface ScalarColoring {
+    /** 地层类别默认；对象未覆盖时继承。 */
+    category: ScalarRule
+    /** 对象覆盖，键与 representation 相同：stratum:L01 / stratum:@combined。 */
+    objects: Record<string, Partial<ScalarRule>>
+}
+
+export interface OpacityRule {
+    enabled: boolean
+    attribute: Exclude<ScalarAttribute, 'off'>
+    /** 映射区间（工程单位，米）。 */
+    min: number
+    max: number
+    /** 区间低端/高端透明度；与逐对象透明度相乘。 */
+    lowOpacity: number
+    highOpacity: number
+    /** linear：低值→lowOpacity；inverse：低值→highOpacity。 */
+    mode: 'linear' | 'inverse'
+}
+
+export interface OpacityMapping {
+    category: OpacityRule
+    objects: Record<string, Partial<OpacityRule>>
+}
+
+/** 三维标签：钻孔名 / 地层名，按距离裁剪并限制数量。 */
+export interface SceneLabelsSettings {
+    enabled: boolean
+    showStratum: boolean
+    showBorehole: boolean
+    maxCount: number
+    distanceM: number
+}
+
+export interface ScalarLegendSettings {
+    enabled: boolean
+    position: 'bottom-right' | 'bottom-left' | 'top-right'
+    decimals: number
+}
+
+export const DEFAULT_SCALAR_RULE: ScalarRule = {
+    attribute: 'off',
+    ramp: 'turbo',
+    rangeMode: 'auto',
+    min: 0,
+    max: 0,
+    bins: 0,
+    unit: '',
+}
+
+export const DEFAULT_OPACITY_RULE: OpacityRule = {
+    enabled: false,
+    attribute: 'burialDepth',
+    min: 0,
+    max: 0,
+    lowOpacity: 0.15,
+    highOpacity: 1,
+    mode: 'linear',
+}
+
+export const DEFAULT_SCENE_LABELS: SceneLabelsSettings = {
+    enabled: false,
+    showStratum: true,
+    showBorehole: false,
+    maxCount: 24,
+    distanceM: 8000,
+}
+
+export const DEFAULT_SCALAR_LEGEND: ScalarLegendSettings = {
+    enabled: true,
+    position: 'bottom-right',
+    decimals: 2,
+}
+
 export interface VisualPreferences {
     displayZScale: number
     hoverLabel: { enabled: boolean; content: HoverLabelContent }
     background: { enabled: boolean; color: string }
     grid: { enabled: boolean }
     representation: Representation
-    scalarColoring?: Record<string, unknown>
-    opacityMapping?: Record<string, unknown>
+    scalarColoring?: ScalarColoring
+    opacityMapping?: OpacityMapping
     featureAngle?: Record<string, unknown>
+    labels?: SceneLabelsSettings
+    scalarLegend?: ScalarLegendSettings
 }
 
 export interface VisualPreferenceEnvelope {
@@ -69,9 +189,11 @@ export const DEFAULT_VISUAL_PREFERENCES: VisualPreferences = {
     background: { enabled: true, color: '#101512' },
     grid: { enabled: true },
     representation: {},
-    scalarColoring: {},
-    opacityMapping: {},
+    scalarColoring: { category: { ...DEFAULT_SCALAR_RULE }, objects: {} },
+    opacityMapping: { category: { ...DEFAULT_OPACITY_RULE }, objects: {} },
     featureAngle: {},
+    labels: { ...DEFAULT_SCENE_LABELS },
+    scalarLegend: { ...DEFAULT_SCALAR_LEGEND },
 }
 
 function preferencePath(): string {
@@ -105,10 +227,70 @@ export function saveMyVisualPreferences(
     })
 }
 
+function finite(value: unknown, fallback: number): number {
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : fallback
+}
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value))
+}
+
+function normalizeScalarRule(input: Partial<ScalarRule> | null | undefined): ScalarRule {
+    const value = input ?? {}
+    const attribute = scalarAttributes.includes(value.attribute as ScalarAttribute)
+        ? value.attribute as ScalarAttribute : DEFAULT_SCALAR_RULE.attribute
+    const ramp = scalarRamps.includes(value.ramp as ScalarRamp)
+        ? value.ramp as ScalarRamp : DEFAULT_SCALAR_RULE.ramp
+    const rangeMode = value.rangeMode === 'locked' ? 'locked' : 'auto'
+    let min = finite(value.min, 0)
+    let max = finite(value.max, 0)
+    if (max < min) [min, max] = [max, min]
+    // 0 表示连续；其余只接受 2..16 档。
+    const rawBins = Math.round(finite(value.bins, 0))
+    const bins = rawBins >= 2 ? clamp(rawBins, 2, 16) : 0
+    const unit = typeof value.unit === 'string' && value.unit.trim()
+        ? value.unit.trim().slice(0, 8)
+        : scalarAttributeUnits[attribute]
+    return { attribute, ramp, rangeMode, min, max, bins, unit }
+}
+
+function normalizeOpacityRule(input: Partial<OpacityRule> | null | undefined): OpacityRule {
+    const value = input ?? {}
+    const attribute = opacityAttributes.includes(value.attribute as Exclude<ScalarAttribute, 'off'>)
+        ? value.attribute as Exclude<ScalarAttribute, 'off'> : DEFAULT_OPACITY_RULE.attribute
+    let min = finite(value.min, 0)
+    let max = finite(value.max, 0)
+    if (max < min) [min, max] = [max, min]
+    return {
+        enabled: value.enabled ?? DEFAULT_OPACITY_RULE.enabled,
+        attribute,
+        min,
+        max,
+        lowOpacity: clamp(finite(value.lowOpacity, DEFAULT_OPACITY_RULE.lowOpacity), 0, 1),
+        highOpacity: clamp(finite(value.highOpacity, DEFAULT_OPACITY_RULE.highOpacity), 0, 1),
+        mode: value.mode === 'inverse' ? 'inverse' : 'linear',
+    }
+}
+
 /** 深拷贝并补齐默认值，避免直接把响应对象绑定到界面草稿。 */
 export function normalizeVisualPreferences(input?: Partial<VisualPreferences> | null): VisualPreferences {
     const value = input ?? {}
     const content = value.hoverLabel?.content
+    const scalarInput = value.scalarColoring
+    const opacityInput = value.opacityMapping
+    const labelInput = value.labels
+    const legendInput = value.scalarLegend
+    const scalarObjects: Record<string, Partial<ScalarRule>> = {}
+    for (const [key, rule] of Object.entries(scalarInput?.objects ?? {})) {
+        if (!rule || typeof rule !== 'object') continue
+        scalarObjects[key] = normalizeScalarRule(rule)
+    }
+    const opacityObjects: Record<string, Partial<OpacityRule>> = {}
+    for (const [key, rule] of Object.entries(opacityInput?.objects ?? {})) {
+        if (!rule || typeof rule !== 'object') continue
+        opacityObjects[key] = normalizeOpacityRule(rule)
+    }
     return {
         displayZScale: Number.isFinite(value.displayZScale)
             ? Math.min(200, Math.max(1, Number(value.displayZScale)))
@@ -125,8 +307,55 @@ export function normalizeVisualPreferences(input?: Partial<VisualPreferences> | 
         },
         grid: { enabled: value.grid?.enabled ?? true },
         representation: JSON.parse(JSON.stringify(value.representation ?? {})),
-        scalarColoring: value.scalarColoring ?? {},
-        opacityMapping: value.opacityMapping ?? {},
+        scalarColoring: {
+            category: normalizeScalarRule(scalarInput?.category),
+            objects: scalarObjects,
+        },
+        opacityMapping: {
+            category: normalizeOpacityRule(opacityInput?.category),
+            objects: opacityObjects,
+        },
         featureAngle: value.featureAngle ?? {},
+        labels: {
+            enabled: labelInput?.enabled ?? DEFAULT_SCENE_LABELS.enabled,
+            showStratum: labelInput?.showStratum ?? DEFAULT_SCENE_LABELS.showStratum,
+            showBorehole: labelInput?.showBorehole ?? DEFAULT_SCENE_LABELS.showBorehole,
+            maxCount: Math.round(clamp(finite(labelInput?.maxCount, DEFAULT_SCENE_LABELS.maxCount), 1, 200)),
+            distanceM: clamp(finite(labelInput?.distanceM, DEFAULT_SCENE_LABELS.distanceM), 100, 100000),
+        },
+        scalarLegend: {
+            enabled: legendInput?.enabled ?? DEFAULT_SCALAR_LEGEND.enabled,
+            position: legendInput?.position === 'bottom-left' || legendInput?.position === 'top-right'
+                ? legendInput.position : 'bottom-right',
+            decimals: Math.round(clamp(finite(legendInput?.decimals, DEFAULT_SCALAR_LEGEND.decimals), 0, 4)),
+        },
     }
+}
+
+/** 合并类别默认与对象覆盖，得到某一对象实际生效的着色规则。 */
+export function resolveScalarRule(config: ScalarColoring | undefined, key?: string): ScalarRule {
+    const category = normalizeScalarRule(config?.category)
+    const own = key ? config?.objects?.[key] : undefined
+    return normalizeScalarRule({ ...category, ...(own ?? {}) })
+}
+
+/** 合并类别默认与对象覆盖，得到某一对象实际生效的透明度映射。 */
+export function resolveOpacityRule(config: OpacityMapping | undefined, key?: string): OpacityRule {
+    const category = normalizeOpacityRule(config?.category)
+    const own = key ? config?.objects?.[key] : undefined
+    return normalizeOpacityRule({ ...category, ...(own ?? {}) })
+}
+
+/** 当前配置是否在任一作用域启用了沉陷 |dz| 标量（需要读取沉陷场）。 */
+export function usesSettlementScalar(config: ScalarColoring | undefined): boolean {
+    if (!config) return false
+    if (config.category?.attribute === 'settlementDz') return true
+    return Object.values(config.objects ?? {}).some(rule => rule?.attribute === 'settlementDz')
+}
+
+/** 当前配置是否启用了透明度映射（用于半透明排序与验收读取）。 */
+export function usesOpacityMapping(config: OpacityMapping | undefined): boolean {
+    if (!config) return false
+    return Boolean(config.category?.enabled)
+        || Object.values(config.objects ?? {}).some(rule => rule?.enabled)
 }

@@ -30,6 +30,8 @@ public record VisualPreferences(
     public static final String GROUP_SCALAR_COLORING = "scalarColoring";
     public static final String GROUP_OPACITY_MAPPING = "opacityMapping";
     public static final String GROUP_FEATURE_ANGLE = "featureAngle";
+    public static final String GROUP_LABELS = "labels";
+    public static final String GROUP_SCALAR_LEGEND = "scalarLegend";
 
     public VisualPreferences {
         reservedGroups = reservedGroups == null ? Map.of() : Map.copyOf(reservedGroups);

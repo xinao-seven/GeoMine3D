@@ -41,7 +41,9 @@ public class VisualPreferenceService {
             VisualPreferences.GROUP_REPRESENTATION,
             VisualPreferences.GROUP_SCALAR_COLORING,
             VisualPreferences.GROUP_OPACITY_MAPPING,
-            VisualPreferences.GROUP_FEATURE_ANGLE);
+            VisualPreferences.GROUP_FEATURE_ANGLE,
+            VisualPreferences.GROUP_LABELS,
+            VisualPreferences.GROUP_SCALAR_LEGEND);
 
     private static final double MIN_Z_SCALE = 1.0d;
     private static final double MAX_Z_SCALE = 200.0d;
@@ -55,12 +57,15 @@ public class VisualPreferenceService {
     private final VersionRepository versionRepository;
     private final Clock clock;
     private final RepresentationValidator representationValidator;
+    private final ScalarPreferenceValidator scalarPreferenceValidator;
 
     public VisualPreferenceService(VisualPreferenceRepository repository,
                                    ProjectService projectService,
                                    VersionRepository versionRepository,
-                                   Clock clock, RepresentationValidator representationValidator) {
+                                   Clock clock, RepresentationValidator representationValidator,
+                                   ScalarPreferenceValidator scalarPreferenceValidator) {
         this.representationValidator = representationValidator;
+        this.scalarPreferenceValidator = scalarPreferenceValidator;
         this.repository = repository;
         this.projectService = projectService;
         this.versionRepository = versionRepository;
@@ -85,6 +90,7 @@ public class VisualPreferenceService {
         ModelVersion version = requireVersion(projectId, versionId);
         VisualPreferences validated = validate(incoming, version);
         representationValidator.validate(projectId, versionId, validated.reservedGroups().get(VisualPreferences.GROUP_REPRESENTATION));
+        scalarPreferenceValidator.validate(projectId, versionId, validated.reservedGroups());
         Instant now = Instant.now(clock);
         Optional<StoredVisualPreferences> existing =
                 repository.findByVersionIdAndUserId(projectId, versionId, userId);

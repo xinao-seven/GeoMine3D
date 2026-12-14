@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RepresentationManager } from './RepresentationManager'
 import type { VisualStyle } from '@/api/visualPreferences'
+import type { ScalarAppearance } from './ScalarColoringManager'
 import type { ModelManager } from './ModelManager'
 
 export class LayerManager {
@@ -15,9 +16,9 @@ export class LayerManager {
 
     private styles = new Map<THREE.Object3D, RepresentationManager>()
 
-    style(root: THREE.Object3D, value: VisualStyle, plane?: THREE.Plane) {
+    style(root: THREE.Object3D, value: VisualStyle, plane?: THREE.Plane, scalar?: ScalarAppearance | null) {
         if (!this.styles.has(root)) this.styles.set(root, new RepresentationManager(root))
-        this.styles.get(root)!.apply(value, plane)
+        this.styles.get(root)!.apply(value, plane, scalar)
     }
 
     geometryChanged(root: THREE.Object3D) { this.styles.get(root)?.geometryChanged() }

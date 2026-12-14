@@ -58,11 +58,41 @@
             </div>
         </div>
 
-        <div v-if="hoverLabel.visible && hoverLabelEnabled" class="entity-hover-label"
-            :style="{ left: `${hoverLabel.x}px`, top: `${hoverLabel.y}px` }">
-            <span>{{ hoverLabel.name }}</span>
-            <small v-if="hoverLabel.detail">{{ hoverLabel.detail }}</small>
+        <!-- 悬停信息卡（P5-3a）：Element Plus 卡片，跟随鼠标并自动避让边界 -->
+        <el-card v-if="hoverCard.visible && hoverLabelEnabled" class="entity-hover-card" shadow="never"
+            :style="{ left: `${hoverCard.x}px`, top: `${hoverCard.y}px` }" data-testid="hover-card">
+            <div class="hc-head">
+                <span>{{ hoverCard.type || 'OBJECT' }}</span>
+                <b>{{ hoverCard.name }}</b>
+            </div>
+            <div v-if="hoverCard.coordinates" class="hc-coord">
+                <span>X {{ hoverCard.coordinates.x.toFixed(2) }}</span>
+                <span>Y {{ hoverCard.coordinates.y.toFixed(2) }}</span>
+                <span>Z {{ hoverCard.coordinates.z.toFixed(2) }} m</span>
+            </div>
+            <div v-if="hoverCard.top !== null || hoverCard.bottom !== null" class="hc-rows">
+                <div><span>层顶</span><b>{{ formatMeters(hoverCard.top) }}</b></div>
+                <div><span>层底</span><b>{{ formatMeters(hoverCard.bottom) }}</b></div>
+                <div><span>厚度</span><b>{{ formatMeters(hoverCard.thickness) }}</b></div>
+            </div>
+            <div v-if="hoverCard.dz !== null" class="hc-dz">
+                <span>|dz|</span><b>{{ Math.abs(hoverCard.dz).toFixed(3) }} m</b>
+                <small>当前沉陷阶段</small>
+            </div>
+            <div v-if="hoverCard.note" class="hc-note">{{ hoverCard.note }}</div>
+        </el-card>
+
+        <!-- 三维标签：钻孔名 / 层名，按距离裁剪并限制数量 -->
+        <div v-for="label in sceneLabels" :key="label.id" class="scene-label"
+            :class="label.type" :style="{ left: `${label.x}px`, top: `${label.y}px` }">
+            <el-tag size="small" effect="dark" :type="label.type === 'borehole' ? 'info' : 'success'">
+                {{ label.name }}
+            </el-tag>
         </div>
+
+        <!-- 标量色带图例（P5-3a）：可在设置中开关，右下角避让右侧分析面板 -->
+        <ScalarLegend :visible="legendSettings.enabled && !settlementStore.enabled"
+            :info="scalarLegendInfo" :settings="legendSettings" />
 
         <!-- 地层/钻孔颜色图例（与图层树/钻孔 catalog 配色一致） -->
         <div v-if="legendEnabled && (legendItems.length || boreholeLegendItems.length)" class="strata-legend">
@@ -156,6 +186,9 @@ import { HighlightManager } from '@/three/managers/HighlightManager'
 import { SelectionManager } from '@/three/managers/SelectionManager'
 import type { HoverPick } from '@/three/managers/SelectionManager'
 import { SettlementFieldManager } from '@/three/managers/SettlementFieldManager'
+import { ScalarColoringManager, type ScalarLegendInfo } from '@/three/managers/ScalarColoringManager'
+import { SceneLabelManager, type SceneLabel } from '@/three/managers/SceneLabelManager'
+import ScalarLegend from '@/components/workspace/ScalarLegend.vue'
 import {
     fetchSettlementFieldData,
     fetchSettlementManifest,
@@ -182,7 +215,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { ResourceTracker } from '@/three/core/ResourceTracker'
 import { useResourceStore } from '@/stores/resourceStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
-import { resolveStyle, type Kind } from '@/api/visualPreferences'
+import {
+    DEFAULT_SCALAR_LEGEND,
+    DEFAULT_SCENE_LABELS,
+    resolveStyle,
+    usesOpacityMapping,
+    usesSettlementScalar,
+    type Kind,
+} from '@/api/visualPreferences'
 import { ClipTool } from '@/three/tools/ClipTool'
 import { MeasureTool, type EngineeringBasis } from '@/three/tools/MeasureTool'
 import { AnnotationTool } from '@/three/tools/AnnotationTool'
@@ -322,6 +362,29 @@ const basemapOpacity = ref(0.8)
 const basemapMeta = ref<BasemapMeta | null>(null)
 let basemapOverlay: BasemapOverlay | null = null
 const hoverLabel = ref({ visible: false, name: '', detail: '', x: 0, y: 0 })
+/** P5-3a 悬停信息卡：结构化字段 + 跟随鼠标的避让坐标。 */
+const hoverCard = ref<{
+    visible: boolean
+    name: string
+    type: string
+    coordinates: { x: number; y: number; z: number } | null
+    top: number | null
+    bottom: number | null
+    thickness: number | null
+    dz: number | null
+    note: string
+    x: number
+    y: number
+}>({
+    visible: false, name: '', type: '', coordinates: null, top: null, bottom: null,
+    thickness: null, dz: null, note: '', x: 0, y: 0,
+})
+/** 标量色带图例：由 ScalarColoringManager 在 applyStyles 后回填。 */
+const scalarLegendInfo = ref<ScalarLegendInfo | null>(null)
+/** 三维标签（钻孔名/层名），约 7 Hz 更新，受设置开关、距离与数量限制。 */
+const sceneLabels = ref<SceneLabel[]>([])
+const labelsSettings = computed(() => styles.preferences.labels ?? DEFAULT_SCENE_LABELS)
+const legendSettings = computed(() => styles.preferences.scalarLegend ?? DEFAULT_SCALAR_LEGEND)
 const isDragOver = ref(false)
 const dropError = ref('')
 const isLoading = ref(false)
@@ -342,6 +405,14 @@ let layerManager: LayerManager
 let highlightManager: HighlightManager
 let selectionManager: SelectionManager
 let settlementManager: SettlementFieldManager | null = null
+let scalarColoringManager: ScalarColoringManager | null = null
+const sceneLabelManager = new SceneLabelManager()
+let labelUpdateAt = 0
+let transparencyUpdateAt = 0
+/** 最近一次标量着色作用的对象键（图例优先显示选中对象规则）。 */
+let scalarLegendKey: string | null = null
+/** 为 |dz| 标量按需加载沉陷场时防止重复请求。 */
+let scalarSettlementLoading: Promise<boolean> | null = null
 let sectionFillManager: SectionFillManager | null = null
 let sectionLineManager: SectionLineManager | null = null
 let axialCapManager: AxialCapManager | null = null
@@ -363,6 +434,26 @@ let performanceFrameCount = 0
 
 // ==================== Animation ====================
 
+/** 下一帧强制刷新三维标签（设置/加载变化时调用）。 */
+function scheduleSceneLabels() {
+    labelUpdateAt = 0
+}
+
+function updateSceneLabels(now: number) {
+    if (!containerRef.value || !cameraManager || !modelManager) return
+    if (!labelsSettings.value.enabled) {
+        if (sceneLabels.value.length) sceneLabels.value = []
+        return
+    }
+    // 标签不是每帧数据：约 7 Hz 足够跟手，也避免 182 孔时反复投影。
+    if (now - labelUpdateAt < 140) return
+    labelUpdateAt = now
+    const rect = containerRef.value.getBoundingClientRect()
+    sceneLabels.value = sceneLabelManager.collect(
+        modelManager, cameraManager.camera, rect.width, rect.height, labelsSettings.value,
+    )
+}
+
 function animate() {
     if (!isAnimating) return
     animFrameId = requestAnimationFrame(animate)
@@ -375,6 +466,12 @@ function animate() {
     axisGizmoTool?.render()
     performanceFrameCount += 1
     const now = performance.now()
+    updateSceneLabels(now)
+    // 半透明层序按相机距离重排；250 ms 一次，用户旋转时也跟得上。
+    if (now - transparencyUpdateAt >= 250) {
+        transparencyUpdateAt = now
+        scalarColoringManager?.updateTransparencyOrder(cameraManager.camera)
+    }
     const elapsed = now - performanceWindowStarted
     if (elapsed >= 500) {
         workspaceStore.updatePerformance({
@@ -446,6 +543,22 @@ async function downloadModel(model: ModelItem, signal: AbortSignal): Promise<THR
     return scene
 }
 
+function scalarContext() {
+    const layerDz = settlementManager?.loaded
+        ? settlementManager.layerMaxDzAt(settlementStore.stageIndex) : null
+    return {
+        verticalScale: verticalScale.value,
+        origin: coordinateOrigin.value,
+        surfaceZ: null,
+        settlementLayerDz: layerDz,
+        settlementStageMaxDz: settlementManager?.loaded
+            ? settlementManager.stageMaxDzAt(settlementStore.stageIndex)
+            : settlementStore.maxSubsidenceM,
+        settlementActive: settlementStore.enabled,
+        opacityActive: usesOpacityMapping(styles.preferences.opacityMapping),
+    }
+}
+
 function styleModel(object: THREE.Object3D, type: string, id: string) {
     const key = object.userData.resourceKey
     if (!key) return
@@ -460,9 +573,11 @@ function styleModel(object: THREE.Object3D, type: string, id: string) {
         value.mode = 'Surface'
         value.edges = value.wireframe = false
     }
+    // P5-3a：标量顶点色/透明度映射先写入几何，再由表示方式决定如何消费。
+    const scalar = type === 'stratum' ? scalarColoringManager?.prepare(object, key) ?? null : null
     const visible = value.visible && sceneStore.layerVisible[layer] && sceneStore.isModelVisible(id)
     object.visible = visible
-    layerManager.style(object, value, axialPlane)
+    layerManager.style(object, value, axialPlane, scalar)
     if (type === 'stratum') {
         for (const item of sceneStore.stratumLayers) {
             if (item.modelId !== id) continue
@@ -475,14 +590,51 @@ function styleModel(object: THREE.Object3D, type: string, id: string) {
 
 function applyStyles() {
     if (!modelManager) return
+    scalarColoringManager?.begin(
+        styles.preferences.scalarColoring,
+        styles.preferences.opacityMapping,
+        scalarContext(),
+    )
     for (const { object, type, id } of modelManager.getAllModels()) {
         styleModel(object, type, id)
     }
+    const selected = sceneStore.selectedObject
+    const selectedKey = selected ? modelManager.getModel(selected.id)?.object.userData.resourceKey : null
+    scalarLegendKey = selectedKey ? String(selectedKey) : null
+    scalarLegendInfo.value = scalarColoringManager?.getLegend(scalarLegendKey ?? undefined) ?? null
+    if (cameraManager) scalarColoringManager?.updateTransparencyOrder(cameraManager.camera)
     sectionLineManager?.refreshModels()
     scheduleAxialCap()
+    scheduleSceneLabels()
 }
 
 watch(() => styles.preferences.representation, applyStyles, { deep: true })
+
+/** P5-3a：标量着色 / 透明度映射变化时重算顶点色；|dz| 会按需读取沉陷场。 */
+watch(() => styles.preferences.scalarColoring, (config) => {
+    applyStyles()
+    if (usesSettlementScalar(config) && !settlementStore.enabled) {
+        void ensureScalarSettlementData()
+    } else if (!settlementStore.enabled && settlementManager?.loaded
+        && settlementManager.boundLayers === 0) {
+        // 不再需要 |dz| 且沉陷对比未开启：释放 CPU 端位移数组，避免长期占用。
+        settlementManager.detach()
+        applyStyles()
+    }
+}, { deep: true })
+
+watch(() => styles.preferences.opacityMapping, applyStyles, { deep: true })
+
+watch(() => styles.preferences.labels, () => {
+    scheduleSceneLabels()
+    const settings = styles.preferences.labels
+    if (!settings?.enabled) sceneLabels.value = []
+}, { deep: true })
+
+watch(() => styles.preferences.scalarLegend, () => {
+    // 图例由模板直接读取 settings；这里只触发一次重绘以同步位置/小数位。
+    scalarLegendInfo.value = scalarColoringManager?.getLegend(scalarLegendKey ?? undefined) ?? null
+}, { deep: true })
 watch(() => sceneStore.selectedObject, selected => {
     const object = selected && modelManager?.getModel(selected.id)?.object
     rendererManager?.setOutlineSelectedObjects(object ? [object] : [])
@@ -872,8 +1024,23 @@ async function ensureSettlementField(): Promise<boolean> {
     }
 }
 
-function refreshSelectionPickTargets() {
-    if (!selectionManager || !modelManager) return
+/**
+ * |dz| 标量按需读取沉陷场：只加载 CPU 端 manifest/float32 求逐层最大 |dz|，
+ * 不启用 P4 的位移/GPU 着色。用户之后开启沉陷对比时复用同一份数据。
+ */
+function ensureScalarSettlementData(): Promise<boolean> {
+    if (settlementManager?.loaded) return Promise.resolve(true)
+    if (scalarSettlementLoading) return scalarSettlementLoading
+    scalarSettlementLoading = ensureSettlementField()
+        .then(ok => {
+            if (ok && isContextCurrent()) applyStyles()
+            return ok
+        })
+        .finally(() => { scalarSettlementLoading = null })
+    return scalarSettlementLoading
+}
+
+function refreshSelectionPickTargets() {    if (!selectionManager || !modelManager) return
     const targets = modelManager.getAllModels().map((item) => item.object)
     // 剖面填充面根节点一并纳入拾取白名单（对象级 userData 供回溯）
     const fillRoot = sectionFillManager?.getRoot()
@@ -1236,6 +1403,7 @@ function fitCameraToSectionFill() {
 
 function hideHoverLabel() {
     hoverLabel.value.visible = false
+    hoverCard.value.visible = false
 }
 
 const OBJECT_TYPE_LABELS: Record<string, string> = {
@@ -1246,11 +1414,84 @@ const OBJECT_TYPE_LABELS: Record<string, string> = {
     'section-fill': '剖面填充',
 }
 
+function formatMeters(value: number | null): string {
+    return value === null || !Number.isFinite(value) ? '—' : `${value.toFixed(2)} m`
+}
+
 /** 悬停命中钻孔 InstancedMesh 的某个实例时，返回对应层段（含真实层名/单元编码）。 */
 function boreholeLayerAt(obj: any, pick?: HoverPick) {
     if (obj?.userData?.type !== 'borehole' || !pick || pick.instanceId === undefined) return undefined
     const layers = pick.object?.userData?.segmentLayers
     return Array.isArray(layers) ? layers[pick.instanceId] : undefined
+}
+
+/** 世界 Y → 工程标高（真实米），与 worldPointToProject 同一口径。 */
+function engineeringZ(worldY: number): number {
+    const origin = coordinateOrigin.value
+    const scale = verticalScale.value > 0 ? verticalScale.value : 1
+    return origin ? origin.z + worldY / scale : worldY
+}
+
+/** 地层命中的层顶/层底/厚度：按命中网格的当前显示包围盒换算为工程米。 */
+function stratumBounds(obj: any, pick?: HoverPick) {
+    if (obj?.userData?.type !== 'stratum') return null
+    const mesh = (pick?.object instanceof THREE.Mesh && (pick.object as THREE.Mesh).geometry)
+        ? pick.object as THREE.Mesh
+        : (() => {
+            let first: THREE.Mesh | null = null
+            obj.traverse((child: THREE.Object3D) => {
+                if (!first && (child as THREE.Mesh).isMesh) first = child as THREE.Mesh
+            })
+            return first
+        })()
+    if (!mesh) return null
+    const box = new THREE.Box3().setFromObject(mesh)
+    if (box.isEmpty()) return null
+    const top = engineeringZ(box.max.y)
+    const bottom = engineeringZ(box.min.y)
+    return { top, bottom, thickness: Math.max(0, top - bottom) }
+}
+
+/** 悬停 |dz|：沉陷开启时按命中三角面的顶点读取当前阶段位移。 */
+function hoverSettlementDz(pick?: HoverPick): number | null {
+    if (!settlementStore.enabled || !settlementManager?.loaded || !pick?.face) return null
+    if (!(pick.object instanceof THREE.Mesh)) return null
+    return settlementManager.dzAt(pick.object, pick.face.a, settlementStore.stageIndex)
+}
+
+/** 填充悬停信息卡：对象/层名、工程坐标、层顶/底/厚度、沉陷 |dz|。 */
+function updateHoverCard(obj: any, point: THREE.Vector3 | null, pick?: HoverPick) {
+    const layer = boreholeLayerAt(obj, pick)
+    const bounds = stratumBounds(obj, pick)
+    const projected = point ? worldPointToProject(point) : null
+    const collarZ = typeof obj?.userData?.collarZ === 'number' ? obj.userData.collarZ : null
+    const boreholeTop = layer && collarZ !== null ? collarZ - Math.min(layer.topDepth, layer.bottomDepth) : null
+    const boreholeBottom = layer && collarZ !== null ? collarZ - Math.max(layer.topDepth, layer.bottomDepth) : null
+    const top = bounds?.top ?? boreholeTop
+    const bottom = bounds?.bottom ?? boreholeBottom
+    const thickness = bounds?.thickness
+        ?? (layer ? Math.abs(layer.bottomDepth - layer.topDepth) : null)
+    const dz = hoverSettlementDz(pick)
+    const type = OBJECT_TYPE_LABELS[String(obj?.userData?.type ?? '')] || '对象'
+    const name = layer
+        ? `层 ${layer.layerName}${layer.unitCode ? ` · ${layer.unitCode}` : ''}`
+        : String(obj?.userData?.layerName || obj?.userData?.name || obj?.name || '').trim()
+    const note = layer
+        ? `深度 ${layer.topDepth.toFixed(2)}–${layer.bottomDepth.toFixed(2)} m`
+        : (settlementStore.enabled ? '沉陷开启：|dz| 为当前阶段真实米位移' : '')
+    hoverCard.value = {
+        visible: Boolean(name),
+        name,
+        type,
+        coordinates: projected,
+        top,
+        bottom,
+        thickness,
+        dz,
+        note,
+        x: hoverCard.value.x,
+        y: hoverCard.value.y,
+    }
 }
 
 /**
@@ -2593,6 +2834,8 @@ async function initScene() {
     modelManager = new ModelManager(sceneManager)
     highlightManager = new HighlightManager()
     layerManager = new LayerManager(modelManager)
+    scalarColoringManager = new ScalarColoringManager()
+    scalarColoringManager.setModelManager(modelManager)
     clipTool = new ClipTool(
         rendererManager.renderer,
         sceneManager.scene,
@@ -2674,6 +2917,7 @@ async function initScene() {
         (obj, event, point, pick) => {
             if (!containerRef.value || !obj || !event) {
                 hoverLabel.value.visible = false
+                hoverCard.value.visible = false
                 surfacePoint = null
                 return
             }
@@ -2685,14 +2929,25 @@ async function initScene() {
             const name = String(obj.userData?.name || obj.name || '').trim()
             if (!name || !hoverLabelEnabled.value) {
                 hoverLabel.value.visible = false
+                hoverCard.value.visible = false
                 return
             }
             const rect = containerRef.value.getBoundingClientRect()
+            // 预估卡片尺寸后做边界避让：靠近右/下边缘时翻到鼠标另一侧。
+            const cardWidth = 320
+            const cardHeight = 220
+            let x = event.clientX - rect.left + 16
+            let y = event.clientY - rect.top + 16
+            if (x + cardWidth > rect.width) x = Math.max(8, event.clientX - rect.left - cardWidth - 12)
+            if (y + cardHeight > rect.height) y = Math.max(8, event.clientY - rect.top - cardHeight - 12)
             hoverLabel.value.visible = true
             hoverLabel.value.name = name
             hoverLabel.value.detail = hoverLabelDetail(obj, point ?? null, pick)
-            hoverLabel.value.x = event.clientX - rect.left + 14
-            hoverLabel.value.y = event.clientY - rect.top + 14
+            hoverLabel.value.x = x
+            hoverLabel.value.y = y
+            updateHoverCard(obj, point ?? null, pick)
+            hoverCard.value.x = x
+            hoverCard.value.y = y
             // 悬停同样会临时替换材质，补注入 GPU 沉陷位移/色带
             settlementManager?.syncGpuMaterials()
         }
@@ -2743,6 +2998,11 @@ async function initScene() {
         getSceneStore: () => sceneStore,
         getSettlementStore: () => settlementStore,
         getSettlementManager: () => settlementManager,
+        getScalarManager: () => scalarColoringManager,
+        getSceneLabels: () => sceneLabels.value,
+        getHoverCard: () => hoverCard.value,
+        getVisualPreferencesStore: () => styles,
+        getResourceStore: () => resources,
         getSectionStore: () => sectionStore,
         getSectionFillManager: () => sectionFillManager,
         getSectionLineManager: () => sectionLineManager,
@@ -2844,9 +3104,16 @@ watch(coordinateOrigin, (origin) => {
 watch(() => settlementStore.enabled, async (enabled) => {
     applyStyles()
     if (!enabled) {
-        settlementManager?.detach()
+        // |dz| 标量着色在退出沉陷后仍需逐层最大 |dz|：释放 GPU 但保留 CPU 数组。
+        if (usesSettlementScalar(styles.preferences.scalarColoring)) {
+            settlementManager?.releaseRenderBinding()
+        } else {
+            settlementManager?.detach()
+        }
         settlementStore.clearBind()
         settlementStore.clearProfile()
+        // 释放后再刷一次，确保标量顶点色按 CPU 数据恢复、P4 着色器注入已摘除。
+        applyStyles()
         return
     }
     const ok = await ensureSettlementField()
@@ -3084,6 +3351,10 @@ onUnmounted(() => {
     // GPU 路径不改写 position；detach 负责摘除着色器注入、释放纹理与采样属性。
     settlementManager?.detach()
     settlementManager = null
+    scalarColoringManager?.dispose()
+    scalarColoringManager = null
+    sceneLabels.value = []
+    scalarLegendInfo.value = null
     settlementStore.resetSession()
     stopAnimate()
     resizeObserver?.disconnect()
@@ -3531,6 +3802,140 @@ defineExpose({
     color: #8fb6c9;
     font-size: 9px;
     letter-spacing: .02em;
+}
+
+/* ── P5-3a 悬停信息卡（Element Plus） ── */
+.entity-hover-card {
+    position: absolute;
+    z-index: 12;
+    width: 286px;
+    pointer-events: none;
+    border: 1px solid rgba(87, 222, 244, .45);
+    border-radius: 6px;
+    background: rgba(9, 19, 33, .94);
+    color: #e8f0fa;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+    backdrop-filter: blur(8px);
+}
+
+.entity-hover-card :deep(.el-card__body) {
+    padding: 9px 11px 10px;
+}
+
+.entity-hover-card .hc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #1e3149;
+}
+
+.entity-hover-card .hc-head span {
+    font: 8px Bahnschrift, sans-serif;
+    letter-spacing: .14em;
+    color: #57def4;
+}
+
+.entity-hover-card .hc-head b {
+    font-size: 12px;
+    color: #f1f7ff;
+    font-weight: 600;
+    text-align: right;
+}
+
+.entity-hover-card .hc-coord {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 6px;
+    color: #a9bed4;
+    font: 10px Consolas, monospace;
+}
+
+.entity-hover-card .hc-rows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.entity-hover-card .hc-rows div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 6px;
+    border: 1px solid #1e3149;
+    border-radius: 3px;
+    background: #0d1726;
+}
+
+.entity-hover-card .hc-rows span {
+    font-size: 8px;
+    color: #6f8aa6;
+}
+
+.entity-hover-card .hc-rows b {
+    font-size: 10px;
+    color: #d8e6f5;
+    font-weight: 500;
+}
+
+.entity-hover-card .hc-dz {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 5px 7px;
+    border: 1px solid rgba(244, 196, 107, .35);
+    border-radius: 3px;
+    background: rgba(244, 196, 107, .08);
+}
+
+.entity-hover-card .hc-dz span {
+    font-size: 9px;
+    color: #f4c46b;
+}
+
+.entity-hover-card .hc-dz b {
+    font: 12px Bahnschrift, sans-serif;
+    color: #ffd98a;
+}
+
+.entity-hover-card .hc-dz small {
+    margin-left: auto;
+    font-size: 8px;
+    color: #8a7c5e;
+}
+
+.entity-hover-card .hc-note {
+    margin-top: 6px;
+    font-size: 8.5px;
+    line-height: 1.5;
+    color: #6f8aa6;
+}
+
+/* ── P5-3a 三维标签 ── */
+.scene-label {
+    position: absolute;
+    z-index: 8;
+    pointer-events: none;
+    transform: translate(-50%, -120%);
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .45));
+}
+
+.scene-label.stratum :deep(.el-tag) {
+    --el-tag-bg-color: rgba(14, 46, 38, .9);
+    --el-tag-border-color: rgba(76, 190, 145, .55);
+    --el-tag-text-color: #b8f0d4;
+    font-size: 9px;
+}
+
+.scene-label.borehole :deep(.el-tag) {
+    --el-tag-bg-color: rgba(12, 30, 52, .9);
+    --el-tag-border-color: rgba(87, 222, 244, .5);
+    --el-tag-text-color: #bfeeff;
+    font-size: 9px;
 }
 
 @media (max-width: 900px) {

@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-14T10:47:12.088Z",
+  "p5c": {
+    "passed": 46,
+    "total": 46,
+    "log": "p5c-evidence.json"
+  },
+  "p1": {
+    "passed": 81,
+    "total": 81,
+    "log": "regress-p1.log"
+  },
+  "p2": {
+    "workbench": 35,
+    "clip": 23,
+    "measure": 34,
+    "logs": [
+      "regress-p2-workbench.log",
+      "regress-p2-clip.log",
+      "regress-p2-measure.log"
+    ]
+  },
+  "p4": {
+    "passed": 40,
+    "total": 40,
+    "log": "regress-p4-settlement.log"
+  },
+  "p5a": {
+    "passed": 59,
+    "total": 59,
+    "log": "regress-p5a.log"
+  },
+  "p5b": {
+    "passed": 118,
+    "total": 123,
+    "log": "regress-p5b.log",
+    "failures": 5,
+    "note": "当前 V9 钻孔日志为 3268 段，脚本仍断言 765 段；5 项失败均为该既有数据口径差异，与 P5-3a 无关。"
+  },
+  "w405": {
+    "passed": 38,
+    "total": 38,
+    "log": "regress-w405.log"
+  },
+  "f1": {
+    "passed": 33,
+    "total": 33,
+    "log": "regress-f1.log"
+  },
+  "f3": {
+    "passed": 53,
+    "total": 53,
+    "log": "regress-f3.log"
+  },
+  "java": {
+    "total": 253,
+    "passed": 250,
+    "failed": 0,
+    "skipped": 3,
+    "log": "java-tests.log"
+  },
+  "build": {
+    "ok": true,
+    "log": "build.log"
+  }
+}

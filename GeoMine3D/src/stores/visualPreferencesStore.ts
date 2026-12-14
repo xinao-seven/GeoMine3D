@@ -3,11 +3,16 @@ import { defineStore } from 'pinia'
 import { ApiError, isAbortError } from '@/api/errors'
 import { getWorkContext } from '@/api/workContext'
 import {
+    DEFAULT_OPACITY_RULE,
+    DEFAULT_SCALAR_LEGEND,
+    DEFAULT_SCALAR_RULE,
+    DEFAULT_SCENE_LABELS,
     DEFAULT_VISUAL_PREFERENCES,
     getMyVisualPreferences,
     normalizeVisualPreferences,
     saveMyVisualPreferences,
     type VisualPreferences, type Kind, type VisualStyle, type Representation,
+    type ScalarRule, type OpacityRule, type SceneLabelsSettings, type ScalarLegendSettings,
 } from '@/api/visualPreferences'
 import { useSceneStore } from '@/stores/sceneStore'
 
@@ -140,6 +145,73 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         preferences.value.representation = JSON.parse(JSON.stringify(config))
     }
 
+    // ==================== P5-3a：标量着色 / 透明度 / 标签 / 图例 ====================
+
+    /** 修改着色规则：target 为 null 时改类别默认，否则改对象覆盖。 */
+    function updateScalarRule(target: string | null, patch: Partial<ScalarRule>) {
+        const current = preferences.value.scalarColoring ?? {
+            category: { ...DEFAULT_SCALAR_RULE }, objects: {},
+        }
+        const config = JSON.parse(JSON.stringify(current))
+        if (target) config.objects[target] = { ...(config.objects[target] ?? {}), ...patch }
+        else config.category = { ...config.category, ...patch }
+        preferences.value = normalizeVisualPreferences({ ...preferences.value, scalarColoring: config })
+    }
+
+    /** 删除对象覆盖，或把类别默认恢复为纯色。 */
+    function resetScalarRule(target: string | null) {
+        const current = preferences.value.scalarColoring ?? { category: { ...DEFAULT_SCALAR_RULE }, objects: {} }
+        const config = JSON.parse(JSON.stringify(current))
+        if (target) delete config.objects[target]
+        else config.category = { ...DEFAULT_SCALAR_RULE }
+        preferences.value = normalizeVisualPreferences({ ...preferences.value, scalarColoring: config })
+    }
+
+    /** 修改透明度映射：target 为 null 时改类别默认，否则改对象覆盖。 */
+    function updateOpacityRule(target: string | null, patch: Partial<OpacityRule>) {
+        const current = preferences.value.opacityMapping ?? {
+            category: { ...DEFAULT_OPACITY_RULE }, objects: {},
+        }
+        const config = JSON.parse(JSON.stringify(current))
+        if (target) config.objects[target] = { ...(config.objects[target] ?? {}), ...patch }
+        else config.category = { ...config.category, ...patch }
+        preferences.value = normalizeVisualPreferences({ ...preferences.value, opacityMapping: config })
+    }
+
+    function resetOpacityRule(target: string | null) {
+        const current = preferences.value.opacityMapping ?? { category: { ...DEFAULT_OPACITY_RULE }, objects: {} }
+        const config = JSON.parse(JSON.stringify(current))
+        if (target) delete config.objects[target]
+        else config.category = { ...DEFAULT_OPACITY_RULE }
+        preferences.value = normalizeVisualPreferences({ ...preferences.value, opacityMapping: config })
+    }
+
+    function updateLabels(patch: Partial<SceneLabelsSettings>) {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value,
+            labels: { ...(preferences.value.labels ?? DEFAULT_SCENE_LABELS), ...patch },
+        })
+    }
+
+    function resetLabels() {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value, labels: { ...DEFAULT_SCENE_LABELS },
+        })
+    }
+
+    function updateLegend(patch: Partial<ScalarLegendSettings>) {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value,
+            scalarLegend: { ...(preferences.value.scalarLegend ?? DEFAULT_SCALAR_LEGEND), ...patch },
+        })
+    }
+
+    function resetLegend() {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value, scalarLegend: { ...DEFAULT_SCALAR_LEGEND },
+        })
+    }
+
     /** 放弃未保存修改，恢复上一次成功读取/保存的值。 */
     function revertToSaved() {
         preferences.value = normalizeVisualPreferences(savedPreferences.value)
@@ -201,6 +273,9 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
 
     return {
         preferences, changeStyle, setRepresentation,
+        updateScalarRule, resetScalarRule,
+        updateOpacityRule, resetOpacityRule,
+        updateLabels, resetLabels, updateLegend, resetLegend,
         savedPreferences,
         revision,
         updatedAt,

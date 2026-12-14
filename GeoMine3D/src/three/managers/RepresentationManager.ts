@@ -3,6 +3,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { VisualStyle } from '@/api/visualPreferences'
+import type { ScalarAppearance } from './ScalarColoringManager'
 
 type Helper = LineSegments2 | THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | THREE.Box3Helper
 
@@ -30,10 +31,11 @@ function positions(mesh: THREE.Mesh, source: THREE.BufferGeometry) {
     return data
 }
 
-function appearance(material: THREE.Material, opacity: number, plane?: THREE.Plane) {
+function appearance(material: THREE.Material, opacity: number, plane?: THREE.Plane, vertexAlpha = false) {
     material.opacity = opacity
-    material.transparent = opacity < 1
-    material.depthWrite = opacity === 1
+    material.transparent = opacity < 1 || vertexAlpha
+    // 半透明对象不写深度，交给距离排序；否则层序会互相遮挡。
+    material.depthWrite = opacity === 1 && !vertexAlpha
     if (plane) material.clippingPlanes = [plane]
     else if (material.userData.axialPlane && material.clippingPlanes?.[0] === material.userData.axialPlane) {
         material.clippingPlanes = []
@@ -59,20 +61,24 @@ class MeshView {
         if (mesh instanceof THREE.InstancedMesh) this.instances = mesh.instanceColor
     }
 
-    apply(s: VisualStyle, plane?: THREE.Plane) {
+    apply(s: VisualStyle, plane?: THREE.Plane, scalar?: ScalarAppearance | null) {
         const mesh = this.mesh
         const surface = s.mode === 'Surface' || s.mode === 'Surface With Edges'
         const wire = s.mode === 'Wireframe' || (s.mode === 'Surface' && s.wireframe)
+        const scalarColor = Boolean(scalar?.hasColor)
+        const scalarAlpha = Boolean(scalar?.hasAlpha)
         this.materials.forEach((material, i) => {
             material.visible = surface || wire
             material.wireframe = wire
-            const vertexColors = !s.color && this.vertexColors[i]!
+            // 顶点色优先：标量着色（RGB）或透明度映射（A）都需要开启 vertexColors。
+            const vertexColors = scalarColor || scalarAlpha || (!s.color && this.vertexColors[i]!)
             if (material.vertexColors !== vertexColors) {
                 material.vertexColors = vertexColors
                 material.needsUpdate = true
             }
-            material.color.set(s.color ?? this.colors[i]!)
-            appearance(material, s.opacity, plane)
+            // 有标量 RGB 时用白色材质，避免与顶点色相乘后变暗；只有透明度时保留原材质色。
+            material.color.set(scalarColor && !s.color ? 0xffffff : (s.color ?? this.colors[i]!))
+            appearance(material, s.opacity, plane, scalarAlpha)
         })
         if (mesh instanceof THREE.InstancedMesh) mesh.instanceColor = s.color ? null : this.instances ?? null
         if (s.mode === 'Feature Edges' || s.mode === 'Surface With Edges' || (s.mode === 'Surface' && s.edges)) {
@@ -88,9 +94,10 @@ class MeshView {
                 this.angle = s.featureAngle
             }
             const m = this.edges.material
-            m.color.set(s.edgeColor)
+            // 特征边不下沉到逐顶点色，使用对象代表色；未启用标量时仍用用户边线色。
+            m.color.set(scalar?.representativeColor ?? s.edgeColor)
             m.linewidth = s.lineWidth
-            appearance(m, s.opacity, plane)
+            appearance(m, s.opacity * (scalarAlpha ? scalar!.representativeAlpha : 1), plane, scalarAlpha)
             if (!this.edges.parent) mesh.add(this.edges)
         } else this.edges?.removeFromParent()
 
@@ -104,8 +111,8 @@ class MeshView {
             }
             const m = this.points.material
             m.size = s.pointSize
-            m.color.set(s.color ?? this.colors[0]!)
-            appearance(m, s.opacity, plane)
+            m.color.set(scalar?.representativeColor ?? s.color ?? this.colors[0]!)
+            appearance(m, s.opacity * (scalarAlpha ? scalar!.representativeAlpha : 1), plane, false)
             if (!this.points.parent) mesh.add(this.points)
         } else this.points?.removeFromParent()
     }
@@ -142,15 +149,15 @@ export class RepresentationManager {
         root.userData.managedStyle = true
     }
 
-    apply(s: VisualStyle, axial?: THREE.Plane) {
+    apply(s: VisualStyle, axial?: THREE.Plane, scalar?: ScalarAppearance | null) {
         const plane = s.clip ? axial : undefined
-        const signature = JSON.stringify(s)
+        const signature = JSON.stringify(s) + (scalar ? `|${scalar.hasColor}${scalar.hasAlpha}${scalar.representativeColor?.getHexString() ?? ''}${scalar.representativeAlpha}` : '')
         if (this.last === signature && this.plane === plane) return
         this.last = signature
         this.plane = plane
         this.root.userData.clipParticipant = s.clip
         this.root.userData.solidSurface = ['Surface', 'Surface With Edges'].includes(s.mode) && !s.wireframe
-        for (const view of this.views) view.apply(s, plane)
+        for (const view of this.views) view.apply(s, plane, scalar)
         if (s.mode === 'Outline') {
             if (!this.outline) {
                 // 在根节点局部坐标求一次范围。geoRoot 倍率或方向变化由场景图继承。
@@ -168,8 +175,8 @@ export class RepresentationManager {
                 this.outline.raycast = () => {}
             }
             const material = this.outline.material as THREE.LineBasicMaterial
-            material.color.set(s.edgeColor)
-            appearance(material, s.opacity, plane)
+            material.color.set(scalar?.representativeColor ?? s.edgeColor)
+            appearance(material, s.opacity * (scalar?.hasAlpha ? scalar.representativeAlpha : 1), plane)
             if (!this.outline.parent) this.root.add(this.outline)
         } else this.outline?.removeFromParent()
     }

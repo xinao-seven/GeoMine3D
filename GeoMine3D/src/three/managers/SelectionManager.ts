@@ -7,6 +7,8 @@ export type SelectionCallback = (object: THREE.Object3D | null) => void
 export interface HoverPick {
     object: THREE.Object3D
     instanceId?: number
+    /** 命中三角面顶点索引（沉陷 |dz| 悬停读数）；InstancedMesh 不提供。 */
+    face?: { a: number; b: number; c: number }
 }
 export type HoverCallback = (
     object: THREE.Object3D | null,
@@ -97,7 +99,13 @@ export class SelectionManager {
         return {
             obj,
             point: (hit?.point ?? intersects[0]?.point)?.clone(),
-            pick: hit ? { object: hit.object, instanceId: hit.instanceId } : { object: obj },
+            pick: hit ? {
+                object: hit.object,
+                instanceId: hit.instanceId,
+                // InstancedMesh（钻孔）的 face 属于实例几何，不能直接当层段顶点索引。
+                face: hit.face && !(hit.object as any).isInstancedMesh
+                    ? { a: hit.face.a, b: hit.face.b, c: hit.face.c } : undefined,
+            } : { object: obj },
         }
     }
 

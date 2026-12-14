@@ -131,6 +131,248 @@
                         <QuickLoadOptions />
                     </div>
                 </template>
+
+                <!-- ============ P5-3a 标量着色 ============ -->
+                <template v-else-if="activeGroup === 'scalarColoring'">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <b>标量着色</b><span>轨迹：preferences.scalarColoring；对象覆盖优先于类别</span>
+                        </div>
+                        <div class="ws-row">
+                            <label>作用目标</label>
+                            <el-select :model-value="coloringTarget" size="small" popper-class="ws-dark-popper"
+                                @update:model-value="onTarget">
+                                <el-option label="地层 · 类别默认" value="" />
+                                <el-option v-for="row in stratumTargets" :key="row.key"
+                                    :label="`${row.code} · ${row.name}`" :value="row.key" />
+                                <el-option v-if="combinedTarget" :label="'合并地层 · 八对象表面'"
+                                    :value="combinedTarget.key" />
+                            </el-select>
+                        </div>
+                        <div class="ws-row">
+                            <label>着色属性</label>
+                            <el-select :model-value="scalarRule.attribute" size="small" popper-class="ws-dark-popper"
+                                @update:model-value="onScalarAttribute">
+                                <el-option v-for="item in scalarAttributes" :key="item"
+                                    :label="scalarAttributeLabels[item]" :value="item" />
+                            </el-select>
+                        </div>
+                        <div class="ws-row">
+                            <label>色带</label>
+                            <div class="ws-control">
+                                <span class="ws-ramp-preview" :style="{ background: scalarRampCss }"></span>
+                                <el-select :model-value="scalarRule.ramp" size="small" popper-class="ws-dark-popper"
+                                    :disabled="scalarRule.attribute === 'off'"
+                                    @update:model-value="onScalarRamp">
+                                    <el-option v-for="item in scalarRamps" :key="item"
+                                        :label="scalarRampLabels[item]" :value="item" />
+                                </el-select>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>数值范围</label>
+                            <div class="ws-control">
+                                <el-radio-group :model-value="scalarRule.rangeMode" size="small"
+                                    :disabled="scalarRule.attribute === 'off'"
+                                    @update:model-value="onScalarRangeMode">
+                                    <el-radio-button value="auto">自动</el-radio-button>
+                                    <el-radio-button value="locked">锁定</el-radio-button>
+                                </el-radio-group>
+                                <template v-if="scalarRule.rangeMode === 'locked'">
+                                    <el-input-number :model-value="scalarRule.min" size="small" controls-position="right"
+                                        :step="1" @change="(v: number | undefined) => onScalarNumber('min', v)" />
+                                    <span class="ws-dash">–</span>
+                                    <el-input-number :model-value="scalarRule.max" size="small" controls-position="right"
+                                        :step="1" @change="(v: number | undefined) => onScalarNumber('max', v)" />
+                                </template>
+                                <code v-else>{{ autoRangeHint }}</code>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>分级</label>
+                            <div class="ws-control">
+                                <el-input-number :model-value="scalarRule.bins" :min="0" :max="16" :step="1"
+                                    size="small" controls-position="right"
+                                    :disabled="scalarRule.attribute === 'off'"
+                                    @change="(v: number | undefined) => onScalarNumber('bins', v)" />
+                                <small class="ws-inline-hint">0 = 连续色带；2–16 = 离散档位</small>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>单位</label>
+                            <el-input :model-value="scalarRule.unit" size="small" maxlength="8"
+                                style="width: 120px" :disabled="scalarRule.attribute === 'off'"
+                                @update:model-value="onScalarUnit" />
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetScalarRule(coloringTarget || null)">
+                                重置{{ coloringTarget ? '对象覆盖' : '类别默认' }}
+                            </el-button>
+                        </div>
+                        <p class="ws-hint">
+                            高程/埋深按顶点计算；层厚按对象包围盒高度换算为工程米；|dz| 使用沉陷场当前阶段逐对象最大位移。
+                            沉陷对比开启时由 P4 色带接管，退出后自动恢复。
+                        </p>
+                    </div>
+                </template>
+
+                <!-- ============ P5-3a 透明度映射 ============ -->
+                <template v-else-if="activeGroup === 'opacityMapping'">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <b>透明度映射</b><span>一维传递函数 × 逐对象透明度</span>
+                        </div>
+                        <div class="ws-row">
+                            <label>作用目标</label>
+                            <el-select :model-value="coloringTarget" size="small" popper-class="ws-dark-popper"
+                                @update:model-value="onTarget">
+                                <el-option label="地层 · 类别默认" value="" />
+                                <el-option v-for="row in stratumTargets" :key="row.key"
+                                    :label="`${row.code} · ${row.name}`" :value="row.key" />
+                                <el-option v-if="combinedTarget" :label="'合并地层 · 八对象表面'"
+                                    :value="combinedTarget.key" />
+                            </el-select>
+                        </div>
+                        <div class="ws-row">
+                            <label>启用映射</label>
+                            <el-switch :model-value="opacityRule.enabled"
+                                @update:model-value="onOpacityEnabled" />
+                        </div>
+                        <div class="ws-row">
+                            <label>映射属性</label>
+                            <el-select :model-value="opacityRule.attribute" size="small" popper-class="ws-dark-popper"
+                                :disabled="!opacityRule.enabled" @update:model-value="onOpacityAttribute">
+                                <el-option v-for="item in opacityAttributes" :key="item"
+                                    :label="scalarAttributeLabels[item]" :value="item" />
+                            </el-select>
+                        </div>
+                        <div class="ws-row">
+                            <label>映射区间 / m</label>
+                            <div class="ws-control">
+                                <el-input-number :model-value="opacityRule.min" size="small" controls-position="right"
+                                    :step="1" :disabled="!opacityRule.enabled"
+                                    @change="(v: number | undefined) => onOpacityNumber('min', v)" />
+                                <span class="ws-dash">–</span>
+                                <el-input-number :model-value="opacityRule.max" size="small" controls-position="right"
+                                    :step="1" :disabled="!opacityRule.enabled"
+                                    @change="(v: number | undefined) => onOpacityNumber('max', v)" />
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>低值透明度</label>
+                            <div class="ws-control ws-opacity-slider">
+                                <el-slider :model-value="Math.round(opacityRule.lowOpacity * 100)" :min="0" :max="100"
+                                    :show-tooltip="false" :disabled="!opacityRule.enabled"
+                                    @update:model-value="(v: number | number[]) => onOpacityNumber('lowOpacity', Number(v) / 100)" />
+                                <b>{{ Math.round(opacityRule.lowOpacity * 100) }}%</b>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>高值透明度</label>
+                            <div class="ws-control ws-opacity-slider">
+                                <el-slider :model-value="Math.round(opacityRule.highOpacity * 100)" :min="0" :max="100"
+                                    :show-tooltip="false" :disabled="!opacityRule.enabled"
+                                    @update:model-value="(v: number | number[]) => onOpacityNumber('highOpacity', Number(v) / 100)" />
+                                <b>{{ Math.round(opacityRule.highOpacity * 100) }}%</b>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>方向</label>
+                            <el-radio-group :model-value="opacityRule.mode" size="small"
+                                :disabled="!opacityRule.enabled" @update:model-value="onOpacityMode">
+                                <el-radio-button value="linear">低值透明</el-radio-button>
+                                <el-radio-button value="inverse">高值透明</el-radio-button>
+                            </el-radio-group>
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetOpacityRule(coloringTarget || null)">
+                                重置{{ coloringTarget ? '对象覆盖' : '类别默认' }}
+                            </el-button>
+                        </div>
+                        <p class="ws-hint">
+                            映射透明度与类别/对象不透明度相乘；半透明地层按相机距离重排，避免层序错乱。
+                        </p>
+                    </div>
+                </template>
+
+                <!-- ============ P5-3a 色带图例 ============ -->
+                <template v-else-if="activeGroup === 'legend'">
+                    <div class="ws-section">
+                        <div class="ws-section-head"><b>色带图例</b><span>场景内右下角，避让右侧分析面板</span></div>
+                        <div class="ws-row">
+                            <label>显示标量色带</label>
+                            <el-switch :model-value="legendSettings.enabled"
+                                @update:model-value="onLegendEnabled" />
+                        </div>
+                        <div class="ws-row">
+                            <label>位置</label>
+                            <el-select :model-value="legendSettings.position" size="small" popper-class="ws-dark-popper"
+                                @update:model-value="onLegendPosition">
+                                <el-option label="右下角（默认）" value="bottom-right" />
+                                <el-option label="左下角" value="bottom-left" />
+                                <el-option label="右上角" value="top-right" />
+                            </el-select>
+                        </div>
+                        <div class="ws-row">
+                            <label>刻度小数位</label>
+                            <el-input-number :model-value="legendSettings.decimals" :min="0" :max="4" :step="1"
+                                size="small" controls-position="right" @change="onLegendDecimals" />
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetLegend()">重置图例</el-button>
+                        </div>
+                        <p class="ws-hint">
+                            图例以 SVG 绘制渐变条、最小/最大刻度、单位与属性名；P6 白底出图可直接复用同一 SVG。
+                        </p>
+                    </div>
+                </template>
+
+                <!-- ============ P5-3a 三维标签 ============ -->
+                <template v-else-if="activeGroup === 'labels'">
+                    <div class="ws-section">
+                        <div class="ws-section-head"><b>三维标签</b><span>钻孔名 / 地层名；按距离裁剪并限制数量</span></div>
+                        <div class="ws-row">
+                            <label>显示三维标签</label>
+                            <el-switch :model-value="labelSettings.enabled"
+                                @update:model-value="onLabelEnabled" />
+                        </div>
+                        <div class="ws-row">
+                            <label>显示地层名</label>
+                            <el-switch :model-value="labelSettings.showStratum"
+                                :disabled="!labelSettings.enabled" @update:model-value="onLabelStratum" />
+                        </div>
+                        <div class="ws-row">
+                            <label>显示钻孔名</label>
+                            <el-switch :model-value="labelSettings.showBorehole"
+                                :disabled="!labelSettings.enabled" @update:model-value="onLabelBorehole" />
+                        </div>
+                        <div class="ws-row">
+                            <label>最大数量</label>
+                            <div class="ws-control">
+                                <el-input-number :model-value="labelSettings.maxCount" :min="1" :max="200" :step="1"
+                                    size="small" controls-position="right" :disabled="!labelSettings.enabled"
+                                    @change="(v: number | undefined) => onLabelNumber('maxCount', v)" />
+                                <small class="ws-inline-hint">按相机距离从近到远取前 N 个</small>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>距离裁剪 / m</label>
+                            <div class="ws-control">
+                                <el-input-number :model-value="labelSettings.distanceM" :min="100" :max="100000"
+                                    :step="500" size="small" controls-position="right"
+                                    :disabled="!labelSettings.enabled"
+                                    @change="(v: number | undefined) => onLabelNumber('distanceM', v)" />
+                                <small class="ws-inline-hint">超过距离的标签不投影</small>
+                            </div>
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetLabels()">重置标签</el-button>
+                        </div>
+                        <p class="ws-hint">
+                            悬停信息卡始终按「显示与标签」中的悬停开关工作；此处控制场景中常驻的三维标签。
+                        </p>
+                    </div>
+                </template>
                 <div v-else class="ws-section ws-reserved">
                     <div class="ws-section-head">
                         <b>{{ activeGroupDef?.label }}</b>
@@ -168,14 +410,141 @@ import StyleEditor from './StyleEditor.vue'
 import QuickLoadOptions from './QuickLoadOptions.vue'
 import { ElMessage } from 'element-plus'
 import { useSceneStore } from '@/stores'
+import { useResourceStore } from '@/stores/resourceStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
-import type { HoverLabelContent } from '@/api/visualPreferences'
+import {
+    DEFAULT_SCALAR_LEGEND,
+    DEFAULT_SCENE_LABELS,
+    opacityAttributes,
+    resolveOpacityRule,
+    resolveScalarRule,
+    scalarAttributeLabels,
+    scalarAttributes,
+    scalarAttributeUnits,
+    scalarRampLabels,
+    scalarRamps,
+    type HoverLabelContent,
+    type OpacityRule,
+    type ScalarAttribute,
+    type ScalarRamp,
+    type ScalarRule,
+} from '@/api/visualPreferences'
+import { rampCss } from '@/three/colorRamps'
 
 const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{ (event: 'update:modelValue', value: boolean): void }>()
 
 const store = useVisualPreferencesStore()
 const sceneStore = useSceneStore()
+const resourceStore = useResourceStore()
+
+const stratumTargets = computed(() => resourceStore.rows.stratum ?? [])
+const combinedTarget = computed(() => resourceStore.combined)
+/** '' 表示类别默认；否则是 stratum:L01 / stratum:@combined。 */
+const coloringTarget = ref('')
+const scalarRule = computed<ScalarRule>(() =>
+    resolveScalarRule(store.preferences.scalarColoring, coloringTarget.value || undefined))
+const opacityRule = computed<OpacityRule>(() =>
+    resolveOpacityRule(store.preferences.opacityMapping, coloringTarget.value || undefined))
+const labelSettings = computed(() => store.preferences.labels ?? DEFAULT_SCENE_LABELS)
+const legendSettings = computed(() => store.preferences.scalarLegend ?? DEFAULT_SCALAR_LEGEND)
+const scalarRampCss = computed(() => rampCss(scalarRule.value.ramp, scalarRule.value.bins))
+const autoRangeHint = computed(() => scalarRule.value.attribute === 'off'
+    ? '纯色模式不显示色带'
+    : `按当前已加载数据自动求范围（${scalarAttributeUnits[scalarRule.value.attribute] || scalarRule.value.unit || '—'}）`)
+
+function onTarget(value: string) {
+    coloringTarget.value = value || ''
+}
+
+function patchScalar(patch: Partial<ScalarRule>) {
+    store.updateScalarRule(coloringTarget.value || null, patch)
+}
+
+function onScalarAttribute(value: string) {
+    if (!scalarAttributes.includes(value as ScalarAttribute)) return
+    const attribute = value as ScalarAttribute
+    patchScalar({ attribute, unit: scalarAttributeUnits[attribute] })
+}
+
+function onScalarRamp(value: string) {
+    if (!scalarRamps.includes(value as ScalarRamp)) return
+    patchScalar({ ramp: value as ScalarRamp })
+}
+
+function onScalarRangeMode(value: string | number | boolean) {
+    const mode = value === 'locked' ? 'locked' : 'auto'
+    const patch: Partial<ScalarRule> = { rangeMode: mode }
+    if (mode === 'locked' && scalarRule.value.max <= scalarRule.value.min) {
+        patch.min = 0
+        patch.max = 100
+    }
+    patchScalar(patch)
+}
+
+function onScalarNumber(field: 'min' | 'max' | 'bins', value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    if (field === 'bins') patchScalar({ bins: Math.min(16, Math.max(0, Math.round(value))) })
+    else patchScalar({ [field]: value })
+}
+
+function onScalarUnit(value: string) {
+    patchScalar({ unit: String(value ?? '').slice(0, 8) })
+}
+
+function patchOpacity(patch: Partial<OpacityRule>) {
+    store.updateOpacityRule(coloringTarget.value || null, patch)
+}
+
+function onOpacityEnabled(value: string | number | boolean) {
+    patchOpacity({ enabled: Boolean(value) })
+}
+
+function onOpacityAttribute(value: string) {
+    if (!opacityAttributes.includes(value as OpacityRule['attribute'])) return
+    patchOpacity({ attribute: value as OpacityRule['attribute'] })
+}
+
+function onOpacityNumber(field: 'min' | 'max' | 'lowOpacity' | 'highOpacity', value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    patchOpacity({ [field]: value })
+}
+
+function onOpacityMode(value: string | number | boolean) {
+    patchOpacity({ mode: value === 'inverse' ? 'inverse' : 'linear' })
+}
+
+function onLegendEnabled(value: string | number | boolean) {
+    store.updateLegend({ enabled: Boolean(value) })
+}
+
+function onLegendPosition(value: string) {
+    if (value !== 'bottom-right' && value !== 'bottom-left' && value !== 'top-right') return
+    store.updateLegend({ position: value })
+}
+
+function onLegendDecimals(value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    store.updateLegend({ decimals: Math.min(4, Math.max(0, Math.round(value))) })
+}
+
+function onLabelEnabled(value: string | number | boolean) {
+    store.updateLabels({ enabled: Boolean(value) })
+}
+
+function onLabelStratum(value: string | number | boolean) {
+    store.updateLabels({ showStratum: Boolean(value) })
+}
+
+function onLabelBorehole(value: string | number | boolean) {
+    store.updateLabels({ showBorehole: Boolean(value) })
+}
+
+function onLabelNumber(field: 'maxCount' | 'distanceM', value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    if (field === 'maxCount') store.updateLabels({ maxCount: Math.min(200, Math.max(1, Math.round(value))) })
+    else store.updateLabels({ distanceM: value })
+}
 
 const visible = computed({
     get: () => props.modelValue,
@@ -183,7 +552,7 @@ const visible = computed({
 })
 
 interface SettingsGroup {
-    id: 'display' | 'scene' | 'representation' | 'scalarColoring' | 'opacityMapping' | 'featureAngle'
+    id: 'display' | 'scene' | 'representation' | 'scalarColoring' | 'opacityMapping' | 'legend' | 'labels' | 'featureAngle'
     label: string
     icon: string
     reserved?: boolean
@@ -198,12 +567,20 @@ const GROUPS: SettingsGroup[] = [
         description: '点/线/面、阴影与线框等对象表示方式；结构位于 preferences.representation。',
     },
     {
-        id: 'scalarColoring', label: '标量着色', icon: 'Brush', reserved: true,
-        description: '按属性/标量场着色与色带；结构位于 preferences.scalarColoring。',
+        id: 'scalarColoring', label: '标量着色', icon: 'Brush',
+        description: '按高程/层厚/|dz|/埋深着色，支持色带、自动或锁定范围与分级。',
     },
     {
-        id: 'opacityMapping', label: '透明度映射', icon: 'Odometer', reserved: true,
-        description: '按数值区间映射对象透明度；结构位于 preferences.opacityMapping。',
+        id: 'opacityMapping', label: '透明度映射', icon: 'Odometer',
+        description: '按属性的一维透明度传递函数，与逐对象透明度相乘。',
+    },
+    {
+        id: 'legend', label: '色带图例', icon: 'DataLine',
+        description: '场景内标量条的位置、刻度与开关；P6 白底出图可复用同一 SVG。',
+    },
+    {
+        id: 'labels', label: '三维标签', icon: 'PriceTag',
+        description: '钻孔名 / 地层名的距离裁剪、最大数量与开关。',
     },
     {
         id: 'featureAngle', label: '特征角', icon: 'Aim',
@@ -225,6 +602,8 @@ function onOpen() {
     before = JSON.stringify(store.preferences)
     // 已按当前上下文加载过则不会重复请求；失败时也允许查看默认值。
     if (!store.loading) void store.loadForContext()
+    // 对象覆盖需要当前版本的 8 个地层键；目录已缓存时不会重发请求。
+    void resourceStore.ensure('stratum')
 }
 
 function onClose() {
@@ -391,6 +770,32 @@ function formatTime(value: string) {
 .ws-content :deep(.el-alert) { background: #111d2e; border: 1px solid #304760; }
 .ws-content :deep(.el-alert__title) { color: #e8f0fa; font-size: 11px; }
 .ws-content :deep(.el-alert__description) { color: #a9bed4; font-size: 10px; }
+
+/* P5-3a 标量着色 / 透明度 / 标签 */
+.ws-ramp-preview {
+    width: 84px;
+    height: 10px;
+    border: 1px solid #304760;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.ws-dash { color: #6f8aa6; font-size: 11px; }
+.ws-inline-hint { color: #6f8aa6; font-size: 9px; line-height: 1.4; }
+.ws-opacity-slider :deep(.el-slider) { width: 180px; }
+.ws-opacity-slider b { width: 38px; text-align: right; color: #57def4; font: 10px Bahnschrift, sans-serif; }
+.ws-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.ws-content :deep(.el-radio-button__inner) {
+    background: #111d2e;
+    border-color: #304760;
+    color: #a9bed4;
+}
+.ws-content :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+    background: #126781;
+    border-color: #3388a5;
+    color: #effaff;
+    box-shadow: -1px 0 0 0 #3388a5;
+}
 </style>
 
 <style>

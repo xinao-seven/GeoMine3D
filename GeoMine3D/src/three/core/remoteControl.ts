@@ -52,6 +52,16 @@ export interface RemoteControlOptions {
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
     /** 工作上下文 store（U02 版本切换冒烟/远程演示用） */
     getWorkContextStore?: () => any
+    /** P5-3a：标量着色管理器（图例/顶点色/透明度映射取证） */
+    getScalarManager?: () => any
+    /** P5-3a：三维标签当前投影结果 */
+    getSceneLabels?: () => any
+    /** P5-3a：最近一次悬停信息卡字段 */
+    getHoverCard?: () => any
+    /** P5-3a：个人显示设置 store（验收脚本读写草稿/保存） */
+    getVisualPreferencesStore?: () => any
+    /** P5-3a：资源目录 store（验收脚本按需加载一层/一孔） */
+    getResourceStore?: () => any
 }
 
 export function installRemoteControl(options: RemoteControlOptions): () => void {
@@ -143,6 +153,115 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             }
         },
 
+        /** P5-3a 标量着色/透明度映射/图例状态（验收读取实际应用结果）。 */
+        scalar() {
+            const manager = options.getScalarManager?.()
+            if (!manager) return { error: 'scalar manager not ready' }
+            return manager.debugInfo()
+        },
+
+        /** P5-3a 三维标签：当前投影结果与设置。 */
+        labels() {
+            const list = options.getSceneLabels?.() ?? []
+            return {
+                count: Array.isArray(list) ? list.length : 0,
+                items: Array.isArray(list) ? list : [],
+            }
+        },
+
+        /** P5-3a 最近一次悬停信息卡字段。 */
+        hover() {
+            return options.getHoverCard?.() ?? null
+        },
+
+        /** P5-3a 个人显示草稿/保存入口（仅调试桥；正式界面仍走设置模态框）。 */
+        preferences: {
+            get() {
+                const prefs = options.getVisualPreferencesStore?.()
+                return prefs ? {
+                    preferences: prefs.preferences,
+                    revision: prefs.revision,
+                    saved: prefs.savedPreferences,
+                    dirty: prefs.hasUnsavedChanges,
+                    conflict: prefs.conflict,
+                    error: prefs.error,
+                } : { error: 'preferences store not ready' }
+            },
+            setScalar(patch: Record<string, unknown>, target: string | null = null) {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                prefs.updateScalarRule(target, patch)
+                return api.preferences.get()
+            },
+            resetScalar(target: string | null = null) {
+                options.getVisualPreferencesStore?.()?.resetScalarRule(target)
+                return api.preferences.get()
+            },
+            setOpacity(patch: Record<string, unknown>, target: string | null = null) {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                prefs.updateOpacityRule(target, patch)
+                return api.preferences.get()
+            },
+            resetOpacity(target: string | null = null) {
+                options.getVisualPreferencesStore?.()?.resetOpacityRule(target)
+                return api.preferences.get()
+            },
+            setLabels(patch: Record<string, unknown>) {
+                options.getVisualPreferencesStore?.()?.updateLabels(patch)
+                return api.preferences.get()
+            },
+            resetLabels() {
+                options.getVisualPreferencesStore?.()?.resetLabels()
+                return api.preferences.get()
+            },
+            setLegend(patch: Record<string, unknown>) {
+                options.getVisualPreferencesStore?.()?.updateLegend(patch)
+                return api.preferences.get()
+            },
+            /** 设置类别/对象 representation（逐对象不透明度与标量叠加验收）。 */
+            setStyle(kind: string, key: string | undefined, patch: Record<string, unknown>) {
+                options.getVisualPreferencesStore?.()?.changeStyle(kind, key, patch)
+                return api.preferences.get()
+            },
+            resetLegend() {
+                options.getVisualPreferencesStore?.()?.resetLegend()
+                return api.preferences.get()
+            },
+            async save() {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                const ok = await prefs.save()
+                return { ok, ...api.preferences.get() }
+            },
+            async reload() {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                await prefs.reload()
+                return api.preferences.get()
+            },
+        },
+
+        /** P5-3a 资源按需加载（悬停钻孔验收用；正式入口仍是资源树）。 */
+        resources: {
+            async loadFirstBorehole() {
+                const resources = options.getResourceStore?.()
+                if (!resources) return { error: 'resource store not ready' }
+                await resources.ensure('borehole')
+                const row = resources.rows?.borehole?.[0]
+                if (!row) return { error: 'no borehole rows' }
+                resources.load(row)
+                return { key: row.key, name: row.name }
+            },
+            list() {
+                const resources = options.getResourceStore?.()
+                return {
+                    stratum: (resources?.rows?.stratum ?? []).map((r: any) => ({ key: r.key, code: r.code, name: r.name })),
+                    borehole: (resources?.rows?.borehole ?? []).slice(0, 5).map((r: any) => ({ key: r.key, name: r.name })),
+                }
+            },
+        },
+
         /** 五个分析工具的开关状态（P5-1 取证：默认全关、逐个开关） */
         analysisTools() {
             const tools = options.getAnalysisToolStore?.()
@@ -153,7 +272,10 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
         info() {
             const box = modelBox()
             return {
-                models: modelManager.getAllModels().map((m: any) => ({ id: m.id, name: m.name, type: m.type })),
+                models: modelManager.getAllModels().map((m: any) => ({
+                    id: m.id, name: m.name, type: m.type,
+                    key: m.object?.userData?.resourceKey ?? null,
+                })),
                 context: api.context(),
                 strata: api.listStrata(),
                 camera: {
@@ -175,6 +297,21 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
         /** 拾取加速状态：存活 BVH 的几何体数与覆盖三角形数 */
         bvhStats() {
             return options.getBvhStats?.() ?? null
+        },
+
+        /** 业务对象包围盒中心投影到页面坐标（悬停/标签验收用）。 */
+        projectModel(id: string) {
+            const model = modelManager.getModel(String(id))
+            if (!model) return null
+            const box = new THREE.Box3().setFromObject(model.object)
+            if (box.isEmpty()) return null
+            const point = box.getCenter(new THREE.Vector3()).project(camera())
+            const rect = rendererManager.renderer.domElement.getBoundingClientRect()
+            return {
+                x: (point.x * 0.5 + 0.5) * rect.width + rect.left,
+                y: (-point.y * 0.5 + 0.5) * rect.height + rect.top,
+                visible: point.z >= -1 && point.z <= 1,
+            }
         },
 
         /** 当前地层单元控制项（key/layerName/颜色/透明度/显隐） */
@@ -439,6 +576,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get gizmoTool() { return options.getGizmoTool() },
             get settlementStore() { return options.getSettlementStore?.() },
             get settlementManager() { return options.getSettlementManager?.() },
+            get scalarManager() { return options.getScalarManager?.() },
             get sectionStore() { return options.getSectionStore?.() },
             get sectionFillManager() { return options.getSectionFillManager?.() },
             get sectionLineManager() { return options.getSectionLineManager?.() },

@@ -306,7 +306,7 @@ class VisualPreferenceApiTest extends AbstractApiTest {
         var result = mockMvc.perform(get(PREF, project, version).header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk()).andReturn();
         assertThat(json(result).at("/data/preferences/representation")).isEqualTo(objectMapper.valueToTree(config));
-        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 2",
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 3",
                 Long.parseLong(version))).isOne();
     }
 
@@ -328,6 +328,144 @@ class VisualPreferenceApiTest extends AbstractApiTest {
             putPreferences(token, project, version, "\"0\"", body).andExpect(status().isBadRequest());
         }
         assertThat(getRevision(token, project, version)).isZero();
+    }
+
+    // ------------------------------------------------------------------
+    // P5-3a：标量着色 / 透明度映射 / 标签 / 图例
+    // ------------------------------------------------------------------
+
+    @Test
+    void savesScalarOpacityLabelsAndLegendRoundTrip() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "vp-p53", "Gauss-Kruger").path("id").asText();
+        String versionId = createVersion(admin, Long.parseLong(projectId), "v-p53").path("id").asText();
+
+        Map<String, Object> scalarCategory = new LinkedHashMap<>();
+        scalarCategory.put("attribute", "elevation");
+        scalarCategory.put("ramp", "viridis");
+        scalarCategory.put("rangeMode", "locked");
+        scalarCategory.put("min", 900);
+        scalarCategory.put("max", 1500);
+        scalarCategory.put("bins", 6);
+        scalarCategory.put("unit", "m");
+        Map<String, Object> opacityCategory = new LinkedHashMap<>();
+        opacityCategory.put("enabled", true);
+        opacityCategory.put("attribute", "burialDepth");
+        opacityCategory.put("min", 0);
+        opacityCategory.put("max", 800);
+        opacityCategory.put("lowOpacity", 0.2);
+        opacityCategory.put("highOpacity", 1);
+        opacityCategory.put("mode", "inverse");
+        Map<String, Object> labels = Map.of("enabled", true, "showStratum", true,
+                "showBorehole", false, "maxCount", 30, "distanceM", 6000);
+        Map<String, Object> legend = Map.of("enabled", true, "position", "bottom-right", "decimals", 3);
+
+        Map<String, Object> body = payload(20, true, "name", true, "#101512", true);
+        body.put("scalarColoring", Map.of("category", scalarCategory, "objects", Map.of()));
+        body.put("opacityMapping", Map.of("category", opacityCategory, "objects", Map.of()));
+        body.put("labels", labels);
+        body.put("scalarLegend", legend);
+        putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isOk());
+
+        MvcResult read = mockMvc.perform(get(PREF, projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode prefs = json(read).path("data").path("preferences");
+        assertThat(prefs.at("/scalarColoring/category/ramp").asText()).isEqualTo("viridis");
+        assertThat(prefs.at("/scalarColoring/category/rangeMode").asText()).isEqualTo("locked");
+        assertThat(prefs.at("/scalarColoring/category/bins").asInt()).isEqualTo(6);
+        assertThat(prefs.at("/opacityMapping/category/attribute").asText()).isEqualTo("burialDepth");
+        assertThat(prefs.at("/opacityMapping/category/lowOpacity").asDouble()).isEqualTo(0.2d);
+        assertThat(prefs.at("/labels/maxCount").asInt()).isEqualTo(30);
+        assertThat(prefs.at("/scalarLegend/decimals").asInt()).isEqualTo(3);
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 3",
+                Long.parseLong(versionId))).isOne();
+    }
+
+    @Test
+    void rejectsInvalidScalarOpacityLabelAndLegendValuesWithoutWrite() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "vp-p53-bad", "Gauss-Kruger").path("id").asText();
+        String versionId = createVersion(admin, Long.parseLong(projectId), "v-p53-bad").path("id").asText();
+
+        List<Map<String, Object>> badScalars = List.of(
+                Map.of("category", Map.of("attribute", "bogus")),
+                Map.of("category", Map.of("ramp", "rainbow")),
+                Map.of("category", Map.of("bins", 1)),
+                Map.of("category", Map.of("rangeMode", "locked", "min", 100, "max", 10)),
+                Map.of("objects", Map.of("borehole:J107", Map.of("attribute", "elevation"))),
+                Map.of("unknownGroup", Map.of()));
+        List<Map<String, Object>> badOpacity = List.of(
+                Map.of("category", Map.of("attribute", "off")),
+                Map.of("category", Map.of("lowOpacity", 1.5)),
+                Map.of("category", Map.of("mode", "step")),
+                Map.of("objects", Map.of("stratum:NOPE", Map.of("enabled", true))));
+        List<Map<String, Object>> badLabels = List.of(
+                Map.of("maxCount", 500),
+                Map.of("distanceM", 10),
+                Map.of("showStratum", "yes"));
+        List<Map<String, Object>> badLegends = List.of(
+                Map.of("position", "center"),
+                Map.of("decimals", 9));
+
+        for (var scalar : badScalars) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("scalarColoring", scalar);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        for (var opacity : badOpacity) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("opacityMapping", opacity);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        for (var labels : badLabels) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("labels", labels);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        for (var legend : badLegends) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("scalarLegend", legend);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        assertThat(getRevision(admin, projectId, versionId)).isZero();
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ?",
+                Long.parseLong(versionId))).isZero();
+    }
+
+    @Test
+    void scalarSettingsAreIsolatedByAccountAndVersion() throws Exception {
+        String admin = adminToken();
+        String project = createProject(admin, "vp-p53-scope", "Gauss-Kruger").path("id").asText();
+        String v1 = createVersion(admin, Long.parseLong(project), "v1").path("id").asText();
+        String v2 = createVersion(admin, Long.parseLong(project), "v2").path("id").asText();
+        createUser(admin, "vp-p53-editor", "Editor@12345", "EDITOR");
+        String editor = login("vp-p53-editor", "Editor@12345");
+
+        var adminBody = payload(20, true, "name", true, "#101512", true);
+        adminBody.put("scalarColoring", Map.of("category", Map.of("attribute", "thickness", "ramp", "turbo")));
+        putPreferences(admin, project, v1, "\"0\"", adminBody).andExpect(status().isOk());
+
+        var editorBody = payload(20, true, "name", true, "#101512", true);
+        editorBody.put("scalarColoring", Map.of("category", Map.of("attribute", "burialDepth", "ramp", "plasma")));
+        putPreferences(editor, project, v1, "\"0\"", editorBody).andExpect(status().isOk());
+
+        var v2Body = payload(20, true, "name", true, "#101512", true);
+        v2Body.put("scalarColoring", Map.of("category", Map.of("attribute", "settlementDz", "ramp", "grayscale")));
+        putPreferences(admin, project, v2, "\"0\"", v2Body).andExpect(status().isOk());
+
+        assertThat(scalarAttribute(admin, project, v1)).isEqualTo("thickness");
+        assertThat(scalarAttribute(editor, project, v1)).isEqualTo("burialDepth");
+        assertThat(scalarAttribute(admin, project, v2)).isEqualTo("settlementDz");
+        assertThat(getRevision(admin, project, v1)).isEqualTo(1L);
+        assertThat(getRevision(editor, project, v1)).isEqualTo(1L);
+    }
+
+    private String scalarAttribute(String token, String projectId, String versionId) throws Exception {
+        MvcResult result = mockMvc.perform(get(PREF, projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk()).andReturn();
+        return json(result).at("/data/preferences/scalarColoring/category/attribute").asText();
     }
 
     private Map<String, Object> payload(double zScale, boolean hoverEnabled, String hoverContent,
