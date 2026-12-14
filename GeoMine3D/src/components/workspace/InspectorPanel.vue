@@ -56,6 +56,40 @@
                 title="新线计算中，当前显示上一剖线结果" class="section-state" />
             <el-alert v-if="sectionStore.corridorError" type="error" :closable="false" show-icon
                 :title="sectionStore.corridorError" class="section-state" />
+            <div class="inspector-section sweep-section">
+                <div class="section-title">剖面扫掠动画</div>
+                <div class="sweep-grid">
+                    <label>起始 / m
+                        <el-input-number :model-value="sweep.target === 'section' ? sweep.start : 0"
+                            size="small" controls-position="right" :disabled="sweep.target !== 'section'"
+                            @change="(v: number | undefined) => onSweepNumber('start', v)" />
+                    </label>
+                    <label>结束 / m
+                        <el-input-number :model-value="sweep.target === 'section' ? sweep.end : 0"
+                            size="small" controls-position="right" :disabled="sweep.target !== 'section'"
+                            @change="(v: number | undefined) => onSweepNumber('end', v)" />
+                    </label>
+                    <label>步长 / m
+                        <el-input-number :model-value="sweep.target === 'section' ? sweep.step : 1"
+                            size="small" controls-position="right" :min="0.1"
+                            :disabled="sweep.target !== 'section'"
+                            @change="(v: number | undefined) => onSweepNumber('step', v)" />
+                    </label>
+                </div>
+                <div class="param-actions">
+                    <el-button size="small" type="primary" plain data-testid="section-sweep-play"
+                        :disabled="sweep.target !== 'section'"
+                        @click="toggleSweep">{{ sweep.playing ? '暂停扫掠' : '播放扫掠' }}</el-button>
+                    <el-button size="small" data-testid="section-sweep-reset"
+                        :disabled="sweep.target !== 'section'"
+                        @click="animationStore.requestReset()">复位</el-button>
+                </div>
+                <div class="param-row"><span>扫掠偏移 / m</span>
+                    <b>{{ sweep.target === 'section' ? sweep.current.toFixed(2) : '—' }}</b></div>
+                <small class="sweep-hint">
+                    沿垂直剖面线方向平移整条 A—B 线（工程米），节流刷新剖面环与三维填充面；复位恢复原始端点。
+                </small>
+            </div>
             <div class="param-actions">
                 <el-button type="primary" :loading="sectionStore.loading" @click="recalcSection">重算剖面</el-button>
                 <el-button :disabled="sectionStore.picking" @click="pickPoints">{{ sectionStore.picking ? '取点中…' : '重新选两点' }}</el-button>
@@ -75,6 +109,7 @@ import PropertyPanel from '@/components/workspace/PropertyPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
+import { useAnimationStore } from '@/stores/animationStore'
 import { sectionSourceLabel } from '@/api/section'
 const props = withDefaults(defineProps<{ sectionParams?: boolean }>(), { sectionParams: true })
 const showSectionParams = computed(() => props.sectionParams)
@@ -91,6 +126,8 @@ const sceneStore = useSceneStore()
 const workspaceStore = useWorkspaceStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
+const animationStore = useAnimationStore()
+const sweep = computed(() => animationStore.sweep)
 const { selectedObject, verticalScale } = storeToRefs(sceneStore)
 const sourceLabel = computed(() => sectionSourceLabel(sectionStore.sourceInfo.source))
 const sectionCounts = computed(() => {
@@ -117,6 +154,13 @@ watch(() => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x
 })
 function flipSide() {
     sectionStore.setRetainedSide(draft.retainedSide)
+}
+function onSweepNumber(field: 'start' | 'end' | 'step', value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    animationStore.updateSweep({ [field]: value })
+}
+function toggleSweep() {
+    animationStore.setPlaying(!animationStore.sweep.playing)
 }
 function recalcSection() {
     applyDraft()
@@ -368,4 +412,10 @@ function sampleVirtual() {
 }
 
 .param-ghost:hover { border-color: #57def4; color: #e8f0fa; }
+
+.sweep-section { margin-top: 10px; }
+.sweep-section .sweep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.sweep-section .sweep-grid label { display: flex; flex-direction: column; gap: 4px; color: #7c93ab; font-size: 9px; }
+.sweep-section .sweep-grid :deep(.el-input-number) { width: 100%; }
+.sweep-hint { display: block; margin-top: 6px; color: #6f8aa6; font-size: 9px; line-height: 1.5; }
 </style>

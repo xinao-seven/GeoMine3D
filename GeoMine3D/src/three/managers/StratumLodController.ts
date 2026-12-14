@@ -32,6 +32,9 @@ export class StratumLodController {
 
     constructor(camera: THREE.Camera) { this.camera = camera }
 
+    /** 透视/正交切换后更新距离相机（两种相机 position 一致）。 */
+    setCamera(camera: THREE.Camera) { this.camera = camera }
+
     get availableCount() { return this.entries.size }
     get lowActiveCount() { return [...this.entries.values()].filter(entry => entry.lowActive).length }
 

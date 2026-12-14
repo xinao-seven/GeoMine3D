@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-14T23:40:00+08:00",
+  "p5d": {
+    "passed": 62,
+    "total": 62,
+    "log": "regress-p5d.log",
+    "evidence": "p5d-evidence.json"
+  },
+  "java": {
+    "total": 256,
+    "passed": 253,
+    "failed": 0,
+    "skipped": 3,
+    "baseline": "P5-3a 253 total / 250 passed / 3 skipped (+3 new viewport/animation tests)",
+    "log": "java-tests.log"
+  },
+  "build": {
+    "ok": true,
+    "log": "build.log"
+  },
+  "p1": {
+    "passed": 81,
+    "total": 81,
+    "log": "regress-p1.log"
+  },
+  "p2": {
+    "workbench": 35,
+    "clip": 23,
+    "measure": 34,
+    "logs": [
+      "regress-p2-workbench.log",
+      "regress-p2-clip.log",
+      "regress-p2-measure.log"
+    ]
+  },
+  "p4": {
+    "passed": 40,
+    "total": 40,
+    "log": "regress-p4-settlement.log"
+  },
+  "p5a": {
+    "passed": 59,
+    "total": 59,
+    "log": "regress-p5a.log",
+    "note": "设置分组断言由 8 组同步为 10 组（新增视图与投影/动画）"
+  },
+  "p5b": {
+    "passed": 123,
+    "total": 123,
+    "log": "regress-p5b.log"
+  },
+  "p5c": {
+    "passed": 46,
+    "total": 46,
+    "log": "regress-p5c.log"
+  },
+  "w405": {
+    "passed": 38,
+    "total": 38,
+    "log": "regress-w405.log"
+  },
+  "f1": {
+    "passed": 33,
+    "total": 33,
+    "log": "regress-f1.log"
+  },
+  "f3": {
+    "passed": 53,
+    "total": 53,
+    "log": "regress-f3.log"
+  }
+}

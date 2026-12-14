@@ -56,6 +56,8 @@ export interface CameraInfo {
     position: [number, number, number]
     target: [number, number, number]
     fov: number
+    /** P5-3b：当前投影模式。 */
+    projection?: 'perspective' | 'orthographic'
 }
 
 /** 场景背景默认色,与 three/constants 的 SCENE_BACKGROUND_COLOR 保持一致 */

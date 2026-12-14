@@ -306,7 +306,7 @@ class VisualPreferenceApiTest extends AbstractApiTest {
         var result = mockMvc.perform(get(PREF, project, version).header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk()).andReturn();
         assertThat(json(result).at("/data/preferences/representation")).isEqualTo(objectMapper.valueToTree(config));
-        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 3",
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 4",
                 Long.parseLong(version))).isOne();
     }
 
@@ -378,7 +378,7 @@ class VisualPreferenceApiTest extends AbstractApiTest {
         assertThat(prefs.at("/opacityMapping/category/lowOpacity").asDouble()).isEqualTo(0.2d);
         assertThat(prefs.at("/labels/maxCount").asInt()).isEqualTo(30);
         assertThat(prefs.at("/scalarLegend/decimals").asInt()).isEqualTo(3);
-        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 3",
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 4",
                 Long.parseLong(versionId))).isOne();
     }
 
@@ -466,6 +466,99 @@ class VisualPreferenceApiTest extends AbstractApiTest {
                         .header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk()).andReturn();
         return json(result).at("/data/preferences/scalarColoring/category/attribute").asText();
+    }
+
+    // ------------------------------------------------------------------
+    // P5-3b：视图/投影/叠加开关与动画速度
+    // ------------------------------------------------------------------
+
+    @Test
+    void savesViewportAndAnimationGroupsWithoutChangingRevisionSemantics() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "vp-p54", "Gauss-Kruger").path("id").asText();
+        String versionId = createVersion(admin, Long.parseLong(projectId), "v-p54").path("id").asText();
+
+        Map<String, Object> viewport = Map.of("projection", "orthographic", "scaleBar", true,
+                "compass", true, "axes", true);
+        Map<String, Object> animation = Map.of("speed", 2.0, "viewTransition", false);
+        Map<String, Object> body = payload(20, true, "name", true, "#101512", true);
+        body.put("viewport", viewport);
+        body.put("animation", animation);
+
+        MvcResult put = putPreferences(admin, projectId, versionId, "\"0\"", body)
+                .andExpect(status().isOk()).andReturn();
+        assertThat(json(put).path("data").path("revision").asLong()).isEqualTo(1L);
+        assertThat(put.getResponse().getHeader(HttpHeaders.ETAG)).isEqualTo("\"1\"");
+
+        MvcResult read = mockMvc.perform(get(PREF, projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode prefs = json(read).path("data").path("preferences");
+        assertThat(prefs.at("/viewport/projection").asText()).isEqualTo("orthographic");
+        assertThat(prefs.at("/viewport/scaleBar").asBoolean()).isTrue();
+        assertThat(prefs.at("/viewport/compass").asBoolean()).isTrue();
+        assertThat(prefs.at("/viewport/axes").asBoolean()).isTrue();
+        assertThat(prefs.at("/animation/speed").asDouble()).isEqualTo(2.0d);
+        assertThat(prefs.at("/animation/viewTransition").asBoolean()).isFalse();
+        assertThat(read.getResponse().getHeader(HttpHeaders.ETAG)).isEqualTo("\"1\"");
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 4",
+                Long.parseLong(versionId))).isOne();
+
+        // 旧 revision 仍然冲突，不覆盖新分组
+        MvcResult stale = putPreferences(admin, projectId, versionId, "\"0\"", body)
+                .andExpect(status().isConflict()).andReturn();
+        assertThat(json(stale).path("code").asText()).isEqualTo("REVISION_CONFLICT");
+    }
+
+    @Test
+    void rejectsInvalidViewportAndAnimationValuesWithoutWrite() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "vp-p54-bad", "Gauss-Kruger").path("id").asText();
+        String versionId = createVersion(admin, Long.parseLong(projectId), "v-p54-bad").path("id").asText();
+
+        List<Map<String, Object>> badViewports = List.of(
+                Map.of("projection", "isometric"),
+                Map.of("projection", 3),
+                Map.of("scaleBar", "yes"),
+                Map.of("compass", 1),
+                Map.of("axes", "true"),
+                Map.of("unknown", true));
+        List<Map<String, Object>> badAnimations = List.of(
+                Map.of("speed", 0.1),
+                Map.of("speed", 5),
+                Map.of("speed", "fast"),
+                Map.of("viewTransition", "yes"),
+                Map.of("unknown", 1));
+
+        for (var viewport : badViewports) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("viewport", viewport);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        for (var animation : badAnimations) {
+            var body = payload(20, true, "name", true, "#101512", true);
+            body.put("animation", animation);
+            putPreferences(admin, projectId, versionId, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        assertThat(getRevision(admin, projectId, versionId)).isZero();
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ?",
+                Long.parseLong(versionId))).isZero();
+    }
+
+    @Test
+    void viewportDefaultsReturnEmptyObjectForLegacyRecords() throws Exception {
+        String admin = adminToken();
+        String projectId = createProject(admin, "vp-p54-legacy", "Gauss-Kruger").path("id").asText();
+        String versionId = createVersion(admin, Long.parseLong(projectId), "v-p54-legacy").path("id").asText();
+
+        MvcResult result = mockMvc.perform(get(PREF, projectId, versionId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode prefs = json(result).path("data").path("preferences");
+        assertThat(prefs.path("viewport").isObject()).isTrue();
+        assertThat(prefs.path("animation").isObject()).isTrue();
+        assertThat(prefs.path("viewport").size()).isZero();
+        assertThat(prefs.path("animation").size()).isZero();
     }
 
     private Map<String, Object> payload(double zScale, boolean hoverEnabled, String hoverContent,

@@ -43,7 +43,9 @@ public class VisualPreferenceService {
             VisualPreferences.GROUP_OPACITY_MAPPING,
             VisualPreferences.GROUP_FEATURE_ANGLE,
             VisualPreferences.GROUP_LABELS,
-            VisualPreferences.GROUP_SCALAR_LEGEND);
+            VisualPreferences.GROUP_SCALAR_LEGEND,
+            VisualPreferences.GROUP_VIEWPORT,
+            VisualPreferences.GROUP_ANIMATION);
 
     private static final double MIN_Z_SCALE = 1.0d;
     private static final double MAX_Z_SCALE = 200.0d;
@@ -58,14 +60,17 @@ public class VisualPreferenceService {
     private final Clock clock;
     private final RepresentationValidator representationValidator;
     private final ScalarPreferenceValidator scalarPreferenceValidator;
+    private final ViewportPreferenceValidator viewportPreferenceValidator;
 
     public VisualPreferenceService(VisualPreferenceRepository repository,
                                    ProjectService projectService,
                                    VersionRepository versionRepository,
                                    Clock clock, RepresentationValidator representationValidator,
-                                   ScalarPreferenceValidator scalarPreferenceValidator) {
+                                   ScalarPreferenceValidator scalarPreferenceValidator,
+                                   ViewportPreferenceValidator viewportPreferenceValidator) {
         this.representationValidator = representationValidator;
         this.scalarPreferenceValidator = scalarPreferenceValidator;
+        this.viewportPreferenceValidator = viewportPreferenceValidator;
         this.repository = repository;
         this.projectService = projectService;
         this.versionRepository = versionRepository;
@@ -91,6 +96,7 @@ public class VisualPreferenceService {
         VisualPreferences validated = validate(incoming, version);
         representationValidator.validate(projectId, versionId, validated.reservedGroups().get(VisualPreferences.GROUP_REPRESENTATION));
         scalarPreferenceValidator.validate(projectId, versionId, validated.reservedGroups());
+        viewportPreferenceValidator.validate(validated.reservedGroups());
         Instant now = Instant.now(clock);
         Optional<StoredVisualPreferences> existing =
                 repository.findByVersionIdAndUserId(projectId, versionId, userId);

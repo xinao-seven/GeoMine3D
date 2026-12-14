@@ -18,7 +18,7 @@ export interface SectionLineOrigin {
 /** 剖面线管理器依赖的场景上下文（全部由 SceneCanvas 注入，管理器不反向依赖组件） */
 export interface SectionLineContext {
     sceneManager: SceneManager
-    camera: THREE.PerspectiveCamera
+    camera: THREE.Camera
     renderer: THREE.WebGLRenderer
     domElement: HTMLElement
     /** OrbitControls；拖动端点时需要临时禁用 */
@@ -89,6 +89,11 @@ export class SectionLineManager {
     constructor(context: SectionLineContext, callbacks: SectionLineCallbacks) {
         this.context = context
         this.callbacks = callbacks
+    }
+
+    /** 透视/正交切换后更新投影相机。 */
+    setCamera(camera: THREE.Camera) {
+        this.context.camera = camera
     }
 
     /** 首次激活：建显示对象并挂事件；重复调用只同步状态 */

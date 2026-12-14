@@ -74,6 +74,37 @@
                 </p>
             </div>
 
+            <div class="tp-section sweep-section">
+                <div class="tp-label">扫掠动画</div>
+                <div class="sweep-grid">
+                    <label>起始 / m
+                        <el-input-number :model-value="sweepStartEng" size="small" controls-position="right"
+                            :disabled="sweep.target !== 'clip'" :step="sweepStepEng || 1"
+                            @change="(v: number | undefined) => onSweepNumber('start', v)" />
+                    </label>
+                    <label>结束 / m
+                        <el-input-number :model-value="sweepEndEng" size="small" controls-position="right"
+                            :disabled="sweep.target !== 'clip'" :step="sweepStepEng || 1"
+                            @change="(v: number | undefined) => onSweepNumber('end', v)" />
+                    </label>
+                    <label>步长 / m
+                        <el-input-number :model-value="sweepStepEng" size="small" controls-position="right"
+                            :min="0.01" :disabled="sweep.target !== 'clip'"
+                            @change="(v: number | undefined) => onSweepNumber('step', v)" />
+                    </label>
+                </div>
+                <div class="sweep-row">
+                    <el-button size="small" type="primary" plain data-testid="clip-sweep-play"
+                        :disabled="sweep.target !== 'clip' || !toolState.clipEnabled"
+                        @click="toggleSweep">{{ sweep.playing ? '暂停' : '播放扫掠' }}</el-button>
+                    <el-button size="small" data-testid="clip-sweep-reset"
+                        :disabled="sweep.target !== 'clip'"
+                        @click="animationStore.requestReset()">复位</el-button>
+                    <span class="sweep-pos">当前位置 <b>{{ formatValue(sweepCurrentEng) }}</b></span>
+                </div>
+                <p class="tp-hint">起始/结束/步长按当前工程轴坐标；播放时沿轴连续平移裁剪平面并节流重建封口。</p>
+            </div>
+
             <div class="tp-actions">
                 <el-button @click="reset">重置</el-button>
             </div>
@@ -95,6 +126,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useSceneStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
+import { useAnimationStore } from '@/stores/animationStore'
 
 type EngAxis = 'x' | 'y' | 'z'
 const ENG_AXES: EngAxis[] = ['x', 'y', 'z']
@@ -103,6 +135,8 @@ const WORLD_AXIS: Record<EngAxis, 'x' | 'y' | 'z'> = { x: 'x', y: 'z', z: 'y' }
 
 const sceneStore = useSceneStore()
 const sectionStore = useSectionStore()
+const animationStore = useAnimationStore()
+const sweep = computed(() => animationStore.sweep)
 const { toolState, clipRange, verticalScale, coordinateOrigin } = storeToRefs(sceneStore)
 const capStats = computed(() => sceneStore.clipCapStats)
 
@@ -147,6 +181,32 @@ function engineeringToWorld(value: number): number {
 }
 
 const positionValue = computed(() => worldToEngineering(toolState.value.clipHeight))
+
+// ==================== P5-3b：扫掠动画（UI 用工程坐标，store 用场景世界坐标） ====================
+const sweepStartEng = computed(() => sweep.value.target === 'clip' ? worldToEngineering(sweep.value.start) : 0)
+const sweepEndEng = computed(() => sweep.value.target === 'clip' ? worldToEngineering(sweep.value.end) : 0)
+const sweepCurrentEng = computed(() => sweep.value.target === 'clip' ? worldToEngineering(sweep.value.current) : 0)
+/** 步长是世界长度：按当前轴换算为工程米（Z 轴需除以竖向倍率）。 */
+const sweepStepEng = computed(() => {
+    if (sweep.value.target !== 'clip') return 1
+    const scale = engAxis.value === 'z' ? (verticalScale.value || 1) : 1
+    return Number((sweep.value.step / scale).toFixed(3))
+})
+function onSweepNumber(field: 'start' | 'end' | 'step', value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    const axis = engAxis.value
+    if (field === 'step') {
+        const scale = axis === 'z' ? (verticalScale.value || 1) : 1
+        animationStore.updateSweep({ step: Math.max(0.01, Math.abs(value) * scale) })
+        return
+    }
+    const world = engineeringToWorld(value)
+    animationStore.updateSweep({ [field]: world })
+}
+function toggleSweep() {
+    if (!toolState.value.clipEnabled) return
+    animationStore.setPlaying(!animationStore.sweep.playing)
+}
 
 /** 当前轴在工程坐标下的范围；ClipTool 回调只覆盖当前活动轴。 */
 const range = computed(() => {
@@ -279,4 +339,11 @@ function reset() {
 .stat-grid b { color: #e8f0fa; font: 15px Bahnschrift, sans-serif; font-variant-numeric: tabular-nums; }
 .tp-actions { margin-top: 12px; }
 .tp-actions .el-button { width: 100%; }
+
+.sweep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sweep-grid label { display: flex; flex-direction: column; gap: 4px; color: #7c93ab; font-size: 9px; }
+.sweep-grid :deep(.el-input-number) { width: 100%; }
+.sweep-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.sweep-pos { margin-left: auto; color: #7c93ab; font-size: 9px; white-space: nowrap; }
+.sweep-pos b { color: #57def4; font-family: Consolas, monospace; }
 </style>

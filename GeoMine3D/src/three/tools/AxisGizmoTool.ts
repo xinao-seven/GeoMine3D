@@ -7,7 +7,7 @@ interface AxisGizmoToolOptions {
 
 export class AxisGizmoTool {
     private readonly renderer: THREE.WebGLRenderer
-    private readonly mainCamera: THREE.Camera
+    private mainCamera: THREE.Camera
     private readonly geoRoot: THREE.Object3D
     private readonly size: number
     private readonly padding: number
@@ -20,6 +20,11 @@ export class AxisGizmoTool {
     private resources: Array<THREE.Material | THREE.Texture> = []
     /** 隐藏后 render() 直接跳过（截图/演示时使用） */
     private hidden = false
+
+    /** 透视/正交切换后更新朝向来源相机。 */
+    setMainCamera(camera: THREE.Camera) {
+        this.mainCamera = camera
+    }
 
     setHidden(hidden: boolean) {
         this.hidden = hidden

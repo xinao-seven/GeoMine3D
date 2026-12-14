@@ -72,7 +72,12 @@ export class BoundingBoxTool {
     }
 
     // 项目原点变化后重建刻度，让标签换算到新的原始坐标。
-    refresh() {
+    /** 透视/正交切换后更新标签大小换算相机。 */
+  setCamera(camera: THREE.Camera) {
+    this.camera = camera
+  }
+
+  refresh() {
         if (this.enabled) this.rebuild()
     }
 

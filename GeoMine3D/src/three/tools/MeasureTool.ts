@@ -80,6 +80,11 @@ export class MeasureTool {
     this.scene.add(this.group)
   }
 
+  /** 透视/正交切换后更新射线与标签换算相机。 */
+  setCamera(camera: THREE.Camera) {
+    this.camera = camera
+  }
+
   // 启用测量模式并绑定点击事件。
   enable(onMeasure?: (result: MeasureResult) => void) {
     if (this.enabled) return

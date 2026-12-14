@@ -59,6 +59,30 @@
                 <el-alert v-else-if="store.loadError" type="error" :closable="false" show-icon
                     title="沉陷场加载失败" :description="store.loadError" />
 
+                <div class="sp-group sp-playback" :class="{ off: !store.enabled }">
+                    <div class="sp-group-head">
+                        <span>阶段动画</span>
+                        <b>{{ store.playing ? '播放中' : '已暂停' }}</b>
+                    </div>
+                    <div class="sp-play-row">
+                        <el-button size="small" type="primary" plain data-testid="settlement-play-btn"
+                            :disabled="!store.enabled || store.stages.length < 2"
+                            @click="store.togglePlayback()">
+                            {{ store.playing ? '暂停' : '播放 0/3/6/12 月' }}
+                        </el-button>
+                        <div class="sp-speed">
+                            <span>速度</span>
+                            <el-slider :model-value="speed" :min="0.25" :max="4" :step="0.25"
+                                :show-tooltip="false" :disabled="!store.enabled"
+                                @update:model-value="onSpeed" />
+                            <b>{{ speed.toFixed(2) }}×</b>
+                        </div>
+                    </div>
+                    <small class="sp-hint">
+                        只在沉陷对比开启时可用；关闭沉陷或切版本立即停止。画面持续标注“模拟数据 · 非实测”。
+                    </small>
+                </div>
+
                 <div class="sp-group" :class="{ off: !store.enabled }">
                     <div class="sp-group-head">
                         <span>阶段</span>
@@ -166,10 +190,14 @@ import { storeToRefs } from 'pinia'
 import { useSceneStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useSettlementStore, type SettlementColorMode } from '@/stores/settlementStore'
+import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
+import { DEFAULT_ANIMATION } from '@/api/visualPreferences'
 import type { SettlementStageInfo } from '@/api/settlement'
 
 const store = useSettlementStore()
 const sectionStore = useSectionStore()
+const visualPreferences = useVisualPreferencesStore()
+const speed = computed(() => visualPreferences.preferences.animation?.speed ?? DEFAULT_ANIMATION.speed)
 const { verticalScale } = storeToRefs(useSceneStore())
 
 const contextVersion = computed(() => store.context?.versionId ?? '—')
@@ -215,6 +243,12 @@ function retry() {
 function toggleEnabled(value: boolean) {
     if (value) store.enable()
     else store.disable()
+}
+
+function onSpeed(value: number | number[]) {
+    const next = Number(Array.isArray(value) ? value[0] : value)
+    if (!Number.isFinite(next)) return
+    visualPreferences.updateAnimation({ speed: Math.min(4, Math.max(0.25, Math.round(next * 100) / 100)) })
 }
 
 function onStage(value: number | string | boolean | undefined) {
@@ -285,4 +319,11 @@ onMounted(() => {
 .settlement-panel :deep(.el-slider) { padding: 0 4px; }
 .settlement-panel :deep(.el-radio-button__inner) { background: #111d2e; border-color: #304760; color: #a9bed4; }
 .settlement-panel :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) { background: rgba(87, 222, 244, .16); border-color: #57def4; color: #e8f0fa; box-shadow: -1px 0 0 0 #57def4; }
+
+.sp-play-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sp-play-row .el-button { flex: none; }
+.sp-speed { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.sp-speed > span { color: #7c93ab; font-size: 9px; flex: none; }
+.sp-speed :deep(.el-slider) { flex: 1; min-width: 0; }
+.sp-speed b { width: 42px; text-align: right; color: #57def4; font: 10px Bahnschrift, sans-serif; flex: none; }
 </style>

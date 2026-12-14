@@ -391,9 +391,10 @@ try {
     check('设置模态框渲染（含分组结构）', dialogReady === 1)
     const groups = await evaluateJson(`[...document.querySelectorAll('.ws-nav button')].map(el => el.textContent.trim())`)
     check('设置包含显示/背景与 P5-3a 四组',
-        groups.length === 8 && groups.some(g => g.includes('表示方式'))
+        groups.length === 10 && groups.some(g => g.includes('表示方式'))
         && groups.some(g => g.includes('标量着色')) && groups.some(g => g.includes('透明度映射'))
-        && groups.some(g => g.includes('色带图例')) && groups.some(g => g.includes('三维标签')),
+        && groups.some(g => g.includes('色带图例')) && groups.some(g => g.includes('三维标签'))
+        && groups.some(g => g.includes('视图与投影')) && groups.some(g => g.includes('动画')),
         groups.join(' | '))
     check('设置包含 Z 缩放/悬停标签/背景/网格控件', await evaluate(`(() => {
         const t = document.querySelector('.workspace-settings')?.innerText || ''
@@ -661,7 +662,7 @@ try {
         }
     })()`)
     check('1280 设置模态框在视口内且无横向溢出',
-        !layout1280.overflowX && layout1280.inViewport && layout1280.groups === 8, JSON.stringify(layout1280))
+        !layout1280.overflowX && layout1280.inViewport && layout1280.groups === 10, JSON.stringify(layout1280))
     await screenshot('15-settings-1280')
     await evaluate(`document.querySelector('.workspace-settings .el-dialog__headerbtn')?.click()`)
     await setViewport(1920, 1080)

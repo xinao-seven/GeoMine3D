@@ -161,6 +161,34 @@ export const DEFAULT_SCALAR_LEGEND: ScalarLegendSettings = {
     decimals: 2,
 }
 
+/** 视图/投影/叠加开关（P5-3b）；投影与叠加开关都随个人配置保存。 */
+export const projectionModes = ['perspective', 'orthographic'] as const
+export type ProjectionMode = typeof projectionModes[number]
+export interface ViewportSettings {
+    projection: ProjectionMode
+    scaleBar: boolean
+    compass: boolean
+    axes: boolean
+}
+export const DEFAULT_VIEWPORT: ViewportSettings = {
+    projection: 'perspective',
+    scaleBar: true,
+    compass: true,
+    axes: true,
+}
+
+/** 动画速度与预设视图过渡开关（P5-3b）；沉陷阶段播放与扫掠共用速度。 */
+export interface AnimationSettings {
+    /** 播放/扫掠速度倍率：0.25..4，1 = 基准速度。 */
+    speed: number
+    /** 预设视图切换是否使用平滑动画；false 为瞬时切换。 */
+    viewTransition: boolean
+}
+export const DEFAULT_ANIMATION: AnimationSettings = {
+    speed: 1,
+    viewTransition: true,
+}
+
 export interface VisualPreferences {
     displayZScale: number
     hoverLabel: { enabled: boolean; content: HoverLabelContent }
@@ -172,6 +200,8 @@ export interface VisualPreferences {
     featureAngle?: Record<string, unknown>
     labels?: SceneLabelsSettings
     scalarLegend?: ScalarLegendSettings
+    viewport?: ViewportSettings
+    animation?: AnimationSettings
 }
 
 export interface VisualPreferenceEnvelope {
@@ -194,6 +224,8 @@ export const DEFAULT_VISUAL_PREFERENCES: VisualPreferences = {
     featureAngle: {},
     labels: { ...DEFAULT_SCENE_LABELS },
     scalarLegend: { ...DEFAULT_SCALAR_LEGEND },
+    viewport: { ...DEFAULT_VIEWPORT },
+    animation: { ...DEFAULT_ANIMATION },
 }
 
 function preferencePath(): string {
@@ -281,6 +313,8 @@ export function normalizeVisualPreferences(input?: Partial<VisualPreferences> | 
     const opacityInput = value.opacityMapping
     const labelInput = value.labels
     const legendInput = value.scalarLegend
+    const viewportInput = value.viewport
+    const animationInput = value.animation
     const scalarObjects: Record<string, Partial<ScalarRule>> = {}
     for (const [key, rule] of Object.entries(scalarInput?.objects ?? {})) {
         if (!rule || typeof rule !== 'object') continue
@@ -328,6 +362,16 @@ export function normalizeVisualPreferences(input?: Partial<VisualPreferences> | 
             position: legendInput?.position === 'bottom-left' || legendInput?.position === 'top-right'
                 ? legendInput.position : 'bottom-right',
             decimals: Math.round(clamp(finite(legendInput?.decimals, DEFAULT_SCALAR_LEGEND.decimals), 0, 4)),
+        },
+        viewport: {
+            projection: viewportInput?.projection === 'orthographic' ? 'orthographic' : 'perspective',
+            scaleBar: viewportInput?.scaleBar ?? DEFAULT_VIEWPORT.scaleBar,
+            compass: viewportInput?.compass ?? DEFAULT_VIEWPORT.compass,
+            axes: viewportInput?.axes ?? DEFAULT_VIEWPORT.axes,
+        },
+        animation: {
+            speed: clamp(Math.round(finite(animationInput?.speed, DEFAULT_ANIMATION.speed) * 100) / 100, 0.25, 4),
+            viewTransition: animationInput?.viewTransition ?? DEFAULT_ANIMATION.viewTransition,
         },
     }
 }

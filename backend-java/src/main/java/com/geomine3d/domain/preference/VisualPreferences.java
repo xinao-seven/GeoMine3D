@@ -32,6 +32,8 @@ public record VisualPreferences(
     public static final String GROUP_FEATURE_ANGLE = "featureAngle";
     public static final String GROUP_LABELS = "labels";
     public static final String GROUP_SCALAR_LEGEND = "scalarLegend";
+    public static final String GROUP_VIEWPORT = "viewport";
+    public static final String GROUP_ANIMATION = "animation";
 
     public VisualPreferences {
         reservedGroups = reservedGroups == null ? Map.of() : Map.copyOf(reservedGroups);

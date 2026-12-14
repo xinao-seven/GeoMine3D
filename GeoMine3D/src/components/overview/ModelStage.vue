@@ -369,8 +369,8 @@ function applyPreset(name: 'iso' | 'front' | 'top') {
 /** 应用论文预设的固定相机（工程/世界坐标，来自 presets.ts） */
 function applyCamera(camera: { position: [number, number, number]; target: [number, number, number]; fov?: number; near?: number; far?: number }) {
     if (!cameraManager || !controlsManager || !sceneManager) return
-    const fov = typeof camera.fov === 'number' ? camera.fov : cameraManager.camera.fov
-    cameraManager.camera.fov = fov
+    const fov = typeof camera.fov === 'number' ? camera.fov : cameraManager.fov
+    cameraManager.perspective.fov = fov
     if (typeof camera.near === 'number') cameraManager.camera.near = camera.near
     if (typeof camera.far === 'number') cameraManager.camera.far = camera.far
 
@@ -393,7 +393,7 @@ function applyCamera(camera: { position: [number, number, number]; target: [numb
     if (direction.lengthSq() < 1e-6) direction.set(0, 0.35, 1)
     direction.normalize()
     const vFov = THREE.MathUtils.degToRad(fov)
-    const aspect = Math.max(cameraManager.camera.aspect, 0.1)
+    const aspect = Math.max(cameraManager.perspective.aspect, 0.1)
     const fitHeight = (size.y / 2) / Math.tan(vFov / 2)
     const fitWidth = (size.x / 2) / (Math.tan(vFov / 2) * aspect)
     const distance = Math.max(fitHeight, fitWidth) * 1.18
@@ -407,7 +407,7 @@ function applyCamera(camera: { position: [number, number, number]; target: [numb
 /** 当前相机（取证/provenance） */
 function getCameraState() {
     if (!cameraManager || !controlsManager) return null
-    const camera = cameraManager.camera
+    const camera = cameraManager.perspective
     return {
         type: 'perspective',
         position: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
@@ -441,7 +441,7 @@ function projectToNormalized(point: [number, number, number]): { x: number; y: n
  */
 async function capturePng(width = 1920, height = 1080, pixelRatio = 2): Promise<string | null> {
     if (!rendererManager || !cameraManager || !sceneManager) return null
-    const camera = cameraManager.camera
+    const camera = cameraManager.perspective
     const prevAspect = camera.aspect
     // 预设输出固定 16:9；临时改宽高比，保证构图与导出尺寸一致
     camera.aspect = width / height

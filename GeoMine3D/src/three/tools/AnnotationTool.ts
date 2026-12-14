@@ -61,7 +61,12 @@ export class AnnotationTool {
     }
 
     // 启用标注模式并绑定点击事件。
-    enable(options: AnnotationEnableOptions = {}) {
+    /** 透视/正交切换后更新射线与标记大小换算相机。 */
+  setCamera(camera: THREE.Camera) {
+    this.camera = camera
+  }
+
+  enable(options: AnnotationEnableOptions = {}) {
         if (this.enabled) return
         this.enabled = true
         this.onCreate = options.onCreate

@@ -26,6 +26,12 @@ export class ControlsManager {
         this.controls.update()
     }
 
+    /** 透视/正交切换后把 OrbitControls 重新绑定到新相机（目标点保持不变）。 */
+    setCamera(camera: THREE.Camera) {
+        this.controls.object = camera
+        this.controls.update()
+    }
+
     // 设置缩放距离上下限并做保护性修正。
     setDistanceLimits(minDistance: number, maxDistance: number) {
         // 保护性约束: 下限至少为 0.1，上限必须大于下限

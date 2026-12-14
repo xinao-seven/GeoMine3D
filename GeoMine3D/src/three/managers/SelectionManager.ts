@@ -220,6 +220,11 @@ export class SelectionManager {
         }
     }
 
+    /** 透视/正交切换后更新射线相机，拾取/悬停与透视保持一致。 */
+    setCamera(camera: THREE.Camera) {
+        this.camera = camera
+    }
+
     // 设置用于拾取的对象根节点白名单。
     setPickTargets(targets: THREE.Object3D[]) {
         this.pickTargets = targets

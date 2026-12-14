@@ -52,6 +52,8 @@ export const useSettlementStore = defineStore('settlement', () => {
     const context = shallowRef<SettlementFieldContext | null>(null)
 
     const enabled = ref(false)
+    /** P5-3b：阶段动画播放状态（仅在 enabled 且已加载阶段时有效）。 */
+    const playing = ref(false)
     const fieldLoading = ref(false)
     const fieldLoaded = ref(false)
     const loadError = ref<string | null>(null)
@@ -198,8 +200,18 @@ export const useSettlementStore = defineStore('settlement', () => {
     }
 
     function disable() {
+        playing.value = false
         enabled.value = false
         clearBind()
+    }
+
+    /** P5-3b：开始/暂停 0/3/6/12 月阶段播放；只在沉陷对比开启时允许。 */
+    function setPlaying(value: boolean) {
+        playing.value = Boolean(value) && enabled.value && stages.value.length > 1
+    }
+
+    function togglePlayback() {
+        setPlaying(!playing.value)
     }
 
     function setStage(index: number) {
@@ -287,6 +299,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         activeFieldId.value = null
         context.value = null
         enabled.value = false
+        playing.value = false
         fieldLoading.value = false
         fieldLoaded.value = false
         loadError.value = null
@@ -318,6 +331,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         boundVersionLabel,
         capabilityLabel,
         enabled,
+        playing,
         fieldLoading,
         fieldLoaded,
         loadError,
@@ -355,6 +369,8 @@ export const useSettlementStore = defineStore('settlement', () => {
         applyManifest,
         enable,
         disable,
+        setPlaying,
+        togglePlayback,
         setStage,
         setExaggeration,
         setColorMode,

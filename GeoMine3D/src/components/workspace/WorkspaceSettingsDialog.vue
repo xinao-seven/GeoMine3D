@@ -373,6 +373,80 @@
                         </p>
                     </div>
                 </template>
+                <!-- ============ P5-3b 视图与投影 ============ -->
+                <template v-else-if="activeGroup === 'viewport'">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <b>视图与投影</b><span>投影模式、比例尺/指北针/工程坐标轴与地面网格</span>
+                        </div>
+                        <div class="ws-row">
+                            <label>投影方式</label>
+                            <el-radio-group :model-value="viewportSettings.projection" size="small"
+                                @update:model-value="onProjection">
+                                <el-radio-button value="perspective">透视</el-radio-button>
+                                <el-radio-button value="orthographic">正交</el-radio-button>
+                            </el-radio-group>
+                        </div>
+                        <div class="ws-row">
+                            <label>显示比例尺</label>
+                            <el-switch :model-value="viewportSettings.scaleBar"
+                                @update:model-value="onViewportFlag('scaleBar', $event)" />
+                        </div>
+                        <div class="ws-row">
+                            <label>显示指北针</label>
+                            <el-switch :model-value="viewportSettings.compass"
+                                @update:model-value="onViewportFlag('compass', $event)" />
+                        </div>
+                        <div class="ws-row">
+                            <label>显示工程坐标轴 / 刻度</label>
+                            <el-switch :model-value="viewportSettings.axes"
+                                @update:model-value="onViewportFlag('axes', $event)" />
+                        </div>
+                        <div class="ws-row">
+                            <label>显示地面网格</label>
+                            <el-switch :model-value="store.preferences.grid.enabled"
+                                @update:model-value="onGridEnabled" />
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetViewport()">重置视图偏好</el-button>
+                        </div>
+                        <p class="ws-hint">
+                            工程坐标映射：工程 X（东）→ Three X，工程 Y（北）→ Three −Z，工程 Z（高程）→ Three Y。
+                            正交与透视切换保持目标点与目标平面可视范围一致；比例尺在正交下精确、透视下按目标平面换算。
+                        </p>
+                    </div>
+                </template>
+
+                <!-- ============ P5-3b 动画 ============ -->
+                <template v-else-if="activeGroup === 'animation'">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <b>动画</b><span>沉陷阶段播放与剖面/剖切扫掠共用速度</span>
+                        </div>
+                        <div class="ws-row">
+                            <label>动画速度</label>
+                            <div class="ws-control ws-zscale">
+                                <el-slider :model-value="animationSettings.speed" :min="0.25" :max="4"
+                                    :step="0.25" :show-tooltip="false" @update:model-value="onAnimationSpeed" />
+                                <el-input-number :model-value="animationSettings.speed" :min="0.25" :max="4"
+                                    :step="0.25" size="small" controls-position="right" @change="onAnimationSpeed" />
+                                <code>{{ animationSettings.speed.toFixed(2) }}×</code>
+                            </div>
+                        </div>
+                        <div class="ws-row">
+                            <label>预设视图动画</label>
+                            <el-switch :model-value="animationSettings.viewTransition"
+                                @update:model-value="onViewTransition" />
+                        </div>
+                        <div class="ws-actions">
+                            <el-button link size="small" @click="store.resetAnimation()">重置动画偏好</el-button>
+                        </div>
+                        <p class="ws-hint">
+                            沉陷阶段动画仅在沉陷对比开启时可用（0/3/6/12 月循环）；关闭工具或切换版本立即停止。
+                            扫掠动画通过 requestAnimationFrame 节流推进剖切线/三轴剖切面，只更新相机/裁剪平面，不重建几何。
+                        </p>
+                    </div>
+                </template>
                 <div v-else class="ws-section ws-reserved">
                     <div class="ws-section-head">
                         <b>{{ activeGroupDef?.label }}</b>
@@ -413,8 +487,10 @@ import { useSceneStore } from '@/stores'
 import { useResourceStore } from '@/stores/resourceStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import {
+    DEFAULT_ANIMATION,
     DEFAULT_SCALAR_LEGEND,
     DEFAULT_SCENE_LABELS,
+    DEFAULT_VIEWPORT,
     opacityAttributes,
     resolveOpacityRule,
     resolveScalarRule,
@@ -424,10 +500,12 @@ import {
     scalarRampLabels,
     scalarRamps,
     type HoverLabelContent,
+    type AnimationSettings,
     type OpacityRule,
     type ScalarAttribute,
     type ScalarRamp,
     type ScalarRule,
+    type ViewportSettings,
 } from '@/api/visualPreferences'
 import { rampCss } from '@/three/colorRamps'
 
@@ -448,6 +526,8 @@ const opacityRule = computed<OpacityRule>(() =>
     resolveOpacityRule(store.preferences.opacityMapping, coloringTarget.value || undefined))
 const labelSettings = computed(() => store.preferences.labels ?? DEFAULT_SCENE_LABELS)
 const legendSettings = computed(() => store.preferences.scalarLegend ?? DEFAULT_SCALAR_LEGEND)
+const viewportSettings = computed(() => store.preferences.viewport ?? DEFAULT_VIEWPORT)
+const animationSettings = computed(() => store.preferences.animation ?? DEFAULT_ANIMATION)
 const scalarRampCss = computed(() => rampCss(scalarRule.value.ramp, scalarRule.value.bins))
 const autoRangeHint = computed(() => scalarRule.value.attribute === 'off'
     ? '纯色模式不显示色带'
@@ -546,13 +626,30 @@ function onLabelNumber(field: 'maxCount' | 'distanceM', value: number | undefine
     else store.updateLabels({ distanceM: value })
 }
 
+function onProjection(value: string | number | boolean) {
+    store.updateViewport({ projection: value === 'orthographic' ? 'orthographic' : 'perspective' })
+}
+
+function onViewportFlag(field: 'scaleBar' | 'compass' | 'axes', value: string | number | boolean) {
+    store.updateViewport({ [field]: Boolean(value) })
+}
+
+function onAnimationSpeed(value: number | undefined) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return
+    store.updateAnimation({ speed: Math.min(4, Math.max(0.25, Math.round(value * 100) / 100)) })
+}
+
+function onViewTransition(value: string | number | boolean) {
+    store.updateAnimation({ viewTransition: Boolean(value) })
+}
+
 const visible = computed({
     get: () => props.modelValue,
     set: (value: boolean) => emit('update:modelValue', value),
 })
 
 interface SettingsGroup {
-    id: 'display' | 'scene' | 'representation' | 'scalarColoring' | 'opacityMapping' | 'legend' | 'labels' | 'featureAngle'
+    id: 'display' | 'scene' | 'representation' | 'scalarColoring' | 'opacityMapping' | 'legend' | 'labels' | 'featureAngle' | 'viewport' | 'animation'
     label: string
     icon: string
     reserved?: boolean
@@ -581,6 +678,14 @@ const GROUPS: SettingsGroup[] = [
     {
         id: 'labels', label: '三维标签', icon: 'PriceTag',
         description: '钻孔名 / 地层名的距离裁剪、最大数量与开关。',
+    },
+    {
+        id: 'viewport', label: '视图与投影', icon: 'FullScreen',
+        description: '透视/正交切换、比例尺、指北针、工程坐标轴刻度与地面网格。',
+    },
+    {
+        id: 'animation', label: '动画', icon: 'VideoPlay',
+        description: '沉陷阶段播放与剖面/剖切扫掠速度、预设视图过渡动画。',
     },
     {
         id: 'featureAngle', label: '特征角', icon: 'Aim',
@@ -640,8 +745,14 @@ function onGridEnabled(value: string | number | boolean) {
 
 async function save() {
     const ok = await store.save()
-    if (ok) { before = JSON.stringify(store.preferences); ElMessage.success('设置已保存到当前版本') }
-    else if (!store.conflict && store.error) ElMessage.error(store.error)
+    if (ok) {
+        before = JSON.stringify(store.preferences)
+        ElMessage.success('设置已保存到当前版本')
+        // 业主 P5-3a 走查：保存成功后自动关闭；失败/冲突仍停留在弹窗并保留提示。
+        visible.value = false
+    } else if (!store.conflict && store.error) {
+        ElMessage.error(store.error)
+    }
 }
 
 async function reload() {

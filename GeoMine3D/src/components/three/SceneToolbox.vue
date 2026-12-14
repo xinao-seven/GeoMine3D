@@ -33,7 +33,7 @@
                 <template v-for="(c, i) in current.controls" :key="`${groupKey(c, i)}`">
                     <!-- 动作按钮 -->
                     <button v-if="c.kind === 'action'" class="tb-action" :class="{ primary: c.primary }"
-                        :disabled="c.disabled" @click="emitTool(c.event)">
+                        :disabled="c.disabled" @click="emitTool(c.event, c.payload)">
                         <el-icon v-if="c.icon">
                             <component :is="c.icon" />
                         </el-icon>
@@ -103,7 +103,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 /** 控件描述:工具箱是纯展示组件,所有状态与动作都由宿主(SceneCanvas)提供 */
 export type ToolControl =
-    | { kind: 'action'; label: string; icon?: string; event: string; primary?: boolean; shortcut?: string; disabled?: boolean }
+    | { kind: 'action'; label: string; icon?: string; event: string; payload?: any; primary?: boolean; shortcut?: string; disabled?: boolean }
     | { kind: 'switch'; label: string; value: boolean; event: string; disabled?: boolean }
     | { kind: 'slider'; label: string; value: number; display: string; min: number; max: number; step: number; event: string; disabled?: boolean }
     | { kind: 'segment'; label: string; value: string; options: Array<{ value: string; label: string }>; event: string; disabled?: boolean }

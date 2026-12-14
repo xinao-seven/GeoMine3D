@@ -1,0 +1,67 @@
+[PASS] 工作台与远程桥就绪
+[PASS] 打开工作台默认五个分析工具全关  {"section":false,"virtual":false,"clip":false,"records":false,"settlement":false}
+[PASS] 模型模块底栏无分析页签  tabs=0
+[PASS] 模型模块底栏无剖面图
+[PASS] 模型模块底栏显示对象/相机/坐标信息
+[PASS] 首屏未请求任何分析接口
+[PASS] 进入分析模块不自动开启任何工具  enabled=0
+[PASS] 分析底栏显示“尚未开启分析工具”占位  ANALYSIS TOOL OFF
+尚未开启分析工具
+
+在左列选择分析工具并打开开关；只有开启后底部才显示对应结果。
+[PASS] 未开启时分析底栏无剖面图
+[PASS] 进入分析模块后工具状态仍全关  {"section":false,"virtual":false,"clip":false,"records":false,"settlement":false}
+[PASS] 剖面开关初始为关
+[PASS] 剖面开关开启后构建 8 对象填充面
+[PASS] 剖面开启后发出同版本分析请求  0 → 1
+[PASS] P1 数字不变：8 对象 / 27 环  8 / 27
+[PASS] P1 全量口径：走廊 16 孔 / 305 层段  16 / 305
+[PASS] P1 数字不变：B—B′ 12800 m / ±300 m  12800 / 300
+[PASS] 分析底栏出现剖面图与活动页签  勘探线剖面
+[PASS] 剖面组件使用 V2 深色主题  rgb(10, 17, 29) / rgb(11, 20, 32)
+[PASS] 剖面开关显示为开
+[PASS] 1280 剖面可用且无横向溢出  {"overflowX":false,"chart":true,"tasks":5}
+[PASS] 剖面开关关闭后释放填充面与环结果  {"enabled":false,"highlighted":null,"highlightSource":null,"lineEditing":false,"picking":false,"canEditLine":true,"hasCustomProvider":false,"line":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"},"pinnedModelVersionId":null,"requestInfo":{"issued":3,"applied":1,"aborted":0,"dropped":0,"lastReason":"initial","lastRequestedAt":1797262541529,"lastAppliedAt":1797262541831,"lastLatencyMs":302.20000000298023},"loading":false,"loadError":null,"source":{"source":"java","label":"版本分析接口","projectId":"7","versionId":"7","routeProjectId":"7","local":false,"endpoint":"POST /java-api/v1/projects/7/analysis/section"},"modelVersionId":null,"crsKey":null,"algorithmVersion":null,"a":null,"b":null,"objectCount":0,"ringCount":0,"netAreaM2":null,"zRangeM":null,"lengthM":null,"corridor":null,"objectStates":{},"built":null}
+[PASS] 剖面关闭后 GPU 几何数回落  12 → 12
+[PASS] 剖面开关显示为关
+[PASS] 关闭后底栏不再显示剖面图
+[PASS] 虚拟孔开启后发出取样请求并返回 8 邻孔  requests=2
+[PASS] 虚拟孔开关显示为开
+[PASS] 虚拟孔关闭后清空结果
+[PASS] 虚拟孔关闭后不再发请求
+[PASS] 剖切开启后引擎剖切平面生效
+[PASS] 剖切与剖面填充面互斥（剖面仍关闭）
+[PASS] 剖切关闭后释放平面与封口  {"built":false,"buildId":1,"layerCount":0,"loopCount":0,"triangleCount":0,"buildMs":20.900000005960464,"droppedBuilds":0}
+[PASS] 测距开启后进入两点拾取模式
+[PASS] 测距关闭后停止拾取且记录不清空
+[PASS] 点击沉陷任务只打开面板，不自动启用 GPU 场  {"enabled":false,"panel":true}
+[PASS] 沉陷开启后才读取 manifest/data 并绑定 8 对象  manifest 0 → 1
+[PASS] 沉陷关闭后释放场并解除绑定
+[PASS] 切模型后不带入分析页签/剖面底栏
+[PASS] 切模型后分析工具全部释放  {"section":false,"virtual":false,"clip":false,"records":false,"settlement":false}
+[PASS] 模型底栏仍是对象/相机/坐标信息
+[PASS] 再次进入分析模块仍不自动开启工具
+[PASS] 顶栏齿轮可打开设置模态框
+[PASS] 设置模态框渲染（含分组结构）
+[PASS] 设置包含显示/背景与 P5-3a 四组  显示与标签 | 背景与网格 | 显示 / 表示方式 | 标量着色 | 透明度映射 | 色带图例 | 三维标签 | 视图与投影 | 动画 | 特征角
+[PASS] 设置包含 Z 缩放/悬停标签/背景/网格控件
+[PASS] 设置 Z 缩放 30× 即时作用于场景  verticalScale=30
+[PASS] 悬停标签内容可切换（名称+类型+高程）
+[PASS] 悬停标签开关即时生效（关闭）
+[PASS] 背景与网格开关即时生效  {"verticalScale":30,"hoverLabelEnabled":false,"hoverLabelContent":"nameTypeElevation","backgroundEnabled":false,"gridVisible":false,"sceneBackground":"#101512"}
+[PASS] 设置保存到 Java（revision +1 且字段正确）  revision 126 → 127
+[PASS] 刷新后恢复当前用户+版本的设置  {"verticalScale":30,"hoverLabelEnabled":false,"hoverLabelContent":"nameTypeElevation","backgroundEnabled":false,"gridVisible":false,"sceneBackground":"#101512"}
+[PASS] 版本 8 个人设置可独立保存
+[PASS] 切到版本 8 后恢复该版本的个人设置（Z 12×）  {"verticalScale":12,"hoverLabelEnabled":true,"hoverLabelContent":"name","backgroundEnabled":true,"gridVisible":true,"sceneBackground":"#101512"}
+[PASS] 切回版本 7 后恢复 v7 的个人设置（Z 30×）  {"verticalScale":30,"hoverLabelEnabled":false,"hoverLabelContent":"nameTypeElevation","backgroundEnabled":false,"gridVisible":false,"sceneBackground":"#101512"}
+[PASS] 外部窗口保存成功（用于制造并发冲突）  status=200
+[PASS] 过期 revision 保存提示并发冲突并可重新加载  设置已在其他窗口更新
+
+当前草稿基于旧 revision，保存会被拒绝。请重新加载后再次修改。 
+重新加载
+[PASS] 冲突后重新加载恢复服务端最新值
+[PASS] 验收后设置恢复为默认（Z 20 / 全部开启 / 名称）  {"displayZScale":20,"hoverLabel":{"enabled":true,"content":"name"},"background":{"enabled":true,"color":"#101512"},"grid":{"enabled":true},"representation":{},"scalarColoring":{"objects":{},"category":{"max":0,"min":0,"bins":0,"ramp":"turbo","unit":"","attribute":"off","rangeMode":"auto"}},"opacityMapping":{"objects":{},"category":{"max":0,"min":0,"mode":"linear","enabled":false,"attribute":"burialDepth","lowOpacity":0.15,"highOpacity":1}},"featureAngle":{},"labels":{"enabled":false,"maxCount":24,"distanceM":8000,"showStratum":true,"showBorehole":false},"scalarLegend":{"enabled":true,"decimals":2,"position":"bottom-right"},"viewport":{"axes":true,"compass":true,"scaleBar":true,"projection":"perspective"},"animation":{"speed":1,"viewTransition":true}}
+[PASS] 1280 设置模态框可重新打开
+[PASS] 1280 设置模态框在视口内且无横向溢出  {"overflowX":false,"dialogWidth":780,"inViewport":true,"groups":10}
+
+结果：59/59 通过

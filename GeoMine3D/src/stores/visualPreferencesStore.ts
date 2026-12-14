@@ -3,16 +3,19 @@ import { defineStore } from 'pinia'
 import { ApiError, isAbortError } from '@/api/errors'
 import { getWorkContext } from '@/api/workContext'
 import {
+    DEFAULT_ANIMATION,
     DEFAULT_OPACITY_RULE,
     DEFAULT_SCALAR_LEGEND,
     DEFAULT_SCALAR_RULE,
     DEFAULT_SCENE_LABELS,
+    DEFAULT_VIEWPORT,
     DEFAULT_VISUAL_PREFERENCES,
     getMyVisualPreferences,
     normalizeVisualPreferences,
     saveMyVisualPreferences,
     type VisualPreferences, type Kind, type VisualStyle, type Representation,
     type ScalarRule, type OpacityRule, type SceneLabelsSettings, type ScalarLegendSettings,
+    type ViewportSettings, type AnimationSettings,
 } from '@/api/visualPreferences'
 import { useSceneStore } from '@/stores/sceneStore'
 
@@ -126,6 +129,8 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
             hoverLabel: { ...current.hoverLabel, ...(patch.hoverLabel ?? {}) },
             background: { ...current.background, ...(patch.background ?? {}) },
             grid: { ...current.grid, ...(patch.grid ?? {}) },
+            viewport: { ...(current.viewport ?? DEFAULT_VIEWPORT), ...(patch.viewport ?? {}) },
+            animation: { ...(current.animation ?? DEFAULT_ANIMATION), ...(patch.animation ?? {}) },
         })
         applyToScene()
     }
@@ -212,6 +217,34 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         })
     }
 
+    // ==================== P5-3b：视图/投影/叠加开关与动画 ====================
+
+    function updateViewport(patch: Partial<ViewportSettings>) {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value,
+            viewport: { ...(preferences.value.viewport ?? DEFAULT_VIEWPORT), ...patch },
+        })
+    }
+
+    function resetViewport() {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value, viewport: { ...DEFAULT_VIEWPORT },
+        })
+    }
+
+    function updateAnimation(patch: Partial<AnimationSettings>) {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value,
+            animation: { ...(preferences.value.animation ?? DEFAULT_ANIMATION), ...patch },
+        })
+    }
+
+    function resetAnimation() {
+        preferences.value = normalizeVisualPreferences({
+            ...preferences.value, animation: { ...DEFAULT_ANIMATION },
+        })
+    }
+
     /** 放弃未保存修改，恢复上一次成功读取/保存的值。 */
     function revertToSaved() {
         preferences.value = normalizeVisualPreferences(savedPreferences.value)
@@ -276,6 +309,7 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         updateScalarRule, resetScalarRule,
         updateOpacityRule, resetOpacityRule,
         updateLabels, resetLabels, updateLegend, resetLegend,
+        updateViewport, resetViewport, updateAnimation, resetAnimation,
         savedPreferences,
         revision,
         updatedAt,

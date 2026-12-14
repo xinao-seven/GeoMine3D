@@ -43,7 +43,9 @@ public record VisualPreferenceView(
             JsonNode opacityMapping,
             JsonNode featureAngle,
             JsonNode labels,
-            JsonNode scalarLegend
+            JsonNode scalarLegend,
+            JsonNode viewport,
+            JsonNode animation
     ) {
         static Preferences from(VisualPreferences value) {
             return new Preferences(
@@ -56,7 +58,9 @@ public record VisualPreferenceView(
                     group(value, VisualPreferences.GROUP_OPACITY_MAPPING),
                     group(value, VisualPreferences.GROUP_FEATURE_ANGLE),
                     group(value, VisualPreferences.GROUP_LABELS),
-                    group(value, VisualPreferences.GROUP_SCALAR_LEGEND));
+                    group(value, VisualPreferences.GROUP_SCALAR_LEGEND),
+                    group(value, VisualPreferences.GROUP_VIEWPORT),
+                    group(value, VisualPreferences.GROUP_ANIMATION));
         }
 
         /** 预留分组始终返回对象，前端可按固定结构扩展，不必判空。 */

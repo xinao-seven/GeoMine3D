@@ -62,6 +62,14 @@ export interface RemoteControlOptions {
     getVisualPreferencesStore?: () => any
     /** P5-3a：资源目录 store（验收脚本按需加载一层/一孔） */
     getResourceStore?: () => any
+    /** P5-3b：视口 HUD 状态（比例尺/指北针/工程坐标轴） */
+    getViewportHud?: () => any
+    /** P5-3b：应用预设轴向视图（top/bottom/front/back/left/right） */
+    applyViewPreset?: (preset: string) => void
+    /** P5-3b：剖面/剖切扫掠会话 store */
+    getAnimationStore?: () => any
+    /** P5-3b：单帧截图钩子（P6 扫掠帧序列导出预留） */
+    captureSweepFrame?: () => string | null
 }
 
 export function installRemoteControl(options: RemoteControlOptions): () => void {
@@ -77,6 +85,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
 
     const scene = () => sceneManager.scene as THREE.Scene
     const camera = () => cameraManager.camera as THREE.PerspectiveCamera
+    const cameraFov = () => Number(cameraManager.fov ?? cameraManager.perspective?.fov ?? camera().fov ?? 50)
     const store = () => options.getSceneStore()
 
     function modelBox(): THREE.Box3 {
@@ -92,7 +101,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
         const center = box.getCenter(new THREE.Vector3())
         const size = box.getSize(new THREE.Vector3())
         const maxDim = Math.max(size.x, size.y, size.z)
-        const fov = THREE.MathUtils.degToRad(camera().fov)
+        const fov = THREE.MathUtils.degToRad(cameraFov())
         const fitDistance = Math.max(Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2.0, 300) * factor
         return { center, fitDistance }
     }
@@ -104,6 +113,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             if (fit) {
                 camera().near = fit.near
                 camera().far = fit.far
+                cameraManager.setOrthoFromFitDistance?.(fit.fitDistance)
             }
         }
         camera().position.copy(position)
@@ -228,6 +238,22 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 options.getVisualPreferencesStore?.()?.resetLegend()
                 return api.preferences.get()
             },
+            setViewport(patch: Record<string, unknown>) {
+                options.getVisualPreferencesStore?.()?.updateViewport(patch)
+                return api.preferences.get()
+            },
+            resetViewport() {
+                options.getVisualPreferencesStore?.()?.resetViewport()
+                return api.preferences.get()
+            },
+            setAnimation(patch: Record<string, unknown>) {
+                options.getVisualPreferencesStore?.()?.updateAnimation(patch)
+                return api.preferences.get()
+            },
+            resetAnimation() {
+                options.getVisualPreferencesStore?.()?.resetAnimation()
+                return api.preferences.get()
+            },
             async save() {
                 const prefs = options.getVisualPreferencesStore?.()
                 if (!prefs) return { error: 'preferences store not ready' }
@@ -281,7 +307,9 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 camera: {
                     position: camera().position.toArray(),
                     target: controlsManager.controls.target.toArray(),
-                    fov: camera().fov,
+                    fov: cameraFov(),
+                    projection: cameraManager.mode ?? (cameraManager.isOrthographic ? 'orthographic' : 'perspective'),
+                    zoom: camera().zoom ?? 1,
                 },
                 box: box.isEmpty() ? null : {
                     min: box.min.toArray(), max: box.max.toArray(),
@@ -357,6 +385,9 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             return {
                 position: camera().position.toArray(),
                 target: controlsManager.controls.target.toArray(),
+                up: camera().up.toArray(),
+                zoom: camera().zoom ?? 1,
+                projection: cameraManager.mode ?? (cameraManager.isOrthographic ? 'orthographic' : 'perspective'),
             }
         },
 
@@ -584,6 +615,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get bookmarkStore() { return options.getBookmarkStore?.() },
             get measureTool() { return options.getMeasureTool?.() },
             get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
+            get animationStore() { return options.getAnimationStore?.() },
+            get analysisToolStore() { return options.getAnalysisToolStore?.() },
         },
 
         /** 沉陷位移场对比控制（P4：0/3/6/12 月阶段 + 基线开关） */
@@ -623,9 +656,15 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             info() {
                 const s = options.getSettlementStore?.()
                 if (!s) return { error: 'settlement store not ready' }
+                const prefs = options.getVisualPreferencesStore?.()
                 return {
-                    enabled: s.enabled, stageIndex: s.stageIndex, stageLabel: s.stageLabel,
+                    enabled: s.enabled, playing: Boolean(s.playing), stageIndex: s.stageIndex, stageLabel: s.stageLabel,
+                    stageMonths: s.activeStage?.months ?? null,
                     stageCount: s.stages.length,
+                    stages: (s.stages ?? []).map((item: any) => ({
+                        index: item.index, months: item.months, label: item.label,
+                    })),
+                    speed: prefs?.preferences?.animation?.speed ?? 1,
                     stageMaxSubsidenceM: s.stageMaxSubsidenceM, exaggeration: s.exaggeration,
                     colorMode: s.colorMode, baselineCompare: s.baselineCompare,
                     dataKind: s.dataKind, declaration: s.declaration,
@@ -636,6 +675,19 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     bindIssues: s.bindIssues,
                     gpu: options.getSettlementManager?.()?.gpuStats ?? null,
                 }
+            },
+            /** P5-3b：阶段动画播放/暂停（仅沉陷对比开启时允许）。 */
+            play(playing = true) {
+                const s = options.getSettlementStore?.()
+                if (!s) return { error: 'settlement store not ready' }
+                s.setPlaying(Boolean(playing))
+                return api.settlement.info()
+            },
+            togglePlayback() {
+                const s = options.getSettlementStore?.()
+                if (!s) return { error: 'settlement store not ready' }
+                s.togglePlayback()
+                return api.settlement.info()
             },
         },
 
@@ -936,6 +988,93 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             info() {
                 const manager = options.getAxialCapManager?.()
                 return manager ? manager.getStats() : null
+            },
+        },
+
+        /** P5-3b：视图/投影/叠加参照（比例尺、指北针、工程坐标轴、预设视图） */
+        viewport: {
+            info() {
+                const prefs = options.getVisualPreferencesStore?.()?.preferences
+                return {
+                    projection: cameraManager.mode ?? (cameraManager.isOrthographic ? 'orthographic' : 'perspective'),
+                    settings: prefs?.viewport ?? null,
+                    animation: prefs?.animation ?? null,
+                    hud: options.getViewportHud?.() ?? null,
+                }
+            },
+            scaleBar() {
+                return options.getViewportHud?.()?.scale ?? null
+            },
+            compass() {
+                return options.getViewportHud?.()?.compass ?? null
+            },
+            axes() {
+                return options.getViewportHud?.()?.axes ?? null
+            },
+            /** 切换投影（写入统一设置草稿，保存后持久化）。 */
+            setProjection(mode: 'perspective' | 'orthographic') {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                prefs.updateViewport({ projection: mode === 'orthographic' ? 'orthographic' : 'perspective' })
+                return api.viewport.info()
+            },
+            /** 开关叠加参照（scaleBar / compass / axes）。 */
+            setOverlay(patch: Record<string, boolean>) {
+                const prefs = options.getVisualPreferencesStore?.()
+                if (!prefs) return { error: 'preferences store not ready' }
+                prefs.updateViewport(patch)
+                return api.viewport.info()
+            },
+            /** 预设轴向视图：top/bottom/front/back/left/right。 */
+            preset(name: string) {
+                if (!['top', 'bottom', 'front', 'back', 'left', 'right'].includes(name)) {
+                    return { error: `unknown preset: ${name}` }
+                }
+                options.applyViewPreset?.(name)
+                return { preset: name, ...api.getView() }
+            },
+            /** 适配全场景（重置视角）。 */
+            fit() {
+                return api.fitView(1)
+            },
+        },
+
+        /** P5-3b：剖面/剖切扫掠动画（播放/暂停/复位/步进参数 + 单帧导出钩子） */
+        animation: {
+            sweep() {
+                const store = options.getAnimationStore?.()
+                return store ? JSON.parse(JSON.stringify(store.sweep)) : null
+            },
+            setSweep(patch: Record<string, number>) {
+                const store = options.getAnimationStore?.()
+                if (!store) return { error: 'animation store not ready' }
+                store.updateSweep(patch)
+                return api.animation.sweep()
+            },
+            playSweep() {
+                const store = options.getAnimationStore?.()
+                if (!store) return { error: 'animation store not ready' }
+                store.setPlaying(true)
+                return api.animation.sweep()
+            },
+            pauseSweep() {
+                const store = options.getAnimationStore?.()
+                if (!store) return { error: 'animation store not ready' }
+                store.setPlaying(false)
+                return api.animation.sweep()
+            },
+            resetSweep() {
+                const store = options.getAnimationStore?.()
+                if (!store) return { error: 'animation store not ready' }
+                store.requestReset()
+                return api.animation.sweep()
+            },
+            /** 当前帧 PNG（P6 扫掠帧序列导出预留：本轮只提供单帧钩子）。 */
+            captureFrame() {
+                return options.captureSweepFrame?.() ?? null
+            },
+            exportFrames() {
+                return { supported: false, reservedFor: 'P6', note: '帧序列导出留 P6；本轮提供 captureFrame 单帧钩子' }
             },
         },
 

@@ -35,10 +35,20 @@
         </div>
 
         <!-- 沉陷对比状态与真实米色标（启用对比时显示） -->
-        <div v-if="settlementStore.enabled" class="settlement-legend">
+        <div v-if="settlementStore.enabled" class="settlement-legend" data-testid="settlement-legend">
             <div class="sl-head">
                 <span>SETTLEMENT OVERLAY · 模拟数据 · 非实测</span>
-                <b>{{ settlementStore.stageLabel }} · {{ settlementStore.fieldName }}</b>
+                <b data-testid="settlement-stage">{{ settlementStore.stageLabel }} · {{ settlementStore.fieldName }}</b>
+            </div>
+            <div class="sl-stage-row" data-testid="settlement-playback">
+                <button type="button" class="sl-play" data-testid="settlement-play-toggle"
+                    :title="settlementStore.playing ? '暂停阶段动画' : '播放阶段动画'"
+                    @click.stop="settlementStore.togglePlayback()">
+                    {{ settlementStore.playing ? '暂停' : '播放' }}
+                </button>
+                <span>当前阶段 <b>{{ settlementStore.stageLabel || '—' }}</b></span>
+                <span class="sl-declare">模拟数据 · 非实测</span>
+                <em>{{ animationSpeed.toFixed(2) }}×</em>
             </div>
             <template v-if="settlementStore.colorMode !== 'original' && !settlementStore.baselineCompare">
                 <div class="sl-bar"></div>
@@ -93,6 +103,9 @@
         <!-- 标量色带图例（P5-3a）：可在设置中开关，右下角避让右侧分析面板 -->
         <ScalarLegend :visible="legendSettings.enabled && !settlementStore.enabled"
             :info="scalarLegendInfo" :settings="legendSettings" />
+
+        <!-- 视口工程参照（P5-3b）：比例尺 / 指北针 / 工程坐标轴刻度，均可在设置中开关 -->
+        <ViewportHud :scale="viewportHud.scale" :compass="viewportHud.compass" :axes="viewportHud.axes" />
 
         <!-- 地层/钻孔颜色图例（与图层树/钻孔 catalog 配色一致） -->
         <div v-if="legendEnabled && (legendItems.length || boreholeLegendItems.length)" class="strata-legend">
@@ -167,7 +180,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onUnmounted, onActivated, onDeactivated, watch } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted, onUnmounted, onActivated, onDeactivated, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import * as THREE from 'three'
 import { storeToRefs } from 'pinia'
@@ -189,6 +202,8 @@ import { SettlementFieldManager } from '@/three/managers/SettlementFieldManager'
 import { ScalarColoringManager, type ScalarLegendInfo } from '@/three/managers/ScalarColoringManager'
 import { SceneLabelManager, type SceneLabel } from '@/three/managers/SceneLabelManager'
 import ScalarLegend from '@/components/workspace/ScalarLegend.vue'
+import ViewportHud from '@/components/three/ViewportHud.vue'
+import { useAnimationStore } from '@/stores/animationStore'
 import {
     fetchSettlementFieldData,
     fetchSettlementManifest,
@@ -216,8 +231,10 @@ import { ResourceTracker } from '@/three/core/ResourceTracker'
 import { useResourceStore } from '@/stores/resourceStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import {
+    DEFAULT_ANIMATION,
     DEFAULT_SCALAR_LEGEND,
     DEFAULT_SCENE_LABELS,
+    DEFAULT_VIEWPORT,
     resolveStyle,
     usesOpacityMapping,
     usesSettlementScalar,
@@ -249,6 +266,7 @@ const sceneStore = useSceneStore()
 const boreholeStore = useBoreholeStore()
 const workspaceStore = useWorkspaceStore()
 const settlementStore = useSettlementStore()
+const animationStore = useAnimationStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const analysisToolStore = useAnalysisToolStore()
@@ -368,6 +386,8 @@ const hoverCard = ref<{
     name: string
     type: string
     coordinates: { x: number; y: number; z: number } | null
+    /** 命中点场景世界坐标（P5-3b 正交/透视抽验用）。 */
+    world: { x: number; y: number; z: number } | null
     top: number | null
     bottom: number | null
     thickness: number | null
@@ -376,7 +396,7 @@ const hoverCard = ref<{
     x: number
     y: number
 }>({
-    visible: false, name: '', type: '', coordinates: null, top: null, bottom: null,
+    visible: false, name: '', type: '', coordinates: null, world: null, top: null, bottom: null,
     thickness: null, dz: null, note: '', x: 0, y: 0,
 })
 /** 标量色带图例：由 ScalarColoringManager 在 applyStyles 后回填。 */
@@ -385,6 +405,24 @@ const scalarLegendInfo = ref<ScalarLegendInfo | null>(null)
 const sceneLabels = ref<SceneLabel[]>([])
 const labelsSettings = computed(() => styles.preferences.labels ?? DEFAULT_SCENE_LABELS)
 const legendSettings = computed(() => styles.preferences.scalarLegend ?? DEFAULT_SCALAR_LEGEND)
+const viewportSettings = computed(() => styles.preferences.viewport ?? DEFAULT_VIEWPORT)
+const animationSettings = computed(() => styles.preferences.animation ?? DEFAULT_ANIMATION)
+const animationSpeed = computed(() => animationSettings.value.speed || 1)
+const isOrthographicNow = computed(() => viewportSettings.value.projection === 'orthographic')
+/** 视口 HUD 实时状态（比例尺/指北针/工程坐标轴），由 animate 节流更新。 */
+const viewportHud = reactive({
+    scale: {
+        visible: true, barPx: 80, barMeters: 1000, label: '1000 m',
+        metersPerPixel: 10, projection: 'perspective' as 'perspective' | 'orthographic', viewportHeight: 1,
+    },
+    compass: { visible: true, angleDeg: 0 },
+    axes: {
+        visible: true,
+        gridCellM: 1000,
+        items: [] as Array<{ key: 'X' | 'Y' | 'Z'; color: string; x: number; y: number; z: number }>,
+        coords: null as { x: number; y: number; z: number } | null,
+    },
+})
 const isDragOver = ref(false)
 const dropError = ref('')
 const isLoading = ref(false)
@@ -431,6 +469,14 @@ let resizeObserver: ResizeObserver
 let isAnimating = false
 let performanceWindowStarted = performance.now()
 let performanceFrameCount = 0
+// P5-3b：阶段播放 / 扫掠动画 / 视口 HUD 的 rAF 计时状态（只在此画布会话有效）
+let lastAnimateNow = 0
+let stagePlaybackAccum = 0
+let sweepLastApplyAt = 0
+let viewportHudAt = 0
+let applyingSectionSweep = false
+let viewportHudSignature = ''
+let lastSweepAppliedLine = ''
 
 // ==================== Animation ====================
 
@@ -454,6 +500,311 @@ function updateSceneLabels(now: number) {
     )
 }
 
+// ==================== P5-3b：视图/投影/动画/叠加参照 ====================
+
+/** 工程坐标轴到 Three 世界的方向（随 geoRoot 旋转开关切换）。 */
+function engineeringWorldAxes() {
+    const rotation = !sceneManager || sceneManager.isGeoRootRotationXEnabled()
+    return {
+        rotation,
+        east: new THREE.Vector3(1, 0, 0),
+        north: rotation ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0),
+        up: rotation ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1),
+    }
+}
+
+function formatScaleMeters(meters: number) {
+    if (meters >= 1) return `${Math.round(meters)} m`
+    return `${Number(meters.toFixed(3))} m`
+}
+
+/** 视口 HUD：比例尺（正交精确 / 透视目标平面）、指北针（工程 Y 为北）、工程坐标轴刻度。 */
+function updateViewportHud(now: number) {
+    if (!cameraManager || !controlsManager || !containerRef.value) return
+    // 约 10 Hz 更新：视觉上跟手，同时避免每帧写 Vue 响应式对象。
+    if (now - viewportHudAt < 80) return
+    viewportHudAt = now
+    const rect = containerRef.value.getBoundingClientRect()
+    const height = Math.max(rect.height, 1)
+    const camera = cameraManager.camera
+    const target = controlsManager.controls.target
+    const projection: 'perspective' | 'orthographic' = cameraManager.isOrthographic ? 'orthographic' : 'perspective'
+
+    const forward = new THREE.Vector3()
+    camera.getWorldDirection(forward)
+    const depth = Math.max(1e-3, target.clone().sub(camera.position).dot(forward))
+    const visibleHeight = cameraManager.getVisibleHeightAt(depth)
+    const metersPerPixel = Math.max(1e-9, visibleHeight / height)
+    const maxBarPx = Math.min(140, Math.max(64, rect.width * 0.16))
+    const rawMeters = metersPerPixel * maxBarPx
+    const pow = Math.pow(10, Math.floor(Math.log10(Math.max(rawMeters, 1e-9))))
+    const ratio = rawMeters / pow
+    const nice = ratio >= 5 ? 5 : ratio >= 2 ? 2 : 1
+    let barMeters = nice * pow
+    // 取整避免浮点尾巴（如 0.30000000000000004）
+    barMeters = Number(barMeters.toPrecision(6))
+    const barPx = Math.max(18, barMeters / metersPerPixel)
+
+    const axesWorld = engineeringWorldAxes()
+    const invQuat = camera.quaternion.clone().invert()
+    const northCam = axesWorld.north.clone().applyQuaternion(invQuat)
+    const angleDeg = Math.hypot(northCam.x, northCam.y) < 1e-4
+        ? 0 : THREE.MathUtils.radToDeg(Math.atan2(northCam.x, northCam.y))
+    const directionLabel = (dir: THREE.Vector3) => {
+        const cam = dir.clone().applyQuaternion(invQuat)
+        const planar = Math.hypot(cam.x, cam.y)
+        if (planar < 0.08) return { x: 0, y: 0, z: cam.z }
+        return { x: cam.x / planar, y: cam.y / planar, z: cam.z }
+    }
+    const xDir = directionLabel(axesWorld.east)
+    const yDir = directionLabel(axesWorld.north)
+    const zDir = directionLabel(axesWorld.up)
+    const coords = target ? worldPointToProject(target) : null
+    const settings = viewportSettings.value
+
+    const next = {
+        scale: {
+            visible: settings.scaleBar,
+            barPx: Math.round(barPx * 10) / 10,
+            barMeters,
+            label: formatScaleMeters(barMeters),
+            metersPerPixel: Number(metersPerPixel.toPrecision(6)),
+            projection,
+            viewportHeight: height,
+        },
+        compass: {
+            visible: settings.compass,
+            angleDeg: Math.round(((angleDeg % 360) + 360) % 360 * 10) / 10,
+        },
+        axes: {
+            visible: settings.axes,
+            gridCellM: 1000,
+            items: [
+                { key: 'X' as const, color: '#ff6b6b', ...xDir },
+                { key: 'Y' as const, color: '#6de08a', ...yDir },
+                { key: 'Z' as const, color: '#66a3ff', ...zDir },
+            ],
+            coords: coords
+                ? { x: coords.x, y: coords.y, z: coords.z }
+                : null,
+        },
+    }
+    const signature = JSON.stringify(next)
+    if (signature === viewportHudSignature) return
+    viewportHudSignature = signature
+    viewportHud.scale = next.scale
+    viewportHud.compass = next.compass
+    viewportHud.axes = next.axes
+}
+
+/** 把当前投影模式同步到全部相机消费者（拾取/测距/标注/包围盒/LOD/视图立方体/剖面线）。 */
+function applyProjectionMode(mode: 'perspective' | 'orthographic') {
+    if (!cameraManager || !controlsManager || !sceneManager) return
+    cameraManager.cancelAnimation()
+    const target = controlsManager.controls.target.clone()
+    const changed = cameraManager.setProjection(mode, target)
+    if (!changed) return
+    if (containerRef.value) {
+        const { width, height } = containerRef.value.getBoundingClientRect()
+        cameraManager.updateAspect(width, height)
+    }
+    controlsManager.setCamera(cameraManager.camera)
+    controlsManager.controls.target.copy(target)
+    selectionManager?.setCamera(cameraManager.camera)
+    measureTool?.setCamera(cameraManager.camera)
+    annotationTool?.setCamera(cameraManager.camera)
+    boundingBoxTool?.setCamera(cameraManager.camera)
+    lodController?.setCamera(cameraManager.camera)
+    axisGizmoTool?.setMainCamera(cameraManager.camera)
+    sectionLineManager?.setCamera(cameraManager.camera)
+    controlsManager.controls.update()
+    syncCameraInfo()
+    scheduleSceneLabels()
+    viewportHudAt = 0
+}
+
+type ViewPreset = 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right'
+
+/** 预设轴向视图：保留目标点与当前距离，可按设置启用平滑过渡。 */
+function applyViewPreset(preset: ViewPreset) {
+    if (!cameraManager || !controlsManager || !sceneManager) return
+    const target = controlsManager.controls.target.clone()
+    const current = cameraManager.camera.position.clone()
+    const distance = Math.max(current.distanceTo(target), 10)
+    const axes = engineeringWorldAxes()
+    let dir: THREE.Vector3
+    let up: THREE.Vector3
+    switch (preset) {
+        case 'top': dir = axes.up.clone(); up = axes.north.clone(); break
+        case 'bottom': dir = axes.up.clone().negate(); up = axes.north.clone(); break
+        case 'front': dir = axes.north.clone().negate(); up = axes.up.clone(); break
+        case 'back': dir = axes.north.clone(); up = axes.up.clone(); break
+        case 'left': dir = axes.east.clone().negate(); up = axes.up.clone(); break
+        default: dir = axes.east.clone(); up = axes.up.clone(); break
+    }
+    const position = target.clone().addScaledVector(dir.normalize(), distance)
+    const applyNow = () => {
+        const camera = cameraManager.camera
+        camera.position.copy(position)
+        camera.up.copy(up)
+        camera.lookAt(target)
+        camera.updateMatrixWorld(true)
+        controlsManager.controls.target.copy(target)
+        controlsManager.controls.update()
+        syncCameraInfo()
+        scheduleSceneLabels()
+        viewportHudAt = 0
+    }
+    const animate = animationSettings.value.viewTransition
+    if (!animate) {
+        cameraManager.cancelAnimation()
+        applyNow()
+        return
+    }
+    controlsManager.controls.enabled = false
+    cameraManager.animateViewTo(position, target, up, 420, () => {
+        controlsManager.controls.enabled = true
+        applyNow()
+    })
+    viewportHudAt = 0
+}
+
+/** 沉陷阶段动画：0/3/6/12 月顺序循环；只改 stageIndex（GPU uniform），不重建几何。 */
+function updateStagePlayback(dt: number) {
+    if (!settlementStore.enabled || !settlementStore.playing || settlementStore.stages.length <= 1) {
+        stagePlaybackAccum = 0
+        return
+    }
+    const interval = 950 / animationSpeed.value
+    stagePlaybackAccum += Math.min(dt, 120)
+    if (stagePlaybackAccum < interval) return
+    stagePlaybackAccum = 0
+    const count = settlementStore.stages.length
+    settlementStore.setStage((settlementStore.stageIndex + 1) % count)
+}
+
+/** 把扫掠当前值应用到裁剪平面或剖面线（只改平面/线，不重建几何）。 */
+function applySweepValue(value: number) {
+    const sweep = animationStore.sweep
+    if (sweep.target === 'clip') {
+        sceneStore.setClipHeight(value)
+        return
+    }
+    if (sweep.target === 'section' && sweep.originalA && sweep.originalB) {
+        const dx = sweep.originalB.x - sweep.originalA.x
+        const dy = sweep.originalB.y - sweep.originalA.y
+        const length = Math.hypot(dx, dy) || 1
+        const nx = -dy / length
+        const ny = dx / length
+        const a = { x: sweep.originalA.x + nx * value, y: sweep.originalA.y + ny * value }
+        const b = { x: sweep.originalB.x + nx * value, y: sweep.originalB.y + ny * value }
+        lastSweepAppliedLine = `${a.x},${a.y},${b.x},${b.y}`
+        applyingSectionSweep = true
+        try {
+            sectionStore.updateLine(a, b, false)
+        } finally {
+            applyingSectionSweep = false
+        }
+    }
+}
+
+/** 剖面/剖切扫掠推进（rAF 内节流；到达终点自动暂停）。 */
+function updateSweepAnimation(now: number) {
+    const sweep = animationStore.sweep
+    if (!sweep.playing || !sweep.target) return
+    const active = sweep.target === 'clip'
+        ? toolState.value.clipEnabled
+        : analysisToolStore.enabledState.section && !toolState.value.clipEnabled
+    if (!active) {
+        animationStore.setPlaying(false)
+        return
+    }
+    const baseMs = sweep.target === 'clip' ? 70 : 120
+    const interval = Math.max(40, baseMs / animationSpeed.value)
+    if (now - sweepLastApplyAt < interval) return
+    sweepLastApplyAt = now
+    const direction = sweep.end >= sweep.start ? 1 : -1
+    let next = sweep.current + direction * sweep.step
+    const finished = direction > 0 ? next >= sweep.end - 1e-9 : next <= sweep.end + 1e-9
+    if (finished) next = sweep.end
+    sweep.current = next
+    sweep.steps += 1
+    sweep.lastStepAt = now
+    applySweepValue(next)
+    if (finished) animationStore.setPlaying(false)
+}
+
+/** 复位扫掠：clip 回到起始位置；section 恢复原始 A—B 剖面线。 */
+function resetSweepToOrigin() {
+    const sweep = animationStore.sweep
+    animationStore.setPlaying(false)
+    if (sweep.target === 'clip') {
+        sweep.current = sweep.resetValue
+        sceneStore.setClipHeight(sweep.resetValue)
+    } else if (sweep.target === 'section' && sweep.originalA && sweep.originalB) {
+        sweep.current = 0
+        applyingSectionSweep = true
+        try {
+            sectionStore.updateLine({ ...sweep.originalA }, { ...sweep.originalB }, true)
+        } finally {
+            applyingSectionSweep = false
+        }
+    }
+}
+
+/** 根据模型包围盒与当前剖面线计算垂直剖面线的扫掠默认范围（工程米）。 */
+function configureSectionSweepDefaults() {
+    const line = sectionStore.line
+    const originalA = { x: line.a.x, y: line.a.y }
+    const originalB = { x: line.b.x, y: line.b.y }
+    const dx = originalB.x - originalA.x
+    const dy = originalB.y - originalA.y
+    const length = Math.hypot(dx, dy) || 1
+    const nx = -dy / length
+    const ny = dx / length
+    const midX = (originalA.x + originalB.x) / 2
+    const midY = (originalA.y + originalB.y) / 2
+    let minOffset = -2000
+    let maxOffset = 2000
+    const origin = coordinateOrigin.value
+    if (origin && modelManager) {
+        const box = new THREE.Box3()
+        for (const model of modelManager.getAllModels()) box.expandByObject(model.object)
+        if (!box.isEmpty()) {
+            const rotation = sceneManager.isGeoRootRotationXEnabled()
+            let mn = Infinity
+            let mx = -Infinity
+            for (const x of [box.min.x, box.max.x]) {
+                for (const y of [box.min.y, box.max.y]) {
+                    for (const z of [box.min.z, box.max.z]) {
+                        const eng = worldToEngineering(new THREE.Vector3(x, y, z), origin, rotation)
+                        const offset = (eng.x - midX) * nx + (eng.y - midY) * ny
+                        mn = Math.min(mn, offset)
+                        mx = Math.max(mx, offset)
+                    }
+                }
+            }
+            if (Number.isFinite(mn) && Number.isFinite(mx)) {
+                minOffset = Math.floor((Math.min(mn, 0) - 100) / 100) * 100
+                maxOffset = Math.ceil((Math.max(mx, 0) + 100) / 100) * 100
+            }
+        }
+    }
+    const span = Math.max(200, maxOffset - minOffset)
+    animationStore.configureSection({
+        start: minOffset,
+        end: maxOffset,
+        step: Math.max(1, Number((span / 60).toFixed(2))),
+        originalA,
+        originalB,
+    })
+}
+
+/** 把当前帧导出为 PNG（P6 扫掠帧序列导出的预留接口；本轮仅单帧钩子）。 */
+function captureSweepFrame(): string | null {
+    return captureImage()
+}
+
 function animate() {
     if (!isAnimating) return
     animFrameId = requestAnimationFrame(animate)
@@ -466,6 +817,11 @@ function animate() {
     axisGizmoTool?.render()
     performanceFrameCount += 1
     const now = performance.now()
+    const dt = lastAnimateNow ? now - lastAnimateNow : 16
+    lastAnimateNow = now
+    updateStagePlayback(dt)
+    updateSweepAnimation(now)
+    updateViewportHud(now)
     updateSceneLabels(now)
     // 半透明层序按相机距离重排；250 ms 一次，用户旋转时也跟得上。
     if (now - transparencyUpdateAt >= 250) {
@@ -899,6 +1255,7 @@ function fitCameraToType(type: 'stratum' | 'borehole' | 'workingface' | 'roadway
 
     cameraManager.camera.near = fitResult.near
     cameraManager.camera.far = fitResult.far
+    cameraManager.setOrthoFromFitDistance(fitResult.fitDistance)
     cameraManager.camera.updateProjectionMatrix()
     controlsManager.setDistanceLimits(fitResult.fitDistance * 0.1, fitResult.fitDistance * 8)
 
@@ -1393,6 +1750,7 @@ function fitCameraToSectionFill() {
     if (!fitResult) return
     cameraManager.camera.near = fitResult.near
     cameraManager.camera.far = fitResult.far
+    cameraManager.setOrthoFromFitDistance(fitResult.fitDistance)
     cameraManager.camera.updateProjectionMatrix()
     cameraManager.camera.position.copy(fitResult.position)
     controlsManager.controls.target.copy(fitResult.center)
@@ -1484,6 +1842,7 @@ function updateHoverCard(obj: any, point: THREE.Vector3 | null, pick?: HoverPick
         name,
         type,
         coordinates: projected,
+        world: point ? { x: point.x, y: point.y, z: point.z } : null,
         top,
         bottom,
         thickness,
@@ -1521,7 +1880,8 @@ function syncCameraInfo() {
     sceneStore.setCameraInfo({
         position: [position.x, position.y, position.z],
         target: [target.x, target.y, target.z],
-        fov: cameraManager.camera.fov,
+        fov: cameraManager.fov,
+        projection: cameraManager.mode,
     })
 }
 
@@ -1995,6 +2355,7 @@ function focusStratum(layerName: string) {
     if (fit) {
         cameraManager.camera.near = fit.near
         cameraManager.camera.far = fit.far
+        cameraManager.setOrthoFromFitDistance(fit.fitDistance)
         cameraManager.camera.updateProjectionMatrix()
         controlsManager.setDistanceLimits(fit.fitDistance * 0.1, fit.fitDistance * 8)
         const startTarget = controlsManager.controls.target.clone()
@@ -2386,6 +2747,21 @@ const allToolGroups = computed<ToolGroup[]>(() => [
         ],
     },
     {
+        key: 'scenes', label: '轴向视图', icon: 'Compass',
+        engaged: isOrthographicNow.value,
+        controls: [
+            { kind: 'switch', label: '正交投影', value: isOrthographicNow.value, event: 'projection-ortho' },
+            { kind: 'action', label: '顶视（俯视）', icon: 'Top', event: 'view-preset', payload: 'top' },
+            { kind: 'action', label: '底视（仰视）', icon: 'Bottom', event: 'view-preset', payload: 'bottom' },
+            { kind: 'action', label: '前视（由南向北）', icon: 'ArrowDown', event: 'view-preset', payload: 'front' },
+            { kind: 'action', label: '后视（由北向南）', icon: 'ArrowUp', event: 'view-preset', payload: 'back' },
+            { kind: 'action', label: '左视（由西向东）', icon: 'ArrowRight', event: 'view-preset', payload: 'left' },
+            { kind: 'action', label: '右视（由东向西）', icon: 'ArrowLeft', event: 'view-preset', payload: 'right' },
+            { kind: 'action', label: '适应模型 / 重置视角', icon: 'RefreshRight', event: 'reset-camera' },
+            { kind: 'note', text: '预设视图保留当前目标点与距离；工程坐标轴：X 东 / Y 北 / Z 高程。' },
+        ],
+    },
+    {
         key: 'view', label: '视角', icon: 'View', engaged: rotateXAxisEnabled.value,
         controls: [
             { kind: 'action', label: '重置视角 / 适配全场景', icon: 'RefreshRight', event: 'reset-camera' },
@@ -2675,6 +3051,14 @@ function onToolEvent(event: string, payload?: any) {
         case 'section-retained': sectionStore.setRetainedSide(payload === 'RIGHT' ? 'RIGHT' : 'LEFT'); break
         case 'load-file': fileInputRef.value?.click(); break
         case 'reset-camera': resetCamera(); break
+        case 'projection-ortho':
+            styles.updateViewport({ projection: payload ? 'orthographic' : 'perspective' })
+            break
+        case 'view-preset':
+            if (['top', 'bottom', 'front', 'back', 'left', 'right'].includes(String(payload))) {
+                applyViewPreset(String(payload) as ViewPreset)
+            }
+            break
         case 'rotate-x': onRotateXAxisToggle(payload); break
         case 'explode': toggleStratumExplode(); break
         case 'explode-gap': onExplodeGapChange(payload); break
@@ -2980,6 +3364,8 @@ async function initScene() {
         () => coordinateOrigin.value, () => verticalScale.value)
 
     syncToolRuntimeState()
+    // P5-3b：个人配置里的投影模式在工具就绪后统一应用（初始默认透视无需切换）。
+    applyProjectionMode(viewportSettings.value.projection)
     startAnimate()
     syncCameraInfo()
     // 恢复项目持久化标注（项目模式）
@@ -3013,6 +3399,10 @@ async function initScene() {
         getVirtualBoreholeStore: () => virtualBoreholeStore,
         getAnalysisToolStore: () => analysisToolStore,
         getBvhStats,
+        getViewportHud: () => viewportHud,
+        applyViewPreset: (preset: string) => applyViewPreset(preset as ViewPreset),
+        getAnimationStore: () => animationStore,
+        captureSweepFrame,
     })
 
     // F3 书签：场景就绪后把“读当前视图/写回视图”注册给 bookmark store。
@@ -3288,6 +3678,95 @@ watch(() => sceneStore.annotationRemoveRequest, (req) => {
     }
 })
 
+// ==================== P5-3b Watchers（投影 / 扫掠 / 阶段动画） ====================
+
+// 投影模式切换：同步相机、控制器与全部相机消费者，保持目标点与可视范围连续。
+watch(() => viewportSettings.value.projection, (mode) => {
+    applyProjectionMode(mode === 'orthographic' ? 'orthographic' : 'perspective')
+})
+
+// 叠加层开关/动画速度变化后强制刷新一次 HUD。
+watch(viewportSettings, () => {
+    viewportHudAt = 0
+    viewportHudSignature = ''
+}, { deep: true })
+
+// 扫掠参数变化后下一帧立即生效（HUD 与面板读数同步）。
+watch(() => animationStore.sweep.resetSeq, () => {
+    resetSweepToOrigin()
+})
+
+// 三轴剖切开启：初始化 clip 扫掠默认范围（当前裁剪轴的最小→最大）；关闭时清理并停止。
+watch(() => toolState.value.clipEnabled, async (enabled) => {
+    if (enabled) {
+        await nextTick()
+        if (!toolState.value.clipEnabled) return
+        if (animationStore.sweep.target === 'section') {
+            const sweep = animationStore.sweep
+            if (sweep.originalA && sweep.originalB && Math.abs(sweep.current) > 1e-9) {
+                applyingSectionSweep = true
+                try {
+                    sectionStore.setLine({ ...sweep.originalA }, { ...sweep.originalB })
+                } finally {
+                    applyingSectionSweep = false
+                }
+            }
+            animationStore.clearSweep()
+        }
+        if (animationStore.sweep.target !== 'clip') {
+            const range = clipTool?.getRange() ?? { min: clipRange.value.min, max: clipRange.value.max }
+            const current = clipTool?.getPosition() ?? toolState.value.clipHeight
+            const span = Math.max(1, range.max - range.min)
+            animationStore.configureClip({
+                start: range.min,
+                end: range.max,
+                step: Number((span / 60).toFixed(3)),
+                current,
+                resetValue: current,
+            })
+        }
+    } else if (animationStore.sweep.target === 'clip') {
+        animationStore.clearSweep()
+    }
+})
+
+// 勘探线剖面工具开启：初始化垂直剖面线扫掠范围；关闭时停止并恢复原始剖面线（无残留）。
+watch(() => analysisToolStore.enabledState.section, async (enabled) => {
+    if (enabled) {
+        await nextTick()
+        if (!analysisToolStore.enabledState.section || toolState.value.clipEnabled) return
+        if (animationStore.sweep.target !== 'section') configureSectionSweepDefaults()
+    } else if (animationStore.sweep.target === 'section') {
+        const sweep = animationStore.sweep
+        animationStore.setPlaying(false)
+        if (sweep.originalA && sweep.originalB && Math.abs(sweep.current) > 1e-9) {
+            applyingSectionSweep = true
+            try {
+                sectionStore.setLine({ ...sweep.originalA }, { ...sweep.originalB })
+            } finally {
+                applyingSectionSweep = false
+            }
+        }
+        animationStore.clearSweep()
+    }
+})
+
+// 外部手工修改剖面线时，把扫掠零点跟随到新线，避免复位回到旧位置。
+watch(
+    () => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y] as const,
+    ([ax, ay, bx, by]) => {
+        if (applyingSectionSweep) return
+        const key = `${ax},${ay},${bx},${by}`
+        if (key === lastSweepAppliedLine) return
+        const sweep = animationStore.sweep
+        if (sweep.target === 'section' && !sweep.playing) {
+            sweep.originalA = { x: ax, y: ay }
+            sweep.originalB = { x: bx, y: by }
+            sweep.current = 0
+        }
+    },
+)
+
 // ==================== Lifecycle ====================
 
 onMounted(() => {
@@ -3355,6 +3834,9 @@ onUnmounted(() => {
     scalarColoringManager = null
     sceneLabels.value = []
     scalarLegendInfo.value = null
+    // P5-3b：停止扫掠/阶段动画并释放相机过渡（只清理本画布会话）。
+    animationStore.clearSweep()
+    cameraManager?.cancelAnimation()
     settlementStore.resetSession()
     stopAnimate()
     resizeObserver?.disconnect()
@@ -3381,6 +3863,9 @@ onUnmounted(() => {
 // 供工作台外壳（GeoWorkspaceView）调用：截图、场景保存/恢复、地层聚焦
 defineExpose({
     captureImage,
+    captureSweepFrame,
+    applyViewPreset,
+    applyProjectionMode,
     getSceneState,
     applySceneState,
     focusStratum,
@@ -3736,6 +4221,31 @@ defineExpose({
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
 }
 
+.settlement-legend .sl-stage-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #2c3a2e;
+    font-size: 8.5px;
+    color: #9eb2a2;
+    white-space: nowrap;
+}
+.settlement-legend .sl-stage-row b { color: #e8f0fa; font-weight: 600; }
+.settlement-legend .sl-declare { color: #f4c46b; }
+.settlement-legend .sl-stage-row em { margin-left: auto; font-style: normal; color: #57def4; font-family: Bahnschrift, sans-serif; }
+.settlement-legend .sl-play {
+    padding: 1px 6px;
+    border: 1px solid #3d5a48;
+    border-radius: 2px;
+    background: #16241c;
+    color: #9fe0b1;
+    font-size: 8.5px;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.settlement-legend .sl-play:hover { color: #e8f0fa; border-color: #57def4; }
 .settlement-legend .sl-head {
     display: flex;
     align-items: baseline;
