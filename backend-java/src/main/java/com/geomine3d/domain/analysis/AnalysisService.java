@@ -76,12 +76,22 @@ public class AnalysisService {
         this.clock = clock;
     }
 
+    // 冻结契约的默认请求沿用原键。工作台全量钻孔按挂接来源和不可变日志批次隔离。
+    private String revision(ModelVersion version, boolean resources) {
+        return resources ? implementationRevision.value() + ":" + boreholeRepository.resourceRevision(version.id())
+                : implementationRevision.value();
+    }
+
+    private List<Borehole> holes(ModelVersion version, boolean resources) {
+        return resources ? boreholeRepository.findResources(version.id()) : boreholeRepository.findByVersionId(version.id());
+    }
+
     public SectionResult section(long projectId, SectionRequest request) {
         Project project = projectService.get(projectId);
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         Input input = input(request.a(), request.b(), request.corridorHalfWidthM());
         AnalysisCacheKey.Key key = AnalysisCacheKey.section(version.id(), input.a, input.b,
-                input.width, SECTION_ALGORITHM, implementationRevision.value());
+                input.width, SECTION_ALGORITHM, revision(version, request.useResourceBoreholes()));
         return analysisCache.getOrCompute(key, SectionResult.class,
                 dbEntry(key, version, input, SECTION_ALGORITHM),
                 () -> computeSection(project, version, request, input));
@@ -159,10 +169,10 @@ public class AnalysisService {
     private CorridorResult cachedCorridor(Project project, ModelVersion version,
                                           SectionRequest request, Input input) {
         AnalysisCacheKey.Key key = AnalysisCacheKey.corridor(version.id(), input.a, input.b,
-                input.width, CORRIDOR_ALGORITHM, implementationRevision.value());
+                input.width, CORRIDOR_ALGORITHM, revision(version, request.useResourceBoreholes()));
         return analysisCache.getOrCompute(key, CorridorResult.class,
                 dbEntry(key, version, input, CORRIDOR_ALGORITHM),
-                () -> corridor(project, version, input));
+                () -> corridor(project, version, input, request.useResourceBoreholes()));
     }
 
     public VirtualResult virtualBorehole(long projectId, VirtualRequest request) {
@@ -170,7 +180,7 @@ public class AnalysisService {
         ModelVersion version = resolveReady(projectId, request.modelVersionId());
         validatePoint(request.point());
         AnalysisCacheKey.Key key = AnalysisCacheKey.virtualBorehole(version.id(), request.point(),
-                VIRTUAL_ALGORITHM, implementationRevision.value());
+                VIRTUAL_ALGORITHM, revision(version, request.useResourceBoreholes()));
         // 虚拟孔输入是单点，没有 section_results 对应列，只使用 Redis 热层。
         return analysisCache.getOrCompute(key, VirtualResult.class, null,
                 () -> computeVirtualBorehole(project, version, request));
@@ -178,11 +188,22 @@ public class AnalysisService {
 
     private VirtualResult computeVirtualBorehole(Project project, ModelVersion version,
                                                  VirtualRequest request) {
-        List<Borehole> holes = boreholeRepository.findByVersionId(version.id());
+        List<Borehole> holes = holes(version, request.useResourceBoreholes());
         List<BoreholeDistance> nearest = holes.stream().map(h -> new BoreholeDistance(h,
                         Math.hypot(h.xM() - request.point().x(), h.yM() - request.point().y())))
                 .sorted(Comparator.comparingDouble(BoreholeDistance::distance).thenComparing(v -> v.hole().code()))
                 .limit(8).toList();
+        // 恰好命中实测孔时直接给出原柱，避免 IDW 的无穷权重和重名岩性合并。
+        if (request.useResourceBoreholes() && !nearest.isEmpty() && nearest.getFirst().distance() == 0) {
+            var hole = nearest.getFirst().hole();
+            String id = Long.toString(hole.id());
+            var layers = hole.segments().stream().map(s -> new LayerSample(s.layerName(), s.topDepthM(),
+                    s.bottomDepthM(), s.bottomDepthM() - s.topDepthM(), s.colorHex(), 1, 1,
+                    List.of(new Source(id, Long.toString(s.id()), s.sourceRef())))).toList();
+            return new VirtualResult(Long.toString(version.id()), project.crsKey(), VIRTUAL_ALGORITHM,
+                    request.point(), 8, 2.0, 1, 0.0,
+                    List.of(new Neighbor(id, hole.code(), 0.0, hole.sourceRef())), layers);
+        }
         // 冻结 analysis_service.virtual_borehole 对外只给两位小数（round(.,2)）；
         // IDW 权重仍用全精度距离，输出再按 ties-to-even 舍入，保证与 Golden 同位。
         List<Neighbor> neighbors = nearest.stream().map(v -> new Neighbor(Long.toString(v.hole().id()), v.hole().code(),
@@ -216,9 +237,9 @@ public class AnalysisService {
                 nearest.isEmpty() ? null : round2(nearest.get(0).distance()), neighbors, layers);
     }
 
-    private CorridorResult corridor(Project project, ModelVersion version, Input input) {
+    private CorridorResult corridor(Project project, ModelVersion version, Input input, boolean resources) {
         List<CorridorHole> result = new ArrayList<>();
-        for (Borehole hole : boreholeRepository.findByVersionId(version.id())) {
+        for (Borehole hole : holes(version, resources)) {
             double dx = input.b.x() - input.a.x(), dy = input.b.y() - input.a.y();
             double s = ((hole.xM() - input.a.x()) * dx + (hole.yM() - input.a.y()) * dy) / (input.length * input.length);
             double projectedX = input.a.x() + s * dx, projectedY = input.a.y() + s * dy;

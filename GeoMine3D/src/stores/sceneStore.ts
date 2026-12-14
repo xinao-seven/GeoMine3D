@@ -129,8 +129,11 @@ export const useSceneStore = defineStore('scene', () => {
     const modelLoadStatus = reactive<Record<string, LoadStatus>>({})
     // 画布消费串行队列。取消会中断下载，parse 迟到时仍须检查 signal 并释放几何。
     const queue = new Map<string, ModelLoadPayload>()
+    // 数据型对象（182 孔）整组加载：一次交给画布批量构建，避免逐孔触发全场景重排。
+    const batchQueue = new Map<string, ModelLoadPayload>()
     let active: { key: string; controller: AbortController } | null = null
     let consume: ((item: ModelLoadRequest) => Promise<void>) | undefined
+    let consumeBatch: ((items: ModelLoadRequest[]) => Promise<void>) | undefined
     let remove: ((item: ModelUnloadRequest) => void) | undefined
 
     // 面板请求聚焦某个地层（由 SceneCanvas 监听并消费）
@@ -311,6 +314,24 @@ export const useSceneStore = defineStore('scene', () => {
 
     async function drain() {
         if (active || !consume) return
+        // 优先清空批量队列：整组钻孔只触发一次全局样式/拾取同步。
+        if (batchQueue.size && consumeBatch) {
+            const payloads = [...batchQueue.values()]
+            batchQueue.clear()
+            const controller = new AbortController()
+            active = { key: '__batch__', controller }
+            const items = payloads.map(payload => ({ ...payload, signal: controller.signal }))
+            for (const item of items) {
+                modelLoadStatus[getModelKey(item.type, item.id)] = { loading: true, loaded: false }
+            }
+            try {
+                await consumeBatch(items)
+            } finally {
+                if (active?.controller === controller) active = null
+                void drain()
+            }
+            return
+        }
         for (const [key, payload] of queue) {
             queue.delete(key)
             const controller = new AbortController()
@@ -326,14 +347,20 @@ export const useSceneStore = defineStore('scene', () => {
         }
     }
 
-    function connectLoader(load: typeof consume, unload: typeof remove) {
+    function connectLoader(
+        load: typeof consume,
+        unload: typeof remove,
+        loadBatch?: typeof consumeBatch,
+    ) {
         consume = load
         remove = unload
+        consumeBatch = loadBatch
         void drain()
         return () => {
             if (consume !== load) return
-            consume = remove = undefined
+            consume = remove = consumeBatch = undefined
             queue.clear()
+            batchQueue.clear()
             active?.controller.abort()
             active = null
         }
@@ -342,15 +369,30 @@ export const useSceneStore = defineStore('scene', () => {
     function requestLoadModel(payload: ModelLoadPayload) {
         const key = getModelKey(payload.type, payload.id)
         const status = modelLoadStatus[key]
-        if (status?.loaded || status?.loading || queue.has(key)) return
+        if (status?.loaded || status?.loading || queue.has(key) || batchQueue.has(key)) return
         modelLoadStatus[key] = { loaded: false, loading: false, queued: true }
         queue.set(key, payload)
         void drain()
     }
 
+    /** 整组加载：按对象保留 id/状态，但把构建工作合并成一次画布批处理。 */
+    function requestLoadModels(payloads: ModelLoadPayload[]) {
+        let queued = false
+        for (const payload of payloads) {
+            const key = getModelKey(payload.type, payload.id)
+            const status = modelLoadStatus[key]
+            if (status?.loaded || status?.loading || queue.has(key) || batchQueue.has(key)) continue
+            modelLoadStatus[key] = { loaded: false, loading: false, queued: true }
+            batchQueue.set(key, payload)
+            queued = true
+        }
+        if (queued) void drain()
+    }
+
     function requestUnloadModel(payload: { type: ModelType; id: string }) {
         const key = getModelKey(payload.type, payload.id)
         queue.delete(key)
+        batchQueue.delete(key)
         if (active?.key === key) active.controller.abort()
         remove?.(payload)
         delete modelLoadStatus[key]
@@ -395,6 +437,7 @@ export const useSceneStore = defineStore('scene', () => {
         annotationRemoveRequest.value = null
         cameraInfo.value = null
         queue.clear()
+        batchQueue.clear()
         active?.controller.abort()
         for (const key of Object.keys(layerVisible) as ModelType[]) layerVisible[key] = true
         resetGroupOpacity()
@@ -561,6 +604,7 @@ export const useSceneStore = defineStore('scene', () => {
         getModelLoadStatus,
         setModelLoadStatus,
         requestLoadModel,
+        requestLoadModels,
         requestFocusStratum,
         setSectionActive,
         setSectionPoint,

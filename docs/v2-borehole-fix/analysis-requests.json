@@ -1,0 +1,61 @@
+{
+  "page": "http://localhost:5185/workspace/7?version=7&remote=1",
+  "section": {
+    "corridorHoles": 16,
+    "ringObjects": 8
+  },
+  "virtual": {
+    "usedNeighbors": 1,
+    "nearest": 0,
+    "layers": 13,
+    "first": "风积砂"
+  },
+  "requests": [
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
+      "method": "POST",
+      "body": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      }
+    },
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
+      "method": "POST",
+      "body": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      }
+    },
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
+      "method": "POST",
+      "body": {
+        "modelVersionId": "7",
+        "point": {
+          "x": 37427940.54,
+          "y": 4300011.64
+        },
+        "useResourceBoreholes": true
+      }
+    }
+  ]
+}

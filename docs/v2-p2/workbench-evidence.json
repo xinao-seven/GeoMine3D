@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-14T04:51:23.776Z",
+  "capturedAt": "2026-12-14T09:42:49.318Z",
   "base": "http://localhost:5185",
   "projectId": "7",
   "versionId": "7",
@@ -17,6 +17,8 @@
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+    "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+    "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
@@ -27,8 +29,7 @@
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
     "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
-    "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
-    "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render"
+    "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render"
   ],
   "checks": [
     {

@@ -3,10 +3,16 @@ import { PickRaycaster } from '../core/bvh'
 import type { HighlightManager } from './HighlightManager'
 
 export type SelectionCallback = (object: THREE.Object3D | null) => void
+/** 悬停命中的具体网格与实例（钻孔 InstancedMesh 用它反查层段）。 */
+export interface HoverPick {
+    object: THREE.Object3D
+    instanceId?: number
+}
 export type HoverCallback = (
     object: THREE.Object3D | null,
     event: MouseEvent | null,
     point?: THREE.Vector3,
+    pick?: HoverPick,
 ) => void
 
 export class SelectionManager {
@@ -22,6 +28,7 @@ export class SelectionManager {
     private enabled = true
     private hoverEnabled = true
     private hoveredObject: THREE.Object3D | null = null
+    private hoveredInstanceId: number | undefined
     private hoverTimerId: ReturnType<typeof setTimeout> | null = null
     private pendingHoverEvent: MouseEvent | null = null
     private lastHoverTime = 0
@@ -72,7 +79,11 @@ export class SelectionManager {
         return null
     }
 
-    private _pickObjectByEvent(event: MouseEvent): { obj: THREE.Object3D; point: THREE.Vector3 } | null {
+    private _pickObjectByEvent(event: MouseEvent): {
+        obj: THREE.Object3D
+        point: THREE.Vector3
+        pick: HoverPick
+    } | null {
         const rect = this.domElement.getBoundingClientRect()
         this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
         this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
@@ -83,7 +94,11 @@ export class SelectionManager {
         const obj = this._findBusinessObject(intersects)
         if (!obj) return null
         const hit = intersects.find(i => i.object === obj || this._isDescendant(obj, i.object))
-        return { obj, point: (hit?.point ?? intersects[0]?.point)?.clone() }
+        return {
+            obj,
+            point: (hit?.point ?? intersects[0]?.point)?.clone(),
+            pick: hit ? { object: hit.object, instanceId: hit.instanceId } : { object: obj },
+        }
     }
 
     // 判断 node 是否在 ancestor 子树内（用于从命中列表里取业务节点的交点）。
@@ -116,6 +131,7 @@ export class SelectionManager {
         if (!this.enabled || !this.hoverEnabled) {
             if (this.hoveredObject) {
                 this.hoveredObject = null
+                this.hoveredInstanceId = undefined
                 this.onHover?.(null, null)
             }
             return
@@ -137,10 +153,13 @@ export class SelectionManager {
             const picked = this._pickObjectByEvent(e)
             const obj = picked?.obj ?? null
             const nextUuid = obj?.uuid ?? null
-            if (nextUuid === (this.hoveredObject?.uuid ?? null)) return
+            const nextInstanceId = picked?.pick.instanceId
+            if (nextUuid === (this.hoveredObject?.uuid ?? null) &&
+                nextInstanceId === this.hoveredInstanceId) return
 
             this.hoveredObject = obj
-            this.onHover?.(obj, obj ? e : null, picked?.point)
+            this.hoveredInstanceId = nextInstanceId
+            this.onHover?.(obj, obj ? e : null, picked?.point, picked?.pick)
         }, this.HOVER_THROTTLE_MS)
     }
 
@@ -153,6 +172,7 @@ export class SelectionManager {
         }
         if (!this.hoveredObject) return
         this.hoveredObject = null
+        this.hoveredInstanceId = undefined
         this.onHover?.(null, null)
     }
 
@@ -164,6 +184,7 @@ export class SelectionManager {
             this.onSelect(null)
             if (this.hoveredObject) {
                 this.hoveredObject = null
+                this.hoveredInstanceId = undefined
                 this.onHover?.(null, null)
             }
             this.pendingHoverEvent = null
@@ -185,6 +206,7 @@ export class SelectionManager {
             }
             if (this.hoveredObject) {
                 this.hoveredObject = null
+                this.hoveredInstanceId = undefined
                 this.onHover?.(null, null)
             }
         }

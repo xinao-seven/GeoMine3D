@@ -6,9 +6,10 @@ import type { BoreholeItem, BoreholeLayer } from '@/types'
  * 前端按分层生成钻孔柱体。
  *
  * 坐标系：1 unit = 1 meter，孔口位于组原点，柱体沿 -Z（向下 = 更深）生长。
+ * 组原点由调用方设为该孔 XY 的模型顶面（surfaceZ），孔口实测值保存在 userData。
  *
  * 性能：单根钻孔的多个分层合并到 **一个 InstancedMesh**（共用一份单位高圆柱几何，
- * 逐实例写变换矩阵 + instanceColor），2548 段 → 182 次绘制，同时保留
+ * 逐实例写变换矩阵 + instanceColor），3268 段 → 182 次绘制，同时保留
  * “每孔一个 Object3D”的结构，拾取/移除/显隐/整体透明度都不受影响。
  * 几何在全部钻孔间共享，材质逐孔独立，由 ResourceTracker 按引用计数管理。
  */
@@ -80,13 +81,29 @@ export class BoreholeModelLoader {
   ): THREE.Group {
     const group = new THREE.Group()
     group.name = `borehole_${borehole.id}`
-    group.userData = { id: borehole.id, name: borehole.name, type: 'borehole', boreholeData: borehole }
-
-    const scale = Number.isFinite(verticalScale) && verticalScale > 0 ? verticalScale : 1
     // 0 厚度层没有体积，不生成几何（数据仍保留在 boreholeData.layers 中）
     const layers = (borehole.layers ?? []).filter((layer) => layer.thickness > 0)
+    group.userData = {
+        id: borehole.id,
+        name: borehole.name,
+        type: 'borehole',
+        boreholeData: borehole,
+        // 显示基准（模型地表）与实测孔口分开记录，悬停/属性面板可同时给出两个高程。
+        displaySurfaceZ: borehole.surfaceZ ?? borehole.location?.z,
+        collarZ: borehole.location?.z,
+        segmentLayers: layers,
+    }
 
-    group.add(layers.length ? this.createLayerColumn(layers, scale) : this.createUniformColumn(borehole, scale))
+    const scale = Number.isFinite(verticalScale) && verticalScale > 0 ? verticalScale : 1
+
+    if (layers.length) {
+        const column = this.createLayerColumn(layers, scale)
+        // 悬停时按 InstancedMesh 的 instanceId 反查真实层名/单元。
+        column.userData.segmentLayers = layers
+        group.add(column)
+    } else {
+        group.add(this.createUniformColumn(borehole, scale))
+    }
 
     // 顶部标记球（地表位置）
     const marker = new THREE.Mesh(getCollarGeometry(), getCollarMaterial().clone())

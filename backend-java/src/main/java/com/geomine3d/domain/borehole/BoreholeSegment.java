@@ -9,6 +9,7 @@ public record BoreholeSegment(
         long boreholeId,
         int sequenceNo,
         String layerName,
+        String assetCode,
         double topDepthM,
         double bottomDepthM,
         String colorHex,

@@ -139,6 +139,31 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
     }
 
     @Test
+    void measuredLogsUseCatalogAndKeepCollarSeparateFromDisplaySurface() throws Exception {
+        String admin = adminToken();
+        String p = createProject(admin, "resource-logs", "Gauss-Kruger").path("id").asText();
+        String target = json(importPackage(admin, p, PackageFixtures.singleLayer("L01", 3, true), null))
+                .at("/data/version/id").asText();
+        String source = json(importPackage(admin, p, PackageFixtures.singleLayer("L01", 3, true), snapshot()))
+                .at("/data/version/id").asText();
+        jdbcTemplate.update("INSERT INTO borehole_resource_sources "
+                + "(project_id, model_version_id, source_version_id) VALUES (?, ?, ?)", p, target, source);
+        jdbcTemplate.update("""
+                INSERT INTO borehole_log_segments (model_version_id,borehole_id,sequence_no,layer_name,
+                  asset_code,top_depth_m,bottom_depth_m,surface_z_m,source_ref)
+                SELECT ?,id,1,'风积砂','L01',0,7.88,collar_z_m-1,'fixture' FROM boreholes WHERE model_version_id=?
+                """, target, source);
+        var rows = getJson("/api/v1/projects/{p}/versions/{v}/boreholes?scope=RESOURCE",
+                admin, p, target).path("data");
+        var hole = findHole(rows, "J107");
+        assertThat(hole.path("collarZM").asDouble()).isEqualTo(1276.46);
+        assertThat(hole.path("surfaceZM").asDouble()).isEqualTo(1275.46);
+        assertThat(hole.path("totalDepthM").asDouble()).isEqualTo(7.88);
+        assertThat(hole.at("/segments/0/assetCode").asText()).isEqualTo("L01");
+        assertThat(hole.at("/segments/0/colorHex").asText()).startsWith("#");
+    }
+
+    @Test
     void resourceSourceMustBelongToSameProject() throws Exception {
         String admin = adminToken();
         String project = createProject(admin, "resource-owner", "Gauss-Kruger").path("id").asText();

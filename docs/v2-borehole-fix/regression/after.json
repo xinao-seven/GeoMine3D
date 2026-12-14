@@ -1,0 +1,12 @@
+{
+  "page": "http://localhost:5185/workspace/7?version=7&remote=1",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "strataFPS": 14.29,
+  "loadMs": 753,
+  "allFPS": 11.03,
+  "count": 190,
+  "layers": 3268
+}

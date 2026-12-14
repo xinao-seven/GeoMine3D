@@ -91,7 +91,7 @@
 |---|---|---|
 | fig5-4 | 3D 8 对象 + B—B′ 填充面 + 北半部裁剪 | 当前版本资产 + `/analysis/section` + `SectionFillManager` |
 | fig5-5 | fig5-4 机位 + P1/P2/工程距离标注 | 固定取证点（`FIG5_MEASURE_VIRTUAL_BOREHOLE.md` §3）；点选距离随点位变化 |
-| fig5-6 | 2D 剖面（白底） | 同一 `SectionResult` 环 + 当前版本 12 孔/268 段投影 |
+| fig5-6 | 2D 剖面（白底） | 同一 `SectionResult` 环 + 当前版本 16 孔/305 段投影（工作台全量口径；冻结快照仍 12/268） |
 | fig5-7 | 3D 裁切 + 取样点竖线 + 20 层柱状图 inset | `/analysis/virtual-borehole`（J707 186.95 m，煤3-1 104.80/108.04/3.23） |
 | fig5-8 | 明确说明“旧 14 层基线包位移场不在当前版本”+ 跳转工作台沉陷 | 当前 8 对象正式包无位移数组 |
 
@@ -157,7 +157,7 @@ node tools/capture-u03-evidence.mjs      # Java 18080 + 5178
 | `docs/u03-captures/u03-real-workspace-section.png` | 工作台：三栏 + 模式段 + 分析参数 + 剖面填充 + 2D 图 |
 | `docs/u03-captures/u03-real-thesis-fig5-4.png` | 3D 剖切（裁北半部，填充面可见） |
 | `docs/u03-captures/u03-real-thesis-fig5-5.png` | 3D 测距（P1/P2 + D） |
-| `docs/u03-captures/u03-real-thesis-fig5-6.png` | 2D 剖面（8 对象/12 孔） |
+| `docs/u03-captures/u03-real-thesis-fig5-6.png` | 2D 剖面（8 对象/16 孔，全量孔口径） |
 | `docs/u03-captures/u03-real-thesis-fig5-6-clean.png` | 纯白无界面 |
 | `docs/u03-captures/u03-real-thesis-fig5-7.png` | 取样点 + 20 层柱状图 inset |
 | `docs/u03-captures/exports-real/*.png` / `*.provenance.json` | fig5-4/5-5/5-6/5-7 的 1920×1080 2× 导出与留痕 |

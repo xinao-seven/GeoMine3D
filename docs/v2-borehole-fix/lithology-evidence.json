@@ -1,0 +1,70 @@
+{
+  "holes": 182,
+  "segments": 3268,
+  "units": [
+    {
+      "code": "L07",
+      "catalogName": "下伏岩层（理论层）",
+      "color": "#8492a1",
+      "segments": 1413,
+      "distinctLayerNames": 43
+    },
+    {
+      "code": "U04F1",
+      "catalogName": "砂岩",
+      "color": "#e5b65a",
+      "segments": 624,
+      "distinctLayerNames": 23
+    },
+    {
+      "code": "U04F3",
+      "catalogName": "泥岩",
+      "color": "#4a6f9c",
+      "segments": 341,
+      "distinctLayerNames": 11
+    },
+    {
+      "code": "U04F2",
+      "catalogName": "粉砂岩",
+      "color": "#59a8a0",
+      "segments": 322,
+      "distinctLayerNames": 4
+    },
+    {
+      "code": "L01",
+      "catalogName": "风积砂层",
+      "color": "#ead4aa",
+      "segments": 183,
+      "distinctLayerNames": 8
+    },
+    {
+      "code": "L06",
+      "catalogName": "煤3-1",
+      "color": "#30343b",
+      "segments": 182,
+      "distinctLayerNames": 2
+    },
+    {
+      "code": "L02",
+      "catalogName": "土层",
+      "color": "#ad7954",
+      "segments": 162,
+      "distinctLayerNames": 7
+    },
+    {
+      "code": "C22",
+      "catalogName": "局部煤2-2",
+      "color": "#68516e",
+      "segments": 31,
+      "distinctLayerNames": 2
+    },
+    {
+      "code": "OTHER",
+      "catalogName": "未定岩性",
+      "color": "#8d7358",
+      "segments": 10,
+      "distinctLayerNames": 5
+    }
+  ],
+  "distinctLayerNames": 85
+}

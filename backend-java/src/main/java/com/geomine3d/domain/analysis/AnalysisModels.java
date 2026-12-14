@@ -7,8 +7,8 @@ public final class AnalysisModels {
     private AnalysisModels() {}
     public record Point2(double x, double y) {}
     public record Point3(double x, double y, double z) {}
-    public record SectionRequest(Long modelVersionId, Point2 a, Point2 b, Double corridorHalfWidthM) {}
-    public record VirtualRequest(Long modelVersionId, Point2 point) {}
+    public record SectionRequest(Long modelVersionId, Point2 a, Point2 b, Double corridorHalfWidthM, boolean useResourceBoreholes) {}
+    public record VirtualRequest(Long modelVersionId, Point2 point, boolean useResourceBoreholes) {}
     public record Plane(Point2 anchor, Point3 normal, double intersectionOffsetM) {}
     public record Bounds(double sMinM, double sMaxM, double zMinM, double zMaxM) {}
     /**

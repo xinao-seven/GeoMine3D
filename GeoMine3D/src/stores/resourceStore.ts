@@ -161,6 +161,15 @@ export const useResourceStore = defineStore('resources', () => {
         if (action !== 'unload') await ensure(kind)
         if (signal.aborted || intent.get(kind) !== ticket) return
         if (kind === 'stratum' && action === 'unload' && combined.value) unload(combined.value)
+        // 182 孔整组加载走批量通道：一次排队、分帧构建、末尾统一同步样式/拾取。
+        if (kind === 'borehole' && action !== 'unload') {
+            if (action === 'reload') (rows.borehole ?? []).forEach(row => unload(row))
+            const payloads = (rows.borehole ?? [])
+                .filter(row => !row.missing && row.hole)
+                .map(row => ({ type: 'borehole' as const, id: row.id, name: row.name, hole: row.hole! }))
+            scene.requestLoadModels(payloads)
+            return
+        }
         const list = k === 'combined' ? (combined.value ? [combined.value] : []) : rows[kind] ?? []
         for (const row of list) {
             if (action !== 'load') unload(row)

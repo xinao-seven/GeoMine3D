@@ -2,11 +2,28 @@ package com.geomine3d.infra.persistence.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.geomine3d.infra.persistence.BoreholeDO;
+import java.util.List;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 /** boreholes 基础 CRUD。 */
 public interface BoreholeMapper extends BaseMapper<BoreholeDO> {
+
+    record LogRow(long id, long boreholeId, int sequenceNo, String name, String asset, double top,
+                  double bottom, String color, String source, double surface) {}
+
+    @Select("""
+            SELECT l.id, l.borehole_id, l.sequence_no, l.layer_name, l.asset_code, l.top_depth_m,
+                   l.bottom_depth_m, a.color_hex, l.source_ref, l.surface_z_m
+              FROM borehole_log_segments l LEFT JOIN model_assets a
+                ON a.model_version_id = l.model_version_id AND a.code = l.asset_code
+             WHERE l.model_version_id = #{versionId}
+             ORDER BY l.borehole_id, l.sequence_no
+            """)
+    List<LogRow> logs(@Param("versionId") long versionId);
+
+    @Select("SELECT MAX(id) FROM borehole_log_segments WHERE model_version_id = #{versionId}")
+    Long logRevision(@Param("versionId") long versionId);
 
     // 两个复合外键保证同项目。只接受坐标基准一致的封存版本，不递归查找。
     @Select("""

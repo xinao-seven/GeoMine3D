@@ -91,8 +91,8 @@ try {
 
     // 常规入口：可见「剖面」按钮
     await evaluate(`[...document.querySelectorAll('.mode-seg button')].find(b => b.textContent.trim() === '剖面')?.click()`)
-    const ready = await poll(`__geomine.section.info().corridor?.holeCount === 12 ? 1 : 0`, 60000)
-    check('勘探线剖面 8/27 与 12/268 就绪', ready === 1)
+    const ready = await poll(`__geomine.section.info().corridor?.holeCount === 16 ? 1 : 0`, 60000)
+    check('勘探线剖面 8/27 与 16/305 就绪', ready === 1)
 
     // 常驻说明（不是技术词“含洞”）
     const note = await evaluate(`document.querySelector('.geometry-note')?.textContent?.trim() || ''`)

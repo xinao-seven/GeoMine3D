@@ -98,7 +98,7 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
 - 导入 `SUCCESS`、`READY`、`displayZScale=20`、8 资产、12 孔/268 段；
 - 剖面 `objectCount=8`、`ringCount=27`、`lengthM=12800.0`、`zRange=[1041.0,1293.34]`、
   `skipped=[]`，逐对象环数 `1/2/8/7/5/2/1/1`；
-- 走廊 `holeCount=12`、`segmentCount=268`、绝对偏距最小/最大 `113.96/293.57 m`；
+- 走廊 `holeCount=12`、`segmentCount=268`、绝对偏距最小/最大 `113.96/293.57 m`（冻结默认 `SNAPSHOT`；P5B 工作台全量口径 16 孔/305 段）；
 - 虚拟孔 `usedNeighbors=8`、最近孔 `J707=186.95 m`、煤3-1 `104.80/108.04/3.23 m`；
 - 书签 `POST 201` → `GET` 往返端点、保留侧、半宽、倍率、相机 zoom、图层可见性/透明度、
   `ownerId` 全部一致，列表包含该书签。

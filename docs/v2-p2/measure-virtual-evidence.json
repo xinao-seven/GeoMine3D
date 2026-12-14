@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-14T04:51:47.002Z",
+  "capturedAt": "2026-12-14T09:45:15.448Z",
   "page": "http://localhost:5185/workspace/7?version=7&remote=1",
   "expected": {
     "midpoint": {
@@ -10,59 +10,59 @@
     "nearestCode": "J707",
     "nearestDistanceM": 186.95,
     "keyLayerName": "煤3-1",
-    "keyTopDepthM": 104.8,
-    "keyBottomDepthM": 108.04,
-    "keyThicknessM": 3.23,
+    "keyTopDepthM": 104.83,
+    "keyBottomDepthM": 108.08,
+    "keyThicknessM": 3.24,
     "java": {
       "usedNeighbors": 8,
       "keyLayer": {
         "layerName": "煤3-1",
-        "topDepthM": 104.8,
-        "bottomDepthM": 108.04,
-        "thicknessM": 3.23,
+        "topDepthM": 104.83,
+        "bottomDepthM": 108.08,
+        "thicknessM": 3.24,
         "colorHex": "#30343b",
         "sampleCount": 8,
         "contributingNeighborCount": 8,
         "sources": [
           {
-            "boreholeId": "45",
-            "segmentId": "995",
-            "sourceRef": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac"
+            "boreholeId": "151",
+            "segmentId": "1548",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9"
           },
           {
-            "boreholeId": "44",
-            "segmentId": "984",
-            "sourceRef": "sqlite:borehole_segments/09f8a2a7-d17f-41f9-9081-2ed70cc77d37"
+            "boreholeId": "139",
+            "segmentId": "1336",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!EX9:EZ9"
           },
           {
-            "boreholeId": "46",
-            "segmentId": "1017",
-            "sourceRef": "sqlite:borehole_segments/3fe5caf9-1234-4867-8fa9-e26a0ce27d05"
+            "boreholeId": "157",
+            "segmentId": "1643",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HR18:HT18"
           },
           {
-            "boreholeId": "43",
-            "segmentId": "972",
-            "sourceRef": "sqlite:borehole_segments/4e002273-6c00-4a40-bfde-e124bac1cc7f"
+            "boreholeId": "150",
+            "segmentId": "1535",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!GP12:GR12"
           },
           {
-            "boreholeId": "47",
-            "segmentId": "1044",
-            "sourceRef": "sqlite:borehole_segments/4479c248-4959-4972-b91a-bf033c3b9ffe"
+            "boreholeId": "140",
+            "segmentId": "1348",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!FB10:FD10"
           },
           {
-            "boreholeId": "42",
-            "segmentId": "952",
-            "sourceRef": "sqlite:borehole_segments/2c3611c7-dcca-45ee-8cfe-8e98f417a4f1"
+            "boreholeId": "158",
+            "segmentId": "1663",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HV9:HX9"
           },
           {
-            "boreholeId": "41",
-            "segmentId": "931",
-            "sourceRef": "sqlite:borehole_segments/11bb0d6d-69c0-4fbf-82bf-78ba3e1e2e67"
+            "boreholeId": "138",
+            "segmentId": "1318",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET12:EV12"
           },
           {
-            "boreholeId": "38",
-            "segmentId": "850",
-            "sourceRef": "sqlite:borehole_segments/c4cae28a-7725-417d-bd0b-83a0b60220d0"
+            "boreholeId": "156",
+            "segmentId": "1614",
+            "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HN15:HP15"
           }
         ]
       }
@@ -74,111 +74,111 @@
       "y": 4300144.085
     },
     "requestInfo": {
-      "issued": 1,
+      "issued": 2,
       "applied": 1,
-      "aborted": 0,
+      "aborted": 1,
       "dropped": 0,
       "lastReason": "panel-open",
-      "lastLatencyMs": 122.30000000447035
+      "lastLatencyMs": 132.60000000149012
     },
     "neighbors": [
       {
-        "boreholeId": "45",
+        "boreholeId": "151",
         "code": "J707",
         "distanceM": 186.95,
-        "sourceRef": "sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx"
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707"
       },
       {
-        "boreholeId": "44",
+        "boreholeId": "139",
         "code": "J607",
         "distanceM": 937.47,
-        "sourceRef": "sqlite:boreholes/787a2b2d-7063-4c6b-b67a-344b07b3bfb6#J301-J1309钻孔地层统计.xlsx"
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J607"
       },
       {
-        "boreholeId": "46",
+        "boreholeId": "157",
         "code": "J807",
         "distanceM": 1086.4,
-        "sourceRef": "sqlite:boreholes/482ad05d-e441-4f3f-81d3-d7ff437baed9#J301-J1309钻孔地层统计.xlsx"
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J807"
       },
       {
-        "boreholeId": "43",
-        "code": "J507",
-        "distanceM": 1931.46,
-        "sourceRef": "sqlite:boreholes/9102187d-79fc-487f-a168-d1af089a79eb#J301-J1309钻孔地层统计.xlsx"
+        "boreholeId": "150",
+        "code": "J706",
+        "distanceM": 1146.31,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J706"
       },
       {
-        "boreholeId": "47",
-        "code": "J907",
-        "distanceM": 2059.91,
-        "sourceRef": "sqlite:boreholes/4b715097-8d9f-4f50-8ed8-1511f26cff54#J301-J1309钻孔地层统计.xlsx"
+        "boreholeId": "140",
+        "code": "J608",
+        "distanceM": 1230.04,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J608"
       },
       {
-        "boreholeId": "42",
-        "code": "J407",
-        "distanceM": 2849.85,
-        "sourceRef": "sqlite:boreholes/ecb55677-620a-4d2a-ba54-4a0a9f527c3e#J301-J1309钻孔地层统计.xlsx"
+        "boreholeId": "158",
+        "code": "J808",
+        "distanceM": 1385.23,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J808"
       },
       {
-        "boreholeId": "41",
-        "code": "J307",
-        "distanceM": 3932.01,
-        "sourceRef": "sqlite:boreholes/111d00c1-0111-4824-99f4-a73329f77ab0#J301-J1309钻孔地层统计.xlsx"
+        "boreholeId": "138",
+        "code": "J606",
+        "distanceM": 1443.22,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J606"
       },
       {
-        "boreholeId": "38",
-        "code": "J1107",
-        "distanceM": 4081.36,
-        "sourceRef": "sqlite:boreholes/dfa70585-4c38-4034-af19-3b3f6328e1d8#J301-J1309钻孔地层统计.xlsx"
+        "boreholeId": "156",
+        "code": "J806",
+        "distanceM": 1575.25,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J806"
       }
     ],
     "keyLayer": {
       "layerName": "煤3-1",
-      "topDepthM": 104.8,
-      "bottomDepthM": 108.04,
-      "thicknessM": 3.23,
+      "topDepthM": 104.83,
+      "bottomDepthM": 108.08,
+      "thicknessM": 3.24,
       "colorHex": "#30343b",
       "sampleCount": 8,
       "contributingNeighborCount": 8,
       "sources": [
         {
-          "boreholeId": "45",
-          "segmentId": "995",
-          "sourceRef": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac"
+          "boreholeId": "151",
+          "segmentId": "1548",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9"
         },
         {
-          "boreholeId": "44",
-          "segmentId": "984",
-          "sourceRef": "sqlite:borehole_segments/09f8a2a7-d17f-41f9-9081-2ed70cc77d37"
+          "boreholeId": "139",
+          "segmentId": "1336",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!EX9:EZ9"
         },
         {
-          "boreholeId": "46",
-          "segmentId": "1017",
-          "sourceRef": "sqlite:borehole_segments/3fe5caf9-1234-4867-8fa9-e26a0ce27d05"
+          "boreholeId": "157",
+          "segmentId": "1643",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HR18:HT18"
         },
         {
-          "boreholeId": "43",
-          "segmentId": "972",
-          "sourceRef": "sqlite:borehole_segments/4e002273-6c00-4a40-bfde-e124bac1cc7f"
+          "boreholeId": "150",
+          "segmentId": "1535",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!GP12:GR12"
         },
         {
-          "boreholeId": "47",
-          "segmentId": "1044",
-          "sourceRef": "sqlite:borehole_segments/4479c248-4959-4972-b91a-bf033c3b9ffe"
+          "boreholeId": "140",
+          "segmentId": "1348",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!FB10:FD10"
         },
         {
-          "boreholeId": "42",
-          "segmentId": "952",
-          "sourceRef": "sqlite:borehole_segments/2c3611c7-dcca-45ee-8cfe-8e98f417a4f1"
+          "boreholeId": "158",
+          "segmentId": "1663",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HV9:HX9"
         },
         {
-          "boreholeId": "41",
-          "segmentId": "931",
-          "sourceRef": "sqlite:borehole_segments/11bb0d6d-69c0-4fbf-82bf-78ba3e1e2e67"
+          "boreholeId": "138",
+          "segmentId": "1318",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET12:EV12"
         },
         {
-          "boreholeId": "38",
-          "segmentId": "850",
-          "sourceRef": "sqlite:borehole_segments/c4cae28a-7725-417d-bd0b-83a0b60220d0"
+          "boreholeId": "156",
+          "segmentId": "1614",
+          "sourceRef": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HN15:HP15"
         }
       ]
     },
@@ -186,52 +186,46 @@
       "categories": [
         "风积砂",
         "黄土",
-        "含砾粗粒砂岩",
-        "粉砂质泥岩",
         "粗粒砂岩",
-        "砾岩",
+        "且粒砂岩",
         "2-2煤",
-        "砂质泥岩",
+        "砾岩",
+        "煤2-2",
         "中粒砂岩",
-        "泥岩",
+        "砂质泥岩",
+        "盼砂质泥岩",
+        "粉砂质泥岩",
         "煤3-1",
+        "泥岩",
         "粉砂岩",
-        "无号1",
-        "砂质泥",
         "细粒砂岩",
-        "中粒砂",
-        "细粒砂岩>",
-        "无号2",
-        "无号3",
-        "炭质泥岩"
+        "炭质泥岩",
+        "煤"
       ],
       "values": [
-        23.03,
+        23.46,
         19.45,
-        44.97,
-        31.82,
-        25.52,
-        0.41,
-        0.82,
-        2.38,
-        6.36,
-        1.12,
-        3.23,
-        11.04,
-        0.27,
-        0.4,
-        6.87,
-        19.8,
-        1.63,
-        0.15,
-        0.15,
-        0.1
+        25.31,
+        7.04,
+        0.65,
+        0.55,
+        1.27,
+        10.79,
+        1.82,
+        2.5,
+        1.83,
+        3.24,
+        1.17,
+        10.79,
+        6.79,
+        0.3,
+        0.23
       ]
     },
     "dom": {
-      "top": "104.80",
-      "bottom": "108.04",
-      "thickness": "3.23",
+      "top": "104.83",
+      "bottom": "108.08",
+      "thickness": "3.24",
       "neighbors": [
         {
           "code": "J707",
@@ -246,29 +240,29 @@
           "distance": "1086.40 m"
         },
         {
-          "code": "J507",
-          "distance": "1931.46 m"
+          "code": "J706",
+          "distance": "1146.31 m"
         },
         {
-          "code": "J907",
-          "distance": "2059.91 m"
+          "code": "J608",
+          "distance": "1230.04 m"
         },
         {
-          "code": "J407",
-          "distance": "2849.85 m"
+          "code": "J808",
+          "distance": "1385.23 m"
         },
         {
-          "code": "J307",
-          "distance": "3932.01 m"
+          "code": "J606",
+          "distance": "1443.22 m"
         },
         {
-          "code": "J1107",
-          "distance": "4081.36 m"
+          "code": "J806",
+          "distance": "1575.25 m"
         }
       ],
       "trace": [
-        "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac",
-        "sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9",
+        "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707",
         "algorithm:analysis_service.virtual_borehole@9bbdca6d"
       ],
       "pointText": "取样点 · 剖面线中点\nX\n37428072.485\nY\n4300144.085\n重新取样",
@@ -279,22 +273,24 @@
       "point": {
         "x": 37428172.485,
         "y": 4300224.085
-      }
+      },
+      "useResourceBoreholes": true
     },
     "pickBody": {
       "modelVersionId": "7",
       "point": {
         "x": 37429038.625559494,
         "y": 4299177.944440508
-      }
+      },
+      "useResourceBoreholes": true
     },
     "rapid": {
-      "issued": 6,
+      "issued": 7,
       "applied": 4,
-      "aborted": 2,
+      "aborted": 3,
       "dropped": 0,
       "lastReason": "manual",
-      "lastLatencyMs": 172.5
+      "lastLatencyMs": 167.79999999701977
     },
     "emptyState": {
       "text": "1 个层段在该点无有效样本或厚度为 0： 空层样本",
@@ -313,7 +309,7 @@
       }
     },
     "record": {
-      "id": "measure_1797223898976_1",
+      "id": "measure_1797241507948_1",
       "distance": 7002.70529885927,
       "sceneDistance": 7005.878364566236,
       "start": {
@@ -341,7 +337,7 @@
     },
     "independent": 7002.70529885927,
     "afterScale": {
-      "id": "measure_1797223898976_1",
+      "id": "measure_1797241507948_1",
       "distance": 7002.70529885927,
       "sceneDistance": 7005.878364566236,
       "start": {
@@ -371,7 +367,7 @@
       {
         "name": "Java 期望值：8 邻孔与煤3-1 数值可读取",
         "ok": true,
-        "detail": "8 / 104.8"
+        "detail": "8 / 104.83"
       },
       {
         "name": "剖面同版本 8 对象 / 27 环",
@@ -396,12 +392,12 @@
       {
         "name": "最近 8 邻孔与 Java 响应逐项一致",
         "ok": true,
-        "detail": "J707:186.95 J607:937.47 J807:1086.4 J507:1931.46 J907:2059.91 J407:2849.85 J307:3932.01 J1107:4081.36"
+        "detail": "J707:186.95 J607:937.47 J807:1086.4 J706:1146.31 J608:1230.04 J808:1385.23 J606:1443.22 J806:1575.25"
       },
       {
-        "name": "煤3-1 顶/底/厚 = 104.80 / 108.04 / 3.23",
+        "name": "煤3-1 顶/底/厚 = 104.83 / 108.08 / 3.24",
         "ok": true,
-        "detail": "104.8 / 108.04 / 3.23"
+        "detail": "104.83 / 108.08 / 3.24"
       },
       {
         "name": "保留源引用与实际样本数",
@@ -416,17 +412,17 @@
       {
         "name": "面板显示煤3-1 三项数值",
         "ok": true,
-        "detail": "104.80 / 108.04 / 3.23"
+        "detail": "104.83 / 108.08 / 3.24"
       },
       {
         "name": "面板列出 8 邻孔且最近 J707 186.95 m",
         "ok": true,
-        "detail": "J707:186.95 m J607:937.47 m J807:1086.40 m J507:1931.46 m J907:2059.91 m J407:2849.85 m J307:3932.01 m J1107:4081.36 m"
+        "detail": "J707:186.95 m J607:937.47 m J807:1086.40 m J706:1146.31 m J608:1230.04 m J808:1385.23 m J606:1443.22 m J806:1575.25 m"
       },
       {
-        "name": "面板显示来源追溯（sqlite + algorithm）",
+        "name": "面板显示来源追溯（excel + algorithm）",
         "ok": true,
-        "detail": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac | sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx | algorithm:analysis_service.virtual_borehole@9bbdca6d"
+        "detail": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9 | modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707 | algorithm:analysis_service.virtual_borehole@9bbdca6d"
       },
       {
         "name": "右栏标注取样来源为剖面线中点",
@@ -436,12 +432,12 @@
       {
         "name": "层段柱状图层数 = Java 响应",
         "ok": true,
-        "detail": "20 / 20"
+        "detail": "17 / 17"
       },
       {
-        "name": "柱状图煤3-1 厚度 = 3.23",
+        "name": "柱状图煤3-1 厚度 = 3.24",
         "ok": true,
-        "detail": "煤3-1=3.23"
+        "detail": "煤3-1=3.24"
       },
       {
         "name": "工程 XY 取样发送预期点与版本",
@@ -476,7 +472,7 @@
       {
         "name": "快速换点只落最后一个结果",
         "ok": true,
-        "detail": "point=37428172.485 issued=6 dropped=0 aborted=2"
+        "detail": "point=37428172.485 issued=7 dropped=0 aborted=3"
       },
       {
         "name": "空层段有明确状态",
@@ -544,34 +540,39 @@
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085}}"
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085},\"useResourceBoreholes\":true}"
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428172.485,\"y\":4300224.085}}"
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085},\"useResourceBoreholes\":true}"
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37429038.625559494,\"y\":4299177.944440508}}"
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428172.485,\"y\":4300224.085},\"useResourceBoreholes\":true}"
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428172.485,\"y\":4300144.085}}"
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37429038.625559494,\"y\":4299177.944440508},\"useResourceBoreholes\":true}"
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085}}"
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428172.485,\"y\":4300144.085},\"useResourceBoreholes\":true}"
+    },
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/virtual-borehole",
+      "method": "POST",
+      "postData": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085},\"useResourceBoreholes\":true}"
     }
   ],
   "checks": [
     {
       "name": "Java 期望值：8 邻孔与煤3-1 数值可读取",
       "ok": true,
-      "detail": "8 / 104.8"
+      "detail": "8 / 104.83"
     },
     {
       "name": "剖面同版本 8 对象 / 27 环",
@@ -596,12 +597,12 @@
     {
       "name": "最近 8 邻孔与 Java 响应逐项一致",
       "ok": true,
-      "detail": "J707:186.95 J607:937.47 J807:1086.4 J507:1931.46 J907:2059.91 J407:2849.85 J307:3932.01 J1107:4081.36"
+      "detail": "J707:186.95 J607:937.47 J807:1086.4 J706:1146.31 J608:1230.04 J808:1385.23 J606:1443.22 J806:1575.25"
     },
     {
-      "name": "煤3-1 顶/底/厚 = 104.80 / 108.04 / 3.23",
+      "name": "煤3-1 顶/底/厚 = 104.83 / 108.08 / 3.24",
       "ok": true,
-      "detail": "104.8 / 108.04 / 3.23"
+      "detail": "104.83 / 108.08 / 3.24"
     },
     {
       "name": "保留源引用与实际样本数",
@@ -616,17 +617,17 @@
     {
       "name": "面板显示煤3-1 三项数值",
       "ok": true,
-      "detail": "104.80 / 108.04 / 3.23"
+      "detail": "104.83 / 108.08 / 3.24"
     },
     {
       "name": "面板列出 8 邻孔且最近 J707 186.95 m",
       "ok": true,
-      "detail": "J707:186.95 m J607:937.47 m J807:1086.40 m J507:1931.46 m J907:2059.91 m J407:2849.85 m J307:3932.01 m J1107:4081.36 m"
+      "detail": "J707:186.95 m J607:937.47 m J807:1086.40 m J706:1146.31 m J608:1230.04 m J808:1385.23 m J606:1443.22 m J806:1575.25 m"
     },
     {
-      "name": "面板显示来源追溯（sqlite + algorithm）",
+      "name": "面板显示来源追溯（excel + algorithm）",
       "ok": true,
-      "detail": "sqlite:borehole_segments/1d2efa4c-b81d-41e1-85b0-3ca1e46619ac | sqlite:boreholes/badf1f13-900a-4514-8e80-943694cd01db#J301-J1309钻孔地层统计.xlsx | algorithm:analysis_service.virtual_borehole@9bbdca6d"
+      "detail": "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9 | modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707 | algorithm:analysis_service.virtual_borehole@9bbdca6d"
     },
     {
       "name": "右栏标注取样来源为剖面线中点",
@@ -636,12 +637,12 @@
     {
       "name": "层段柱状图层数 = Java 响应",
       "ok": true,
-      "detail": "20 / 20"
+      "detail": "17 / 17"
     },
     {
-      "name": "柱状图煤3-1 厚度 = 3.23",
+      "name": "柱状图煤3-1 厚度 = 3.24",
       "ok": true,
-      "detail": "煤3-1=3.23"
+      "detail": "煤3-1=3.24"
     },
     {
       "name": "工程 XY 取样发送预期点与版本",
@@ -676,7 +677,7 @@
     {
       "name": "快速换点只落最后一个结果",
       "ok": true,
-      "detail": "point=37428172.485 issued=6 dropped=0 aborted=2"
+      "detail": "point=37428172.485 issued=7 dropped=0 aborted=3"
     },
     {
       "name": "空层段有明确状态",

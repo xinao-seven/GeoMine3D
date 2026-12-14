@@ -5,7 +5,7 @@
  * 1. 打开工作台默认无分析工具；模型模块底栏只有可视化信息，没有分析页签/结果；
  * 2. 五个分析工具逐个开/关：开启才发请求/建资源，关闭释放；记录保留到切项目/版本；
  * 3. 分析模块页签与底栏只显示已开启工具的结果，进入模块不自动开启任何工具；
- * 4. 勘探线剖面在分析模块开启后仍为 8 对象/27 环、12 孔/268 层段、B—B′ 12800 m/300 m；
+ * 4. 勘探线剖面在分析模块开启后仍为 8 对象/27 环、16 孔/305 层段（全量孔口径）、B—B′ 12800 m/300 m；
  * 5. 统一设置模态框：Z 缩放、悬停标签、背景、网格即时生效；保存后刷新按用户+版本恢复；
  * 6. revision/ETag 并发冲突提示重新加载；
  * 7. 1920×1080 与 1280×800 布局检查与截图。
@@ -246,8 +246,8 @@ try {
     const info = await sectionInfo()
     check('P1 数字不变：8 对象 / 27 环', info.objectCount === 8 && info.ringCount === 27,
         `${info.objectCount} / ${info.ringCount}`)
-    check('P1 数字不变：走廊 12 孔 / 268 层段',
-        info.corridor?.holeCount === 12 && info.corridor?.segmentCount === 268,
+    check('P1 全量口径：走廊 16 孔 / 305 层段',
+        info.corridor?.holeCount === 16 && info.corridor?.segmentCount === 305,
         `${info.corridor?.holeCount} / ${info.corridor?.segmentCount}`)
     check('P1 数字不变：B—B′ 12800 m / ±300 m',
         Math.abs(info.lengthM - 12800) < 1e-6 && info.line.corridorHalfWidthM === 300,

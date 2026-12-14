@@ -17,6 +17,7 @@ public record Borehole(
         double yM,
         double collarZM,
         double totalDepthM,
+        Double surfaceZM,
         String sourceRef,
         List<BoreholeSegment> segments
 ) {

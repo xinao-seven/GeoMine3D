@@ -200,7 +200,7 @@ flowchart LR
 | `tools/verify-fig5-8-settlement-gpu.mjs` | fixture 工作台 + FastAPI 旧 14 层包，`FIG58_BASE`，37/37 | CPU 改 position，GPU 只改渲染时位移，14 位移纹理、无着色器错误、CPU/GPU 对比和切换回收断言有效 |
 | `tools/verify-w405-java-section.mjs` | Java，`W405_BASE`，W4-05 38/38 | 浏览器发出精确 B—B′ 请求。完整 `vertices` 与冻结参照逐点一致，`verticesRounded` 两位小数一致，3D/2D 同线与取证 |
 
-**后端与 E2E 合流验收。** 前端执行 `npm ci` 和 `npm run build`。Java 用 `mvn -B test`、干净 Compose、readiness/liveness 与 OpenAPI 检查，首版口径为 143 测试 / 0 failures / 0 errors / 3 条条件跳过。W7 `MainChainE2EIT` 和实机 `backend-java/tools/e2e/main_chain.py` 都以冻结 12-04 包与钻孔快照跑通登录→导入→发布→三分析→书签读写，二期放行时使用真实冻结输入执行这些关键用例。确认精确 B—B′ 从 `(37421672.485, 4300144.085)` 到 `(37434472.485, 4300144.085)`，长 12,800.00 m、8 对象 27 环，逐对象 `1/2/8/7/5/2/1/1`，标高 1041.00–1293.34 m，净面积与既有 Golden 在原阈值内。±300 m 走廊 12 孔、268 段。中点虚拟孔和书签往返同基线。现有阈值保留，测试总数随新增用例变化。对边界、等值线、底图、LOD、场景保存、测量/标注及体积页补人工冒烟，按每个来源已有能力核对。 [W3 几何 Golden](W3_ACCEPTANCE_REPORT.md) · [W4 接口取证](W4-ACCEPTANCE.md) · [W7 E2E](W7-ACCEPTANCE.md#2-e2e-主链) · [W8 证据与切换](W8_THESIS_SWITCH.md)
+**后端与 E2E 合流验收。** 前端执行 `npm ci` 和 `npm run build`。Java 用 `mvn -B test`、干净 Compose、readiness/liveness 与 OpenAPI 检查，首版口径为 143 测试 / 0 failures / 0 errors / 3 条条件跳过。W7 `MainChainE2EIT` 和实机 `backend-java/tools/e2e/main_chain.py` 都以冻结 12-04 包与钻孔快照跑通登录→导入→发布→三分析→书签读写，二期放行时使用真实冻结输入执行这些关键用例。确认精确 B—B′ 从 `(37421672.485, 4300144.085)` 到 `(37434472.485, 4300144.085)`，长 12,800.00 m、8 对象 27 环，逐对象 `1/2/8/7/5/2/1/1`，标高 1041.00–1293.34 m，净面积与既有 Golden 在原阈值内。±300 m 走廊：冻结默认 `SNAPSHOT` 12 孔、268 段；P5B 工作台全量口径 16 孔、305 段。中点虚拟孔和书签往返同基线。现有阈值保留，测试总数随新增用例变化。对边界、等值线、底图、LOD、场景保存、测量/标注及体积页补人工冒烟，按每个来源已有能力核对。 [W3 几何 Golden](W3_ACCEPTANCE_REPORT.md) · [W4 接口取证](W4-ACCEPTANCE.md) · [W7 E2E](W7-ACCEPTANCE.md#2-e2e-主链) · [W8 证据与切换](W8_THESIS_SWITCH.md)
 
 ## 4. 可分派任务清单
 

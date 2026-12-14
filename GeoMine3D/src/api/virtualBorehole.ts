@@ -111,6 +111,8 @@ export async function fetchVirtualBorehole(
             body: JSON.stringify({
                 modelVersionId: String(version.id),
                 point: request.point,
+                // 与工作台资源树一致：用 182 孔全量实测层段，而不是版本原生 12 孔快照。
+                useResourceBoreholes: true,
             }),
         },
     )

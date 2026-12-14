@@ -41,8 +41,9 @@ const EXPECTED = {
     corridorHalfWidthM: 300,
     objectCount: 8,
     ringCount: 27,
-    holeCount: 12,
-    segmentCount: 268,
+    // P5B 起工作台显式 useResourceBoreholes=true：182 孔全量进入 ±300 m 走廊。
+    holeCount: 16,
+    segmentCount: 305,
 }
 
 const checks = []
@@ -163,7 +164,7 @@ async function assertSectionData(panel, label) {
     const info = await evaluateJson('__geomine.section.info()')
     check(`${label} 环数据 8 对象 / 27 环`, info.objectCount === EXPECTED.objectCount && info.ringCount === EXPECTED.ringCount,
         `${info.objectCount} / ${info.ringCount}`)
-    check(`${label} 走廊 12 孔 / 268 层段`,
+    check(`${label} 走廊 ${EXPECTED.holeCount} 孔 / ${EXPECTED.segmentCount} 层段`,
         info.corridor?.holeCount === EXPECTED.holeCount && info.corridor?.segmentCount === EXPECTED.segmentCount,
         `${info.corridor?.holeCount ?? '—'} / ${info.corridor?.segmentCount ?? '—'}`)
     check(`${label} 线长 12800 m / 半宽 300 m`,
@@ -177,7 +178,7 @@ async function assertSectionData(panel, label) {
         info.built ? `${info.built.objectCount} 对象 / ${info.built.ringCount} 环 / ${info.built.triangleCount} 三角` : '未构建')
     if (panel) {
         check(`${label} 图表 DOM 数字与响应一致`,
-            panel.objectCount === 8 && panel.ringCount === 27 && panel.holeCount === 12 && panel.segmentCount === 268,
+            panel.objectCount === 8 && panel.ringCount === 27 && panel.holeCount === EXPECTED.holeCount && panel.segmentCount === EXPECTED.segmentCount,
             `${panel.objectCount}/${panel.ringCount}/${panel.holeCount}/${panel.segmentCount}`)
         check(`${label} 剖面 canvas 有实际尺寸`, panel.canvas.width > 100 && panel.canvas.height > 60,
             `${panel.canvas.width}×${panel.canvas.height}`)

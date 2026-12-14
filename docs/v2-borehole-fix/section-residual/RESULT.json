@@ -1,0 +1,471 @@
+{
+  "page": "http://localhost:5185/workspace/7?version=7&remote=1",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "capturedAt": "2026-12-14T09:48:46.561Z",
+  "baseline": {
+    "sectionObjects": [],
+    "sectionEnabled": false,
+    "built": false,
+    "objectCount": 0,
+    "ringCount": 0,
+    "line": {
+      "active": false,
+      "handleCount": 0,
+      "planeVisible": false,
+      "clipMaterialCount": 0
+    },
+    "modelsVisible": [
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      }
+    ],
+    "stratumHidden": true,
+    "modelClipPlaneCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxModelClipPlanes": 0,
+    "memory": {
+      "geometries": 12,
+      "textures": 5
+    },
+    "render": {
+      "frame": 345,
+      "calls": 4,
+      "triangles": 6,
+      "points": 0,
+      "lines": 3
+    },
+    "sectionProfile": 0,
+    "sectionChart": 0,
+    "selectedType": null
+  },
+  "fillSwitchOff": {
+    "sectionObjects": [],
+    "sectionEnabled": false,
+    "built": false,
+    "objectCount": 8,
+    "ringCount": 27,
+    "line": {
+      "active": false,
+      "handleCount": 0,
+      "planeVisible": false,
+      "clipMaterialCount": 0
+    },
+    "modelsVisible": [
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      }
+    ],
+    "stratumHidden": false,
+    "modelClipPlaneCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxModelClipPlanes": 0,
+    "memory": {
+      "geometries": 11,
+      "textures": 5
+    },
+    "render": {
+      "frame": 488,
+      "calls": 4,
+      "triangles": 6,
+      "points": 0,
+      "lines": 3
+    },
+    "sectionProfile": 1,
+    "sectionChart": 1,
+    "selectedType": null
+  },
+  "afterFillSwitchOffModelHidden": {
+    "sectionObjects": [],
+    "sectionEnabled": false,
+    "built": false,
+    "objectCount": 0,
+    "ringCount": 0,
+    "line": {
+      "active": false,
+      "handleCount": 0,
+      "planeVisible": false,
+      "clipMaterialCount": 0
+    },
+    "modelsVisible": [
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      }
+    ],
+    "stratumHidden": true,
+    "modelClipPlaneCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxModelClipPlanes": 0,
+    "memory": {
+      "geometries": 12,
+      "textures": 5
+    },
+    "render": {
+      "frame": 659,
+      "calls": 4,
+      "triangles": 6,
+      "points": 0,
+      "lines": 3
+    },
+    "sectionProfile": 0,
+    "sectionChart": 0,
+    "selectedType": null
+  },
+  "toolOff": {
+    "sectionObjects": [],
+    "sectionEnabled": false,
+    "built": false,
+    "objectCount": 0,
+    "ringCount": 0,
+    "line": {
+      "active": false,
+      "handleCount": 0,
+      "planeVisible": false,
+      "clipMaterialCount": 0
+    },
+    "modelsVisible": [
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      },
+      {
+        "type": "stratum",
+        "visible": true
+      }
+    ],
+    "stratumHidden": false,
+    "modelClipPlaneCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxModelClipPlanes": 0,
+    "memory": {
+      "geometries": 12,
+      "textures": 5
+    },
+    "render": {
+      "frame": 853,
+      "calls": 4,
+      "triangles": 6,
+      "points": 0,
+      "lines": 3
+    },
+    "sectionProfile": 0,
+    "sectionChart": 0,
+    "selectedType": null
+  },
+  "afterToolOffModelHidden": {
+    "sectionObjects": [],
+    "sectionEnabled": false,
+    "built": false,
+    "objectCount": 0,
+    "ringCount": 0,
+    "line": {
+      "active": false,
+      "handleCount": 0,
+      "planeVisible": false,
+      "clipMaterialCount": 0
+    },
+    "modelsVisible": [
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      },
+      {
+        "type": "stratum",
+        "visible": false
+      }
+    ],
+    "stratumHidden": true,
+    "modelClipPlaneCounts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxModelClipPlanes": 0,
+    "memory": {
+      "geometries": 12,
+      "textures": 5
+    },
+    "render": {
+      "frame": 1006,
+      "calls": 4,
+      "triangles": 6,
+      "points": 0,
+      "lines": 3
+    },
+    "sectionProfile": 0,
+    "sectionChart": 0,
+    "selectedType": null
+  },
+  "pixelDiffA": {
+    "width": 1228,
+    "height": 676,
+    "totalPixels": 830128,
+    "diffPixels": 0,
+    "maxDelta": 0,
+    "nonBackground": 0
+  },
+  "pixelDiffB": {
+    "width": 1228,
+    "height": 676,
+    "totalPixels": 830128,
+    "diffPixels": 0,
+    "maxDelta": 0,
+    "nonBackground": 0
+  },
+  "checks": [
+    {
+      "name": "工作台与三维桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首屏 8 地层加载完成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "基线：主模型关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "开启后存在剖面填充与剖面线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "右侧「3D 填充开关」可点击关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关闭填充后立刻无剖面对象",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "路径 A：填充面/线框/手柄/裁剪全部释放",
+      "ok": true,
+      "detail": "{\"objects\":0,\"line\":{\"active\":false,\"handleCount\":0,\"planeVisible\":false,\"clipMaterialCount\":0},\"maxClip\":0}"
+    },
+    {
+      "name": "路径 A：2D 剖面图按 P5-1 约定保留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "路径 A：关闭主模型后无任何剖面残留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "路径 A：与基线逐像素一致（无剖面残留）",
+      "ok": true,
+      "detail": "{\"width\":1228,\"height\":676,\"totalPixels\":830128,\"diffPixels\":0,\"maxDelta\":0,\"nonBackground\":0}"
+    },
+    {
+      "name": "路径 A：GPU 几何/纹理数回到基线",
+      "ok": true,
+      "detail": "{\"geometries\":12,\"textures\":5} → {\"geometries\":12,\"textures\":5}"
+    },
+    {
+      "name": "路径 B：工具关闭后环数据/填充/2D 图全部释放",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "路径 B：线管理器失活且无裁剪",
+      "ok": true,
+      "detail": "{\"active\":false,\"handleCount\":0,\"planeVisible\":false,\"clipMaterialCount\":0}"
+    },
+    {
+      "name": "路径 B：与基线逐像素一致（无剖面残留）",
+      "ok": true,
+      "detail": "{\"width\":1228,\"height\":676,\"totalPixels\":830128,\"diffPixels\":0,\"maxDelta\":0,\"nonBackground\":0}"
+    },
+    {
+      "name": "路径 B：GPU 几何/纹理数回到基线",
+      "ok": true,
+      "detail": "{\"geometries\":12,\"textures\":5} → {\"geometries\":12,\"textures\":5}"
+    },
+    {
+      "name": "选中对象不是残留的剖面填充",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

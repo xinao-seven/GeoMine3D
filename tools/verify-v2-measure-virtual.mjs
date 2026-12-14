@@ -4,7 +4,7 @@
  *
  * 覆盖：
  * 1. 虚拟孔三种取样：剖面线中点 / 场景点选 / 工程 XY 输入；
- * 2. 正式 B—B′ 中点：8 邻孔、最近 J707 186.95 m、煤3-1 104.80/108.04/3.23 m、
+ * 2. 正式 B—B′ 中点：8 邻孔、最近 J707 186.95 m、煤3-1 104.83/108.08/3.24 m（全量 182 孔口径）、
  *    源引用与实际样本数、空层段状态；
  * 3. 快速换点只落最后一个结果（取消/丢弃计数）；
  * 4. 测距：两点拾取、工程 XYZ 与独立计算的工程距离、显示倍率不改变距离；
@@ -37,9 +37,9 @@ const EXPECTED = {
     nearestCode: 'J707',
     nearestDistanceM: 186.95,
     keyLayerName: '煤3-1',
-    keyTopDepthM: 104.8,
-    keyBottomDepthM: 108.04,
-    keyThicknessM: 3.23,
+    keyTopDepthM: 104.83,
+    keyBottomDepthM: 108.08,
+    keyThicknessM: 3.24,
 }
 
 const checks = []
@@ -61,7 +61,7 @@ async function fetchExpected() {
     const response = await fetch(`${JAVA_BASE}/projects/${PROJECT_ID}/analysis/virtual-borehole`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ modelVersionId: VERSION_ID, point: EXPECTED.midpoint }),
+        body: JSON.stringify({ modelVersionId: VERSION_ID, point: EXPECTED.midpoint, useResourceBoreholes: true }),
     })
     if (!response.ok) throw new Error(`Java 虚拟孔期望值失败 HTTP ${response.status}`)
     return (await response.json()).data
@@ -199,14 +199,14 @@ try {
             item.code === expected.neighbors[index].code && item.distanceM === expected.neighbors[index].distanceM),
         result?.neighbors.map(item => `${item.code}:${item.distanceM}`).join(' '))
     const keyLayer = result?.layers.find(layer => layer.layerName === EXPECTED.keyLayerName)
-    check('煤3-1 顶/底/厚 = 104.80 / 108.04 / 3.23',
+    check('煤3-1 顶/底/厚 = 104.83 / 108.08 / 3.24',
         keyLayer?.topDepthM === EXPECTED.keyTopDepthM
         && keyLayer?.bottomDepthM === EXPECTED.keyBottomDepthM
         && keyLayer?.thicknessM === EXPECTED.keyThicknessM,
         keyLayer ? `${keyLayer.topDepthM} / ${keyLayer.bottomDepthM} / ${keyLayer.thicknessM}` : '缺层')
     check('保留源引用与实际样本数',
         Boolean(keyLayer?.sources.length)
-        && keyLayer.sources.every(source => String(source.sourceRef).includes('sqlite:'))
+        && keyLayer.sources.every(source => /^(excel|sqlite):/.test(String(source.sourceRef)))
         && keyLayer.sampleCount > 0 && keyLayer.contributingNeighborCount > 0,
         keyLayer ? `samples=${keyLayer.sampleCount} neighbors=${keyLayer.contributingNeighborCount} sources=${keyLayer.sources.length}` : '')
     check('算法版本带 virtual_borehole 标识', String(result?.algorithmVersion).includes('virtual_borehole'), String(result?.algorithmVersion))
@@ -223,13 +223,13 @@ try {
         pointText: document.querySelector('.vb-point')?.innerText || document.querySelector('.virtual-sample-panel .point-card')?.innerText || '',
         sampleSource: document.querySelector('.virtual-sample-panel .tp-hint')?.innerText || '',
     }))()`)
-    check('面板显示煤3-1 三项数值', dom.top === '104.80' && dom.bottom === '108.04' && dom.thickness === '3.23',
+    check('面板显示煤3-1 三项数值', dom.top === '104.83' && dom.bottom === '108.08' && dom.thickness === '3.24',
         `${dom.top} / ${dom.bottom} / ${dom.thickness}`)
     check('面板列出 8 邻孔且最近 J707 186.95 m',
         dom.neighbors.length === 8 && dom.neighbors[0].code === 'J707' && dom.neighbors[0].distance === '186.95 m',
         dom.neighbors.map(item => `${item.code}:${item.distance}`).join(' '))
-    check('面板显示来源追溯（sqlite + algorithm）',
-        dom.trace.some(item => item.includes('sqlite:')) && dom.trace.some(item => item.includes('virtual_borehole')),
+    check('面板显示来源追溯（excel + algorithm）',
+        dom.trace.some(item => /^(excel|sqlite):/.test(item)) && dom.trace.some(item => item.includes('virtual_borehole')),
         dom.trace.join(' | '))
     check('右栏标注取样来源为剖面线中点', dom.sampleSource.includes('剖面线中点'), dom.sampleSource)
 
@@ -250,7 +250,7 @@ try {
     })()`)
     check('层段柱状图层数 = Java 响应', !chart.error && chart.categories.length === result.layers.length,
         chart.error || `${chart.categories.length} / ${result.layers.length}`)
-    check('柱状图煤3-1 厚度 = 3.23',
+    check('柱状图煤3-1 厚度 = 3.24',
         chart.categories.includes(EXPECTED.keyLayerName)
         && chart.values[chart.categories.indexOf(EXPECTED.keyLayerName)] === EXPECTED.keyThicknessM,
         `煤3-1=${chart.values[chart.categories.indexOf(EXPECTED.keyLayerName)]}`)

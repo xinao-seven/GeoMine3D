@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2026-12-14T06:24:13.882Z",
+  "generatedUtc": "2026-12-14T09:45:54.059Z",
   "base": "http://localhost:5185",
   "projectId": "7",
   "versionId": "7",
@@ -78,7 +78,7 @@
     {
       "name": "0/3/6/12 月四张画面哈希不同",
       "ok": true,
-      "detail": "d2180828 / 45528689 / eafdc9dd / 4588a205"
+      "detail": "62373876 / 15f0cc93 / aa5e35ef / 56cda873"
     },
     {
       "name": "阶段切换保持同机位",
@@ -108,7 +108,7 @@
     {
       "name": "关闭基线后回到当前阶段画面",
       "ok": true,
-      "detail": "4588a205 / 4588a205"
+      "detail": "56cda873 / 56cda873"
     },
     {
       "name": "面板提供「沿当前勘探线采样」按钮",
@@ -158,7 +158,7 @@
     {
       "name": "退出后恢复原材质画面",
       "ok": true,
-      "detail": "0e543136 / 0e543136"
+      "detail": "5513db4e / 5513db4e"
     },
     {
       "name": "退出后 position 校验和不变",
@@ -368,43 +368,43 @@
   "screenshots": [
     {
       "name": "01-before-settlement-canvas-1920",
-      "sha256": "0e54313689103fca1cd47e4b8c737ca6605193050fcebfe0129c30df00e3fd59",
-      "bytes": 102657
+      "sha256": "5513db4e258db431dce3bd6519cb621efa11b0b68c32f03a576ee4319ac8bfeb",
+      "bytes": 139157
     },
     {
       "name": "02-stage0-canvas-1920",
-      "sha256": "d218082818a25d143b24dc594ed73bbe025d56c597e6d06299e6bd83b00ca60f",
-      "bytes": 103555
+      "sha256": "6237387618b35108c79917240cc1ccc78d8aa7166a7ead4b8efc231830ee1254",
+      "bytes": 140477
     },
     {
       "name": "03-stage3-canvas-1920",
-      "sha256": "45528689d06f6d5c6733d0943bafec539ba0d6d341eca7bfbb47d2bea6a6521c",
-      "bytes": 155795
+      "sha256": "15f0cc93752da64bc32572f84ea9332792ca880013c15538062bf9a081d5f2aa",
+      "bytes": 193686
     },
     {
       "name": "04-stage6-canvas-1920",
-      "sha256": "eafdc9ddf5e0f1aeaa49a856c97c783246db8920e8eeaf49e66319bfc9d620b3",
-      "bytes": 157714
+      "sha256": "aa5e35ef2d20959fc85dbd3973a6a4bb3e476e0291f659a50096afef804384a8",
+      "bytes": 195487
     },
     {
       "name": "05-stage12-canvas-1920",
-      "sha256": "4588a205cc991e872b75f382d82bc2b8090bfc7cfcfee8e23d091633798cc800",
-      "bytes": 158242
+      "sha256": "56cda873fe57366965869055bc9045c84f59b552db7b8d4c854d8b76bdf59b25",
+      "bytes": 195948
     },
     {
       "name": "06-baseline-canvas-1920",
-      "sha256": "5ae1f0bddaece42975a87ce259e0054157dbbef10787c7df7fcfda96a15c7934",
-      "bytes": 107875
+      "sha256": "090c399ed168ab61b50d2864b9e111466a6b3f8afad6c0b64a5e7e858548dfb0",
+      "bytes": 144573
     },
     {
       "name": "07-stage12-again-canvas-1920",
-      "sha256": "4588a205cc991e872b75f382d82bc2b8090bfc7cfcfee8e23d091633798cc800",
-      "bytes": 158242
+      "sha256": "56cda873fe57366965869055bc9045c84f59b552db7b8d4c854d8b76bdf59b25",
+      "bytes": 195948
     },
     {
       "name": "10-after-settlement-canvas-1920",
-      "sha256": "0e54313689103fca1cd47e4b8c737ca6605193050fcebfe0129c30df00e3fd59",
-      "bytes": 102657
+      "sha256": "5513db4e258db431dce3bd6519cb621efa11b0b68c32f03a576ee4319ac8bfeb",
+      "bytes": 139157
     }
   ],
   "network": {

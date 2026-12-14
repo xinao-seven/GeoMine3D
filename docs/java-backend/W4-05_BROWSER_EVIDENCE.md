@@ -17,7 +17,7 @@
 | G0 工程前置 | **通过** | Compose 三容器 healthy；liveness/readiness 均 UP（schema v2）；JWT 登录 200 |
 | G1 导入与版本 | **通过** | project **7** / version **7**；import run 7 `SUCCESS`；三哈希与 W4 验收一致；8 资产 / 12 孔 268 段；发布记录 id 7 |
 | G2 剖面 | **通过（全精度）** | 12800.00 m / 8 对象 / 27 环 / 1041.00–1293.34 m / `skipped=[]`；逐对象面积相对差 ≤ 1.72e-8；浏览器 `vertices` 与 Golden 全精度逐位一致、`verticesRounded` 两位小数逐点一致（后端修复后复验，见 §4） |
-| G3 走廊 | **通过** | ±300 m 内 12 孔 / 268 段；绝对偏距 113.96–293.57 m |
+| G3 走廊 | **通过** | 冻结默认 `SNAPSHOT`：±300 m 内 12 孔 / 268 段；绝对偏距 113.96–293.57 m。P5B 工作台全量口径：16 孔 / 305 段（`useResourceBoreholes=true`，见 `docs/v2-borehole-fix/README.md`） |
 | G4 虚拟孔 | **通过** | 中点最近 8 孔；J707 186.95 m；煤3-1 顶/底/厚 104.80 / 108.04 / 3.23 m |
 | G5 独立几何证据 | **通过（引用 W3 报告）** | Java 独立 VTU 切片八对象与 QA JSON 逐行一致；合计 VTU 2 262 887.347 / 壳 2 262 880.188 m²，相对差 −3.167×10⁻⁶；见 `docs/java-backend/W3_ACCEPTANCE_REPORT.md` 与 `VtuSliceGoldenTest`（`xinao-seven/java-backend-w3-geometry`，087b02f） |
 | G6 浏览器同线 | **通过** | 浏览器实际发出 POST，端点为 B—B′ 精确值；响应与 curl 在 JSON 归一后完全相等；三维与二维共用同一份 27 环；4 张截图 |
@@ -230,7 +230,7 @@ Content-Type: application/json
 - 孔洞结构保留：U04F3 唯一 HOLE 环 `U04F3-r0`（parent `U04F3-r2`，depth=1，netSign=−1，
   面积 2330.215 m²），浏览器全精度三角化后该对象面积为 182 877.92 m²，与 Java 净面积差
   +0.02 m²，证明洞没有被填平。
-- 剖面响应内联 `corridor`：12 孔 / 268 段，与独立走廊接口一致。
+- 剖面响应内联 `corridor`：冻结默认 `SNAPSHOT` 为 12 孔 / 268 段，与独立走廊接口一致；P5B 工作台全量口径为 16 孔 / 305 段。
 
 **顶点精度复验（2026-12-10，全精度修复后）**
 

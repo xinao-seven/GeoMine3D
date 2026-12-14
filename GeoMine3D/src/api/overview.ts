@@ -27,6 +27,8 @@ export interface JavaBoreholeSegment {
     boreholeId: string
     sequenceNo: number
     layerName: string
+    /** catalog 单元编码（实测日志为 8 单元之一；快照可能为空） */
+    assetCode?: string | null
     topDepthM: number
     bottomDepthM: number
     thicknessM: number
@@ -45,6 +47,8 @@ export interface JavaBorehole {
     xM: number
     yM: number
     collarZM: number
+    /** 该孔 XY 处 GLB 顶面高程；仅用于三维显示，孔口/层段分析仍用 collarZM */
+    surfaceZM?: number | null
     totalDepthM: number
     sourceRef: string
     segments: JavaBoreholeSegment[]

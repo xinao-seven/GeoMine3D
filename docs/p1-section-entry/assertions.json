@@ -18,8 +18,8 @@
     "corridorHalfWidthM": 300,
     "objectCount": 8,
     "ringCount": 27,
-    "holeCount": 12,
-    "segmentCount": 268
+    "holeCount": 16,
+    "segmentCount": 305
   },
   "checks": [
     {
@@ -53,9 +53,9 @@
       "detail": "8 / 27"
     },
     {
-      "name": "1920 走廊 12 孔 / 268 层段",
+      "name": "1920 走廊 16 孔 / 305 层段",
       "ok": true,
-      "detail": "12 / 268"
+      "detail": "16 / 305"
     },
     {
       "name": "1920 线长 12800 m / 半宽 300 m",
@@ -75,17 +75,17 @@
     {
       "name": "1920 图表 DOM 数字与响应一致",
       "ok": true,
-      "detail": "8/27/12/268"
+      "detail": "8/27/16/305"
     },
     {
       "name": "1920 剖面 canvas 有实际尺寸",
       "ok": true,
-      "detail": "1060×204"
+      "detail": "1002×228"
     },
     {
       "name": "1920 剖面图有实际绘制内容",
       "ok": true,
-      "detail": "非透明像素 79968"
+      "detail": "非透明像素 88603"
     },
     {
       "name": "1920 首屏 截获环 POST",
@@ -145,7 +145,7 @@
     {
       "name": "真实两点选线提交完整 A/B 并触发两条 Java 请求",
       "ok": true,
-      "detail": "A(37427265.87, 4299325.92) B(37429373.41, 4299805.60)"
+      "detail": "A(37427312.47, 4299342.96) B(37429289.63, 4299803.70)"
     },
     {
       "name": "两点选线结果 200 且面板/填充面跟随",
@@ -155,12 +155,12 @@
     {
       "name": "真实拖动端点 B 后请求跟随新端点",
       "ok": true,
-      "detail": "B(37428319.48, 4297597.10)"
+      "detail": "B(37428227.07, 4296939.65)"
     },
     {
       "name": "拖动末帧结果与当前线一致",
       "ok": true,
-      "detail": "{\"resultB\":{\"x\":37428319.478214346,\"y\":4297597.100091866},\"lineB\":{\"x\":37428319.478214346,\"y\":4297597.100091866},\"reason\":\"drag-end\"}"
+      "detail": "{\"resultB\":{\"x\":37428227.06873952,\"y\":4296939.645331098},\"lineB\":{\"x\":37428227.06873952,\"y\":4296939.645331098},\"reason\":\"drag-end\"}"
     },
     {
       "name": "工程坐标+半宽编辑触发两条新请求",
@@ -260,7 +260,7 @@
     {
       "name": "全屏读图生效并放大图表",
       "ok": true,
-      "detail": "1060×204 → 1662×1014"
+      "detail": "1002×228 → 1662×1014"
     },
     {
       "name": "全屏返回同屏",
@@ -270,12 +270,12 @@
     {
       "name": "1920 PNG 导出可解码",
       "ok": true,
-      "detail": "2120×408 · 203705 bytes"
+      "detail": "2004×456 · 208086 bytes"
     },
     {
       "name": "1920 PNG 含环/孔与坐标轴像素",
       "ok": true,
-      "detail": "非背景像素 308957 · 颜色 266"
+      "detail": "非背景像素 913824 · 颜色 231"
     },
     {
       "name": "面板保存两条不同线（Java 书签）",
@@ -333,9 +333,9 @@
       "detail": "8 / 27"
     },
     {
-      "name": "1280 走廊 12 孔 / 268 层段",
+      "name": "1280 走廊 16 孔 / 305 层段",
       "ok": true,
-      "detail": "12 / 268"
+      "detail": "16 / 305"
     },
     {
       "name": "1280 线长 12800 m / 半宽 300 m",
@@ -355,17 +355,17 @@
     {
       "name": "1280 图表 DOM 数字与响应一致",
       "ok": true,
-      "detail": "8/27/12/268"
+      "detail": "8/27/16/305"
     },
     {
       "name": "1280 剖面 canvas 有实际尺寸",
       "ok": true,
-      "detail": "420×202"
+      "detail": "414×226"
     },
     {
       "name": "1280 剖面图有实际绘制内容",
       "ok": true,
-      "detail": "非透明像素 29432"
+      "detail": "非透明像素 33651"
     },
     {
       "name": "1280 首屏 截获环 POST",
@@ -410,7 +410,7 @@
     {
       "name": "1280 剖面 canvas 有尺寸",
       "ok": true,
-      "detail": "420×202"
+      "detail": "414×226"
     },
     {
       "name": "1280 右侧控制可滚动到并点击",
@@ -425,140 +425,152 @@
     {
       "name": "1280 PNG 导出可解码",
       "ok": true,
-      "detail": "840×404 · 110689 bytes"
+      "detail": "828×452 · 117203 bytes"
     }
   ],
   "network": [
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37429373.40630184,\"y\":4299805.601665722},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37429289.632004455,\"y\":4299803.701066959},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37429373.40630184,\"y\":4299805.601665722},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37429289.632004455,\"y\":4299803.701066959},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37429057.342852294,\"y\":4298972.62047171},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428988.9910337,\"y\":4298993.347417353},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37429057.342852294,\"y\":4298972.62047171},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428988.9910337,\"y\":4298993.347417353},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37428595.97985951,\"y\":4298325.818056883},\"corridorHalfWidthM\":300}",
-      "status": null
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428584.483872645,\"y\":4297903.029931027},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37428595.97985951,\"y\":4298325.818056883},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428584.483872645,\"y\":4297903.029931027},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37428319.478214346,\"y\":4297597.100091866},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428324.8696575,\"y\":4297203.2600734765},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427265.87115378,\"y\":4299325.924092692},\"b\":{\"x\":37428319.478214346,\"y\":4297597.100091866},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428324.8696575,\"y\":4297203.2600734765},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428227.06873952,\"y\":4296939.645331098},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37427312.47281447,\"y\":4299342.961814741},\"b\":{\"x\":37428227.06873952,\"y\":4296939.645331098},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":350}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":350}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":350,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":350,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     },
     {
       "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
       "method": "POST",
-      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
+      "method": "POST",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes",
+      "method": "POST",
+      "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
       "status": 200
     }
   ],
@@ -589,9 +601,9 @@
       "aborted": 0,
       "dropped": 0,
       "lastReason": "initial",
-      "lastRequestedAt": 1797217352239,
-      "lastAppliedAt": 1797217352378,
-      "lastLatencyMs": 138.69999999552965
+      "lastRequestedAt": 1797241237828,
+      "lastAppliedAt": 1797241237977,
+      "lastLatencyMs": 149.20000000298023
     },
     "loading": false,
     "loadError": null,
@@ -627,8 +639,8 @@
       "modelVersionId": "7",
       "lengthM": 12800,
       "corridorHalfWidthM": 300,
-      "holeCount": 12,
-      "segmentCount": 268,
+      "holeCount": 16,
+      "segmentCount": 305,
       "holes": [
         {
           "code": "J1307",
@@ -637,10 +649,34 @@
           "segments": 21
         },
         {
+          "code": "JB60",
+          "sM": 564.1450000032783,
+          "offsetM": -105.7050000000745,
+          "segments": 4
+        },
+        {
+          "code": "JB58",
+          "sM": 1100.234999999404,
+          "offsetM": -149.13499999977648,
+          "segments": 7
+        },
+        {
+          "code": "J1207",
+          "sM": 1331.094999998808,
+          "offsetM": -156.26499999966472,
+          "segments": 16
+        },
+        {
           "code": "JB57",
           "sM": 1566.164999999106,
           "offsetM": -145.56500000040978,
           "segments": 12
+        },
+        {
+          "code": "JB56",
+          "sM": 1885.2850000038743,
+          "offsetM": -141.13499999977648,
+          "segments": 10
         },
         {
           "code": "J1107",
@@ -780,9 +816,9 @@
       "aborted": 0,
       "dropped": 0,
       "lastReason": "initial",
-      "lastRequestedAt": 1797217422641,
-      "lastAppliedAt": 1797217422729,
-      "lastLatencyMs": 87.59999999403954
+      "lastRequestedAt": 1797241317994,
+      "lastAppliedAt": 1797241318091,
+      "lastLatencyMs": 97.69999999552965
     },
     "loading": false,
     "loadError": null,
@@ -818,8 +854,8 @@
       "modelVersionId": "7",
       "lengthM": 12800,
       "corridorHalfWidthM": 300,
-      "holeCount": 12,
-      "segmentCount": 268,
+      "holeCount": 16,
+      "segmentCount": 305,
       "holes": [
         {
           "code": "J1307",
@@ -828,10 +864,34 @@
           "segments": 21
         },
         {
+          "code": "JB60",
+          "sM": 564.1450000032783,
+          "offsetM": -105.7050000000745,
+          "segments": 4
+        },
+        {
+          "code": "JB58",
+          "sM": 1100.234999999404,
+          "offsetM": -149.13499999977648,
+          "segments": 7
+        },
+        {
+          "code": "J1207",
+          "sM": 1331.094999998808,
+          "offsetM": -156.26499999966472,
+          "segments": 16
+        },
+        {
           "code": "JB57",
           "sM": 1566.164999999106,
           "offsetM": -145.56500000040978,
           "segments": 12
+        },
+        {
+          "code": "JB56",
+          "sM": 1885.2850000038743,
+          "offsetM": -141.13499999977648,
+          "segments": 10
         },
         {
           "code": "J1107",
@@ -951,7 +1011,6 @@
     "p1-1920-section-dock.png"
   ],
   "downloads": [
-    "downloads.htm.crdownload",
     "section-1280.png",
     "section-1920.png"
   ]

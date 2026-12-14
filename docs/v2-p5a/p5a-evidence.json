@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-14T07:15:43.439Z",
+  "capturedAt": "2026-12-14T09:46:34.425Z",
   "base": "http://localhost:5185",
   "projectId": "7",
   "versionId": "7",
@@ -86,9 +86,9 @@
       "detail": "8 / 27"
     },
     {
-      "name": "P1 数字不变：走廊 12 孔 / 268 层段",
+      "name": "P1 全量口径：走廊 16 孔 / 305 层段",
       "ok": true,
-      "detail": "12 / 268"
+      "detail": "16 / 305"
     },
     {
       "name": "P1 数字不变：B—B′ 12800 m / ±300 m",
@@ -118,7 +118,7 @@
     {
       "name": "剖面开关关闭后释放填充面与环结果",
       "ok": true,
-      "detail": "{\"enabled\":false,\"highlighted\":null,\"highlightSource\":null,\"lineEditing\":false,\"picking\":false,\"canEditLine\":true,\"hasCustomProvider\":false,\"line\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"retainedSide\":\"LEFT\"},\"pinnedModelVersionId\":null,\"requestInfo\":{\"issued\":3,\"applied\":1,\"aborted\":0,\"dropped\":0,\"lastReason\":\"initial\",\"lastRequestedAt\":1797232514434,\"lastAppliedAt\":1797232514867,\"lastLatencyMs\":433.80000000447035},\"loading\":false,\"loadError\":null,\"source\":{\"source\":\"java\",\"label\":\"版本分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"7\",\"local\":false,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"},\"modelVersionId\":null,\"crsKey\":null,\"algorithmVersion\":null,\"a\":null,\"b\":null,\"objectCount\":0,\"ringCount\":0,\"netAreaM2\":null,\"zRangeM\":null,\"lengthM\":null,\"corridor\":null,\"objectStates\":{},\"built\":null}"
+      "detail": "{\"enabled\":false,\"highlighted\":null,\"highlightSource\":null,\"lineEditing\":false,\"picking\":false,\"canEditLine\":true,\"hasCustomProvider\":false,\"line\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"retainedSide\":\"LEFT\"},\"pinnedModelVersionId\":null,\"requestInfo\":{\"issued\":3,\"applied\":1,\"aborted\":0,\"dropped\":0,\"lastReason\":\"initial\",\"lastRequestedAt\":1797241569758,\"lastAppliedAt\":1797241570064,\"lastLatencyMs\":306.3999999985099},\"loading\":false,\"loadError\":null,\"source\":{\"source\":\"java\",\"label\":\"版本分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"7\",\"local\":false,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"},\"modelVersionId\":null,\"crsKey\":null,\"algorithmVersion\":null,\"a\":null,\"b\":null,\"objectCount\":0,\"ringCount\":0,\"netAreaM2\":null,\"zRangeM\":null,\"lengthM\":null,\"corridor\":null,\"objectStates\":{},\"built\":null}"
     },
     {
       "name": "剖面关闭后 GPU 几何数回落",
@@ -168,7 +168,7 @@
     {
       "name": "剖切关闭后释放平面与封口",
       "ok": true,
-      "detail": "{\"built\":false,\"buildId\":1,\"layerCount\":0,\"loopCount\":0,\"triangleCount\":0,\"buildMs\":17.100000001490116,\"droppedBuilds\":0}"
+      "detail": "{\"built\":false,\"buildId\":1,\"layerCount\":0,\"loopCount\":0,\"triangleCount\":0,\"buildMs\":18.799999997019768,\"droppedBuilds\":0}"
     },
     {
       "name": "测距开启后进入两点拾取模式",
@@ -228,7 +228,7 @@
     {
       "name": "设置包含显示/背景与 P5-2 预留分组",
       "ok": true,
-      "detail": "显示与标签 | 背景与网格 | 表示方式P5-2 | 标量着色P5-2 | 透明度映射P5-2 | 特征角P5-2"
+      "detail": "显示与标签 | 背景与网格 | 显示 / 表示方式 | 标量着色预留 | 透明度映射预留 | 特征角"
     },
     {
       "name": "设置包含 Z 缩放/悬停标签/背景/网格控件",
@@ -258,7 +258,7 @@
     {
       "name": "设置保存到 Java（revision +1 且字段正确）",
       "ok": true,
-      "detail": "revision 16 → 17"
+      "detail": "revision 42 → 43"
     },
     {
       "name": "刷新后恢复当前用户+版本的设置",

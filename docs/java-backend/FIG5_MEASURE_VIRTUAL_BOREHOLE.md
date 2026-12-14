@@ -7,6 +7,8 @@
 - 取证脚本：`tools/verify-fig5-measure-virtual.mjs`（Chrome headless + CDP 真实鼠标/网络驱动，**48/48 断言通过**）
 - 证据 JSON：`docs/java-backend/captures/fig5-browser-evidence.json`
 
+> 口径说明（P5B，2026-12-14）：本文件记录的图 5-5/5-7 取证基于版本原生 12 孔快照。P5B 起工作台展示 182 孔全量实测日志，剖面/虚拟孔请求显式 `useResourceBoreholes=true`，精确 B—B′ 走廊为 16 孔/305 段；冻结默认接口口径仍为 12 孔/268 段。见 `docs/v2-borehole-fix/README.md`。
+
 ## 0. 结论摘要
 
 | 论文图 | 交付物 | 关键读数 | 状态 |

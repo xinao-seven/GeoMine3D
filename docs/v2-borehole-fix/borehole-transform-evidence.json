@@ -1,0 +1,293 @@
+{
+  "originM": {
+    "x": 37428072.48500001,
+    "y": 4300144.084999999,
+    "z": 1149.6585127075148
+  },
+  "displayZScale": 20,
+  "formula": "three_z=(displaySurfaceZ - origin.z) * displayZScale; instance_len=(bottomDepthM-topDepthM)*displayZScale",
+  "holes": {
+    "J707": {
+      "collarZM": 1216.35,
+      "surfaceZM": 1215.4253320165883,
+      "collarMinusSurfaceM": 0.9247,
+      "displayLocalZ": 1315.3364,
+      "collarLocalZ": 1333.8297,
+      "displayOffsetLocal": -18.4934,
+      "totalDepthM": 149.8,
+      "displayLengthLocal": 2996.0,
+      "segments": 13,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "风积砂",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 21.53,
+          "localTopZ": -0.0,
+          "localLen": 430.6,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 21.53,
+          "bottomM": 40.81,
+          "localTopZ": -430.6,
+          "localLen": 385.6,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "粗粒砂岩",
+          "unit": "U04F1",
+          "topM": 40.81,
+          "bottomM": 67.44,
+          "localTopZ": -816.2,
+          "localLen": 532.6,
+          "color": "#e5b65a"
+        }
+      ],
+      "lastSegment": {
+        "name": "粉砂岩",
+        "bottomM": 149.8
+      }
+    },
+    "J001": {
+      "collarZM": 1251.2,
+      "surfaceZM": 1243.5295947710763,
+      "collarMinusSurfaceM": 7.6704,
+      "displayLocalZ": 1877.4216,
+      "collarLocalZ": 2030.8297,
+      "displayOffsetLocal": -153.4081,
+      "totalDepthM": 105.1,
+      "displayLengthLocal": 2102.0,
+      "segments": 10,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "沙砾层",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 5.83,
+          "localTopZ": -0.0,
+          "localLen": 116.6,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 5.83,
+          "bottomM": 53.42,
+          "localTopZ": -116.6,
+          "localLen": 951.8,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "粗粒砂岩",
+          "unit": "U04F1",
+          "topM": 53.42,
+          "bottomM": 72.69,
+          "localTopZ": -1068.4,
+          "localLen": 385.4,
+          "color": "#e5b65a"
+        }
+      ],
+      "lastSegment": {
+        "name": "细粒砂岩",
+        "bottomM": 105.1
+      }
+    },
+    "J213": {
+      "collarZM": 1249.04,
+      "surfaceZM": 1254.3334656964971,
+      "collarMinusSurfaceM": -5.2935,
+      "displayLocalZ": 2093.4991,
+      "collarLocalZ": 1987.6297,
+      "displayOffsetLocal": 105.8693,
+      "totalDepthM": 213.83,
+      "displayLengthLocal": 4276.6,
+      "segments": 33,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "风积砂",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 21.0,
+          "localTopZ": -0.0,
+          "localLen": 420.0,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 21.0,
+          "bottomM": 71.1,
+          "localTopZ": -420.0,
+          "localLen": 1002.0,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "泥岩",
+          "unit": "U04F3",
+          "topM": 71.1,
+          "bottomM": 74.9,
+          "localTopZ": -1422.0,
+          "localLen": 76.0,
+          "color": "#4a6f9c"
+        }
+      ],
+      "lastSegment": {
+        "name": "中砂岩",
+        "bottomM": 213.83
+      }
+    },
+    "J1004": {
+      "collarZM": 1180.77,
+      "surfaceZM": 1183.0718076345945,
+      "collarMinusSurfaceM": -2.3018,
+      "displayLocalZ": 668.2659,
+      "collarLocalZ": 622.2297,
+      "displayOffsetLocal": 46.0362,
+      "totalDepthM": 115.7,
+      "displayLengthLocal": 2314.0,
+      "segments": 20,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "风积砂",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 14.0,
+          "localTopZ": -0.0,
+          "localLen": 280.0,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 14.0,
+          "bottomM": 37.5,
+          "localTopZ": -280.0,
+          "localLen": 470.0,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "粉砂岩",
+          "unit": "U04F2",
+          "topM": 37.5,
+          "bottomM": 51.05,
+          "localTopZ": -750.0,
+          "localLen": 271.0,
+          "color": "#59a8a0"
+        }
+      ],
+      "lastSegment": {
+        "name": "粉砂岩",
+        "bottomM": 115.7
+      }
+    },
+    "J1309": {
+      "collarZM": 1189.22,
+      "surfaceZM": 1186.434233427426,
+      "collarMinusSurfaceM": 2.7858,
+      "displayLocalZ": 735.5144,
+      "collarLocalZ": 791.2297,
+      "displayOffsetLocal": -55.7153,
+      "totalDepthM": 164.65,
+      "displayLengthLocal": 3293.0,
+      "segments": 28,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "风积砂",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 25.05,
+          "localTopZ": -0.0,
+          "localLen": 501.0,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 25.05,
+          "bottomM": 26.19,
+          "localTopZ": -501.0,
+          "localLen": 22.8,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "细粒砂岩",
+          "unit": "U04F1",
+          "topM": 26.19,
+          "bottomM": 29.37,
+          "localTopZ": -523.8,
+          "localLen": 63.6,
+          "color": "#e5b65a"
+        }
+      ],
+      "lastSegment": {
+        "name": "粉砂岩",
+        "bottomM": 164.65
+      }
+    },
+    "J613": {
+      "collarZM": 1219.57,
+      "surfaceZM": 1265.9175648103358,
+      "collarMinusSurfaceM": -46.3476,
+      "displayLocalZ": 2325.181,
+      "collarLocalZ": 1398.2297,
+      "displayOffsetLocal": 926.9513,
+      "totalDepthM": 201.87,
+      "displayLengthLocal": 4037.4,
+      "segments": 15,
+      "firstThree": [
+        {
+          "no": 1,
+          "name": "风积砂",
+          "unit": "L01",
+          "topM": 0.0,
+          "bottomM": 6.5,
+          "localTopZ": -0.0,
+          "localLen": 130.0,
+          "color": "#ead4aa"
+        },
+        {
+          "no": 2,
+          "name": "黄土",
+          "unit": "L02",
+          "topM": 6.5,
+          "bottomM": 55.11,
+          "localTopZ": -130.0,
+          "localLen": 972.2,
+          "color": "#ad7954"
+        },
+        {
+          "no": 3,
+          "name": "粉砂岩",
+          "unit": "U04F2",
+          "topM": 55.11,
+          "bottomM": 59.31,
+          "localTopZ": -1102.2,
+          "localLen": 84.0,
+          "color": "#59a8a0"
+        }
+      ],
+      "lastSegment": {
+        "name": "粉砂岩",
+        "bottomM": 201.87
+      }
+    }
+  }
+}

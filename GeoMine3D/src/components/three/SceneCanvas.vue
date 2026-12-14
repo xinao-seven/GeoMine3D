@@ -64,16 +64,23 @@
             <small v-if="hoverLabel.detail">{{ hoverLabel.detail }}</small>
         </div>
 
-        <!-- 地层颜色图例（与图层树/钻孔配色一致） -->
-        <div v-if="legendEnabled && legendItems.length" class="strata-legend">
+        <!-- 地层/钻孔颜色图例（与图层树/钻孔 catalog 配色一致） -->
+        <div v-if="legendEnabled && (legendItems.length || boreholeLegendItems.length)" class="strata-legend">
             <button class="lg-head" @click="legendCollapsed = !legendCollapsed">
                 <span>STRATA LEGEND</span>
-                <b>{{ legendCollapsed ? `图例 (${legendItems.length})` : '收起' }}</b>
+                <b>{{ legendCollapsed ? `图例 (${legendItems.length + boreholeLegendItems.length})` : '收起' }}</b>
             </button>
             <div v-if="!legendCollapsed" class="lg-body">
                 <div v-for="item in legendItems" :key="item.name" class="lg-row">
                     <i :style="{ background: item.color }"></i><span>{{ item.name }}</span>
                 </div>
+                <template v-if="boreholeLegendItems.length">
+                    <div class="lg-sub">钻孔岩性 · 实测 {{ loadedBoreholeCount }} 孔</div>
+                    <div v-for="item in boreholeLegendItems" :key="item.key" class="lg-row">
+                        <i :style="{ background: item.color }"></i>
+                        <span>{{ item.label }}</span>
+                    </div>
+                </template>
             </div>
         </div>
 
@@ -147,6 +154,7 @@ import { ModelManager } from '@/three/managers/ModelManager'
 import { LayerManager } from '@/three/managers/LayerManager'
 import { HighlightManager } from '@/three/managers/HighlightManager'
 import { SelectionManager } from '@/three/managers/SelectionManager'
+import type { HoverPick } from '@/three/managers/SelectionManager'
 import { SettlementFieldManager } from '@/three/managers/SettlementFieldManager'
 import {
     fetchSettlementFieldData,
@@ -438,33 +446,37 @@ async function downloadModel(model: ModelItem, signal: AbortSignal): Promise<THR
     return scene
 }
 
+function styleModel(object: THREE.Object3D, type: string, id: string) {
+    const key = object.userData.resourceKey
+    if (!key) return
+    const kind = (type === 'workingface' ? 'workingFace' : type) as Kind
+    const value = resolveStyle(styles.preferences.representation, kind, key)
+    const layer = type as ModelItem['type']
+    // 书签原有图层透明度/边缘仍作用于当前表现，不修改保存的个人参数。
+    value.opacity *= sceneStore.groupOpacity[layer]
+    if (type === 'stratum' && sceneStore.showEdges) value.edges = true
+    if (settlementStore.enabled && type === 'stratum') {
+        // GPU 位移仅作用于原三角面；退出分析后按原草稿恢复表现方式。
+        value.mode = 'Surface'
+        value.edges = value.wireframe = false
+    }
+    const visible = value.visible && sceneStore.layerVisible[layer] && sceneStore.isModelVisible(id)
+    object.visible = visible
+    layerManager.style(object, value, axialPlane)
+    if (type === 'stratum') {
+        for (const item of sceneStore.stratumLayers) {
+            if (item.modelId !== id) continue
+            item.visible = visible
+            item.opacity = value.opacity
+            item.color = value.color ?? object.userData.baseColors?.[item.key] ?? item.color
+        }
+    }
+}
+
 function applyStyles() {
     if (!modelManager) return
     for (const { object, type, id } of modelManager.getAllModels()) {
-        const key = object.userData.resourceKey
-        if (!key) continue
-        const kind = (type === 'workingface' ? 'workingFace' : type) as Kind
-        const value = resolveStyle(styles.preferences.representation, kind, key)
-        const layer = type as ModelItem['type']
-        // 书签原有图层透明度/边缘仍作用于当前表现，不修改保存的个人参数。
-        value.opacity *= sceneStore.groupOpacity[layer]
-        if (type === 'stratum' && sceneStore.showEdges) value.edges = true
-        if (settlementStore.enabled && type === 'stratum') {
-            // GPU 位移仅作用于原三角面；退出分析后按原草稿恢复表现方式。
-            value.mode = 'Surface'
-            value.edges = value.wireframe = false
-        }
-        const visible = value.visible && sceneStore.layerVisible[layer] && sceneStore.isModelVisible(id)
-        object.visible = visible
-        layerManager.style(object, value, axialPlane)
-        if (type === 'stratum') {
-            for (const item of sceneStore.stratumLayers) {
-                if (item.modelId !== id) continue
-                item.visible = visible
-                item.opacity = value.opacity
-                item.color = value.color ?? object.userData.baseColors?.[item.key] ?? item.color
-            }
-        }
+        styleModel(object, type, id)
     }
     sectionLineManager?.refreshModels()
     scheduleAxialCap()
@@ -516,9 +528,12 @@ async function loadResource(req: ModelLoadRequest) {
         const hole = req.hole
         const origin = coordinateOrigin.value
         if (!origin || !hole.location || !hole.layers?.some(l => l.thickness > 0)) throw new Error('缺少孔口、工程原点或分层')
+        // 实测孔口与模型地表可能相差数米：三维柱体顶端贴到该孔 XY 的正式 GLB 顶面，
+        // 孔口/层段深度仍保留实测值（surfaceZ 仅用于显示）。二者共用同一 20× 竖向倍率。
+        const displayZ = hole.surfaceZ ?? hole.location.z
         const object = new BoreholeModelLoader().createBoreholeObject(hole, {
             x: hole.location.x - origin.x, y: hole.location.y - origin.y,
-            z: (hole.location.z - origin.z) * origin.verticalScale,
+            z: (displayZ - origin.z) * origin.verticalScale,
         }, origin.verticalScale)
         object.userData.resourceKey = req.id
         return object
@@ -581,8 +596,73 @@ async function loadModelByRequest(req: ModelLoadRequest) {
     }
 }
 
-// ==================== Drag-and-Drop ====================
+/**
+ * 整组钻孔批量构建（P5B）。
+ *
+ * 旧路径把 182 孔逐个交给串行队列，每孔都跑一次 applyStyles/refreshSelectionPickTargets
+ * 等全场景同步，182 次 O(模型数) 叠加把首载拖到 ~9.5 s。这里保持“每孔一个 Group”的
+ * 选择/显隐语义不变，但把构建合并成受控分帧（每批 48 孔）并在末尾只做一次全局同步。
+ * 几何仍按孔合并为一个 InstancedMesh，加载后对象留在 modelManager 中即缓存；
+ * 卸载仍走 unloadModelByRequest → ResourceTracker 按引用计数释放。
+ */
+const BOREHOLE_BATCH_CHUNK = 48
+// 让出主线程但不等整帧（软件渲染/低端机一帧可达 100 ms）；单帧构建量仍受控。
+const yieldToUi = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
+async function loadBatchByRequest(items: ModelLoadRequest[]) {
+    if (!items.length) return
+    const added: Array<{ type: 'stratum' | 'borehole' | 'workingface' | 'roadway'; id: string }> = []
+    try {
+        for (let start = 0; start < items.length; start += BOREHOLE_BATCH_CHUNK) {
+            const chunk = items.slice(start, start + BOREHOLE_BATCH_CHUNK)
+            for (const item of chunk) {
+                if (!isContextCurrent() || item.signal.aborted) throw new DOMException('aborted', 'AbortError')
+                // 批处理期间用户单独卸载该孔：状态已删除，跳过构建。
+                if (!sceneStore.getModelLoadStatus(item.type, item.id).loading) continue
+                try {
+                    const object = await loadResource(item)
+                    if (!isContextCurrent() || item.signal.aborted ||
+                        !sceneStore.getModelLoadStatus(item.type, item.id).loading) {
+                        new ResourceTracker().releaseObject(object)
+                        continue
+                    }
+                    modelManager.addModel({ id: item.id, name: item.name, type: item.type, object })
+                    // 只给新对象套一次样式，避免整组加载时反复遍历全场景。
+                    styleModel(object, item.type, item.id)
+                    added.push({ type: item.type, id: item.id })
+                } catch (err) {
+                    if (!isContextCurrent() || item.signal.aborted) throw err
+                    unloadModelByRequest(item)
+                    sceneStore.setModelLoadStatus(item.type, item.id, {
+                        loaded: false, loading: false, queued: false,
+                        error: err instanceof Error ? err.message : String(err),
+                    })
+                }
+            }
+            if (start + BOREHOLE_BATCH_CHUNK < items.length) await yieldToUi()
+        }
+        if (!added.length) return
+        // 完成状态一次性写入，Vue 只重绘一次资源树；随后做一次全局同步。
+        for (const { type, id } of added) {
+            sceneStore.setModelLoadStatus(type, id,
+                { loaded: true, loading: false, queued: false })
+        }
+        sceneManager.setGridVisible(sceneStore.gridVisible)
+        applyStyles()
+        syncSettlementBinding()
+        refreshSelectionPickTargets()
+        if (toolState.value.clipEnabled) syncToolRuntimeState()
+        if (!modelManager.getModelsByType('stratum').length) fitCameraToType('borehole', true)
+        scheduleAxialCap()
+    } finally {
+        // 中途取消：把已加入的对象摘掉，避免留下没有状态的半组。
+        if (!isContextCurrent() || items.some(item => item.signal.aborted)) {
+            for (const item of added) unloadModelByRequest(item)
+        }
+    }
+}
+
+// ==================== Drag-and-Drop ====================
 function onDragOver(e: DragEvent) {
     e.preventDefault()
     if (e.dataTransfer) {
@@ -923,11 +1003,20 @@ async function enableSectionFill() {
 
 /** 全链路释放填充面（ResourceTracker 释放几何与材质，renderer.info 不增长） */
 function disableSectionFill() {
+    // 3D 剖面线/透明剖面片/端点手柄同属勘探线可视化，必须与填充面一起释放；
+    // 否则右侧「显示三维填充面」直接 v-model 关掉时，场景里会残留一条剖面线。
+    sectionLineManager?.deactivate()
     if (sectionFillManager) {
         sectionFillManager.dispose()
         sectionFillManager = null
     }
     lastBuiltSectionResult = null
+    // 若当前选中的是剖面填充对象，关闭时同步清掉选中/描边，避免属性面板残留旧对象。
+    if (sceneStore.selectedObject?.type === 'section-fill') {
+        sceneStore.selectObject(null)
+        highlightManager?.select(null)
+        rendererManager?.setOutlineSelectedObjects([])
+    }
     refreshSelectionPickTargets()
     if (sectionHighlighted.value) sectionStore.setHighlighted(null)
 }
@@ -989,7 +1078,8 @@ function scheduleAxialCap(delay = 120) {
  * 3D 填充关闭时仅显示线/手柄，保留侧裁切由 clippingEnabled 独立控制。
  */
 function syncSectionLineManager() {
-    const shouldRun = sectionLineEditing.value && !toolState.value.clipEnabled
+    // 线框/手柄只在填充面开启且处于编辑态时显示；关闭填充面时不得残留。
+    const shouldRun = sectionEnabled.value && sectionLineEditing.value && !toolState.value.clipEnabled
     if (!shouldRun) {
         sectionLineManager?.deactivate()
         return
@@ -1156,18 +1246,30 @@ const OBJECT_TYPE_LABELS: Record<string, string> = {
     'section-fill': '剖面填充',
 }
 
+/** 悬停命中钻孔 InstancedMesh 的某个实例时，返回对应层段（含真实层名/单元编码）。 */
+function boreholeLayerAt(obj: any, pick?: HoverPick) {
+    if (obj?.userData?.type !== 'borehole' || !pick || pick.instanceId === undefined) return undefined
+    const layers = pick.object?.userData?.segmentLayers
+    return Array.isArray(layers) ? layers[pick.instanceId] : undefined
+}
+
 /**
  * 悬停标签第二行：按统一设置中的内容选项拼“类型 / 真实高程”。
- * 高程使用与状态栏相同的工程坐标换算，保证标签与读数一致。
+ * 钻孔额外显示命中层段的实测层名、catalog 单元与深度区间。
  */
-function hoverLabelDetail(obj: any, point: THREE.Vector3 | null): string {
+function hoverLabelDetail(obj: any, point: THREE.Vector3 | null, pick?: HoverPick): string {
+    const layer = boreholeLayerAt(obj, pick)
+    const segment = layer
+        ? `层 ${layer.layerName}${layer.unitCode ? ` · ${layer.unitCode}` : ''} · ` +
+          `${layer.topDepth.toFixed(2)}–${layer.bottomDepth.toFixed(2)} m`
+        : ''
     const mode = hoverLabelContent.value
-    if (mode === 'name') return ''
+    if (mode === 'name') return segment
     const type = OBJECT_TYPE_LABELS[String(obj.userData?.type ?? '')] || ''
-    if (mode === 'nameType') return type
-    if (!point) return type
+    if (mode === 'nameType') return [type, segment].filter(Boolean).join(' · ')
+    if (!point) return [type, segment].filter(Boolean).join(' · ')
     const projected = worldPointToProject(point)
-    return [type, `Z ${projected.z.toFixed(2)} m`].filter(Boolean).join(' · ')
+    return [type, segment, `Z ${projected.z.toFixed(2)} m`].filter(Boolean).join(' · ')
 }
 
 /** 把当前相机位姿写入 store，模型模块底栏作为可视化信息展示。 */
@@ -1731,6 +1833,34 @@ const legendItems = computed(() => {
         seen.set(layer.layerName, layer.color)
     }
     return [...seen.entries()].map(([name, color]) => ({ name, color }))
+})
+
+/**
+ * 钻孔岩性图例：只统计已加载的实测孔，按 catalog 单元合并（同一单元可能含多种原始岩性名）。
+ * 行内给出 2–3 个原始层名示例，完整层名由悬停标签/属性面板给出。
+ */
+const loadedBoreholeCount = computed(() =>
+    boreholeStore.list.filter(hole => sceneStore.getModelLoadStatus('borehole', hole.id).loaded).length)
+const boreholeLegendItems = computed(() => {
+    const loaded = boreholeStore.list.filter(hole => sceneStore.getModelLoadStatus('borehole', hole.id).loaded)
+    if (!loaded.length) return []
+    const assets = new Map((resources.rows.stratum ?? []).map(row => [row.code, row]))
+    const units = new Map<string, { color: string; label: string; names: string[] }>()
+    for (const hole of loaded) {
+        for (const layer of hole.layers ?? []) {
+            const code = layer.unitCode || layer.color
+            const asset = layer.unitCode ? assets.get(layer.unitCode) : undefined
+            const name = String(asset?.name ?? (layer.unitCode === 'OTHER' ? '未定岩性' : layer.unitCode) ?? '未定岩性')
+            const entry = units.get(code) ?? { color: layer.color, label: name, names: [] }
+            if (!entry.names.includes(layer.layerName) && entry.names.length < 3) entry.names.push(layer.layerName)
+            units.set(code, entry)
+        }
+    }
+    return [...units.entries()].map(([key, unit]) => ({
+        key,
+        color: unit.color,
+        label: `${unit.label} · ${unit.names.join('/')}`,
+    }))
 })
 
 // ==================== 埋深等值线 ====================
@@ -2541,7 +2671,7 @@ async function initScene() {
             // 否则选中/悬停时模型会瞬间回到"未变形"状态。CPU 路径此调用为空操作。
             settlementManager?.syncGpuMaterials()
         },
-        (obj, event, point) => {
+        (obj, event, point, pick) => {
             if (!containerRef.value || !obj || !event) {
                 hoverLabel.value.visible = false
                 surfacePoint = null
@@ -2560,7 +2690,7 @@ async function initScene() {
             const rect = containerRef.value.getBoundingClientRect()
             hoverLabel.value.visible = true
             hoverLabel.value.name = name
-            hoverLabel.value.detail = hoverLabelDetail(obj, point ?? null)
+            hoverLabel.value.detail = hoverLabelDetail(obj, point ?? null, pick)
             hoverLabel.value.x = event.clientX - rect.left + 14
             hoverLabel.value.y = event.clientY - rect.top + 14
             // 悬停同样会临时替换材质，补注入 GPU 沉陷位移/色带
@@ -2743,8 +2873,14 @@ watch(
 // 剖面填充面：启用 → 拉数据并重建网格；关闭 → 释放（renderer.info 数目不增长）。
 // 按对象显隐/透明度/高亮变化 → 同步到三维材质，二维图读同一份 store。
 watch(sectionEnabled, (on) => {
-    if (on) enableSectionFill()
-    else disableSectionFill()
+    if (on) {
+        enableSectionFill()
+    } else {
+        // 无论开关由谁改写（左侧工具总开关、右侧 el-switch v-model、轴切互斥），
+        // 关闭时都收敛到同一不变量：无填充面、无线框/手柄、无保留侧裁剪。
+        sectionStore.setLineEditing(false)
+        disableSectionFill()
+    }
 })
 
 // F3：拖动剖面线后 store 会把新响应写进 result，这里重建三维填充面。
@@ -2889,7 +3025,7 @@ watch(() => sceneStore.annotationRemoveRequest, (req) => {
 
 onMounted(() => {
     initScene()
-    disconnect = sceneStore.connectLoader(loadModelByRequest, unloadModelByRequest)
+    disconnect = sceneStore.connectLoader(loadModelByRequest, unloadModelByRequest, loadBatchByRequest)
     canvasRef.value?.addEventListener('click', onSectionClick)
 })
 
@@ -3185,6 +3321,16 @@ defineExpose({
     height: 8px;
     flex-shrink: 0;
     border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.strata-legend .lg-sub {
+    margin: 6px 0 3px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(185, 133, 72, 0.25);
+    font: 8px Bahnschrift, sans-serif;
+    letter-spacing: 0.12em;
+    color: #b98548;
+    white-space: nowrap;
 }
 
 /* ── 虚拟钻孔结果卡 ── */

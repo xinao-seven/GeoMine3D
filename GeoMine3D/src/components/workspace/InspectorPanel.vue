@@ -38,8 +38,11 @@
                 </el-form-item>
                 <el-form-item label="三维显示">
                     <el-space>
-                        <el-switch v-model="sectionStore.enabled" aria-label="3D 填充开关" />
-                        <el-checkbox v-model="sectionStore.lineEditing" :disabled="!sectionStore.canEditLine">拖拽端点</el-checkbox>
+                        <el-switch :model-value="sectionStore.enabled" aria-label="3D 填充开关"
+                            @update:model-value="setSectionEnabled" />
+                        <el-checkbox :model-value="sectionStore.lineEditing"
+                            :disabled="!sectionStore.enabled || !sectionStore.canEditLine"
+                            @update:model-value="setSectionLineEditing">拖拽端点</el-checkbox>
                     </el-space>
                 </el-form-item>
             </el-form>
@@ -75,6 +78,15 @@ import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { sectionSourceLabel } from '@/api/section'
 const props = withDefaults(defineProps<{ sectionParams?: boolean }>(), { sectionParams: true })
 const showSectionParams = computed(() => props.sectionParams)
+function setSectionEnabled(value: string | number | boolean) {
+    // v-model 直写 enabled 会绕过 lineEditing 收敛，经 store setter 保证关填充即停拖拽。
+    sectionStore.setEnabled(Boolean(value))
+}
+
+function setSectionLineEditing(value: string | number | boolean) {
+    sectionStore.setLineEditing(Boolean(value))
+}
+
 const sceneStore = useSceneStore()
 const workspaceStore = useWorkspaceStore()
 const sectionStore = useSectionStore()

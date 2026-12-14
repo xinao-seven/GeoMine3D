@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-14T04:52:08.281Z",
+  "capturedAt": "2026-12-14T09:43:09.158Z",
   "page": "http://localhost:5185/workspace/7?version=7&remote=1",
   "origin": {
     "x": 37428072.48500001,
@@ -17,7 +17,7 @@
         "layerCount": 8,
         "loopCount": 31,
         "triangleCount": 4811,
-        "buildMs": 29.30000000447035,
+        "buildMs": 29.700000002980232,
         "droppedBuilds": 0
       },
       "planeBase": {
@@ -50,7 +50,7 @@
         "layerCount": 8,
         "loopCount": 25,
         "triangleCount": 5845,
-        "buildMs": 29.899999998509884,
+        "buildMs": 32,
         "droppedBuilds": 0
       },
       "planeBase": {
@@ -83,7 +83,7 @@
         "layerCount": 8,
         "loopCount": 42,
         "triangleCount": 6005,
-        "buildMs": 30.100000001490116,
+        "buildMs": 27.899999998509884,
         "droppedBuilds": 0
       },
       "planeBase": {
@@ -115,7 +115,7 @@
     "layerCount": 8,
     "loopCount": 25,
     "triangleCount": 3448,
-    "buildMs": 25,
+    "buildMs": 23.700000002980232,
     "droppedBuilds": 0
   },
   "released": {
@@ -126,7 +126,7 @@
       "layerCount": 0,
       "loopCount": 0,
       "triangleCount": 0,
-      "buildMs": 25,
+      "buildMs": 23.700000002980232,
       "droppedBuilds": 1
     }
   },
@@ -139,7 +139,7 @@
       "layerCount": 0,
       "loopCount": 0,
       "triangleCount": 0,
-      "buildMs": 26.19999999552965,
+      "buildMs": 27.200000002980232,
       "droppedBuilds": 2
     }
   },
@@ -262,7 +262,7 @@
     {
       "name": "互斥后轴切封口仍可生成",
       "ok": true,
-      "detail": "{\"built\":true,\"buildId\":26,\"layerCount\":8,\"loopCount\":42,\"triangleCount\":5998,\"buildMs\":37.5,\"droppedBuilds\":2}"
+      "detail": "{\"built\":true,\"buildId\":26,\"layerCount\":8,\"loopCount\":42,\"triangleCount\":5998,\"buildMs\":35,\"droppedBuilds\":2}"
     }
   ],
   "failures": []

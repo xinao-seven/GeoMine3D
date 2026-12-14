@@ -21,13 +21,14 @@
           <code>X {{ selectedBorehole.location.x.toFixed(2) }}</code>
           <code>Y {{ selectedBorehole.location.y.toFixed(2) }}</code>
           <code>Z {{ selectedBorehole.location.z.toFixed(2) }}</code>
+          <code v-if="selectedBorehole.surfaceZ !== undefined">地表(显示) {{ selectedBorehole.surfaceZ.toFixed(2) }}</code>
         </div>
         <div class="strata-heading"><span>钻孔分层</span><b>{{ selectedBorehole.layers.length }}</b></div>
         <div class="strata-list">
           <div v-for="(layer, index) in selectedBorehole.layers" :key="`${layer.layerName}-${index}`"
             class="strata-item">
             <i :style="{ background: layerColor(layer.color, index) }"></i>
-            <div><strong>{{ layer.layerName }}</strong><span>{{ layer.topDepth.toFixed(2) }} — {{
+            <div><strong>{{ layer.layerName }}</strong><span>{{ layer.unitCode ? layer.unitCode + ' · ' : '' }}{{ layer.topDepth.toFixed(2) }} — {{
               layer.bottomDepth.toFixed(2) }} m</span></div>
             <b>{{ layer.thickness.toFixed(2) }}</b>
           </div>

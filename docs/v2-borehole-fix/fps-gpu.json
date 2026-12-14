@@ -1,0 +1,44 @@
+{
+  "gpu": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "loadMs": 213,
+  "uiFPS": 99.96,
+  "fullFPS": 99.96,
+  "stats": {
+    "render": {
+      "calls": 4,
+      "triangles": 6,
+      "lines": 3,
+      "points": 0
+    },
+    "memory": {
+      "geometries": 14,
+      "textures": 5
+    },
+    "programs": 7,
+    "viewport": {
+      "width": 1878,
+      "height": 984,
+      "pixelRatio": 1
+    },
+    "fps": {
+      "fps": 100,
+      "frameMs": 10
+    }
+  },
+  "sceneRender": {
+    "calls": 373,
+    "triangles": 843306,
+    "lines": 82,
+    "points": 0
+  },
+  "models": {
+    "byType": {
+      "stratum": 8,
+      "borehole": 182
+    },
+    "total": 190,
+    "triangles": 843306,
+    "instancedDrawables": 182
+  }
+}

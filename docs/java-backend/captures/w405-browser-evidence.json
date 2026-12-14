@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-14T03:01:27.166Z",
+  "capturedAt": "2026-12-14T09:42:13.940Z",
   "page": "http://localhost:5185/workspace/local",
   "expected": {
     "modelVersionId": "7",
@@ -46,14 +46,14 @@
     },
     "pinnedModelVersionId": null,
     "requestInfo": {
-      "issued": 1,
+      "issued": 3,
       "applied": 1,
       "aborted": 0,
       "dropped": 0,
       "lastReason": "initial",
-      "lastRequestedAt": 1797217282137,
-      "lastAppliedAt": 1797217282182,
-      "lastLatencyMs": 45.5
+      "lastRequestedAt": 1797241328872,
+      "lastAppliedAt": 1797241328949,
+      "lastLatencyMs": 77
     },
     "loading": false,
     "loadError": null,
@@ -89,8 +89,8 @@
       "modelVersionId": "7",
       "lengthM": 12800,
       "corridorHalfWidthM": 300,
-      "holeCount": 12,
-      "segmentCount": 268,
+      "holeCount": 16,
+      "segmentCount": 305,
       "holes": [
         {
           "code": "J1307",
@@ -99,10 +99,34 @@
           "segments": 21
         },
         {
+          "code": "JB60",
+          "sM": 564.1450000032783,
+          "offsetM": -105.7050000000745,
+          "segments": 4
+        },
+        {
+          "code": "JB58",
+          "sM": 1100.234999999404,
+          "offsetM": -149.13499999977648,
+          "segments": 7
+        },
+        {
+          "code": "J1207",
+          "sM": 1331.094999998808,
+          "offsetM": -156.26499999966472,
+          "segments": 16
+        },
+        {
           "code": "JB57",
           "sM": 1566.164999999106,
           "offsetM": -145.56500000040978,
           "segments": 12
+        },
+        {
+          "code": "JB56",
+          "sM": 1885.2850000038743,
+          "offsetM": -141.13499999977648,
+          "segments": 10
         },
         {
           "code": "J1107",
@@ -278,9 +302,9 @@
   "network": {
     "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
     "method": "POST",
-    "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+    "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
     "status": 200,
-    "traceId": "d0ac83adbe074c17af86e26b845588dc"
+    "traceId": "2e6f3699c16049818f32604c40f763f9"
   },
   "checks": [
     {
@@ -401,7 +425,7 @@
     {
       "name": "响应 HTTP 200 且带 X-Trace-Id",
       "ok": true,
-      "detail": "HTTP 200 traceId=d0ac83adbe074c17af86e26b845588dc"
+      "detail": "HTTP 200 traceId=2e6f3699c16049818f32604c40f763f9"
     },
     {
       "name": "浏览器收到的响应 = 8 对象 / 27 环",

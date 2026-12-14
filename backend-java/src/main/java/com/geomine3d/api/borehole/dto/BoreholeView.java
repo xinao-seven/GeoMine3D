@@ -16,6 +16,7 @@ public record BoreholeView(
         double yM,
         double collarZM,
         double totalDepthM,
+        Double surfaceZM,
         String sourceRef,
         List<BoreholeSegmentView> segments
 ) {
@@ -29,6 +30,7 @@ public record BoreholeView(
                 borehole.yM(),
                 borehole.collarZM(),
                 borehole.totalDepthM(),
+                borehole.surfaceZM(),
                 borehole.sourceRef(),
                 borehole.segments().stream()
                         .map(segment -> BoreholeSegmentView.from(segment, borehole.collarZM()))

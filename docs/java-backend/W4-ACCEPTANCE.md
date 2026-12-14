@@ -108,6 +108,8 @@ curl -s -X POST http://localhost:18080/api/v1/projects/6/analysis/section-boreho
 ```
 
 响应 HTTP 200，80,022 字节：`holeCount=12`、`segmentCount=268`，`algorithmVersion=corridor-projection-v1`。
+
+> 口径说明（P5B，2026-12-14）：以上为冻结接口默认 `SNAPSHOT` 口径，Golden 断言不变。工作台自 P5B 起在请求中显式传 `useResourceBoreholes=true`，分析改用当前展示的 182 孔全量实测日志，精确 B—B′ 走廊为 **16 孔 / 305 层段**；对应回归与证据见 `docs/v2-borehole-fix/README.md`。
 `offsetM` 按 A→B 左法向带符号（左正右负），与 Golden 逐位一致：
 
 | 孔 | sM | offsetM | 层段数 |

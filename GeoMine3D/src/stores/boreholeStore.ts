@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { BoreholeItem, BoreholeDetail } from '@/types'
 import { listJavaBoreholes } from '@/api/overview'
-import { boreholeLayerColor } from '@/constants/strataColors'
+import { boreholeLayerColor, BOREHOLE_LAYER_FALLBACK_COLOR } from '@/constants/strataColors'
 
 export const useBoreholeStore = defineStore('borehole', () => {
     // 钻孔列表数据（管理页和场景导入使用）
@@ -33,9 +33,16 @@ export const useBoreholeStore = defineStore('borehole', () => {
         const rows = holes.map(hole => ({
             id: 'borehole:' + hole.code, code: hole.code, name: hole.name || hole.code,
             location: { x: hole.xM, y: hole.yM, z: hole.collarZM },
+            surfaceZ: hole.surfaceZM ?? hole.collarZM,
             totalDepth: hole.totalDepthM, layerCount: hole.segments.length,
-            layers: hole.segments.map((s, index) => ({ layerName: s.layerName, topDepth: s.topDepthM,
-                bottomDepth: s.bottomDepthM, thickness: s.thicknessM, color: boreholeLayerColor(s.colorHex, index) })),
+            layers: hole.segments.map((s, index) => {
+                // 实测日志的 colorHex 来自 catalog 8 对象；未定岩性（OTHER）统一用中性兜底色，
+                // 不再按层序轮换调色板，避免图例出现“同一 OTHER 多种颜色”。
+                const color = s.colorHex
+                    ?? (s.assetCode === 'OTHER' ? BOREHOLE_LAYER_FALLBACK_COLOR : boreholeLayerColor(undefined, index))
+                return { layerName: s.layerName, unitCode: s.assetCode ?? undefined,
+                    topDepth: s.topDepthM, bottomDepth: s.bottomDepthM, thickness: s.thicknessM, color }
+            }),
         }))
         sourceVersion.value = holes[0]?.modelVersionId !== versionId ? holes[0]?.modelVersionId : undefined
         list.value = rows

@@ -1,0 +1,30 @@
+{
+  "before": {
+    "geometries": 12,
+    "textures": 5
+  },
+  "loaded": {
+    "models": 182,
+    "mem": {
+      "geometries": 14,
+      "textures": 5
+    },
+    "status": 182
+  },
+  "unloaded": {
+    "models": 0,
+    "mem": {
+      "geometries": 12,
+      "textures": 5
+    },
+    "status": 0
+  },
+  "reloaded": {
+    "models": 182,
+    "mem": {
+      "geometries": 14,
+      "textures": 5
+    },
+    "status": 182
+  }
+}

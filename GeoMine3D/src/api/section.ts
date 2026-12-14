@@ -130,6 +130,11 @@ export interface SectionSnapshot {
     a: SectionPoint2
     b: SectionPoint2
     corridorHalfWidthM: number
+    /**
+     * 分析孔采用工作台展示的全量实测孔（RESOURCE 182 孔），而不是版本原生 12 孔快照。
+     * 只有 Java 分析接口消费该标记；夹具模式没有该字段。
+     */
+    useResourceBoreholes?: boolean
 }
 
 /** 两个 POST 的入参逐字段一致；切版本只解析一次，避免请求中途换版。 */
@@ -139,6 +144,7 @@ export function sectionBody(snapshot: SectionSnapshot) {
         a: { ...snapshot.a },
         b: { ...snapshot.b },
         corridorHalfWidthM: snapshot.corridorHalfWidthM,
+        useResourceBoreholes: snapshot.useResourceBoreholes ?? false,
     }
 }
 
@@ -173,6 +179,7 @@ async function javaSnapshot(request: SectionRequest, signal?: AbortSignal): Prom
         a: { ...request.a },
         b: { ...request.b },
         corridorHalfWidthM: request.corridorHalfWidthM ?? BB_PRIME_ENDPOINTS.corridorHalfWidthM,
+        useResourceBoreholes: true,
     }
 }
 
