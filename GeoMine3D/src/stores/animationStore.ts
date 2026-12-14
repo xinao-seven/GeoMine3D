@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
 
+export type FrameExporter = (options?: Record<string, unknown>) => Promise<unknown>
+
+
 /** 扫掠目标：三轴剖切平面（clip）或勘探线剖面（section），两者互斥。 */
 export type SweepTarget = 'clip' | 'section'
 
@@ -120,5 +123,28 @@ export const useAnimationStore = defineStore('animation', () => {
         sweep.lastStepAt = 0
     }
 
-    return { sweep, configureClip, configureSection, updateSweep, setPlaying, requestReset, clearSweep }
+    // P6：帧序列导出钩子由当前 SceneCanvas 注册；remoteControl / 面板通过 store 触发。
+    let frameExporter: FrameExporter | null = null
+    function registerFrameExporter(exporter: FrameExporter | null) {
+        frameExporter = exporter
+    }
+    async function exportFrames(options: Record<string, unknown> = {}) {
+        if (options.dryRun) {
+            return {
+                supported: Boolean(frameExporter),
+                modes: ['settlement', 'sweep'],
+                reservedFor: null,
+                note: frameExporter
+                    ? 'P6 帧序列导出：阶段动画（0/3/6/12 月）或剖面/剖切扫掠；dryRun 不截图'
+                    : '当前画布尚未注册帧导出器',
+            }
+        }
+        if (!frameExporter) return { supported: false, error: 'frame exporter not ready' }
+        return frameExporter(options)
+    }
+
+    return {
+        sweep, configureClip, configureSection, updateSweep, setPlaying, requestReset, clearSweep,
+        registerFrameExporter, exportFrames,
+    }
 })

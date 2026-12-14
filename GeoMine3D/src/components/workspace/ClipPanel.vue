@@ -100,6 +100,9 @@
                     <el-button size="small" data-testid="clip-sweep-reset"
                         :disabled="sweep.target !== 'clip'"
                         @click="animationStore.requestReset()">复位</el-button>
+                    <el-button size="small" data-testid="clip-export-frames" :loading="exportingFrames"
+                        :disabled="sweep.target !== 'clip' || !toolState.clipEnabled"
+                        @click="exportSweepFrames">导出帧序列</el-button>
                     <span class="sweep-pos">当前位置 <b>{{ formatValue(sweepCurrentEng) }}</b></span>
                 </div>
                 <p class="tp-hint">起始/结束/步长按当前工程轴坐标；播放时沿轴连续平移裁剪平面并节流重建封口。</p>
@@ -123,6 +126,7 @@
  * - 保留侧按工程方向表达，工程 Y 需要翻转（−Z 法向）。
  */
 import { computed, onMounted, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useSceneStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
@@ -136,6 +140,20 @@ const WORLD_AXIS: Record<EngAxis, 'x' | 'y' | 'z'> = { x: 'x', y: 'z', z: 'y' }
 const sceneStore = useSceneStore()
 const sectionStore = useSectionStore()
 const animationStore = useAnimationStore()
+const exportingFrames = ref(false)
+async function exportSweepFrames() {
+    if (exportingFrames.value) return
+    exportingFrames.value = true
+    try {
+        const result = await animationStore.exportFrames({ mode: 'sweep', maxFrames: 8 }) as any
+        if (result?.supported) ElMessage.success(`已导出 ${result.frameCount} 帧 PNG + manifest`)
+        else ElMessage.warning(result?.error || '当前无法导出帧序列')
+    } catch (err) {
+        ElMessage.error(err instanceof Error ? err.message : String(err))
+    } finally {
+        exportingFrames.value = false
+    }
+}
 const sweep = computed(() => animationStore.sweep)
 const { toolState, clipRange, verticalScale, coordinateOrigin } = storeToRefs(sceneStore)
 const capStats = computed(() => sceneStore.clipCapStats)

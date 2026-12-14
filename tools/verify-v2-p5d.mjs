@@ -781,13 +781,15 @@ try {
     check('三轴剖切扫掠连续推进且裁剪位置跟随（节流）',
         Boolean(clipSweepMoving) && clipSweepMoving.steps >= 2,
         clipMoved ? `steps=${clipSweepMoving.steps} current=${clipSweepMoving.current}` : '')
-    const frameHook = await evaluateJson(`(() => ({
+    const frameHook = JSON.parse(await evaluate(`(async () => JSON.stringify({
         frame: __geomine.animation.captureFrame(),
-        exportInfo: __geomine.animation.exportFrames(),
-    }))()`)
-    check('预留帧导出接口：单帧钩子可用，批量导出标注留 P6',
+        exportInfo: await __geomine.animation.exportFrames({ dryRun: true }),
+    }))()`))
+    check('帧导出接口：单帧钩子可用，P6 批量导出能力就绪',
         typeof frameHook.frame === 'string' && frameHook.frame.startsWith('data:image/png')
-        && frameHook.exportInfo.supported === false && frameHook.exportInfo.reservedFor === 'P6',
+        && frameHook.exportInfo.supported === true
+        && Array.isArray(frameHook.exportInfo.modes)
+        && frameHook.exportInfo.modes.includes('settlement') && frameHook.exportInfo.modes.includes('sweep'),
         JSON.stringify({ frameLen: frameHook.frame?.length ?? 0, exportInfo: frameHook.exportInfo }))
     await evaluate(`__gmineSafe()`.replace('__gmineSafe()', `__geomine.animation.pauseSweep()`))
     await sleep(200)

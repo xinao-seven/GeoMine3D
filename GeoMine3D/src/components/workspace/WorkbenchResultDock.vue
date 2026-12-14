@@ -16,7 +16,7 @@
         </header>
         <header v-else class="dock-head-simple">
             <span class="dock-kicker">{{ module === 'model' ? 'SCENE INFO' : 'STATISTICS' }}</span>
-            <b>{{ module === 'model' ? '场景可视化信息' : '统计能力' }}</b>
+            <b>{{ module === 'model' ? '场景可视化信息' : '版本统计' }}</b>
             <span class="dock-spacer"></span>
             <button class="dock-close" title="收起结果区" @click="workspace.toggleBottom">
                 <el-icon><ArrowDown /></el-icon>
@@ -116,9 +116,9 @@
             </template>
         </div>
 
-        <!-- 统计模块：P6 前只显示能力状态，不造假数据 -->
-        <div v-else class="dock-content">
-            <CapabilityPanel kind="statistics" />
+        <!-- 统计模块：P6 接入 Java 同版本 4 KPI + 2 直方图 -->
+        <div v-else class="dock-content stats-dock">
+            <StatisticsPanel class="result-fill" />
         </div>
     </section>
 </template>
@@ -130,7 +130,7 @@
  * 三模块职责分离：
  * - 模型：只放对象信息/相机/坐标/场景状态，不出现任何分析页签或分析结果；
  * - 分析：页签固定在顶部，但只有对应工具开启时才渲染结果，关闭即显示占位；
- * - 统计：只显示 P6 能力状态。
+ * - 统计：4 个地质 KPI + 层厚/孔口高程直方图（P6，读 Java 同版本快照）。
  *
  * 保留 `.analysis-dock` / `.dock-tabs` 兼容类名（P1 / F1 / F3 脚本按这些类名进入勘探线剖面）。
  */
@@ -139,7 +139,7 @@ import { storeToRefs } from 'pinia'
 import SectionProfileChart from '@/components/workspace/SectionProfileChart.vue'
 import VirtualBoreholePanel from '@/components/workspace/VirtualBoreholePanel.vue'
 import SettlementProfilePanel from '@/components/workspace/SettlementProfilePanel.vue'
-import CapabilityPanel from '@/components/workspace/CapabilityPanel.vue'
+import StatisticsPanel from '@/components/workspace/StatisticsPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
@@ -282,6 +282,7 @@ function formatEngineering(point: { x: number; y: number; z?: number }) {
 .dock-content { flex: 1; min-height: 0; display: flex; padding: 10px 12px; gap: 10px; overflow: hidden; }
 .dock-content.is-section { padding: 0; }
 .dock-content.is-empty { padding: 0; }
+.dock-content.stats-dock { padding: 0; }
 .result-fill { flex: 1; min-width: 0; min-height: 0; }
 
 /* 模型底栏：可视化信息 */

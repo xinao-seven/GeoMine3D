@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isFigureId, resolveFigureId } from '@/capture/presets'
+import { isFigureId } from '@/capture/presets'
 import { ENV_JAVA_PROJECT_ID, ENV_JAVA_VERSION_ID, ENV_SECTION_SOURCE } from '@/api/env'
 import { workspaceLink } from '@/router/links'
 
@@ -9,7 +9,8 @@ import { workspaceLink } from '@/router/links'
  * - `/`、`/projects`、未知路径都直接进入工作台（真实项目/版本由路由解析，
  *   部署默认只用于首屏）；
  * - `/overview/:projectId` 旧大屏深链转为工作台「统计」模块（P2 删除大屏）；
- * - `/thesis/:projectId/:figureId` 为「白底出图」模式（P6）；
+ * - `/thesis/:projectId/:figureId` 为「白底出图」模式（P6，预设 fig5-4~5-7）；
+ *   old fig5-8 → 同版本沉陷；非法图号 → 工作台提示；
  * - `/projects/:projectId/modeling` 交付构建永远回工作台并提示「暂未开放」；
  * - `/workspace/local` 仅保留给开发/验收脚本直达。
  *
@@ -139,14 +140,25 @@ const routes = [
         },
     },
     {
-        // 不带图号时从 ?fig= 解析；业主确认不含图 5-3，默认回退 fig5-4
+        // 不带图号时从 ?fig= 解析；P6 交付预设为 fig5-4~5-7：
+        // 旧 fig5-8 → 同版本沉陷对比；其他无效图号 → 工作台提示；缺省回 fig5-4。
         path: '/thesis/:projectId',
         redirect: (to: any) => {
-            const raw = Array.isArray(to.query.fig) ? to.query.fig[0] : to.query.fig
+            const raw = String(Array.isArray(to.query.fig) ? to.query.fig[0] ?? '' : to.query.fig ?? '').trim()
+            const query = { ...to.query }
+            delete query.fig
+            if (raw === 'fig5-8') {
+                const path = workspaceLink(String(to.params.projectId ?? ''), queryText(query.version) || null)
+                return `${path}${path.includes('?') ? '&' : '?'}mode=settlement&figureFallback=settlement`
+            }
+            if (raw && !isFigureId(raw)) {
+                const path = workspaceLink(String(to.params.projectId ?? ''), queryText(query.version) || null)
+                return `${path}${path.includes('?') ? '&' : '?'}invalidFigure=${encodeURIComponent(raw)}`
+            }
             return {
                 name: 'ThesisCapture',
-                params: { projectId: to.params.projectId, figureId: resolveFigureId(raw) },
-                query: to.query,
+                params: { projectId: to.params.projectId, figureId: isFigureId(raw) ? raw : 'fig5-4' },
+                query,
             }
         },
     },
@@ -155,6 +167,18 @@ const routes = [
         name: 'ThesisCapture',
         component: () => import('@/views/ThesisCaptureView.vue'),
         meta: { title: '白底出图' },
+        beforeEnter: (to: any) => {
+            const raw = String(to.params.figureId ?? '').trim()
+            if (raw === 'fig5-8') {
+                const path = workspaceLink(String(to.params.projectId ?? ''), queryText(to.query.version) || null)
+                return `${path}${path.includes('?') ? '&' : '?'}mode=settlement&figureFallback=settlement`
+            }
+            if (!isFigureId(raw)) {
+                const path = workspaceLink(String(to.params.projectId ?? ''), queryText(to.query.version) || null)
+                return `${path}${path.includes('?') ? '&' : '?'}invalidFigure=${encodeURIComponent(raw)}`
+            }
+            return true
+        },
     },
     {
         // 未知路径回到默认工作台，避免刷新深链后白屏

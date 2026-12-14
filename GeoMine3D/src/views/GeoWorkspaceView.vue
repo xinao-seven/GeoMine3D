@@ -125,20 +125,7 @@
                     <p class="task-tip">五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。</p>
                 </div>
 
-                <div v-else class="left-body stats-status">
-                    <div class="cap-state">
-                        <span class="dot"></span>
-                        <b>统计能力未接通</b>
-                        <small>P6</small>
-                    </div>
-                    <p class="cap-desc">KPI 聚合、厚度/高程直方图将在 P6 实现；当前不显示占位数字。</p>
-                    <div class="kv-list">
-                        <div class="kv-row"><span>项目</span><b>{{ projectName }}</b></div>
-                        <div class="kv-row"><span>版本</span><b>{{ context.versionSummary }}</b></div>
-                        <div class="kv-row"><span>已加载地层</span><b>{{ loadedStrataCount }} / 8</b></div>
-                        <div class="kv-row"><span>剖面走廊</span><b>{{ corridorSummary }}</b></div>
-                    </div>
-                </div>
+                <StatisticsNav v-else class="left-body" />
             </aside>
 
             <!-- 中央：三维场景 + 底部结果区 -->
@@ -212,6 +199,7 @@ import StatePanel from '@/components/common/StatePanel.vue'
 import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
 import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
 import WorkspaceSettingsDialog from '@/components/workspace/WorkspaceSettingsDialog.vue'
+import StatisticsNav from '@/components/workspace/StatisticsNav.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
@@ -220,6 +208,7 @@ import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
+import { useStatisticsStore } from '@/stores/statisticsStore'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { useResourceStore } from '@/stores/resourceStore'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
@@ -227,6 +216,11 @@ import { thesisLink, workspaceLink } from '@/router/links'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
 
 const route = useRoute()
+
+function queryText(value: unknown): string {
+    if (Array.isArray(value)) return String(value[0] ?? '').trim()
+    return String(value ?? '').trim()
+}
 const router = useRouter()
 const workspace = useWorkspaceStore()
 const sceneStore = useSceneStore()
@@ -236,6 +230,7 @@ const virtualBoreholeStore = useVirtualBoreholeStore()
 const settlementStore = useSettlementStore()
 const analysisTools = useAnalysisToolStore()
 const visualPreferences = useVisualPreferencesStore()
+const statistics = useStatisticsStore()
 const resources = useResourceStore()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
 const { bottomVisible, performance, cursorCoordinate, activeDock, activeModule } = storeToRefs(workspace)
@@ -290,7 +285,7 @@ const leftTitle = computed(() => {
 })
 const leftMeta = computed(() => {
     if (activeModule.value === 'analysis') return `5 项 · ${enabledToolCount.value} 项开启`
-    if (activeModule.value === 'stats') return '待 P6 接通'
+    if (activeModule.value === 'stats') return `4 KPI · 2 图 · ${statistics.sourceLabel}`
     return `${loadedStrataCount.value} / 8 已载`
 })
 const corridorSummary = computed(() => sectionStore.corridor
@@ -301,7 +296,7 @@ const projectName = computed(() =>
     context.project?.name
     || (context.projectId ? `project ${context.projectId}` : '三维地质项目'))
 
-const visibleCapturePresets = computed(() => CAPTURE_PRESETS.filter(item => item.id !== 'fig5-8'))
+const visibleCapturePresets = computed(() => [...CAPTURE_PRESETS])
 
 const cursorText = computed(() => {
     const c = cursorCoordinate.value
@@ -478,9 +473,25 @@ function switchProject(projectId: string) {
     void router.push(workspaceLink(String(projectId), null))
 }
 
+function currentModeQuery(): string | null {
+    if (activeModule.value === 'stats') return 'statistics'
+    if (activeModule.value === 'model') return null
+    if (!isToolTask(activeDock.value)) return null
+    return activeDock.value === 'records' ? 'measure' : activeDock.value
+}
+
 function openThesis(command: string | number | Record<string, unknown>) {
     const figureId = String(command) as FigureId
-    router.push(thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null))
+    const link = thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null)
+    const mode = currentModeQuery()
+    router.push(mode ? `${link}${link.includes('?') ? '&' : '?'}mode=${mode}` : link)
+}
+
+/** 旧 fig5-8 / 非法图号深链提示（P6）：回工作台并说明原因。 */
+function applyFigureNotice() {
+    const invalid = queryText(route.query.invalidFigure)
+    if (invalid) ElMessage.warning(`无效的图号「${invalid}」，已返回工作台`)
+    else if (route.query.figureFallback) ElMessage.info('旧图 5-8 预设已移除，已转到同版本沉陷对比')
 }
 
 // ==================== 结果区高度 ====================
@@ -517,6 +528,12 @@ function startDockResize(event: PointerEvent) {
 watch(activeDock, (dock) => {
     if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
 })
+watch(activeModule, (module) => {
+    if (module === 'stats') {
+        if (dockHeight.value < 360) dockHeight.value = 380
+        void statistics.loadForContext()
+    }
+})
 
 // ==================== 工作上下文与资源释放 ====================
 
@@ -543,6 +560,7 @@ function teardownAnalysisSession() {
     resources.reset()
     visualPreferences.resetSession()
     sectionStore.resetSession()
+    statistics.resetSession()
     virtualBoreholeStore.resetSession()
     settlementStore.resetSession()
     bookmarkStore.resetSession()
@@ -584,6 +602,7 @@ async function initWorkspaceContext() {
     // 沉陷入口能力：Java 场清单（缺场时不显示模拟数值，也不回退静态目录）。
     void settlementStore.refreshCapability()
     applyModeQuery()
+    if (activeModule.value === 'stats') void statistics.loadForContext()
     // 首屏默认 8 地层：等 SceneCanvas 挂载后按当前上下文串行加载一次。
     await nextTick()
     if (token !== initSeq) return
@@ -647,6 +666,7 @@ onMounted(() => {
     void loadProjectSwitcher()
     const unavailable = String(route.query.unavailable ?? '')
     if (unavailable === 'modeling') ElMessage.info('建模功能暂未开放')
+    applyFigureNotice()
 })
 
 onUnmounted(() => {

@@ -5,19 +5,22 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
-import type { SectionObject, SectionResult } from '@/types'
+import type { SectionCorridor, SectionObject, SectionResult } from '@/types'
 import type { JavaBorehole } from '@/api/overview'
+import { downsampleDataUrl } from '@/capture/imageExport'
 
 /**
  * 论文图 5-6 的二维剖面（ECharts，白色印刷主题）。
  *
- * 数据与工作台剖面填充完全同源：`SectionResult.objects[].rings[].vertices`
- * 的 (沿线距离 s, 真实标高 z) 直接绘制，不再二次插值；
- * 钻孔柱来自同一版本的钻孔快照，按剖面线投影到 (s, z) 平面。
+ * 数据与工作台完全同源：`SectionResult.objects[].rings[].vertices`
+ * 的 (沿线距离 s, 真实标高 z) 直接绘制；钻孔柱优先使用 P1 走廊接口
+ * `/analysis/section-boreholes` 的 SectionCorridor（sM/offsetM/孔口/层段颜色），
+ * 与工作台共用同一冻结请求快照；只有在缺少走廊时才回退到传入钻孔快照。
  */
 const props = defineProps<{
     result: SectionResult | null
-    boreholes: JavaBorehole[]
+    corridor?: SectionCorridor | null
+    boreholes?: JavaBorehole[]
     line: { a: { x: number; y: number }; b: { x: number; y: number }; corridorHalfWidthM: number }
 }>()
 
@@ -41,8 +44,25 @@ interface SectionHole {
     segments: Array<{ top: number; bottom: number; color: string }>
 }
 
-/** 剖面线坐标系下的钻孔投影（只保留走廊内的孔） */
+/** 剖面线坐标系下的钻孔：优先使用 P1 走廊接口响应 */
 function projectBoreholes(): SectionHole[] {
+    const corridor = props.corridor
+    if (corridor && Array.isArray(corridor.holes) && corridor.holes.length) {
+        const length = Math.hypot(props.line.b.x - props.line.a.x, props.line.b.y - props.line.a.y) || corridor.lengthM
+        return corridor.holes
+            .filter(hole => hole.sM >= -50 && hole.sM <= length + 50)
+            .map(hole => ({
+                name: hole.code || hole.name || hole.boreholeId,
+                s: hole.sM,
+                collar: hole.collar?.z ?? 0,
+                segments: (hole.segments ?? []).map(segment => ({
+                    top: segment.topElevationM,
+                    bottom: segment.bottomElevationM,
+                    color: segment.colorHex || PAPER.borehole,
+                })),
+            }))
+            .sort((x, y) => x.s - y.s)
+    }
     const { a, b } = props.line
     const dx = b.x - a.x
     const dy = b.y - a.y
@@ -51,7 +71,7 @@ function projectBoreholes(): SectionHole[] {
     const ux = dx / length
     const uy = dy / length
     const holes: SectionHole[] = []
-    for (const hole of props.boreholes) {
+    for (const hole of props.boreholes ?? []) {
         const vx = hole.xM - a.x
         const vy = hole.yM - a.y
         const s = vx * ux + vy * uy
@@ -201,50 +221,32 @@ function render() {
 }
 
 /**
- * 离屏导出：新建 1920×1080 实例渲染，2× 超采样后下采样到目标尺寸。
- * 不改变页面上的图表尺寸与滚动位置。
+ * 离屏导出（P6）：逻辑构图 1920×1080，先按 2× 超采样（7680×4320）
+ * 渲染，再高质量下采样到 3840×2160；不改变页面上的图表尺寸与滚动位置。
  */
-async function capturePng(width = 1920, height = 1080, pixelRatio = 2): Promise<string | null> {
+async function capturePng(width = 3840, height = 2160, supersample = 2): Promise<string | null> {
     if (!props.result) return null
+    const factor = Math.max(1, Number(supersample) || 1)
+    const logicalWidth = Math.round(width / factor)
+    const logicalHeight = Math.round(height / factor)
     const host = document.createElement('div')
-    host.style.cssText = `position:fixed;left:-100000px;top:0;width:${width}px;height:${height}px;`
+    host.style.cssText = `position:fixed;left:-100000px;top:0;width:${logicalWidth}px;height:${logicalHeight}px;`
     document.body.appendChild(host)
-    const offscreen = echarts.init(host, undefined, { renderer: 'canvas', width, height })
+    const offscreen = echarts.init(host, undefined, { renderer: 'canvas', width: logicalWidth, height: logicalHeight })
     try {
         offscreen.setOption(buildOption(), true)
         const raw = offscreen.getDataURL({
             type: 'png',
-            pixelRatio,
+            pixelRatio: factor * factor,
             backgroundColor: PAPER.bg,
             excludeComponents: ['toolbox'],
         })
-        if (pixelRatio === 1) return raw
-        const image = await loadImage(raw)
-        if (!image) return raw
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const context = canvas.getContext('2d')
-        if (!context) return raw
-        context.fillStyle = PAPER.bg
-        context.fillRect(0, 0, width, height)
-        context.imageSmoothingEnabled = true
-        context.imageSmoothingQuality = 'high'
-        context.drawImage(image, 0, 0, width, height)
-        return canvas.toDataURL('image/png')
+        if (factor <= 1) return raw
+        return await downsampleDataUrl(raw, width, height, PAPER.bg)
     } finally {
         offscreen.dispose()
         host.remove()
     }
-}
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-    return new Promise(resolve => {
-        const image = new Image()
-        image.onload = () => resolve(image)
-        image.onerror = () => resolve(null)
-        image.src = src
-    })
 }
 
 onMounted(() => {
@@ -264,9 +266,9 @@ onUnmounted(() => {
     chart = null
 })
 
-watch(() => [props.result, props.boreholes, props.line] as const, render, { deep: true })
+watch(() => [props.result, props.corridor, props.boreholes, props.line] as const, render, { deep: true })
 
-defineExpose({ capturePng, resize: () => chart?.resize() })
+defineExpose({ capturePng, resize: () => chart?.resize(), holeCount: () => projectBoreholes().length })
 </script>
 
 <style scoped>

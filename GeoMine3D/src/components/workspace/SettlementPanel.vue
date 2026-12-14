@@ -78,6 +78,12 @@
                             <b>{{ speed.toFixed(2) }}×</b>
                         </div>
                     </div>
+                    <div class="sp-actions">
+                        <el-button size="small" data-testid="settlement-export-frames" :loading="exportingFrames"
+                            :disabled="!store.enabled || store.stages.length < 2" @click="exportStageFrames">
+                            导出 0/3/6/12 月帧序列
+                        </el-button>
+                    </div>
                     <small class="sp-hint">
                         只在沉陷对比开启时可用；关闭沉陷或切版本立即停止。画面持续标注“模拟数据 · 非实测”。
                     </small>
@@ -185,16 +191,33 @@
  * 入口状态、阶段、夸大、着色、基线与剖面采样都从 `settlementStore` 读写；
  * 三维侧只在 store.enabled 时把 Java float32 位移场挂到 GPU，退出即释放。
  */
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useSceneStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useSettlementStore, type SettlementColorMode } from '@/stores/settlementStore'
+import { useAnimationStore } from '@/stores/animationStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import { DEFAULT_ANIMATION } from '@/api/visualPreferences'
 import type { SettlementStageInfo } from '@/api/settlement'
 
 const store = useSettlementStore()
+const animationStore = useAnimationStore()
+const exportingFrames = ref(false)
+async function exportStageFrames() {
+    if (exportingFrames.value) return
+    exportingFrames.value = true
+    try {
+        const result = await animationStore.exportFrames({ mode: 'settlement' }) as any
+        if (result?.supported) ElMessage.success(`已导出 ${result.frameCount} 帧阶段 PNG + manifest`)
+        else ElMessage.warning(result?.error || '当前无法导出阶段帧序列')
+    } catch (err) {
+        ElMessage.error(err instanceof Error ? err.message : String(err))
+    } finally {
+        exportingFrames.value = false
+    }
+}
 const sectionStore = useSectionStore()
 const visualPreferences = useVisualPreferencesStore()
 const speed = computed(() => visualPreferences.preferences.animation?.speed ?? DEFAULT_ANIMATION.speed)

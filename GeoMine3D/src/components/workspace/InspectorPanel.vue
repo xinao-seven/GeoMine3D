@@ -83,6 +83,8 @@
                     <el-button size="small" data-testid="section-sweep-reset"
                         :disabled="sweep.target !== 'section'"
                         @click="animationStore.requestReset()">复位</el-button>
+                    <el-button size="small" data-testid="section-export-frames" :loading="exportingFrames"
+                        :disabled="sweep.target !== 'section'" @click="exportSectionFrames">导出帧序列</el-button>
                 </div>
                 <div class="param-row"><span>扫掠偏移 / m</span>
                     <b>{{ sweep.target === 'section' ? sweep.current.toFixed(2) : '—' }}</b></div>
@@ -103,6 +105,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import StyleEditor from './StyleEditor.vue'
 import PropertyPanel from '@/components/workspace/PropertyPanel.vue'
@@ -127,6 +130,20 @@ const workspaceStore = useWorkspaceStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const animationStore = useAnimationStore()
+const exportingFrames = ref(false)
+async function exportSectionFrames() {
+    if (exportingFrames.value) return
+    exportingFrames.value = true
+    try {
+        const result = await animationStore.exportFrames({ mode: 'sweep', maxFrames: 8 }) as any
+        if (result?.supported) ElMessage.success(`已导出 ${result.frameCount} 帧 PNG + manifest`)
+        else ElMessage.warning(result?.error || '当前无法导出帧序列')
+    } catch (err) {
+        ElMessage.error(err instanceof Error ? err.message : String(err))
+    } finally {
+        exportingFrames.value = false
+    }
+}
 const sweep = computed(() => animationStore.sweep)
 const { selectedObject, verticalScale } = storeToRefs(sceneStore)
 const sourceLabel = computed(() => sectionSourceLabel(sectionStore.sourceInfo.source))

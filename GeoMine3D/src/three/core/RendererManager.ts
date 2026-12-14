@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { downsampleDataUrl } from '@/capture/imageExport'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass'
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass'
@@ -103,6 +104,25 @@ export class RendererManager {
             this.composer.setSize(prevSize.x, prevSize.y)
             this.outlinePass.setSize(prevSize.x, prevSize.y)
         }
+    }
+
+    /**
+     * P6 出图：按 outputWidth×outputHeight 目标输出，以 supersample 倍超采样渲染后下采样。
+     *
+     * 调用前须已设好相机宽高比并完成一次 render；capturePng 内部会按原始尺寸重绘后恢复视口。
+     */
+    async capturePngSupersampled(
+        outputWidth: number,
+        outputHeight: number,
+        supersample = 2,
+        background = '#ffffff',
+    ): Promise<string> {
+        const factor = Math.max(1, Number(supersample) || 1)
+        const rawWidth = Math.round(outputWidth * factor)
+        const rawHeight = Math.round(outputHeight * factor)
+        const raw = this.capturePng(rawWidth, rawHeight)
+        if (factor <= 1) return raw
+        return downsampleDataUrl(raw, outputWidth, outputHeight, background)
     }
 
     // 控制描边是否参与后处理。

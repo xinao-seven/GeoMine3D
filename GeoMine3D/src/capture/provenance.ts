@@ -1,16 +1,14 @@
 /**
- * 论文出图 provenance（U03）。
+ * 论文出图 provenance（U03 / P6）。
  *
- * 业主口径（U01 设计稿 §6.6）：每张 PNG 必须能回答“这是哪个项目、哪个版本、
- * 什么数据源、什么时候导出的”。实现采用**同名伴随文件**：
- *   fig5-4_...png
- *   fig5-4_...provenance.json
- * 不改动 PNG 二进制；伴随文件在浏览器内与图片一起下载，可直接交给论文排版。
+ * 每张 PNG 都有同名伴随文件：`<figure>.png` + `<figure>.provenance.json`。
+ * 记录图号、项目/版本、包/孔快照与输出哈希、机位、显示倍率、可见对象、分析输入、
+ * 数据来源、应用提交与导出时间；PNG 文件 SHA-256 与 provenance.output.sha256 对应。
  */
 import type { CapturePreset, FigureId } from './presets'
 
 export interface ProvenanceCamera {
-    type: 'perspective'
+    type: 'perspective' | 'orthographic'
     position: [number, number, number]
     target: [number, number, number]
     fov: number
@@ -22,8 +20,12 @@ export interface ProvenanceOutput {
     file: string
     width: number
     height: number
+    previewWidth: number
+    previewHeight: number
     dpr: number
+    supersample: number
     background: '#FFFFFF'
+    format: 'PNG'
     sha256: string
 }
 
@@ -38,15 +40,18 @@ export interface ExportProvenance {
     camera: ProvenanceCamera | null
     displayZScale: number
     visibleLayers: string[]
+    visibleObjects: string[]
+    dataSources: string[]
     section?: Record<string, unknown> | null
     virtualBorehole?: Record<string, unknown> | null
     measure?: Record<string, unknown> | null
-    settlement?: Record<string, unknown> | null
     package?: Record<string, unknown> | null
     chart?: Record<string, unknown> | null
     legend?: Record<string, unknown> | null
     notes: string
 }
+
+declare const __APP_COMMIT__: string
 
 /** 出图文件主名：fig5-6_BB_section_v7_20261210 */
 export function buildExportFilename(
@@ -66,7 +71,7 @@ export function buildExportFilename(
     return `${figureId}_${slug}_${version}_${day}${tail}.png`
 }
 
-/** PNG 内容哈希：用于 provenance 与“重复导出像素差”核对 */
+/** PNG 内容哈希（data URL 原始字节 SHA-256） */
 export async function sha256Hex(dataUrl: string): Promise<string> {
     const base64 = dataUrl.split(',')[1] ?? ''
     const binary = atob(base64)
@@ -102,6 +107,13 @@ export function downloadJson(data: unknown, filename: string) {
     setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
+function resolveAppCommit(): string {
+    const compiled = typeof __APP_COMMIT__ !== 'undefined' ? __APP_COMMIT__ : ''
+    if (compiled) return compiled
+    const envCommit = (import.meta as any).env?.VITE_APP_COMMIT
+    return typeof envCommit === 'string' && envCommit ? envCommit : 'dev'
+}
+
 /** 组装 provenance；调用方只提供本图真正用到的字段 */
 export function buildProvenance(input: {
     preset: CapturePreset
@@ -113,10 +125,11 @@ export function buildProvenance(input: {
     sha256: string
     camera: ProvenanceCamera | null
     visibleLayers: string[]
+    visibleObjects?: string[]
+    dataSources?: string[]
     section?: Record<string, unknown> | null
     virtualBorehole?: Record<string, unknown> | null
     measure?: Record<string, unknown> | null
-    settlement?: Record<string, unknown> | null
     package?: Record<string, unknown> | null
     chart?: Record<string, unknown> | null
     legend?: Record<string, unknown> | null
@@ -129,23 +142,27 @@ export function buildProvenance(input: {
         versionId: input.versionId,
         source: input.source,
         exportedAt: now.toISOString(),
-        // 前端构建没有注入 git sha；保留可回查的占位标记，正式发布可替换
-        appCommit: (import.meta as any).env?.VITE_APP_COMMIT || 'dev',
+        appCommit: resolveAppCommit(),
         output: {
             file: input.file,
             width: input.preset.output.width,
             height: input.preset.output.height,
+            previewWidth: input.preset.preview.width,
+            previewHeight: input.preset.preview.height,
             dpr: input.dpr,
+            supersample: input.preset.output.supersample,
             background: '#FFFFFF',
+            format: 'PNG',
             sha256: input.sha256,
         },
         camera: input.camera,
         displayZScale: input.preset.displayZScale,
         visibleLayers: input.visibleLayers,
+        visibleObjects: input.visibleObjects ?? input.visibleLayers,
+        dataSources: input.dataSources ?? [],
         section: input.section ?? null,
         virtualBorehole: input.virtualBorehole ?? null,
         measure: input.measure ?? null,
-        settlement: input.settlement ?? null,
         package: input.package ?? null,
         chart: input.chart ?? null,
         legend: input.legend ?? null,
@@ -159,5 +176,4 @@ export const FIGURE_SLUGS: Record<FigureId, string> = {
     'fig5-5': 'measure',
     'fig5-6': 'BB_section',
     'fig5-7': 'virtual_borehole',
-    'fig5-8': 'settlement',
 }

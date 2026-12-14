@@ -68,6 +68,8 @@ export interface RemoteControlOptions {
     applyViewPreset?: (preset: string) => void
     /** P5-3b：剖面/剖切扫掠会话 store */
     getAnimationStore?: () => any
+    /** P6：工作台统计会话 store（验收读取聚合/分箱/错误状态） */
+    getStatisticsStore?: () => any
     /** P5-3b：单帧截图钩子（P6 扫掠帧序列导出预留） */
     captureSweepFrame?: () => string | null
 }
@@ -1039,6 +1041,26 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             },
         },
 
+        /** P6：工作台统计（4 KPI + 2 直方图，前端聚合 Java 同版本响应）。 */
+        statistics: {
+            info() {
+                const store = options.getStatisticsStore?.()
+                return store?.debugInfo?.() ?? { error: 'statistics store not ready' }
+            },
+            reload() {
+                const store = options.getStatisticsStore?.()
+                if (!store?.load) return { error: 'statistics store not ready' }
+                void store.load()
+                return api.statistics.info()
+            },
+            setSource(source: string) {
+                const store = options.getStatisticsStore?.()
+                if (!store?.setSource) return { error: 'statistics store not ready' }
+                void store.setSource(source === 'RESOURCE' ? 'RESOURCE' : 'SNAPSHOT')
+                return api.statistics.info()
+            },
+        },
+
         /** P5-3b：剖面/剖切扫掠动画（播放/暂停/复位/步进参数 + 单帧导出钩子） */
         animation: {
             sweep() {
@@ -1073,8 +1095,11 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             captureFrame() {
                 return options.captureSweepFrame?.() ?? null
             },
-            exportFrames() {
-                return { supported: false, reservedFor: 'P6', note: '帧序列导出留 P6；本轮提供 captureFrame 单帧钩子' }
+            /** P6：导出阶段动画（0/3/6/12 月）或剖面/剖切扫掠 PNG 序列 + manifest。 */
+            async exportFrames(opts?: Record<string, unknown>) {
+                const animation = options.getAnimationStore?.()
+                if (animation?.exportFrames) return animation.exportFrames(opts ?? {})
+                return { supported: false, error: 'animation store not ready' }
             },
         },
 

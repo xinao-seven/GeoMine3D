@@ -4,7 +4,7 @@
             <InspectorPanel :section-params="false" />
         </template>
         <template v-else-if="module === 'stats'">
-            <CapabilityPanel kind="statistics" />
+            <StatisticsControls />
         </template>
         <template v-else>
             <div v-if="task === 'none'" class="tool-empty">
@@ -51,7 +51,7 @@ import ClipPanel from '@/components/workspace/ClipPanel.vue'
 import MeasurePanel from '@/components/workspace/MeasurePanel.vue'
 import VirtualSamplePanel from '@/components/workspace/VirtualSamplePanel.vue'
 import SettlementPanel from '@/components/workspace/SettlementPanel.vue'
-import CapabilityPanel from '@/components/workspace/CapabilityPanel.vue'
+import StatisticsControls from '@/components/workspace/StatisticsControls.vue'
 import { useWorkspaceStore, type WorkspaceModule } from '@/stores/workspaceStore'
 import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
 

@@ -239,8 +239,14 @@ try {
     await send('Page.navigate', { url: `${BASE}/overview/${PROJECT_ID}?version=${VERSION_ID}` })
     const overviewRedirect = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('mode=statistics') ? 1 : 0`, { timeout: 20000 })
     check('旧大屏深链转入工作台统计模块', overviewRedirect === 1, await evaluate('location.pathname + location.search'))
-    const statsCapability = await poll(`document.body.innerText.includes('统计能力未接通') ? 1 : 0`, { timeout: 10000 })
-    check('统计模块显示真实能力状态（不造假数据）', statsCapability === 1)
+    const statsReady = await poll(`(() => {
+        const panel = document.querySelector('[data-testid="statistics-panel"]')
+        return panel && panel.dataset.loading === '0' && panel.dataset.assetsCount === '8'
+            && panel.dataset.boreholesCount === '12' && panel.dataset.segmentsCount === '268'
+            && document.querySelectorAll('[data-testid="statistics-panel"] canvas').length >= 2 ? 1 : 0
+    })()`, { timeout: 30000 })
+    check('统计模块显示真实版本 KPI 与直方图（P6）', statsReady === 1,
+        await evaluate(`(() => { const p = document.querySelector('[data-testid="statistics-panel"]'); return p ? JSON.stringify({ a: p.dataset.assetsCount, h: p.dataset.boreholesCount, s: p.dataset.segmentsCount }) : 'no panel' })()`))
     await screenshot('03-statistics-capability')
 
     await send('Page.navigate', { url: `${BASE}/projects/${PROJECT_ID}/modeling` })

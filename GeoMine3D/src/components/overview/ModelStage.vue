@@ -26,6 +26,7 @@ import { SectionFillManager } from '@/three/managers/SectionFillManager'
 import { fetchJavaAssetFile, type JavaAssetView } from '@/api/javaAssets'
 import type { JavaVersionInfo } from '@/api/javaClient'
 import type { ModelItem, SectionResult } from '@/types'
+import { filterStratumAssets } from '@/domain/geology'
 
 /**
  * 总览 / 论文截图共用的轻量三维舞台（U03）。
@@ -83,6 +84,9 @@ const progressText = computed(() =>
     progress.value.total
         ? `${progress.value.loaded} / ${progress.value.total} 个对象${progress.value.name ? ` · ${progress.value.name}` : ''}`
         : '正在读取版本资产…')
+
+/** 白底舞台只加载地层类资产；辅助/分析资产即使误传也不进入场景与出图。 */
+const stratumAssets = computed(() => filterStratumAssets(props.assets))
 
 let sceneManager: SceneManager | null = null
 let cameraManager: CameraManager | null = null
@@ -200,9 +204,9 @@ async function loadAssets() {
     disposeScene()
     error.value = ''
     loading.value = true
-    progress.value = { loaded: 0, total: props.assets.length, name: '' }
+    progress.value = { loaded: 0, total: stratumAssets.value.length, name: '' }
 
-    if (!props.version?.id || !props.assets.length) {
+    if (!props.version?.id || !stratumAssets.value.length) {
         loading.value = false
         error.value = props.version
             ? '当前版本没有登记模型资产，无法渲染三维模型。'
@@ -214,9 +218,9 @@ async function loadAssets() {
     const verticalScale = props.version.displayZScale ?? 20
     const loader = new StratumModelLoader()
     let firstError = ''
-    for (const asset of props.assets) {
+    for (const asset of stratumAssets.value) {
         if (token !== loadToken) return
-        progress.value = { loaded: progress.value.loaded, total: props.assets.length, name: asset.name }
+        progress.value = { loaded: progress.value.loaded, total: stratumAssets.value.length, name: asset.name }
         emit('progress', { ...progress.value })
         const item: ModelItem = {
             id: asset.id,
@@ -258,7 +262,7 @@ async function loadAssets() {
             if (props.clipSection) applySectionClipping(group)
             sceneManager.geoRoot.add(group)
             loadedGroups.push(group)
-            progress.value = { loaded: loadedGroups.length, total: props.assets.length, name: asset.name }
+            progress.value = { loaded: loadedGroups.length, total: stratumAssets.value.length, name: asset.name }
             emit('progress', { ...progress.value })
         } catch (err) {
             if (token !== loadToken) return
@@ -409,7 +413,7 @@ function getCameraState() {
     if (!cameraManager || !controlsManager) return null
     const camera = cameraManager.perspective
     return {
-        type: 'perspective',
+        type: 'perspective' as const,
         position: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
         target: [controlsManager.controls.target.x, controlsManager.controls.target.y, controlsManager.controls.target.z] as [number, number, number],
         fov: camera.fov,
@@ -436,46 +440,25 @@ function projectToNormalized(point: [number, number, number]): { x: number; y: n
 // ==================== 2× 超采样导出 ====================
 
 /**
- * 导出 PNG：以 `pixelRatio` 倍物理尺寸渲染，再用离屏 canvas 高质量下采样。
- * 默认 2×（3840×2160 → 1920×1080），与设计稿 §6.5 一致。
+ * 导出 PNG（P6）：1920×1080 逻辑预览，按 preset.output 3840×2160 输出。
+ * 先用 RendererManager 以 2× 超采样渲染 7680×4320，再高质量下采样到目标尺寸；
+ * 白底不透明，四角纯 #FFFFFF。
  */
-async function capturePng(width = 1920, height = 1080, pixelRatio = 2): Promise<string | null> {
+async function capturePng(width = 3840, height = 2160, pixelRatio = 2): Promise<string | null> {
     if (!rendererManager || !cameraManager || !sceneManager) return null
     const camera = cameraManager.perspective
     const prevAspect = camera.aspect
-    // 预设输出固定 16:9；临时改宽高比，保证构图与导出尺寸一致
+    // 逻辑预览固定 16:9，保证构图与 1920×1080 预览一致
     camera.aspect = width / height
     camera.updateProjectionMatrix()
     rendererManager.render(sceneManager.scene, camera)
-    const raw = rendererManager.capturePng(Math.round(width * pixelRatio), Math.round(height * pixelRatio))
+    const background = props.theme === 'paper' ? '#ffffff' : '#070c15'
+    const dataUrl = await rendererManager.capturePngSupersampled(width, height, pixelRatio, background)
     camera.aspect = prevAspect
     camera.updateProjectionMatrix()
     // 恢复后立即重绘一帧，避免页面短暂停在导出构图
     rendererManager.render(sceneManager.scene, camera)
-    if (!raw) return null
-    if (pixelRatio === 1) return raw
-    const image = await loadImage(raw)
-    if (!image) return raw
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const context = canvas.getContext('2d')
-    if (!context) return raw
-    context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = 'high'
-    context.fillStyle = props.theme === 'paper' ? '#ffffff' : '#070c15'
-    context.fillRect(0, 0, width, height)
-    context.drawImage(image, 0, 0, width, height)
-    return canvas.toDataURL('image/png')
-}
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-    return new Promise(resolve => {
-        const image = new Image()
-        image.onload = () => resolve(image)
-        image.onerror = () => resolve(null)
-        image.src = src
-    })
+    return dataUrl
 }
 
 // ==================== 交互 ====================
@@ -512,7 +495,7 @@ watch(() => props.theme, () => {
 })
 watch(() => props.interactive, enabled => { if (controlsManager) controlsManager.controls.enabled = enabled })
 // 版本/资产变化：整批释放并重载；token 保证迟到 GLB 不进新场景
-watch(() => [props.version?.id, props.assets.map(item => item.id).join(',')] as const, () => {
+watch(() => [props.version?.id, stratumAssets.value.map(item => item.id).join(',')] as const, () => {
     void loadAssets()
 })
 
