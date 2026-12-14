@@ -58,9 +58,10 @@
             </div>
         </div>
 
-        <div v-if="hoverLabel.visible" class="entity-hover-label"
+        <div v-if="hoverLabel.visible && hoverLabelEnabled" class="entity-hover-label"
             :style="{ left: `${hoverLabel.x}px`, top: `${hoverLabel.y}px` }">
-            {{ hoverLabel.name }}
+            <span>{{ hoverLabel.name }}</span>
+            <small v-if="hoverLabel.detail">{{ hoverLabel.detail }}</small>
         </div>
 
         <!-- 地层颜色图例（与图层树/钻孔配色一致） -->
@@ -185,6 +186,7 @@ import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useWorkContextStore } from '@/stores/workContextStore'
 import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
+import { useAnalysisToolStore } from '@/stores/analysisToolStore'
 import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
 import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -197,6 +199,7 @@ const workspaceStore = useWorkspaceStore()
 const settlementStore = useSettlementStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
+const analysisToolStore = useAnalysisToolStore()
 const bookmarkStore = useBookmarkStore()
 const workContextStore = useWorkContextStore()
 // 本画布实例绑定的上下文：异步模型加载完成时若已切换上下文，结果必须丢弃
@@ -219,6 +222,10 @@ const {
     toolState,
     measurements,
     lastMeasurementDistance,
+    hoverLabelEnabled,
+    hoverLabelContent,
+    backgroundEnabled,
+    gridVisible,
 } = storeToRefs(sceneStore)
 const { enabled: sectionEnabled, objectStates: sectionObjectStates, highlightedObjectCode: sectionHighlighted } = storeToRefs(sectionStore)
 const { lineEditing: sectionLineEditing, line: sectionLine, picking: sectionPicking } = storeToRefs(sectionStore)
@@ -271,8 +278,6 @@ const rotateXAxisEnabled = ref(true)
 const stratumExploded = ref(false)
 const outlineEnabled = ref(false)
 const boundingBoxEnabled = ref(false)
-// 与 initScene 中的 setHoverEnabled(true) 保持一致，避免开关显示“关”但行为是“开”
-const hoverEnabled = ref(true)
 // 矿区边界/地层图例叠加层开关（图例默认展开，边界默认关，避免首屏遮挡）
 const boundaryEnabled = ref(false)
 const legendEnabled = ref(true)
@@ -305,7 +310,7 @@ const basemapEnabled = ref(false)
 const basemapOpacity = ref(0.8)
 const basemapMeta = ref<BasemapMeta | null>(null)
 let basemapOverlay: BasemapOverlay | null = null
-const hoverLabel = ref({ visible: false, name: '', x: 0, y: 0 })
+const hoverLabel = ref({ visible: false, name: '', detail: '', x: 0, y: 0 })
 const isDragOver = ref(false)
 const dropError = ref('')
 const isLoading = ref(false)
@@ -607,7 +612,8 @@ async function loadModelByRequest(req: ModelLoadRequest) {
         }
 
         if (!isContextCurrent()) return
-        sceneManager.removeGrid()
+        // 地面网格不再随模型加载永久移除：显隐统一由「设置 → 背景与网格」控制。
+        sceneManager.setGridVisible(sceneStore.gridVisible)
         refreshSelectionPickTargets()
         sceneStore.setModelLoadStatus(req.type, req.id, { loaded: true, loading: false })
         // 新加载的模型同步套用所属图层的整体透明度与模型级显隐
@@ -1229,10 +1235,45 @@ function fitCameraToSectionFill() {
     controlsManager.controls.target.copy(fitResult.center)
     controlsManager.setDistanceLimits(fitResult.fitDistance * 0.1, fitResult.fitDistance * 8)
     controlsManager.controls.update()
+    syncCameraInfo()
 }
 
 function hideHoverLabel() {
     hoverLabel.value.visible = false
+}
+
+const OBJECT_TYPE_LABELS: Record<string, string> = {
+    stratum: '地层',
+    borehole: '钻孔',
+    workingface: '工作面',
+    roadway: '巷道',
+    'section-fill': '剖面填充',
+}
+
+/**
+ * 悬停标签第二行：按统一设置中的内容选项拼“类型 / 真实高程”。
+ * 高程使用与状态栏相同的工程坐标换算，保证标签与读数一致。
+ */
+function hoverLabelDetail(obj: any, point: THREE.Vector3 | null): string {
+    const mode = hoverLabelContent.value
+    if (mode === 'name') return ''
+    const type = OBJECT_TYPE_LABELS[String(obj.userData?.type ?? '')] || ''
+    if (mode === 'nameType') return type
+    if (!point) return type
+    const projected = worldPointToProject(point)
+    return [type, `Z ${projected.z.toFixed(2)} m`].filter(Boolean).join(' · ')
+}
+
+/** 把当前相机位姿写入 store，模型模块底栏作为可视化信息展示。 */
+function syncCameraInfo() {
+    if (!cameraManager || !controlsManager) return
+    const position = cameraManager.camera.position
+    const target = controlsManager.controls.target
+    sceneStore.setCameraInfo({
+        position: [position.x, position.y, position.z],
+        target: [target.x, target.y, target.z],
+        fov: cameraManager.camera.fov,
+    })
 }
 
 function onControlStart() {
@@ -1241,13 +1282,13 @@ function onControlStart() {
 }
 
 function onControlEnd() {
-    if (hoverEnabled.value) {
+    if (hoverLabelEnabled.value) {
         selectionManager?.setHoverEnabled(true)
     }
+    syncCameraInfo()
 }
 function toggleHoverEffect() {
-    hoverEnabled.value = !hoverEnabled.value
-    selectionManager?.setHoverEnabled(hoverEnabled.value)
+    sceneStore.setHoverLabelEnabled(!hoverLabelEnabled.value)
 }
 
 // ==================== 坐标读数 ====================
@@ -2215,9 +2256,9 @@ const allToolGroups = computed<ToolGroup[]>(() => [
     },
     {
         key: 'display', label: '显示', icon: 'MagicStick',
-        engaged: hoverEnabled.value || outlineEnabled.value || boundingBoxEnabled.value || boundaryEnabled.value,
+        engaged: hoverLabelEnabled.value || outlineEnabled.value || boundingBoxEnabled.value || boundaryEnabled.value,
         controls: [
-            { kind: 'switch', label: '悬停标签', value: hoverEnabled.value, event: 'hover' },
+            { kind: 'switch', label: '悬停标签', value: hoverLabelEnabled.value, event: 'hover' },
             { kind: 'switch', label: '描边', value: outlineEnabled.value, event: 'outline' },
             { kind: 'switch', label: '坐标盒', value: boundingBoxEnabled.value, event: 'bounding-box' },
             { kind: 'switch', label: '矿区边界', value: boundaryEnabled.value, event: 'boundary' },
@@ -2503,8 +2544,9 @@ async function initScene() {
     const { width, height } = containerRef.value.getBoundingClientRect()
 
     sceneManager = new SceneManager()
-    // 应用用户自定义背景色(localStorage 记忆),后续变更由 watcher 同步
-    sceneManager.setBackground(sceneStore.sceneBackground)
+    // 应用统一设置里的背景/网格开关；后续变更由 watcher 同步
+    sceneManager.setBackground(backgroundEnabled.value ? sceneStore.sceneBackground : null)
+    sceneManager.setGridVisible(gridVisible.value)
     cameraManager = new CameraManager(width / height)
     rendererManager = new RendererManager(canvasRef.value)
     rendererManager.setOutlineEnabled(outlineEnabled.value)
@@ -2591,20 +2633,21 @@ async function initScene() {
                 surfacePointAt = performance.now()
             }
             const name = String(obj.userData?.name || obj.name || '').trim()
-            if (!name) {
+            if (!name || !hoverLabelEnabled.value) {
                 hoverLabel.value.visible = false
                 return
             }
             const rect = containerRef.value.getBoundingClientRect()
             hoverLabel.value.visible = true
             hoverLabel.value.name = name
+            hoverLabel.value.detail = hoverLabelDetail(obj, point ?? null)
             hoverLabel.value.x = event.clientX - rect.left + 14
             hoverLabel.value.y = event.clientY - rect.top + 14
             // 悬停同样会临时替换材质，补注入 GPU 沉陷位移/色带
             settlementManager?.syncGpuMaterials()
         }
     )
-    selectionManager.setHoverEnabled(true)
+    selectionManager.setHoverEnabled(hoverLabelEnabled.value)
     refreshSelectionPickTargets()
 
     controlsManager.controls.addEventListener('start', onControlStart)
@@ -2633,6 +2676,7 @@ async function initScene() {
 
     syncToolRuntimeState()
     startAnimate()
+    syncCameraInfo()
     // 恢复项目持久化标注（项目模式）
     void loadPersistedAnnotations()
     // 沉陷 GPU 能力：面板据此启用/禁用入口；未启用时不发任何沉陷场请求。
@@ -2657,6 +2701,7 @@ async function initScene() {
         getWorkContextStore: () => workContextStore,
         getMeasureTool: () => measureTool,
         getVirtualBoreholeStore: () => virtualBoreholeStore,
+        getAnalysisToolStore: () => analysisToolStore,
         getBvhStats,
     })
 
@@ -2698,9 +2743,18 @@ watch(showEdges, (visible) => {
     layerManager.setLayerEdgesVisible('stratum', visible)
 })
 
-// 用户自定义背景色(工具箱"显示"分组/场景快照)同步到引擎
-watch(() => sceneStore.sceneBackground, (hex) => {
-    sceneManager?.setBackground(hex)
+// 统一设置：背景色 + 背景开关 + 网格开关 + 悬停标签即时生效
+watch([() => sceneStore.sceneBackground, backgroundEnabled], ([hex, enabled]) => {
+    sceneManager?.setBackground(enabled ? hex : null)
+})
+
+watch(gridVisible, (visible) => {
+    sceneManager?.setGridVisible(visible)
+})
+
+watch(hoverLabelEnabled, (enabled) => {
+    selectionManager?.setHoverEnabled(enabled)
+    if (!enabled) hideHoverLabel()
 })
 
 watch(stratumLayers, (layers) => {
@@ -2900,6 +2954,12 @@ watch(() => sceneStore.measurementClearRequest, (seq) => {
     sceneStore.clearMeasurements()
 })
 
+// V2 工具开关关闭测距：取消尚未完成的第一点拾取，已完成记录保留
+watch(() => sceneStore.measureCancelRequest, () => {
+    measureTool?.cancelPending()
+    hideHoverLabel()
+})
+
 // 管理面板请求单条删除标注：移除图元 + 同步镜像 + 删除服务端记录
 watch(() => sceneStore.annotationRemoveRequest, (req) => {
     if (!req) return
@@ -2923,7 +2983,7 @@ onMounted(() => {
 
 onActivated(() => {
     startAnimate()
-    if (hoverEnabled.value) {
+    if (hoverLabelEnabled.value) {
         selectionManager?.setHoverEnabled(true)
     }
     if (!containerRef.value) return
@@ -3392,6 +3452,9 @@ defineExpose({
     position: absolute;
     z-index: 12;
     pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     max-width: 320px;
     padding: 6px 10px;
     border: 1px solid rgba(0, 200, 255, 0.45);
@@ -3402,6 +3465,12 @@ defineExpose({
     line-height: 1.25;
     white-space: nowrap;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+.entity-hover-label small {
+    color: #8fb6c9;
+    font-size: 9px;
+    letter-spacing: .02em;
 }
 
 @media (max-width: 900px) {

@@ -37,6 +37,17 @@ export class SceneManager {
         this.scene.remove(this.grid)
     }
 
+    /** 设置地面网格显隐（统一设置里即时生效，不销毁几何）。 */
+    setGridVisible(visible: boolean) {
+        // 模型加载流程可能把网格从场景移除；重新开启时补挂回去。
+        if (visible && this.grid.parent !== this.scene) this.scene.add(this.grid)
+        this.grid.visible = Boolean(visible)
+    }
+
+    isGridVisible() {
+        return this.grid.visible
+    }
+
     /**
      * 设置场景背景色(#rrggbb 等可被 THREE.Color 解析的格式)。
      * 传 null 时取消背景(露出画布透明底);注意颜色会经过色调映射,

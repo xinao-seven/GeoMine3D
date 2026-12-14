@@ -46,6 +46,12 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
     const autoFollowLine = ref(true)
 
     /**
+     * V2 工具开关（P5-1）：只有开启时才发起取样请求；
+     * 关闭时中止在途请求并清空结果，保证“关闭即释放分析状态”。
+     */
+    const enabled = ref(false)
+
+    /**
      * V2 场景点选模式：面板置 true 后，SceneCanvas 监听画布点击，
      * 把落点反算成工程 XY 再调用 `sample(point, 'scene-pick')`。
      */
@@ -140,6 +146,24 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
         return sample(undefined, reason)
     }
 
+    /** 工具开关打开：标记启用并按当前剖面线中点做第一次取样。 */
+    function enable() {
+        enabled.value = true
+        return sampleMidpoint('enable')
+    }
+
+    /** 工具开关关闭：中止请求、清空结果与点选模式；剖面线状态保持不变。 */
+    function disable() {
+        enabled.value = false
+        controller?.abort()
+        controller = null
+        requestSeq += 1
+        result.value = null
+        loading.value = false
+        error.value = null
+        scenePicking.value = false
+    }
+
     /** 进入/退出场景点选模式（SceneCanvas 负责实际拾取） */
     function requestScenePick() {
         scenePicking.value = true
@@ -162,6 +186,7 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
 
     /** 离开工作区时清空会话 */
     function resetSession() {
+        enabled.value = false
         controller?.abort()
         controller = null
         requestSeq += 1
@@ -187,10 +212,13 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
         point,
         autoFollowLine,
         scenePicking,
+        enabled,
         sourceInfo,
         requestInfo,
         sample,
         sampleMidpoint,
+        enable,
+        disable,
         currentMidpoint,
         requestScenePick,
         cancelScenePick,

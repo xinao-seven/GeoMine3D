@@ -433,6 +433,38 @@ export const useSectionStore = defineStore('section', () => {
         if (!value) { lineEditing.value = false; picking.value = false }
     }
 
+    /**
+     * V2 工具开关关闭（P5-1）：除了释放三维填充面，还中止在途请求并清空环/走廊结果，
+     * 保证“关闭即释放分析状态”，再次开启会重新向 Java 取数。
+     * 与 `setEnabled(false)` 区分：后者只关显示，供轴切互斥/脚本开关复用缓存结果。
+     */
+    function close() {
+        requestSeq += 1
+        snapshotSeq += 1
+        if (throttleTimer) {
+            clearTimeout(throttleTimer)
+            throttleTimer = null
+        }
+        controller?.abort()
+        corridorController?.abort()
+        controller = null
+        corridorController = null
+        currentSnapshot = null
+        lastAppliedKey = ''
+        result.value = null
+        corridor.value = null
+        ringLoading.value = false
+        corridorLoading.value = false
+        ringError.value = null
+        corridorError.value = null
+        enabled.value = false
+        lineEditing.value = false
+        picking.value = false
+        highlightedObjectCode.value = null
+        highlightSource.value = null
+        for (const key of Object.keys(objectStates)) delete objectStates[key]
+    }
+
     function setLineEditing(value: boolean) {
         // fixture 没有任意线数据源时不允许拖动，避免拿 B—B′ 的环冒充新剖面
         lineEditing.value = Boolean(value) && canEditLine.value
@@ -552,6 +584,7 @@ export const useSectionStore = defineStore('section', () => {
         setRetainedSide,
         setPinnedModelVersion,
         setEnabled,
+        close,
         setLineEditing,
         startPicking,
         setPicking,

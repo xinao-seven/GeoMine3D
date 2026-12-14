@@ -36,6 +36,10 @@
             <span class="tb-spacer"></span>
 
             <div class="tb-actions">
+                <button class="tb-icon" type="button" :class="{ on: settingsOpen }" title="设置"
+                    @click="settingsOpen = true">
+                    <el-icon><Setting /></el-icon>
+                </button>
                 <button class="tb-icon" type="button" :class="{ on: bottomVisible }" title="结果区显隐"
                     @click="workspace.toggleBottom">
                     <el-icon><DataAnalysis /></el-icon>
@@ -99,18 +103,26 @@
                 <ResourceExplorer v-if="activeModule === 'model'" v2 class="left-body" />
 
                 <div v-else-if="activeModule === 'analysis'" class="left-body task-list" role="list">
-                    <button v-for="task in TASKS" :key="task.id" type="button" role="listitem"
-                        class="task-item" :class="{ on: activeDock === task.id, pending: task.pending || taskBadge(task) }"
-                        @click="selectTask(task.id)">
+                    <div v-for="task in TASKS" :key="task.id" role="listitem" tabindex="0"
+                        class="task-item" :class="{ on: activeDock === task.id, pending: task.pending || taskBadge(task), enabled: isTaskEnabled(task.id) }"
+                        :data-tool="task.id" :data-enabled="isTaskEnabled(task.id) ? '1' : '0'"
+                        @click="selectTask(task.id)" @keydown.enter.prevent="selectTask(task.id)">
                         <span class="task-ico"><el-icon><component :is="task.icon" /></el-icon></span>
                         <span class="task-main">
                             <span class="task-name">{{ task.label }}</span>
                             <span class="task-sub">{{ task.sub }}</span>
                         </span>
                         <span v-if="taskBadge(task)" class="task-pending">{{ taskBadge(task) }}</span>
+                        <span class="task-switch" @click.stop @pointerdown.stop @keydown.stop>
+                            <el-switch :model-value="isTaskEnabled(task.id)" size="small"
+                                :disabled="task.id === 'settlement' && !settlementStore.canEnable && !isTaskEnabled(task.id)"
+                                :aria-label="`开启${task.label}`"
+                                :data-testid="`tool-switch-${task.id}`"
+                                @change="(value: string | number | boolean) => toggleTool(task.id, Boolean(value))" />
+                        </span>
                         <el-icon class="task-arrow"><ArrowRight /></el-icon>
-                    </button>
-                    <p class="task-tip">右侧显示当前工具参数，底部结果区与左列任务同步。</p>
+                    </div>
+                    <p class="task-tip">五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。</p>
                 </div>
 
                 <div v-else class="left-body stats-status">
@@ -172,6 +184,9 @@
             <span class="sb-item">TRI {{ compactNumber(performance.triangles) }}</span>
         </footer>
 
+        <!-- 统一设置模态框：顶栏齿轮打开；按用户 + 版本保存到 Java -->
+        <WorkspaceSettingsDialog v-model="settingsOpen" />
+
         <!--
           兼容钩子：P1 验收脚本通过可见控件 `.mode-seg button` 进入剖面。
           V2 的可见入口是左侧「分析 → 勘探线剖面」与底部任务页签；
@@ -196,12 +211,15 @@ import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
 import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
 import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
+import WorkspaceSettingsDialog from '@/components/workspace/WorkspaceSettingsDialog.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useSettlementStore } from '@/stores/settlementStore'
+import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
+import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { ensureDefaultStrataLoaded } from '@/composables/useDefaultStrata'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
@@ -216,12 +234,13 @@ const bookmarkStore = useBookmarkStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const settlementStore = useSettlementStore()
+const analysisTools = useAnalysisToolStore()
+const visualPreferences = useVisualPreferencesStore()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
-const { bottomVisible, performance, cursorCoordinate, activeDock } = storeToRefs(workspace)
+const { bottomVisible, performance, cursorCoordinate, activeDock, activeModule } = storeToRefs(workspace)
 const { verticalScale } = storeToRefs(sceneStore)
 
 const sceneCanvasRef = ref<InstanceType<typeof SceneCanvas> | null>(null)
-const activeModule = ref<WorkspaceModule>('model')
 const javaProjects = ref<JavaProjectInfo[]>([])
 
 // ==================== 模块与任务 ====================
@@ -262,13 +281,14 @@ const activeMode = computed<LegacyMode>(() => {
 const moduleLabel = computed(() => MODULES.find(item => item.id === activeModule.value)?.label ?? '模型')
 const leftKicker = computed(() => `WORKBENCH / ${moduleLabel.value}`)
 const loadedStrataCount = computed(() => sceneStore.stratumLayers.length)
+const enabledToolCount = computed(() => TASKS.filter(item => isTaskEnabled(item.id)).length)
 const leftTitle = computed(() => {
     if (activeModule.value === 'analysis') return '分析任务'
     if (activeModule.value === 'stats') return '版本统计'
     return '资源与图层'
 })
 const leftMeta = computed(() => {
-    if (activeModule.value === 'analysis') return '5 项 · 1 项活动'
+    if (activeModule.value === 'analysis') return `5 项 · ${enabledToolCount.value} 项开启`
     if (activeModule.value === 'stats') return '待 P6 接通'
     return `${loadedStrataCount.value} / 8 已载`
 })
@@ -309,60 +329,71 @@ function taskBadge(task: TaskDef): string {
     }
 }
 
-/** 进入分析模块时保证有一个有效的分析任务（默认勘探线）。 */
-function ensureAnalysisTask() {
-    if (!TASKS.some(item => item.id === activeDock.value)) {
-        workspace.openDock('section')
+const settingsOpen = ref(false)
+
+function taskTool(id: WorkspaceDock): AnalysisToolId {
+    return (id === 'records' ? 'records' : id) as AnalysisToolId
+}
+
+function isToolTask(id: WorkspaceDock): id is AnalysisToolId {
+    return ['section', 'virtual', 'clip', 'records', 'settlement'].includes(id)
+}
+
+function isTaskEnabled(id: WorkspaceDock) {
+    return isToolTask(id) && analysisTools.isEnabled(id)
+}
+
+/** 工具开关（左列显式开关）：开启后才初始化并请求分析数据，关闭即释放。 */
+async function toggleTool(id: WorkspaceDock, enabled: boolean) {
+    if (!isToolTask(id)) return
+    if (enabled) {
+        // 打开工具同时把右列/底栏切到该任务，符合“开关即入口”的预期。
+        activeModule.value = 'analysis'
+        workspace.openDock(id)
+        await analysisTools.enable(id)
+        syncModeQuery()
+    } else {
+        analysisTools.disable(id)
+        syncModeQuery()
     }
 }
 
 function openSectionMode() {
-    // 轴切优先互斥：先退出轴切/测距拾取，再打开勘探线 3D 填充面。
-    sceneStore.activateTool(null)
-    virtualBoreholeStore.cancelScenePick()
+    activeModule.value = 'analysis'
     workspace.openDock('section')
-    sectionStore.setEnabled(true)
-    if (sectionStore.canEditLine) sectionStore.setLineEditing(true)
-    void sectionStore.ensureLoaded()
+    void analysisTools.enable('section')
+    syncModeQuery()
 }
 
+/**
+ * 选择分析任务：把右列/底栏切到该任务。
+ *
+ * - 虚拟孔/剖切/测距：点击任务即视为显式开启（与业主“点工具就打开”的预期一致）；
+ * - 沉陷对比：只打开面板与能力状态，必须再用开关/面板按钮显式启用 GPU 场，
+ *   避免“点一下任务就把模拟位移场贴上模型”；
+ * - 进入分析模块本身不会走到这里，因此不会自动开启任何工具。
+ */
 function selectTask(id: WorkspaceDock, sync = true) {
+    if (!isToolTask(id)) return
     activeModule.value = 'analysis'
     virtualBoreholeStore.cancelScenePick()
-    if (id === 'section') {
-        openSectionMode()
-    } else if (id === 'virtual') {
-        sceneStore.activateTool(null)
-        sectionStore.cancelPicking()
-        workspace.openDock('virtual')
-        void sectionStore.ensureLoaded()
-    } else if (id === 'clip') {
-        sectionStore.cancelPicking()
-        workspace.openDock('clip')
-        sceneStore.activateTool('clip')
-    } else if (id === 'records') {
-        sectionStore.cancelPicking()
-        workspace.openDock('records')
-        sceneStore.activateTool('measure')
-    } else if (id === 'settlement') {
-        sceneStore.activateTool(null)
-        sectionStore.cancelPicking()
-        workspace.openDock('settlement')
-        // 入口按真实能力状态启用：首次进入时读取当前版本的 Java 场清单。
-        if (settlementStore.capability === 'unknown') void settlementStore.refreshCapability()
-    }
+    workspace.openDock(id)
+    if (id !== 'settlement' && !analysisTools.isEnabled(id)) void analysisTools.enable(id)
     if (sync) syncModeQuery()
 }
 
 function setModule(module: WorkspaceModule, sync = true) {
+    const leavingAnalysis = activeModule.value === 'analysis' && module !== 'analysis'
     activeModule.value = module
     if (module === 'analysis') {
-        ensureAnalysisTask()
-    } else {
-        // 离开分析模块：结束拾取模式，但已完成测量与剖面结果保留在会话里。
-        sceneStore.activateTool(null)
+        // 业主反馈：进入分析模块不自动开启任何工具。
+        if (!isToolTask(activeDock.value)) workspace.openDock('none')
+    } else if (leavingAnalysis) {
+        // 离开分析模块：释放全部分析资源，模型/统计模块不携带任何分析结果。
+        analysisTools.resetSession()
+        workspace.openDock('none')
         virtualBoreholeStore.cancelScenePick()
-        if (sectionStore.picking) sectionStore.cancelPicking()
+        sectionStore.cancelPicking()
     }
     if (sync) syncModeQuery()
 }
@@ -383,6 +414,7 @@ function syncModeQuery() {
     delete query.module
     if (activeModule.value === 'stats') query.mode = 'statistics'
     else if (activeModule.value === 'model') delete query.mode
+    else if (!isToolTask(activeDock.value)) delete query.mode
     else query.mode = activeDock.value === 'records' ? 'measure' : activeDock.value
     lastAppliedMode = String(query.mode ?? '')
     void router.replace({ query })
@@ -425,8 +457,8 @@ function applyModeQuery() {
         return
     }
     if (rawModule === 'analysis') {
-        activeModule.value = 'analysis'
-        ensureAnalysisTask()
+        // 只切模块，不自动开启任何工具（P5-1 业主反馈）。
+        setModule('analysis', false)
     }
 }
 
@@ -505,6 +537,8 @@ function handleContextAction() {
 }
 
 function teardownAnalysisSession() {
+    analysisTools.resetSession()
+    visualPreferences.resetSession()
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
     settlementStore.resetSession()
@@ -512,7 +546,7 @@ function teardownAnalysisSession() {
     sceneStore.resetSceneSession()
     sceneStore.setCoordinateOrigin(null)
     activeModule.value = 'model'
-    workspace.openDock('section')
+    workspace.openDock('none')
 }
 
 /**
@@ -540,6 +574,9 @@ async function initWorkspaceContext() {
 
     if (token !== initSeq) return
     await bookmarkStore.initForProject(routeProjectId)
+    if (token !== initSeq) return
+    // 统一设置：按“账号 + 版本”读取个人视觉参数并应用到场景（非 Java 上下文用默认值）。
+    await visualPreferences.loadForContext()
     if (token !== initSeq) return
     // 沉陷入口能力：Java 场清单（缺场时不显示模拟数值，也不回退静态目录）。
     void settlementStore.refreshCapability()
@@ -716,19 +753,21 @@ onUnmounted(() => {
 /* 分析任务列表 */
 .task-list { padding: 9px; overflow: auto; }
 .task-item {
-    width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 14px; align-items: center; gap: 8px;
+    width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 34px 14px; align-items: center; gap: 8px;
     padding: 9px 8px; margin-bottom: 6px; border: 1px solid #1e3149; border-radius: 3px;
-    background: #111d2e; color: #a9bed4; text-align: left; cursor: pointer;
+    background: #111d2e; color: #a9bed4; text-align: left; cursor: pointer; user-select: none;
 }
 .task-item:hover { border-color: #304760; color: #e8f0fa; }
 .task-item.on { border-color: rgba(87, 222, 244, .62); background: rgba(87, 222, 244, .1); color: #e8f0fa; box-shadow: inset 2px 0 0 #57def4; }
+.task-item.enabled { border-left-color: #60d5a2; }
 .task-item.pending { opacity: .78; }
 .task-ico { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #304760; border-radius: 3px; color: #57def4; }
 .task-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .task-name { font-size: 11.5px; font-weight: 500; }
 .task-sub { font-size: 9px; color: #6f8aa6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-pending { font-size: 8px; color: #f4c46b; border: 1px solid #6b5a38; border-radius: 8px; padding: 1px 4px; }
-.task-arrow { color: #55708c; }
+.task-switch { display: flex; align-items: center; justify-content: center; grid-column: 4; }
+.task-arrow { color: #55708c; grid-column: 5; }
 .task-tip { margin-top: 12px; padding: 9px 10px; border-left: 2px solid #304760; color: #6f8aa6; font-size: 9.5px; line-height: 1.6; }
 
 /* 统计能力状态 */

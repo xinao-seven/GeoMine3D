@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-12-14",
+  "note": "详细运行日志为 docs/v2-p5a/regress-*.log（*.log 不入库）；本文件汇总入库的通过数。",
+  "runs": [
+    { "suite": "P5-1 P5A browser", "passed": 59, "total": 59, "script": "tools/verify-v2-p5a.mjs", "base": "5185" },
+    { "suite": "P1 section entry", "passed": 81, "total": 81, "script": "tools/verify-p1-section-entry.mjs", "base": "5185" },
+    { "suite": "P2 workbench", "passed": 35, "total": 35, "script": "tools/verify-v2-workbench.mjs", "base": "5185" },
+    { "suite": "P2 clip", "passed": 23, "total": 23, "script": "tools/verify-v2-clip.mjs", "base": "5185" },
+    { "suite": "P2 virtual + measure", "passed": 34, "total": 34, "script": "tools/verify-v2-measure-virtual.mjs", "base": "5185" },
+    { "suite": "P4 settlement formal", "passed": 40, "total": 40, "script": "tools/verify-settlement-formal.mjs", "base": "5185" },
+    { "suite": "W405 Java section", "passed": 38, "total": 38, "script": "tools/verify-w405-java-section.mjs", "base": "5185" },
+    { "suite": "F1 section fill", "passed": 33, "total": 33, "script": "tools/verify-section-fill.mjs", "base": "5173 (fixture)" },
+    { "suite": "F3 linkage + bookmark", "passed": 53, "total": 53, "script": "tools/verify-f3-linkage-bookmark.mjs", "base": "5173 (fixture)" },
+    { "suite": "Java tests", "passed": 241, "total": 244, "skipped": 3, "failed": 0, "command": "mvn -f backend-java/pom.xml test" }
+  ],
+  "frontendBuild": "npm run build passed (vue-tsc + vite)",
+  "viewports": ["1920x1080", "1280x800"]
+}

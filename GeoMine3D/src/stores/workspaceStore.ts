@@ -2,7 +2,9 @@ import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
 // 第五章 V2：底部结果区按分析任务切换，同时保留首版兼容页签 id。
+// 'none' 表示尚未选择分析工具（P5-1：进入分析模块不自动开启任何工具）。
 export type WorkspaceDock =
+    | 'none'
     | 'section' | 'virtual' | 'clip' | 'records' | 'settlement'
     | 'overview' | 'borehole' | 'volume' | 'table' | 'performance'
 
@@ -21,7 +23,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const leftVisible = ref(true)
     const rightVisible = ref(true)
     const bottomVisible = ref(true)
-    const activeDock = ref<WorkspaceDock>('section')
+    const activeDock = ref<WorkspaceDock>('none')
+    /** 当前工作模块（模型/分析/统计）。放进 store 便于远程桥在启用分析工具时同步切模块。 */
+    const activeModule = ref<WorkspaceModule>('model')
     const commandPaletteVisible = ref(false)
     const performance = reactive<RenderPerformance>({ fps: 0, calls: 0, triangles: 0, geometries: 0, textures: 0 })
     // 鼠标拾取的坐标读数（真实投影坐标/高程，米）；z 为 null 表示当前只落在投影面上
@@ -34,6 +38,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         activeDock.value = dock
         bottomVisible.value = true
     }
+    function setActiveModule(module: WorkspaceModule) {
+        activeModule.value = module
+    }
     function updatePerformance(stats: RenderPerformance) { Object.assign(performance, stats) }
     function setCursorCoordinate(value: { x: number; y: number; z: number | null } | null) { cursorCoordinate.value = value }
 
@@ -42,6 +49,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         rightVisible,
         bottomVisible,
         activeDock,
+        activeModule,
         commandPaletteVisible,
         performance,
         cursorCoordinate,
@@ -49,6 +57,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         toggleRight,
         toggleBottom,
         openDock,
+        setActiveModule,
         updatePerformance,
         setCursorCoordinate,
     }

@@ -49,7 +49,8 @@ class OpenApiDocumentationTest extends AbstractApiTest {
             "/api/v1/projects/{projectId}/analysis/section-boreholes",
             "/api/v1/projects/{projectId}/analysis/virtual-borehole",
             "/api/v1/projects/{projectId}/section-bookmarks",
-            "/api/v1/projects/{projectId}/section-bookmarks/{bookmarkId}"
+            "/api/v1/projects/{projectId}/section-bookmarks/{bookmarkId}",
+            "/api/v1/projects/{projectId}/versions/{versionId}/visual-preferences/me"
     ));
 
     @Test

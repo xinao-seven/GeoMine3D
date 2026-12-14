@@ -47,6 +47,16 @@ export interface SceneSnapshot {
 /** 柱状图等面板请求三维场景聚焦某个地层（SceneCanvas 监听消费） */
 export type FocusRequest = { layerName: string; requestId: number }
 
+/** 悬停标签内容：仅名称 / 名称+类型 / 名称+类型+高程 */
+export type HoverLabelContent = 'name' | 'nameType' | 'nameTypeElevation'
+
+/** 场景相机位姿（模型模块底栏可视化信息显示，SceneCanvas 回填） */
+export interface CameraInfo {
+    position: [number, number, number]
+    target: [number, number, number]
+    fov: number
+}
+
 /** 场景背景默认色,与 three/constants 的 SCENE_BACKGROUND_COLOR 保持一致 */
 export const SCENE_BACKGROUND_DEFAULT = '#101512'
 
@@ -147,6 +157,18 @@ export const useSceneStore = defineStore('scene', () => {
     /** 三维场景背景色(#rrggbb);默认与 SceneManager 的深墨绿一致,跨会话记忆在 localStorage */
     const sceneBackground = ref(readStoredBackground())
 
+    // ==================== 统一设置（P5-1，按用户+版本持久化） ====================
+    /** 悬停标签开关与内容 */
+    const hoverLabelEnabled = ref(true)
+    const hoverLabelContent = ref<HoverLabelContent>('name')
+    /** 背景绘制开关与地面网格开关（背景色关闭时保留，便于再次开启） */
+    const backgroundEnabled = ref(true)
+    const gridVisible = ref(true)
+    /** 模型模块底栏的相机读数（SceneCanvas 在控制结束/初始化时回填） */
+    const cameraInfo = ref<CameraInfo | null>(null)
+    /** 测距取消未完成拾取的请求序号（V2 工具开关关闭时由 SceneCanvas 消费） */
+    const measureCancelRequest = ref(0)
+
     function readStoredBackground(): string {
         try {
             const stored = localStorage.getItem('geomine.sceneBackground')
@@ -161,6 +183,34 @@ export const useSceneStore = defineStore('scene', () => {
         try {
             localStorage.setItem('geomine.sceneBackground', sceneBackground.value)
         } catch { /* 写失败不影响本次会话 */ }
+    }
+
+    /** 统一设置：悬停标签开关（关闭时立即隐藏当前标签） */
+    function setHoverLabelEnabled(value: boolean) {
+        hoverLabelEnabled.value = Boolean(value)
+    }
+
+    function setHoverLabelContent(value: HoverLabelContent) {
+        if (value === 'name' || value === 'nameType' || value === 'nameTypeElevation') {
+            hoverLabelContent.value = value
+        }
+    }
+
+    function setBackgroundEnabled(value: boolean) {
+        backgroundEnabled.value = Boolean(value)
+    }
+
+    function setGridVisible(value: boolean) {
+        gridVisible.value = Boolean(value)
+    }
+
+    function setCameraInfo(value: CameraInfo | null) {
+        cameraInfo.value = value
+    }
+
+    /** 请求取消尚未完成的测距拾取（工具开关关闭时） */
+    function requestCancelMeasurePending() {
+        measureCancelRequest.value += 1
     }
 
     function selectObject(obj: SceneObject | null) {
@@ -309,7 +359,9 @@ export const useSceneStore = defineStore('scene', () => {
         annotations.value = []
         measurementRemoveRequest.value = null
         measurementClearRequest.value = 0
+        measureCancelRequest.value = 0
         annotationRemoveRequest.value = null
+        cameraInfo.value = null
         loadRequest.value = null
         unloadRequest.value = null
         resetGroupOpacity()
@@ -432,6 +484,18 @@ export const useSceneStore = defineStore('scene', () => {
         verticalScale,
         sceneBackground,
         setSceneBackground,
+        hoverLabelEnabled,
+        hoverLabelContent,
+        backgroundEnabled,
+        gridVisible,
+        cameraInfo,
+        measureCancelRequest,
+        setHoverLabelEnabled,
+        setHoverLabelContent,
+        setBackgroundEnabled,
+        setGridVisible,
+        setCameraInfo,
+        requestCancelMeasurePending,
         setVerticalScale,
         resetVerticalScale,
         selectObject,

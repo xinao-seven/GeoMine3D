@@ -224,9 +224,9 @@ function buildOption(): echarts.EChartsOption {
     const zMin = elevations.length ? Math.min(baseZMin, ...elevations) : baseZMin
     const zMax = elevations.length ? Math.max(baseZMax, ...elevations) : baseZMax
     const zPad = Math.max(10, (zMax - zMin) * 0.06)
-    const textColor = '#b3beb5'
-    const lineColor = '#354038'
-    const gridColor = '#242c25'
+    const textColor = '#a9bed4'
+    const lineColor = '#304760'
+    const gridColor = '#16263a'
 
     const series: echarts.CustomSeriesOption[] = objects.value.map(object => {
         const state = objectStates.value[object.objectCode]
@@ -241,7 +241,7 @@ function buildOption(): echarts.EChartsOption {
                 style: {
                     fill: object.colorHex,
                     opacity: (state?.visible ?? true) ? (state?.opacity ?? 1) * 0.92 : 0,
-                    stroke: highlighted ? '#00d8ff' : 'rgba(12,20,22,0.35)',
+                    stroke: highlighted ? '#57def4' : 'rgba(111, 138, 166, 0.45)',
                     lineWidth: highlighted ? 1.6 : 0.6,
                 },
             }),
@@ -266,11 +266,11 @@ function buildOption(): echarts.EChartsOption {
                 type: 'path',
                 shape: { pathData: buildPathData(highlightedObject, api) },
                 style: {
-                    fill: 'rgba(0, 216, 255, 0.10)',
-                    stroke: '#00e5ff',
+                    fill: 'rgba(87, 222, 244, 0.10)',
+                    stroke: '#57def4',
                     lineWidth: 2.4,
                     shadowBlur: 10,
-                    shadowColor: 'rgba(0, 229, 255, 0.65)',
+                    shadowColor: 'rgba(87, 222, 244, 0.65)',
                 },
             }),
             data: [highlightedObject.rings[0]?.vertices[0] ?? [0, zMin]],
@@ -296,7 +296,7 @@ function buildOption(): echarts.EChartsOption {
                 return {
                     type: 'rect',
                     shape: { x: x0[0], y: x0[1], width: Math.max(2, x1[0] - x0[0]), height: Math.max(1, x1[1] - x0[1]) },
-                    style: { fill: bar.segment.colorHex || '#b8c7bd', stroke: '#e8f3ed', lineWidth: 0.4, opacity: 0.96 },
+                    style: { fill: bar.segment.colorHex || '#b8c7bd', stroke: '#e8f0fa', lineWidth: 0.4, opacity: 0.96 },
                 }
             },
             data: holeBars.map(bar => [bar.hole.sM, bar.segment.topElevationM]),
@@ -314,7 +314,7 @@ function buildOption(): echarts.EChartsOption {
                 if (!hole) return null
                 const point = api.coord([hole.sM, hole.collar.z])
                 return { type: 'text', style: { text: hole.code, x: point[0], y: point[1] - 5,
-                    fill: '#e3eee8', fontSize: 10, align: 'center', stroke: '#101411', lineWidth: 2 } }
+                    fill: '#e8f0fa', fontSize: 10, align: 'center', stroke: '#0d1726', lineWidth: 2 } }
             },
             data: corridorData!.holes.map(hole => [hole.sM, hole.collar.z]), encode: { x: 0, y: 1 },
         })
@@ -385,7 +385,7 @@ function exportPng() {
     if (!chart) { ElMessage.warning('图表尚未就绪'); return }
     chart.resize()
     const link = document.createElement('a')
-    link.href = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#101411' })
+    link.href = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#0d1726' })
     link.download = `section-BB-${Date.now()}.png`
     link.click()
     ElMessage.success('剖面 PNG 已导出（环、钻孔与坐标轴）')
@@ -485,13 +485,13 @@ watch(
     display: flex;
     flex-direction: column;
     padding: 10px 12px;
-    border-left: 2px solid #80603a;
-    background: #151a16;
+    border-left: 2px solid #57def4;
+    background: #0a111d;
     overflow-y: auto;
 }
 
 .list-head {
-    color: #6d766e;
+    color: #6f8aa6;
     font: 8px Bahnschrift;
     letter-spacing: .13em;
     margin-bottom: 8px;
@@ -504,21 +504,21 @@ watch(
     padding: 6px 8px;
     border: 1px solid transparent;
     background: transparent;
-    color: #b9beb7;
+    color: #a9bed4;
     font-size: 11px;
     cursor: pointer;
     text-align: left;
 }
 
 .object-item:hover {
-    background: #1b211c;
-    color: #e5e1d6;
+    background: #111d2e;
+    color: #e8f0fa;
 }
 
 .object-item.highlighted {
-    border-color: #356f7a;
-    background: #16242a;
-    color: #dff8ff;
+    border-color: rgba(87, 222, 244, .55);
+    background: rgba(87, 222, 244, .1);
+    color: #e8f0fa;
 }
 
 .object-item.hidden {
@@ -541,13 +541,13 @@ watch(
 
 .object-area {
     font: 9px Bahnschrift;
-    color: #8a938b;
+    color: #7c93ab;
 }
 
 .item-controls {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid #2b312c;
+    border-top: 1px solid #1e3149;
 }
 
 .ctl-row {
@@ -557,7 +557,7 @@ watch(
     gap: 8px;
     padding: 6px 0;
     font-size: 10px;
-    color: #9aa39b;
+    color: #a9bed4;
 }
 
 .ctl-row .el-slider {
@@ -569,12 +569,12 @@ watch(
     margin-top: 8px;
     font-size: 9px;
     line-height: 1.6;
-    color: #69736b;
+    color: #6f8aa6;
 }
 
 .list-empty {
     margin: auto;
-    color: #677068;
+    color: #6f8aa6;
     font-size: 11px;
     text-align: center;
     line-height: 1.8;
@@ -584,9 +584,9 @@ watch(
 .geometry-note {
     margin: 8px 0 10px;
     padding: 6px 8px;
-    border-left: 2px solid #4f6658;
-    background: #111713;
-    color: #8b948c;
+    border-left: 2px solid #304760;
+    background: #111d2e;
+    color: #7c93ab;
     font-size: 9px;
     line-height: 1.6;
 }
@@ -596,7 +596,31 @@ watch(
     grid-row: 2;
     min-width: 0;
     height: 100%;
-    background: #131815;
-    border: 1px solid #29302a;
+    background: #0b1420;
+    border: 1px solid #1e3149;
 }
+
+/* V2 深色主题：工具栏与 Element Plus 控件统一到工作台配色 */
+.profile-toolbar :deep(.el-tag) {
+    background: rgba(87, 222, 244, .1);
+    border-color: rgba(87, 222, 244, .4);
+    color: #57def4;
+}
+
+.profile-toolbar :deep(.el-button) {
+    background: #111d2e;
+    border-color: #304760;
+    color: #a9bed4;
+}
+
+.profile-toolbar :deep(.el-button:hover) {
+    border-color: #57def4;
+    color: #e8f0fa;
+    background: #16263a;
+}
+
+.object-list :deep(.el-slider__bar) { background-color: #57def4; }
+.object-list :deep(.el-switch.is-checked .el-switch__core) { background-color: #2ec9e6; border-color: #2ec9e6; }
+.object-list :deep(.el-button) { background: #111d2e; border-color: #304760; color: #a9bed4; }
+.object-list :deep(.el-button:hover) { border-color: #57def4; color: #e8f0fa; }
 </style>

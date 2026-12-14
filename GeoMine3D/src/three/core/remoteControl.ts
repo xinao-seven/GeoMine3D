@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 
 import { installBridgeTelemetry } from './bridgeTelemetry'
+import { PickRaycaster } from './bvh'
 import { startRemoteBridgeClient } from './remoteBridgeClient'
 import { getContextKey, getWorkContext } from '@/api/workContext'
 import { DEBUG_UI_ENABLED } from '@/config/features'
@@ -45,6 +46,8 @@ export interface RemoteControlOptions {
     getMeasureTool?: () => any
     /** 虚拟钻孔 store（图 5-7 Java 接口结果取证入口） */
     getVirtualBoreholeStore?: () => any
+    /** 分析工具总开关（P5-1：远程启用时同步切到分析模块并初始化资源） */
+    getAnalysisToolStore?: () => any
     /** 当前存活的 BVH 数量/三角形数（F2 拾取加速的释放校验用） */
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
     /** 工作上下文 store（U02 版本切换冒烟/远程演示用） */
@@ -125,6 +128,25 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 loading: store.loading,
                 error: store.error?.title ?? null,
             }
+        },
+
+        /** 当前统一设置的应用状态（P5-1 取证：Z 缩放/悬停/背景/网格） */
+        settings() {
+            const s = store()
+            return {
+                verticalScale: s.verticalScale,
+                hoverLabelEnabled: s.hoverLabelEnabled,
+                hoverLabelContent: s.hoverLabelContent,
+                backgroundEnabled: s.backgroundEnabled,
+                gridVisible: s.gridVisible,
+                sceneBackground: s.sceneBackground,
+            }
+        },
+
+        /** 五个分析工具的开关状态（P5-1 取证：默认全关、逐个开关） */
+        analysisTools() {
+            const tools = options.getAnalysisToolStore?.()
+            return tools ? { ...tools.enabledState } : null
         },
 
         /** 场景概况：已加载模型、地层控制项、相机与坐标原点 */
@@ -431,7 +453,13 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             enable(on: boolean) {
                 const s = options.getSettlementStore?.()
                 if (!s) return { error: 'settlement store not ready' }
-                s.enabled = Boolean(on)
+                const tools = options.getAnalysisToolStore?.()
+                if (tools) {
+                    if (on) void tools.enable('settlement')
+                    else tools.disable('settlement')
+                } else {
+                    s.enabled = Boolean(on)
+                }
                 return { enabled: s.enabled }
             },
             /**
@@ -476,7 +504,13 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
         /** 测距工具与最近一次工程坐标读数（图 5-5 取证用） */
         measure: {
             enable(on = true) {
-                store().activateTool(on ? 'measure' : null)
+                const tools = options.getAnalysisToolStore?.()
+                if (tools) {
+                    if (on) void tools.enable('records')
+                    else tools.disable('records')
+                } else {
+                    store().activateTool(on ? 'measure' : null)
+                }
                 return { enabled: store().toolState.measureEnabled }
             },
             clear() {
@@ -531,7 +565,13 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             enable(on: boolean) {
                 const s = options.getSectionStore?.()
                 if (!s) return { error: 'section store not ready' }
-                s.setEnabled(Boolean(on))
+                const tools = options.getAnalysisToolStore?.()
+                if (tools) {
+                    if (on) void tools.enable('section')
+                    else tools.disable('section')
+                } else {
+                    s.setEnabled(Boolean(on))
+                }
                 return { enabled: s.enabled }
             },
             setVisible(objectCode: string, visible: boolean) {
@@ -654,7 +694,9 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 }
                 /** 该屏幕点经射线拾取命中的剖面对象（与 SelectionManager 的语义一致） */
                 const pickCodeAt = (screenX: number, screenY: number) => {
-                    const raycaster = new THREE.Raycaster()
+                    // 与 SelectionManager 使用同一条 firstHitOnly 拾取路径，
+                    // 否则共面剖面对象在取证脚本里可能预测到与真实点击不同的对象。
+                    const raycaster = new PickRaycaster()
                     raycaster.setFromCamera(new THREE.Vector2(
                         ((screenX - rect.left) / rect.width) * 2 - 1,
                         -((screenY - rect.top) / rect.height) * 2 + 1,
@@ -676,8 +718,10 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 for (const candidate of shortlist) {
                     const projected = project(candidate)
                     for (const [dx, dy] of offsets) {
-                        const screenX = projected.x + dx
-                        const screenY = projected.y + dy
+                        // CDP 鼠标事件最终落在整数像素：这里先取整再预测，
+                        // 避免“预测命中 U04F3、真实点击却命中 U04F1”的亚像素偏差。
+                        const screenX = Math.round(projected.x + dx)
+                        const screenY = Math.round(projected.y + dy)
                         const hit = pickCodeAt(screenX, screenY)
                         if (hit?.code !== objectCode) continue
                         // 射线命中点在填充面几何坐标系里，反算 (s,z) 供二维图定位

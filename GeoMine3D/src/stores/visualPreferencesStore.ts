@@ -1,0 +1,200 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { ApiError, isAbortError } from '@/api/errors'
+import { getWorkContext } from '@/api/workContext'
+import {
+    DEFAULT_VISUAL_PREFERENCES,
+    getMyVisualPreferences,
+    normalizeVisualPreferences,
+    saveMyVisualPreferences,
+    type VisualPreferences,
+} from '@/api/visualPreferences'
+import { useSceneStore } from '@/stores/sceneStore'
+
+/**
+ * 统一设置模态框的数据源（P5-1）。
+ *
+ * - 打开工作台时按“当前项目 + 版本 + 认证账号”读取 Java 个人配置并应用到场景；
+ * - 模态框内的修改立即预览（Z 缩放、悬停标签、背景、网格）；
+ * - 显式保存时带 revision 提交，409 冲突进入 `conflict` 状态，提示重新加载；
+ * - 切项目/版本时清空本地草稿并重新读取新版本配置。
+ *
+ * 预留分组（representation/scalarColoring/opacityMapping/featureAngle）
+ * 随同一份文档保存，P5-2 只扩展界面，不改接口。
+ */
+export const useVisualPreferencesStore = defineStore('visualPreferences', () => {
+    const sceneStore = useSceneStore()
+
+    const preferences = ref<VisualPreferences>(normalizeVisualPreferences())
+    const savedPreferences = ref<VisualPreferences>(normalizeVisualPreferences())
+    const revision = ref(0)
+    const updatedAt = ref<string | null>(null)
+    const loading = ref(false)
+    const saving = ref(false)
+    const error = ref<string | null>(null)
+    /** 并发冲突：其他窗口先保存，当前草稿基于过期 revision。 */
+    const conflict = ref(false)
+
+    const hasUnsavedChanges = computed(() =>
+        JSON.stringify(preferences.value) !== JSON.stringify(savedPreferences.value))
+
+    let loadedKey = ''
+    let loadSeq = 0
+    let controller: AbortController | null = null
+
+    /** 把当前草稿应用到三维场景（纯显示，不触发网络）。 */
+    function applyToScene(value: VisualPreferences = preferences.value) {
+        sceneStore.setVerticalScale(value.displayZScale)
+        sceneStore.setHoverLabelEnabled(value.hoverLabel.enabled)
+        sceneStore.setHoverLabelContent(value.hoverLabel.content)
+        sceneStore.setGridVisible(value.grid.enabled)
+        sceneStore.setBackgroundEnabled(value.background.enabled)
+        sceneStore.setSceneBackground(value.background.color)
+    }
+
+    function resetLocal() {
+        const defaults = normalizeVisualPreferences(DEFAULT_VISUAL_PREFERENCES)
+        preferences.value = defaults
+        savedPreferences.value = normalizeVisualPreferences(DEFAULT_VISUAL_PREFERENCES)
+        revision.value = 0
+        updatedAt.value = null
+        error.value = null
+        conflict.value = false
+        loading.value = false
+        saving.value = false
+        loadedKey = ''
+    }
+
+    /**
+     * 读取当前上下文的个人设置并应用。
+     * 非 Java 上下文（local 演示）只使用本地默认值，不发请求。
+     */
+    async function loadForContext(force = false): Promise<boolean> {
+        const context = getWorkContext()
+        if (context.source !== 'java' || !context.projectId || !context.versionId) {
+            // 夹具/local 演示没有 Java 个人配置：只重置草稿，不改写场景当前显示状态
+            // （书签/fixture 基线可能已经设置了竖向倍率，不能被默认值覆盖）。
+            resetLocal()
+            return false
+        }
+        const key = `${context.projectId}:${context.versionId}`
+        if (!force && key === loadedKey) return true
+
+        const seq = ++loadSeq
+        controller?.abort()
+        const current = new AbortController()
+        controller = current
+        loading.value = true
+        error.value = null
+        conflict.value = false
+        try {
+            const envelope = await getMyVisualPreferences(current.signal)
+            if (current.signal.aborted || seq !== loadSeq) return false
+            preferences.value = normalizeVisualPreferences(envelope.preferences)
+            savedPreferences.value = normalizeVisualPreferences(envelope.preferences)
+            revision.value = Number(envelope.revision) || 0
+            updatedAt.value = envelope.updatedAt
+            loadedKey = key
+            applyToScene()
+            return true
+        } catch (err) {
+            if (isAbortError(err) || seq !== loadSeq) return false
+            error.value = err instanceof Error ? err.message : String(err)
+            conflict.value = err instanceof ApiError && (err.status === 409 || err.code === 'REVISION_CONFLICT')
+            // 读取失败时回落到本地默认值，避免把上一版本的设置带进新上下文。
+            preferences.value = normalizeVisualPreferences(DEFAULT_VISUAL_PREFERENCES)
+            savedPreferences.value = normalizeVisualPreferences(DEFAULT_VISUAL_PREFERENCES)
+            revision.value = 0
+            applyToScene()
+            return false
+        } finally {
+            if (seq === loadSeq) loading.value = false
+        }
+    }
+
+    /** 模态框修改：立即预览并保留未保存草稿。 */
+    function update(patch: Partial<VisualPreferences>) {
+        const current = preferences.value
+        preferences.value = normalizeVisualPreferences({
+            ...current,
+            ...patch,
+            hoverLabel: { ...current.hoverLabel, ...(patch.hoverLabel ?? {}) },
+            background: { ...current.background, ...(patch.background ?? {}) },
+            grid: { ...current.grid, ...(patch.grid ?? {}) },
+        })
+        applyToScene()
+    }
+
+    /** 放弃未保存修改，恢复上一次成功读取/保存的值。 */
+    function revertToSaved() {
+        preferences.value = normalizeVisualPreferences(savedPreferences.value)
+        conflict.value = false
+        error.value = null
+        applyToScene()
+    }
+
+    /**
+     * 显式保存。返回是否成功；409 冲突时置 `conflict=true`，界面提示“重新加载”。
+     */
+    async function save(): Promise<boolean> {
+        const context = getWorkContext()
+        if (context.source !== 'java' || !context.projectId || !context.versionId) {
+            error.value = '当前不是 Java 项目/版本上下文，个人设置无法保存'
+            return false
+        }
+        saving.value = true
+        error.value = null
+        try {
+            const envelope = await saveMyVisualPreferences(preferences.value, revision.value)
+            preferences.value = normalizeVisualPreferences(envelope.preferences)
+            savedPreferences.value = normalizeVisualPreferences(envelope.preferences)
+            revision.value = Number(envelope.revision) || revision.value
+            updatedAt.value = envelope.updatedAt
+            loadedKey = `${context.projectId}:${context.versionId}`
+            conflict.value = false
+            applyToScene()
+            return true
+        } catch (err) {
+            const isConflict = err instanceof ApiError && (err.status === 409 || err.code === 'REVISION_CONFLICT')
+            conflict.value = isConflict
+            error.value = isConflict
+                ? '设置已在其他窗口更新，请重新加载后再保存'
+                : (err instanceof Error ? err.message : String(err))
+            return false
+        } finally {
+            saving.value = false
+        }
+    }
+
+    /** 冲突后重新加载服务端最新值。 */
+    async function reload() {
+        return loadForContext(true)
+    }
+
+    /** 切项目/版本时由页面调用：中止在途读取并清空草稿。 */
+    function resetSession() {
+        loadSeq += 1
+        controller?.abort()
+        controller = null
+        resetLocal()
+    }
+
+    return {
+        preferences,
+        savedPreferences,
+        revision,
+        updatedAt,
+        loading,
+        saving,
+        error,
+        conflict,
+        hasUnsavedChanges,
+        loadForContext,
+        update,
+        revertToSaved,
+        save,
+        reload,
+        applyToScene,
+        resetSession,
+    }
+})

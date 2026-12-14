@@ -85,7 +85,7 @@ async function remove(id: string) {
 .bookmark-panel {
     margin-top: 12px;
     padding-top: 10px;
-    border-top: 1px solid #2b312c;
+    border-top: 1px solid #1e3149;
 }
 
 .bm-head {
@@ -96,7 +96,7 @@ async function remove(id: string) {
 }
 
 .bm-head span {
-    color: #6d766e;
+    color: #6f8aa6;
     font: 8px Bahnschrift;
     letter-spacing: .13em;
 }
@@ -104,7 +104,7 @@ async function remove(id: string) {
 .bm-head i {
     font: 8px Bahnschrift;
     font-style: normal;
-    color: #c38c4c;
+    color: #57def4;
 }
 
 .bm-save {
@@ -117,15 +117,24 @@ async function remove(id: string) {
     min-width: 0;
 }
 
+.bm-save :deep(.el-input__wrapper) {
+    background: #111d2e;
+    box-shadow: 0 0 0 1px #304760 inset;
+}
+
+.bm-save :deep(.el-input__inner) { color: #e8f0fa; }
+
 .bm-save-btn {
     flex: none;
     padding: 0 7px;
-    border: 1px solid #6f5432;
-    background: #241d13;
-    color: #d5a468;
+    border: 1px solid #304760;
+    background: #111d2e;
+    color: #57def4;
     font-size: 10px;
     cursor: pointer;
 }
+
+.bm-save-btn:hover { border-color: #57def4; background: #16263a; }
 
 .bm-save-btn:disabled {
     opacity: .45;
@@ -138,15 +147,15 @@ async function remove(id: string) {
     margin-top: 6px;
     font-size: 9px;
     line-height: 1.55;
-    color: #69736b;
+    color: #6f8aa6;
 }
 
 .bm-note {
-    color: #7c9880;
+    color: #8fa6bd;
 }
 
 .bm-note.warn {
-    color: #c98a6a;
+    color: #f4c46b;
 }
 
 .bm-list {
@@ -163,13 +172,13 @@ async function remove(id: string) {
 .bm-list li {
     display: flex;
     align-items: stretch;
-    border: 1px solid #2b312c;
-    background: #131814;
+    border: 1px solid #1e3149;
+    background: #111d2e;
 }
 
 .bm-list li.active {
-    border-color: #356f7a;
-    background: #16242a;
+    border-color: rgba(87, 222, 244, .55);
+    background: rgba(87, 222, 244, .1);
 }
 
 .bm-main {
@@ -178,13 +187,15 @@ async function remove(id: string) {
     padding: 5px 6px;
     border: 0;
     background: transparent;
-    color: #b9beb7;
+    color: #a9bed4;
     text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
+
+.bm-main:hover { color: #e8f0fa; }
 
 .bm-main b {
     font-size: 10px;
@@ -196,20 +207,20 @@ async function remove(id: string) {
 
 .bm-main small {
     font: 8px Bahnschrift;
-    color: #7b847c;
+    color: #6f8aa6;
 }
 
 .bm-del {
     flex: none;
     width: 20px;
     border: 0;
-    border-left: 1px solid #2b312c;
+    border-left: 1px solid #1e3149;
     background: transparent;
-    color: #6b756d;
+    color: #6f8aa6;
     cursor: pointer;
 }
 
 .bm-del:hover {
-    color: #d68b6a;
+    color: #ff8d7a;
 }
 </style>
