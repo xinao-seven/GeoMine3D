@@ -4,6 +4,7 @@ import com.geomine3d.api.audit.dto.AuditEventView;
 import com.geomine3d.api.common.ApiResponse;
 import com.geomine3d.domain.audit.AuditService;
 import com.geomine3d.domain.project.ProjectService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 按项目查询审计（W2-04）。导入、发布、回滚都会留下带 traceId 的记录，
+ * 按项目查询审计。导入、发布、回滚及附属资产补录（action=AUXILIARY_REGISTER）均带 traceId，
  * 可按 action 过滤，便于与响应头/日志对照核验。
  */
 @RestController
@@ -32,6 +33,8 @@ public class AuditController {
     }
 
     @GetMapping
+    @Operation(summary = "查询项目审计事件",
+            description = "按 action 过滤。AUXILIARY_REGISTER 返回版本附属资产补录、重放和失败记录。")
     @PreAuthorize("@authz.has('PROJECT_READ')")
     public ApiResponse<List<AuditEventView>> list(
             @PathVariable long projectId,

@@ -15,6 +15,8 @@ public enum Permission {
     VERSION_WRITE,
     ASSET_READ,
     ASSET_WRITE,
+    /** 封存版本的附属资产补录，仅 ADMIN。 */
+    AUXILIARY_REGISTER,
     PUBLISH,
     ROLLBACK,
     BOOKMARK_WRITE,

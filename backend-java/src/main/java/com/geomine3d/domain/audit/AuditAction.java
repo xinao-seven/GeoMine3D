@@ -6,6 +6,7 @@ import java.util.List;
 public final class AuditAction {
 
     public static final String PACKAGE_IMPORT = "PACKAGE_IMPORT";
+    public static final String AUXILIARY_REGISTER = "AUXILIARY_REGISTER";
     public static final String VERSION_PUBLISH = "VERSION_PUBLISH";
     public static final String VERSION_ROLLBACK = "VERSION_ROLLBACK";
     /** M03：建模任务提交（双表已校验并登记 PENDING）。 */

@@ -292,10 +292,15 @@ public class AssetService {
         if (sha256 == null) {
             throw DomainException.notFound("该资产未登记 " + variant.name().toLowerCase() + " 文件");
         }
+        return readBlob(sha256, variant.contentType());
+    }
+
+    /** 仅在调用方已核对项目、版本和资产归属后使用。 */
+    AssetFile readBlob(byte[] sha256, String contentType) {
         FileBlob blob = fileBlobRepository.find(sha256)
                 .orElseThrow(() -> DomainException.notFound("文件元数据不存在"));
         String key = BlobKeys.objectKey(sha256);
-        return new AssetFile(BlobKeys.toHex(sha256), blob.sizeBytes(), variant.contentType(),
+        return new AssetFile(BlobKeys.toHex(sha256), blob.sizeBytes(), contentType,
                 () -> objectStore.get(key));
     }
 
@@ -334,7 +339,7 @@ public class AssetService {
     }
 
     /** 把上传流落到临时文件并计算 SHA-256（流式，不整包进内存）。 */
-    private StagedFile stage(PendingUpload upload) {
+    StagedFile stage(PendingUpload upload) {
         if (upload.size() <= 0) {
             throw DomainException.invalid("文件为空：" + upload.originalFilename(),
                     List.of(FieldIssue.of("file", upload.originalFilename(), 0, "EMPTY_FILE")));
@@ -350,25 +355,26 @@ public class AssetService {
                 total = digestIn.transferTo(out);
             }
             if (total <= 0) {
+                deleteQuietly(new StagedFile(temp, null, 0));
                 throw DomainException.invalid("文件为空：" + upload.originalFilename(),
                         List.of(FieldIssue.of("file", upload.originalFilename(), 0, "EMPTY_FILE")));
             }
             return new StagedFile(temp, digest.digest(), total);
         } catch (IOException e) {
             deleteQuietly(temp == null ? null : new StagedFile(temp, null, 0));
-            throw new DomainException(ErrorCode.INTERNAL_ERROR, "读取上传文件失败：" + e.getMessage());
+            throw new DomainException(ErrorCode.INTERNAL_ERROR, "读取上传文件失败");
         } catch (NoSuchAlgorithmException e) {
             deleteQuietly(temp == null ? null : new StagedFile(temp, null, 0));
             throw new IllegalStateException("JVM 缺少 SHA-256", e);
         }
     }
 
-    private void store(StagedFile file) {
+    void store(StagedFile file) {
         objectStore.putIfAbsent(BlobKeys.objectKey(file.sha256()), file.path(), file.sizeBytes(),
                 "application/octet-stream");
     }
 
-    private void registerBlob(StagedFile file, Instant now) {
+    void registerBlob(StagedFile file, Instant now) {
         fileBlobRepository.insertIfAbsent(file.sha256(), file.sizeBytes(), now);
     }
 
@@ -415,6 +421,10 @@ public class AssetService {
         }
     }
 
-    private record StagedFile(Path path, byte[] sha256, long sizeBytes) {
+    record StagedFile(Path path, byte[] sha256, long sizeBytes) implements AutoCloseable {
+        @Override
+        public void close() {
+            deleteQuietly(this);
+        }
     }
 }
