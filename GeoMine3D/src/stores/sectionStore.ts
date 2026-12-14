@@ -3,13 +3,19 @@ import { computed, reactive, ref } from 'vue'
 import {
     DEFAULT_SECTION_REQUEST,
     fetchSectionResult,
+    fetchSectionResultForSnapshot,
+    fetchSectionCorridor,
+    freezeSectionSnapshot,
+    getSectionDataSource,
     getSectionSourceInfo,
     hasSectionProviderOverride,
     setSectionProviderOverride,
+    sectionBody,
     type SectionProvider,
+    type SectionSnapshot,
 } from '@/api/section'
 import { useWorkContextStore } from '@/stores/workContextStore'
-import type { SectionObject, SectionPoint2, SectionResult } from '@/types'
+import type { SectionCorridor, SectionObject, SectionPoint2, SectionResult } from '@/types'
 
 /** 剖面线状态：端点、走廊半宽与保留侧（保留侧随 A→B 方向定义） */
 export interface SectionLineState {
@@ -57,8 +63,15 @@ export const useSectionStore = defineStore('section', () => {
 
     /** 后端（夹具或 Java W4 接口）返回的完整剖面环数据 */
     const result = ref<SectionResult | null>(null)
-    const loading = ref(false)
-    const loadError = ref<string | null>(null)
+    const corridor = ref<SectionCorridor | null>(null)
+    const ringLoading = ref(false)
+    const corridorLoading = ref(false)
+    const ringError = ref<string | null>(null)
+    const corridorError = ref<string | null>(null)
+    const loading = computed(() => ringLoading.value || corridorLoading.value)
+    const loadError = computed(() => ringError.value ?? corridorError.value)
+    let currentSnapshot: SectionSnapshot | null = null
+    let lastAppliedKey = ''
 
     /**
      * 本次数据源信息（fixture | java + 项目/版本/端点），供面板与取证脚本读取。
@@ -77,6 +90,7 @@ export const useSectionStore = defineStore('section', () => {
 
     /** 剖面线端点拖动开关（F3） */
     const lineEditing = ref(false)
+    const picking = ref(false)
 
     /** 当前高亮的剖面对象编码（三维点击与二维点击双向同步） */
     const highlightedObjectCode = ref<string | null>(null)
@@ -94,6 +108,12 @@ export const useSectionStore = defineStore('section', () => {
         corridorHalfWidthM: DEFAULT_SECTION_REQUEST.corridorHalfWidthM ?? 300,
         retainedSide: 'LEFT',
     })
+
+    /** 计算中保留旧图，但明确标注它不属于当前线。 */
+    const stale = computed(() => Boolean(result.value && (
+        Math.abs(result.value.a.x - line.a.x) > 1e-6 || Math.abs(result.value.a.y - line.a.y) > 1e-6
+        || Math.abs(result.value.b.x - line.b.x) > 1e-6 || Math.abs(result.value.b.y - line.b.y) > 1e-6
+        || Math.abs(result.value.corridorHalfWidthM - line.corridorHalfWidthM) > 1e-9)))
 
     /**
      * 固定版本：书签恢复旧版本时置为书签的 modelVersionId，
@@ -126,9 +146,34 @@ export const useSectionStore = defineStore('section', () => {
     })
 
     let controller: AbortController | null = null
+    let corridorController: AbortController | null = null
     let requestSeq = 0
+    let snapshotSeq = 0
     let throttleTimer: ReturnType<typeof setTimeout> | null = null
     const REQUEST_THROTTLE_MS = 110
+
+    function snapshotKey(snapshot: SectionSnapshot) {
+        // 项目也进键：同一端点在不同项目里不是同一份结果。
+        return `${snapshot.projectId}|${JSON.stringify(sectionBody(snapshot))}`
+    }
+
+    /**
+     * 只有 Java 正式接口才冻结快照并请求走廊。
+     * 注入测试 provider / 显式夹具模式保留原有的单请求路径（无走廊数据）。
+     */
+    function usesJavaSnapshot() {
+        return getSectionDataSource() === 'java' && !hasSectionProviderOverride()
+    }
+
+    /** 当前走廊结果是否就是这份快照的（用于“同快照不重复计算”判断）。 */
+    function corridorMatchesSnapshot(snapshot: SectionSnapshot) {
+        const data = corridor.value
+        return Boolean(data
+            && String(data.modelVersionId) === snapshot.modelVersionId
+            && Math.abs(data.a.x - snapshot.a.x) <= 1e-6 && Math.abs(data.a.y - snapshot.a.y) <= 1e-6
+            && Math.abs(data.b.x - snapshot.b.x) <= 1e-6 && Math.abs(data.b.y - snapshot.b.y) <= 1e-6
+            && Math.abs(data.corridorHalfWidthM - snapshot.corridorHalfWidthM) <= 1e-9)
+    }
 
     function isAbortError(err: unknown) {
         return Boolean(err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError')
@@ -150,7 +195,7 @@ export const useSectionStore = defineStore('section', () => {
             highlightedObjectCode.value = null
             highlightSource.value = null
         }
-        loadError.value = null
+        ringError.value = null
     }
 
     /**
@@ -162,51 +207,141 @@ export const useSectionStore = defineStore('section', () => {
         requestInfo.issued += 1
         requestInfo.lastReason = reason
         requestInfo.lastRequestedAt = Date.now()
-
-        // 取消上一次仍在途的请求：拖动中过期请求连网络层都不应继续占用
         controller?.abort()
+        corridorController?.abort()
+        ringError.value = null
+        corridorError.value = null
+        const startedAt = performance.now()
+        // 冻结调用发生时的端点/半宽：拖动期间 store 会继续变，但本次请求只认这一份。
+        const requestLine = {
+            a: { ...line.a }, b: { ...line.b }, corridorHalfWidthM: line.corridorHalfWidthM,
+        }
+        const pinned = pinnedModelVersionId.value || undefined
+
+        // 夹具/注入 provider：沿用单请求路径（无走廊接口），保证既有验证脚本不回归。
+        if (!usesJavaSnapshot()) {
+            currentSnapshot = null
+            corridor.value = null
+            corridorLoading.value = false
+            const current = new AbortController()
+            controller = current
+            ringLoading.value = true
+            try {
+                const next = await fetchSectionResult({ ...requestLine, modelVersionId: pinned }, { signal: current.signal })
+                if (current.signal.aborted || mySeq !== requestSeq) {
+                    requestInfo.dropped += 1
+                    return false
+                }
+                applyResult(next)
+                requestInfo.applied += 1
+                requestInfo.lastAppliedAt = Date.now()
+                requestInfo.lastLatencyMs = performance.now() - startedAt
+                return true
+            } catch (err) {
+                if (isAbortError(err)) {
+                    requestInfo.aborted += 1
+                } else if (mySeq === requestSeq) {
+                    ringError.value = err instanceof Error ? err.message : String(err)
+                } else {
+                    requestInfo.dropped += 1
+                }
+                return false
+            } finally {
+                if (mySeq === requestSeq) ringLoading.value = false
+            }
+        }
+
+        const freezeSeq = ++snapshotSeq
+        let snapshot: SectionSnapshot
+        try {
+            snapshot = await freezeSectionSnapshot({ ...requestLine, modelVersionId: pinned })
+        } catch (err) {
+            if (mySeq === requestSeq) {
+                ringError.value = err instanceof Error ? err.message : String(err)
+            }
+            return false
+        }
+        if (mySeq !== requestSeq || freezeSeq !== snapshotSeq) return false
+        // 同快照且走廊也齐了才跳过；只缺走廊时仍走下方“重发两路”，由单接口失败独立处理。
+        if (snapshotKey(snapshot) === lastAppliedKey && corridorMatchesSnapshot(snapshot)) return true
+        currentSnapshot = snapshot
         const current = new AbortController()
         controller = current
-        loading.value = true
+        const corridorCurrent = new AbortController()
+        corridorController = corridorCurrent
+        ringLoading.value = true
+        corridorLoading.value = true
 
-        const startedAt = performance.now()
+        const ringTask = (async () => {
+            try {
+                const next = await fetchSectionResultForSnapshot(snapshot, current.signal)
+                if (current.signal.aborted || mySeq !== requestSeq) {
+                    requestInfo.dropped += 1
+                    return false
+                }
+                applyResult(next)
+                lastAppliedKey = snapshotKey(snapshot)
+                requestInfo.applied += 1
+                requestInfo.lastAppliedAt = Date.now()
+                requestInfo.lastLatencyMs = performance.now() - startedAt
+                return true
+            } catch (err) {
+                if (isAbortError(err)) {
+                    requestInfo.aborted += 1
+                } else if (mySeq === requestSeq) {
+                    ringError.value = err instanceof Error ? err.message : String(err)
+                } else {
+                    requestInfo.dropped += 1
+                }
+                return false
+            } finally {
+                if (mySeq === requestSeq) ringLoading.value = false
+            }
+        })()
+
+        const corridorTask = (async () => {
+            try {
+                const next = await fetchSectionCorridor(snapshot, corridorCurrent.signal)
+                if (corridorCurrent.signal.aborted || mySeq !== requestSeq) {
+                    requestInfo.dropped += 1
+                    return
+                }
+                corridor.value = next
+                corridorError.value = null
+            } catch (err) {
+                if (isAbortError(err)) {
+                    requestInfo.aborted += 1
+                } else if (mySeq === requestSeq) {
+                    corridorError.value = `走廊加载失败：${err instanceof Error ? err.message : String(err)}`
+                } else {
+                    requestInfo.dropped += 1
+                }
+            } finally {
+                if (mySeq === requestSeq) corridorLoading.value = false
+            }
+        })()
+        const [ok] = await Promise.all([ringTask, corridorTask])
+        return ok
+    }
+
+    /** 走廊失败只重试当前冻结快照，不重新取端点/版本。 */
+    async function retryCorridor() {
+        const snapshot = currentSnapshot
+        if (!snapshot) return requestSection('corridor-retry')
+        corridorController?.abort()
+        const current = new AbortController()
+        corridorController = current
+        corridorLoading.value = true
+        corridorError.value = null
         try {
-            const next = await fetchSectionResult(
-                {
-                    a: { ...line.a },
-                    b: { ...line.b },
-                    corridorHalfWidthM: line.corridorHalfWidthM,
-                    modelVersionId: pinnedModelVersionId.value || undefined,
-                },
-                { signal: current.signal },
-            )
-            // 双重保险：即使 provider 不响应 abort，只要序号已过期就不落库
-            if (current.signal.aborted || mySeq !== requestSeq) {
-                requestInfo.dropped += 1
-                return false
-            }
-            applyResult(next)
-            requestInfo.applied += 1
-            requestInfo.lastAppliedAt = Date.now()
-            requestInfo.lastLatencyMs = performance.now() - startedAt
-            return true
+            const next = await fetchSectionCorridor(snapshot, current.signal)
+            if (!current.signal.aborted && corridorController === current) corridor.value = next
         } catch (err) {
-            if (isAbortError(err)) {
-                // 旧请求被新请求取消，属于预期行为，不算错误
-                requestInfo.aborted += 1
-                return false
+            if (!isAbortError(err) && !current.signal.aborted && corridorController === current) {
+                corridorError.value = `走廊加载失败：${err instanceof Error ? err.message : String(err)}`
             }
-            if (mySeq !== requestSeq) {
-                requestInfo.dropped += 1
-                return false
-            }
-            loadError.value = err instanceof Error ? err.message : String(err)
-            return false
         } finally {
-            if (mySeq === requestSeq) {
-                loading.value = false
-                controller = null
-            }
+            if (corridorController === current) corridorLoading.value = false
         }
     }
 
@@ -243,7 +378,26 @@ export const useSectionStore = defineStore('section', () => {
     /** 更新剖面线并发起联动请求（三维端点拖动的主入口） */
     function updateLine(a: SectionPoint2, b: SectionPoint2, immediate = false) {
         setLine(a, b)
+        // 末帧必须发：即使坐标与上一帧相同，也由 requestSection 的快照去重决定是否真的出网，
+        // 否则节流窗口内的最后一帧可能永远不提交。
         queueSectionRequest(immediate ? 'drag-end' : 'drag', immediate)
+    }
+
+    /** 工程坐标手输：校验通过才一次性替换整条线。 */
+    function editLine(a: SectionPoint2, b: SectionPoint2, corridorHalfWidthM: number) {
+        pinnedModelVersionId.value = null
+        if (![a.x, a.y, b.x, b.y, corridorHalfWidthM].every(Number.isFinite)) {
+            ringError.value = '端点与走廊半宽必须是有限数字'
+            return false
+        }
+        if (Math.hypot(b.x - a.x, b.y - a.y) < 1 || corridorHalfWidthM <= 0) {
+            ringError.value = 'A、B 间距须至少 1 m，走廊半宽须大于 0'
+            return false
+        }
+        setLine(a, b)
+        line.corridorHalfWidthM = corridorHalfWidthM
+        queueSectionRequest('manual-edit', true)
+        return true
     }
 
     /** 恢复默认 B—B′ 线（不自动请求） */
@@ -262,9 +416,21 @@ export const useSectionStore = defineStore('section', () => {
         pinnedModelVersionId.value = versionId ? String(versionId) : null
     }
 
+    function startPicking() {
+        if (!canEditLine.value) return false
+        enabled.value = true
+        lineEditing.value = false
+        picking.value = true
+        return true
+    }
+
+    function setPicking(value: boolean) { picking.value = value }
+
+    function cancelPicking() { picking.value = false }
+
     function setEnabled(value: boolean) {
         enabled.value = value
-        if (!value) lineEditing.value = false
+        if (!value) { lineEditing.value = false; picking.value = false }
     }
 
     function setLineEditing(value: boolean) {
@@ -312,18 +478,27 @@ export const useSectionStore = defineStore('section', () => {
 
     /** 离开工作区时清空会话（三维网格由 SceneCanvas 负责释放） */
     function resetSession() {
-        controller?.abort()
-        controller = null
         requestSeq += 1
+        snapshotSeq += 1
         if (throttleTimer) {
             clearTimeout(throttleTimer)
             throttleTimer = null
         }
+        controller?.abort()
+        corridorController?.abort()
+        controller = null
+        corridorController = null
+        currentSnapshot = null
+        lastAppliedKey = ''
         result.value = null
-        loading.value = false
-        loadError.value = null
+        corridor.value = null
+        ringLoading.value = false
+        corridorLoading.value = false
+        ringError.value = null
+        corridorError.value = null
         enabled.value = false
         lineEditing.value = false
+        picking.value = false
         highlightedObjectCode.value = null
         highlightSource.value = null
         resetLine()
@@ -344,12 +519,19 @@ export const useSectionStore = defineStore('section', () => {
 
     return {
         result,
+        corridor,
+        ringLoading,
+        corridorLoading,
+        ringError,
+        corridorError,
         loading,
         loadError,
+        stale,
         sourceInfo,
         hasCustomProvider,
         enabled,
         lineEditing,
+        picking,
         highlightedObjectCode,
         highlightSource,
         objectStates,
@@ -361,14 +543,19 @@ export const useSectionStore = defineStore('section', () => {
         canEditLine,
         ensureLoaded,
         requestSection,
+        retryCorridor,
         queueSectionRequest,
         setLine,
         updateLine,
+        editLine,
         resetLine,
         setRetainedSide,
         setPinnedModelVersion,
         setEnabled,
         setLineEditing,
+        startPicking,
+        setPicking,
+        cancelPicking,
         setObjectVisible,
         setObjectOpacity,
         applyObjectStates,

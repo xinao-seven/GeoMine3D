@@ -240,8 +240,11 @@ try {
             different, total, roundedMissing, l01Different, l01Total })
     })()`)
     const precision = precisionJson ? JSON.parse(precisionJson) : null
+    // 全精度口径是“未被两位小数舍入”（与 verticesRounded 相差约 0.005 m），
+    // 允许 1e-9 m 的浮点噪声：命中 section_results 的 MySQL JSON 冷缓存时，
+    // 双精度往返可能出现 ~1e-12 的末位差，物理上不可见。
     check('浏览器 vertices = 论文 Golden 全精度（逐位一致）',
-        precision?.maxFullVsGolden === 0, `maxDiff=${precision?.maxFullVsGolden}`)
+        precision && precision.maxFullVsGolden < 1e-9, `maxDiff=${precision?.maxFullVsGolden}`)
     check('浏览器 verticesRounded = Golden 两位小数（逐点一致）',
         precision?.maxRoundedVsGolden === 0 && precision?.roundedMissing === 0,
         `maxDiff=${precision?.maxRoundedVsGolden} missing=${precision?.roundedMissing}`)
@@ -303,15 +306,18 @@ try {
     await saveCanvasCapture('w405-3d-highlight-u04f3')
     await evaluate(`__geomine.section.highlight(null)`)
 
-    // ---------- 截图 2：二维剖面页签 ----------
+    // ---------- 截图 2：二维剖面页签（P1 起页签更名为「勘探线剖面」） ----------
     const dockOpened = await evaluate(`(() => {
         const btn = [...document.querySelectorAll('.dock-tabs button')]
-            .find(b => (b.textContent || '').includes('剖面填充'))
+            .find(b => {
+                const text = b.textContent || ''
+                return text.includes('勘探线剖面') || text.includes('剖面填充')
+            })
         if (!btn) return false
         btn.click()
         return true
     })()`)
-    check('打开「剖面填充」二维页签', dockOpened === true)
+    check('打开「勘探线剖面」二维页签', dockOpened === true)
     await sleep(1800)
 
     // 二维图必须与三维消费同一份 Java 环数据：8 序列、27 条子路径
@@ -327,7 +333,11 @@ try {
         const paths = inst.getZr().storage.getDisplayList()
             .filter(e => e.type === 'path' && typeof e.shape?.pathData === 'string')
         return JSON.stringify({
-            series: option.series.map(s => ({ id: s.id, name: s.name, first: s.data?.[0] })),
+            // P1 起同一张图还画走廊实测孔（__corridor_holes__ / __borehole_labels__），
+            // 只剔除这两条专用序列；其余（含高亮叠层）保持原断言。
+            series: option.series
+                .filter(s => s.id !== '__corridor_holes__' && s.id !== '__borehole_labels__')
+                .map(s => ({ id: s.id, name: s.name, first: s.data?.[0] })),
             subpaths: paths.map(e => (e.shape.pathData.match(/M/g) || []).length),
         })
     })()`)

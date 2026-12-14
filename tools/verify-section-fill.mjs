@@ -213,12 +213,15 @@ try {
     // ---------- 5) 二维剖面图（同一份环数据） ----------
     const dockOpened = await evaluate(`(() => {
         const btn = [...document.querySelectorAll('.dock-tabs button')]
-            .find(b => (b.textContent || '').includes('剖面填充'))
+            .find(b => {
+                const text = b.textContent || ''
+                return text.includes('勘探线剖面') || text.includes('剖面填充')
+            })
         if (!btn) return false
         btn.click()
         return true
     })()`)
-    check('打开「剖面填充」二维页签', dockOpened === true)
+    check('打开「勘探线剖面」二维页签', dockOpened === true)
     await sleep(1600)
     // 二维图与三维共用同一 store 的环数据。这里直接读 ECharts 实例：
     // 序列 id/名称必须与夹具逐项一致，每条自定义 path 的子路径数（M 指令个数）
@@ -237,7 +240,10 @@ try {
         const paths = inst.getZr().storage.getDisplayList()
             .filter(e => e.type === 'path' && typeof e.shape?.pathData === 'string')
         return JSON.stringify({
-            series: option.series.map(s => ({ id: s.id, name: s.name, data: s.data })),
+            // 走廊孔/孔号序列不参与环对象比对；夹具模式本来也没有走廊。
+            series: option.series
+                .filter(s => s.id !== '__corridor_holes__' && s.id !== '__borehole_labels__')
+                .map(s => ({ id: s.id, name: s.name, data: s.data })),
             subpaths: paths.map(e => (e.shape.pathData.match(/M/g) || []).length),
         })
     })()`)

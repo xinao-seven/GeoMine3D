@@ -117,7 +117,11 @@ async function readChart() {
         const paths = inst.getZr().storage.getDisplayList()
             .filter(e => e.type === 'path' && typeof e.shape?.pathData === 'string')
         return JSON.stringify({
-            series: option.series.map(s => ({ id: s.id, name: s.name })),
+            // P1 起二维图还会画走廊孔（Java 模式）；这里只剔除走廊专用序列，
+            // __section_highlight__ 高亮叠层仍要参与断言。
+            series: option.series
+                .filter(s => s.id !== '__corridor_holes__' && s.id !== '__borehole_labels__')
+                .map(s => ({ id: s.id, name: s.name })),
             subpaths: paths.map(e => (e.shape.pathData.match(/M/g) || []).length),
             xAxisMax: option.xAxis?.[0]?.max,
         })
@@ -160,12 +164,15 @@ try {
 
     const dockOpened = await evaluate(`(() => {
         const btn = [...document.querySelectorAll('.dock-tabs button')]
-            .find(b => (b.textContent || '').includes('剖面填充'))
+            .find(b => {
+                const text = b.textContent || ''
+                return text.includes('勘探线剖面') || text.includes('剖面填充')
+            })
         if (!btn) return false
         btn.click()
         return true
     })()`)
-    check('打开「剖面填充」二维页签', dockOpened === true)
+    check('打开「勘探线剖面」二维页签', dockOpened === true)
     await sleep(1200)
 
     // ---------- 2) 注入 provider，模拟 Java 任意线响应 + 260ms 延迟 ----------

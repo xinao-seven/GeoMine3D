@@ -18,28 +18,54 @@
         <div class="property-wrap">
             <PropertyPanel />
         </div>
-        <!-- 分析参数（U03）：端点、走廊、保留侧与结果来源始终可见，避免“不知道结果从哪来” -->
+        <!-- 分析参数（U03）：工程坐标与走廊可编辑，计算结果只来自 Java。 -->
         <div class="inspector-section analysis-params">
-            <div class="section-title">分析参数 · 剖面 B—B′</div>
-            <div class="param-row"><span>端点 A</span><b class="coord">{{ formatPoint(sectionStore.line.a) }}</b></div>
-            <div class="param-row"><span>端点 B</span><b class="coord">{{ formatPoint(sectionStore.line.b) }}</b></div>
-            <div class="param-row"><span>走廊半宽</span><b>±{{ sectionStore.line.corridorHalfWidthM }} m</b></div>
-            <div class="param-row">
-                <span>保留侧</span>
-                <span class="side-toggle">
-                    <button type="button" :class="{ on: sectionStore.line.retainedSide === 'LEFT' }"
-                        @click="sectionStore.setRetainedSide('LEFT')">左</button>
-                    <button type="button" :class="{ on: sectionStore.line.retainedSide === 'RIGHT' }"
-                        @click="sectionStore.setRetainedSide('RIGHT')">右</button>
-                </span>
-            </div>
+            <div class="section-title">分析参数 · 勘探线 B—B′</div>
+            <el-form label-position="top" size="small" :model="draft" @submit.prevent="applyDraft">
+                <el-form-item v-for="endpoint in (['a', 'b'] as const)" :key="endpoint"
+                    :label="`端点 ${endpoint.toUpperCase()} · 工程坐标`">
+                    <div class="coord-inputs">
+                        <div class="coord-cell"><span>X</span>
+                            <el-input v-model="draft[endpoint].x" type="number" :step="0.001" aria-label="端点 X" />
+                        </div>
+                        <div class="coord-cell"><span>Y</span>
+                            <el-input v-model="draft[endpoint].y" type="number" :step="0.001" aria-label="端点 Y" />
+                        </div>
+                    </div>
+                </el-form-item>
+                <el-form-item label="走廊半宽 / m">
+                    <el-input v-model="draft.corridorHalfWidthM" type="number" min="0.001" step="50"
+                        aria-label="走廊半宽" />
+                </el-form-item>
+                <el-form-item label="保留侧">
+                    <el-radio-group v-model="draft.retainedSide" @change="flipSide">
+                        <el-radio-button value="LEFT">保留左侧</el-radio-button>
+                        <el-radio-button value="RIGHT">保留右侧</el-radio-button>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="三维显示">
+                    <el-space>
+                        <el-switch v-model="sectionStore.enabled" aria-label="3D 填充开关" />
+                        <el-checkbox v-model="sectionStore.lineEditing" :disabled="!sectionStore.canEditLine">拖拽端点</el-checkbox>
+                    </el-space>
+                </el-form-item>
+            </el-form>
+            <el-alert v-if="validationError" :title="validationError" type="error" :closable="false" show-icon />
+            <div class="param-row"><span>线长</span><b>{{ sectionStore.lineLengthM.toFixed(3) }} m</b></div>
             <div class="param-row"><span>竖向显示</span><b>{{ verticalScale }}× · 不进入计算</b></div>
             <div class="param-row"><span>结果来源</span><b>{{ sourceLabel }}</b></div>
             <div class="param-row"><span>剖面对象 / 环</span><b>{{ sectionCounts }}</b></div>
+            <div class="param-row"><span>走廊钻孔 / 层段</span><b>{{ corridorCounts }}</b></div>
+            <el-alert v-if="sectionStore.stale" type="warning" :closable="false" show-icon
+                title="新线计算中，当前显示上一剖线结果" class="section-state" />
+            <el-alert v-if="sectionStore.corridorError" type="error" :closable="false" show-icon
+                :title="sectionStore.corridorError" class="section-state" />
             <div class="param-actions">
-                <button type="button" class="param-primary" :disabled="sectionStore.loading"
-                    @click="recalcSection">{{ sectionStore.loading ? '计算中…' : '重算剖面' }}</button>
-                <button type="button" class="param-ghost" @click="sampleVirtual">取样虚拟孔</button>
+                <el-button type="primary" :loading="sectionStore.loading" @click="recalcSection">重算剖面</el-button>
+                <el-button :disabled="sectionStore.picking" @click="pickPoints">{{ sectionStore.picking ? '取点中…' : '重新选两点' }}</el-button>
+                <el-button v-if="sectionStore.picking" @click="sectionStore.cancelPicking()">取消选点</el-button>
+                <el-button v-if="sectionStore.corridorError" @click="sectionStore.retryCorridor()">重试走廊</el-button>
+                <el-button @click="sampleVirtual">取样虚拟孔</el-button>
             </div>
         </div>
         <div class="inspector-section">
@@ -51,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import PropertyPanel from '@/components/workspace/PropertyPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
@@ -74,12 +100,45 @@ const sectionCounts = computed(() => {
     return `${result.objects.length} / ${rings}`
 })
 
-function formatPoint(point: { x: number; y: number }) {
-    return `${point.x.toFixed(3)} / ${point.y.toFixed(3)}`
-}
+const corridorCounts = computed(() => sectionStore.corridor
+    ? `${sectionStore.corridor.holeCount} / ${sectionStore.corridor.segmentCount}` : '尚未计算')
 
+const draft = reactive({
+    a: { x: sectionStore.line.a.x as number | string, y: sectionStore.line.a.y as number | string },
+    b: { x: sectionStore.line.b.x as number | string, y: sectionStore.line.b.y as number | string },
+    corridorHalfWidthM: sectionStore.line.corridorHalfWidthM as number | string,
+    retainedSide: sectionStore.line.retainedSide,
+})
+const validationError = ref('')
+watch(() => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x,
+    sectionStore.line.b.y, sectionStore.line.corridorHalfWidthM] as const, ([ax, ay, bx, by, width]) => {
+    draft.a.x = ax; draft.a.y = ay; draft.b.x = bx; draft.b.y = by
+    draft.corridorHalfWidthM = width
+})
+function flipSide() {
+    sectionStore.setRetainedSide(draft.retainedSide)
+}
 function recalcSection() {
-    sectionStore.requestSection('inspector-manual')
+    applyDraft()
+}
+function applyDraft() {
+    validationError.value = ''
+    // el-input 清空后是空串，Number('') = 0 会被误当合法坐标；显式转成 NaN 交给校验。
+    const toNumber = (value: number | string) => (value === '' || value === null || value === undefined ? NaN : Number(value))
+    const ok = sectionStore.editLine(
+        { x: toNumber(draft.a.x), y: toNumber(draft.a.y) },
+        { x: toNumber(draft.b.x), y: toNumber(draft.b.y) },
+        toNumber(draft.corridorHalfWidthM),
+    )
+    if (!ok) validationError.value = sectionStore.ringError || '参数无效'
+}
+function pickPoints() {
+    if (!sectionStore.startPicking()) {
+        validationError.value = '当前版本不支持编辑勘探线'
+        return
+    }
+    // 选点结果需要底部面板可见，否则第二点落定后看不到环/孔图。
+    workspaceStore.openDock('section')
 }
 
 function sampleVirtual() {
@@ -229,32 +288,60 @@ function sampleVirtual() {
     letter-spacing: -.01em;
 }
 
-.side-toggle {
+.coord-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+}
+
+/* 工程坐标按 0.001 m 展示：压缩标签与输入内边距，保证 8 位整数 + 3 位小数完整可见 */
+.coord-cell {
     display: flex;
-    border: 1px solid #304760;
-    border-radius: 3px;
-    overflow: hidden;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
 }
 
-.side-toggle button {
-    height: 20px;
-    padding: 0 8px;
-    border: 0;
-    border-right: 1px solid #1e3149;
-    background: transparent;
+.coord-cell > span {
+    flex: none;
+    font: 9px 'JetBrains Mono', Consolas, monospace;
     color: #7c93ab;
-    font-size: 10px;
-    cursor: pointer;
 }
 
-.side-toggle button:last-child { border-right: 0; }
-.side-toggle button.on { color: #57def4; background: rgba(87, 222, 244, .12); }
+.coord-cell :deep(.el-input) {
+    min-width: 0;
+}
+
+.coord-cell :deep(.el-input__inner) {
+    padding: 0 4px;
+    font: 10px Consolas, monospace;
+}
+
+/* 右栏在 1280×800 需要滚动才能看到全部按钮；压缩表单项间距减少滚动距离 */
+.analysis-params :deep(.el-form-item) {
+    margin-bottom: 8px;
+}
+
+.analysis-params :deep(.el-form-item__label) {
+    padding-bottom: 0;
+    line-height: 1.4;
+    font-size: 10.5px;
+    color: #7c93ab;
+}
+
+.analysis-params :deep(.el-form-item__content) {
+    line-height: 1.4;
+}
 
 .param-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-top: 10px;
 }
+
+.section-state { margin-top: 10px; }
 
 .param-primary,
 .param-ghost {

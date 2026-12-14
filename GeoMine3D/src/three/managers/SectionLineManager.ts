@@ -69,6 +69,7 @@ export class SectionLineManager {
 
     private active = false
     private dragging: SectionEndpoint | null = null
+    private dragStart: { a: SectionPoint2; b: SectionPoint2 } | null = null
     private suppressClickUntil = 0
 
     private raycaster = new THREE.Raycaster()
@@ -82,6 +83,8 @@ export class SectionLineManager {
     private clippedMaterials = new Map<THREE.Material, THREE.Plane[] | null>()
     /** 是否已把当前保留侧平面挂到全部模型材质上（拖动时无需重复遍历） */
     private clippingApplied = false
+    /** 2D 模式只显示/拖线，不把剖面裁切加到模型材质上。 */
+    clippingEnabled = true
 
     constructor(context: SectionLineContext, callbacks: SectionLineCallbacks) {
         this.context = context
@@ -99,7 +102,7 @@ export class SectionLineManager {
         this.dom().addEventListener('pointerdown', this.onPointerDown, true)
         this.dom().addEventListener('pointermove', this.onPointerMove, true)
         this.dom().addEventListener('pointerup', this.onPointerUp, true)
-        this.dom().addEventListener('pointercancel', this.onPointerUp, true)
+        this.dom().addEventListener('pointercancel', this.onPointerCancel, true)
         this.dom().addEventListener('click', this.onClickCapture, true)
         this.applyAll()
     }
@@ -113,7 +116,7 @@ export class SectionLineManager {
         this.dom().removeEventListener('pointerdown', this.onPointerDown, true)
         this.dom().removeEventListener('pointermove', this.onPointerMove, true)
         this.dom().removeEventListener('pointerup', this.onPointerUp, true)
-        this.dom().removeEventListener('pointercancel', this.onPointerUp, true)
+        this.dom().removeEventListener('pointercancel', this.onPointerCancel, true)
         this.dom().removeEventListener('click', this.onClickCapture, true)
         this.dom().style.cursor = ''
         this.restoreClipping()
@@ -423,6 +426,10 @@ export class SectionLineManager {
      * 只改局部裁剪平面；剖面填充面不在 modelRoots 里，保持完整可见。
      */
     private applyClipping() {
+        if (!this.clippingEnabled) {
+            this.restoreClipping()
+            return
+        }
         // 平面对象在所有材质间共享；拖动只更新 plane 的数值，不需要每帧重遍历/重编译
         if (this.clippingApplied) return
         this.context.renderer.localClippingEnabled = true
@@ -497,6 +504,7 @@ export class SectionLineManager {
         event.stopPropagation()
         event.stopImmediatePropagation()
         this.dragging = hit
+        this.dragStart = { a: { ...this.a }, b: { ...this.b } }
         this.context.controls.enabled = false
         this.dom().style.cursor = 'grabbing'
         try {
@@ -552,6 +560,7 @@ export class SectionLineManager {
         event.stopImmediatePropagation()
         const endpoint = this.dragging
         this.dragging = null
+        this.dragStart = null
         this.context.controls.enabled = true
         this.dom().style.cursor = 'grab'
         // 拖动结束后浏览器仍会补一个 click，若不吞掉会触发选中/取消选中
@@ -563,6 +572,25 @@ export class SectionLineManager {
         }
         this.callbacks.onLineChange({ ...this.a }, { ...this.b }, 'end')
         void endpoint
+    }
+
+    /** 指针取消（窗口失焦等）还原拖前端点，不提交中间帧。 */
+    private onPointerCancel = (event: PointerEvent) => {
+        if (!this.dragging) return
+        event.preventDefault()
+        event.stopPropagation()
+        event.stopImmediatePropagation()
+        if (this.dragStart) {
+            this.a = { ...this.dragStart.a }
+            this.b = { ...this.dragStart.b }
+            this.applyAll()
+            this.callbacks.onLineChange({ ...this.a }, { ...this.b }, 'end')
+        }
+        this.dragging = null
+        this.dragStart = null
+        this.context.controls.enabled = true
+        this.dom().style.cursor = ''
+        try { this.dom().releasePointerCapture(event.pointerId) } catch { /* 指针已释放 */ }
     }
 
     /** 吞掉拖动尾随的 click，避免误触发 SelectionManager */

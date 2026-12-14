@@ -38,7 +38,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
+import { setLastBookmarkId } from '@/api/bookmarks'
 import type { Bookmark } from '@/api/bookmarks'
 
 /**
@@ -47,6 +50,7 @@ import type { Bookmark } from '@/api/bookmarks'
  * 真正的场景读写由 SceneCanvas 注册的视图桥完成，本组件只发命令。
  */
 const bookmark = useBookmarkStore()
+const router = useRouter()
 
 const editingName = computed(() =>
     Boolean(bookmark.name.trim()) && bookmark.list.some(item => item.name === bookmark.name.trim()))
@@ -61,6 +65,14 @@ async function save() {
 }
 
 async function restore(id: string) {
+    const target = bookmark.list.find(item => item.id === id)
+    if (target && bookmark.mode === 'java' && !bookmark.belongsToCurrentVersion(target)) {
+        // 跨版本先切顶栏/项目上下文，再在新版本自动恢复同一书签；不能只固定分析版本。
+        setLastBookmarkId(bookmark.projectId, id)
+        ElMessage.info(`正在切换到书签版本 ${target.modelVersionId}`)
+        await router.push({ path: `/workspace/${bookmark.projectId}`, query: { version: target.modelVersionId, mode: 'section' } })
+        return
+    }
     await bookmark.restoreById(id)
 }
 

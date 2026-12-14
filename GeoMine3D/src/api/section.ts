@@ -18,7 +18,7 @@
  * - 测试/联调用 `setSectionProviderOverride` 注入接口级 provider（不改变产物行为，
  *   默认恒为 null），F3 的自动化验证用它模拟 Java 返回与网络延迟。
  */
-import type { SectionPoint2, SectionResult } from '@/types'
+import type { SectionCorridor, SectionPoint2, SectionResult } from '@/types'
 import {
     JAVA_API_BASE,
     getJavaVersion,
@@ -123,48 +123,119 @@ export function getSectionDataSource(): SectionDataSource {
     return getWorkContext().source === 'java' ? 'java' : 'fixture'
 }
 
-/** java 模式：调用正式剖面接口，并把版本原点补进 provenance 供 local 演示定位 */
+/** 冻结请求快照；同一快照同时发环与走廊两路 Java 请求。 */
+export interface SectionSnapshot {
+    projectId: string
+    modelVersionId: string
+    a: SectionPoint2
+    b: SectionPoint2
+    corridorHalfWidthM: number
+}
+
+/** 两个 POST 的入参逐字段一致；切版本只解析一次，避免请求中途换版。 */
+export function sectionBody(snapshot: SectionSnapshot) {
+    return {
+        modelVersionId: snapshot.modelVersionId,
+        a: { ...snapshot.a },
+        b: { ...snapshot.b },
+        corridorHalfWidthM: snapshot.corridorHalfWidthM,
+    }
+}
+
+export function validateSectionSnapshot(snapshot: SectionSnapshot): string | null {
+    if (![snapshot.a.x, snapshot.a.y, snapshot.b.x, snapshot.b.y, snapshot.corridorHalfWidthM].every(Number.isFinite)) {
+        return '端点与走廊半宽必须是有限数字'
+    }
+    if (Math.hypot(snapshot.b.x - snapshot.a.x, snapshot.b.y - snapshot.a.y) < 1) {
+        return 'A、B 两点间距必须至少为 1 m'
+    }
+    if (snapshot.corridorHalfWidthM <= 0) return '走廊半宽必须大于 0'
+    return null
+}
+
+export function snapshotMatchesResult(snapshot: SectionSnapshot, result: SectionResult | SectionCorridor) {
+    return String(result.modelVersionId) === snapshot.modelVersionId
+        && Math.abs(result.a.x - snapshot.a.x) <= 1e-6
+        && Math.abs(result.a.y - snapshot.a.y) <= 1e-6
+        && Math.abs(result.b.x - snapshot.b.x) <= 1e-6
+        && Math.abs(result.b.y - snapshot.b.y) <= 1e-6
+        && Math.abs(result.corridorHalfWidthM - snapshot.corridorHalfWidthM) <= 1e-9
+}
+
+async function javaSnapshot(request: SectionRequest, signal?: AbortSignal): Promise<SectionSnapshot> {
+    const context = getWorkContext()
+    const version = request.modelVersionId
+        ? await getJavaVersion(request.modelVersionId, signal, context.projectId)
+        : await resolveJavaVersion(signal)
+    return {
+        projectId: context.projectId,
+        modelVersionId: String(version.id),
+        a: { ...request.a },
+        b: { ...request.b },
+        corridorHalfWidthM: request.corridorHalfWidthM ?? BB_PRIME_ENDPOINTS.corridorHalfWidthM,
+    }
+}
+
+/**
+ * 用已冻结快照发环请求。
+ * 走廊请求（fetchSectionCorridor）与该函数逐字段共用 `sectionBody(snapshot)`，
+ * 保证两条 Java POST 的项目、版本、端点与半宽完全一致。
+ */
+export async function fetchSectionResultForSnapshot(
+    snapshot: SectionSnapshot,
+    signal?: AbortSignal,
+): Promise<SectionResult> {
+    const invalid = validateSectionSnapshot(snapshot)
+    if (invalid) throw new Error(invalid)
+    const result = await javaRequest<SectionResult>(
+        `/projects/${snapshot.projectId}/analysis/section`,
+        { method: 'POST', signal, body: JSON.stringify(sectionBody(snapshot)) },
+    )
+    if (!result || !Array.isArray(result.objects)) throw new Error('Java 剖面响应缺少 objects')
+    if (!snapshotMatchesResult(snapshot, result)) throw new Error('剖面响应与当前端点或版本不一致，已丢弃')
+    const version = await getJavaVersion(snapshot.modelVersionId, signal, snapshot.projectId)
+    if (version.originM) {
+        result.provenance = {
+            note: `Java 正式剖面接口：project ${snapshot.projectId} / version ${version.id}`,
+            frozenService: result.algorithmVersion,
+            originRestore: { x: version.originM.x, y: version.originM.y, z: version.originM.z, displayZScale: version.displayZScale ?? 20 },
+        }
+    }
+    return result
+}
+
+/** 环请求（先解析版本生成快照，再发请求）；响应必须匹配冻结快照。 */
 async function fetchJavaSectionResult(
     request: SectionRequest,
     signal?: AbortSignal,
 ): Promise<SectionResult> {
-    const context = getWorkContext()
-    // 书签恢复时固定到保存时的版本；否则用上下文版本（上下文缺省时解析活动版本）
-    const version = request.modelVersionId
-        ? await getJavaVersion(request.modelVersionId, signal, context.projectId)
-        : await resolveJavaVersion(signal)
-    const result = await javaRequest<SectionResult>(
-        `/projects/${context.projectId}/analysis/section`,
-        {
-            method: 'POST',
-            signal,
-            body: JSON.stringify({
-                modelVersionId: String(version.id),
-                a: request.a,
-                b: request.b,
-                corridorHalfWidthM: request.corridorHalfWidthM ?? BB_PRIME_ENDPOINTS.corridorHalfWidthM,
-            }),
-        },
+    const snapshot = await javaSnapshot(request, signal)
+    return fetchSectionResultForSnapshot(snapshot, signal)
+}
+
+/** 走廊请求独立取消、独立重试；与环请求使用同一快照。 */
+export async function fetchSectionCorridor(
+    snapshot: SectionSnapshot,
+    signal?: AbortSignal,
+): Promise<SectionCorridor> {
+    const invalid = validateSectionSnapshot(snapshot)
+    if (invalid) throw new Error(invalid)
+    const corridor = await javaRequest<SectionCorridor>(
+        `/projects/${snapshot.projectId}/analysis/section-boreholes`,
+        { method: 'POST', signal, body: JSON.stringify(sectionBody(snapshot)) },
     )
-    if (!result || !Array.isArray(result.objects)) {
-        throw new Error('Java 剖面响应缺少 objects')
+    if (!corridor || !Array.isArray(corridor.holes) || !snapshotMatchesResult(snapshot, corridor)) {
+        throw new Error('走廊响应与当前端点或版本不一致，已丢弃')
     }
-    // Java 契约没有夹具的 provenance 字段。这里用版本 originM/displayZScale
-    // 补一份“原点回退信息”，只服务于没有项目上下文的 /workspace/local；
-    // 真实项目仍由 SceneCanvas 优先使用项目 coordinateOrigin。
-    if (version.originM) {
-        result.provenance = {
-            note: `Java W4-01 正式剖面接口：project ${context.projectId} / version ${version.id}`,
-            frozenService: result.algorithmVersion,
-            originRestore: {
-                x: version.originM.x,
-                y: version.originM.y,
-                z: version.originM.z,
-                displayZScale: version.displayZScale ?? 20,
-            },
-        }
-    }
-    return result
+    return corridor
+}
+
+/** 为新线创建冻结快照（只解析版本，不发分析请求）。 */
+export async function freezeSectionSnapshot(request: SectionRequest, signal?: AbortSignal): Promise<SectionSnapshot> {
+    const snapshot = await javaSnapshot(request, signal)
+    const invalid = validateSectionSnapshot(snapshot)
+    if (invalid) throw new Error(invalid)
+    return snapshot
 }
 
 /**

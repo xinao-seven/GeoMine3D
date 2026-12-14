@@ -176,7 +176,7 @@ const workContextStore = useWorkContextStore()
 const route = useRoute()
 const { activeDock, performance } = storeToRefs(store); const { selectedObject, layerVisible, measurements, modelLoadStatus, annotations, coordinateOrigin, verticalScale, stratumVolumes, volumeComputing } = storeToRefs(sceneStore); const { currentDetail } = storeToRefs(boreholeStore)
 // 交付线合并：F1/F3/图5-5 的剖面填充、虚拟钻孔页签与 P0/P1 的测量标注、体积储量页签并存
-const tabs: Array<{ id: WorkspaceDock; label: string; icon: string }> = [{ id: 'overview', label: '场景概览', icon: 'DataAnalysis' }, { id: 'borehole', label: '钻孔柱状图', icon: 'Histogram' }, { id: 'section', label: '剖面填充', icon: 'DataLine' }, { id: 'virtual', label: '虚拟钻孔', icon: 'Coin' }, { id: 'records', label: '测量与标注', icon: 'List' }, { id: 'volume', label: '体积与储量', icon: 'Box' }, { id: 'table', label: '属性表', icon: 'Grid' }, { id: 'performance', label: '性能', icon: 'Odometer' }]
+const tabs: Array<{ id: WorkspaceDock; label: string; icon: string }> = [{ id: 'overview', label: '场景概览', icon: 'DataAnalysis' }, { id: 'borehole', label: '钻孔柱状图', icon: 'Histogram' }, { id: 'section', label: '勘探线剖面', icon: 'DataLine' }, { id: 'virtual', label: '虚拟钻孔', icon: 'Coin' }, { id: 'records', label: '测量与标注', icon: 'List' }, { id: 'volume', label: '体积与储量', icon: 'Box' }, { id: 'table', label: '属性表', icon: 'Grid' }, { id: 'performance', label: '性能', icon: 'Odometer' }]
 const activeLayerCount = computed(() => Object.values(layerVisible.value).filter(Boolean).length)
 const objectCount = computed(() => Object.values(modelLoadStatus.value).filter(item => item.loaded).length)
 const isLocal = computed(() => String(route.params.projectId) === 'local')

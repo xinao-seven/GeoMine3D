@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-10T07:11:28.613Z",
+  "capturedAt": "2026-12-14T03:01:27.166Z",
   "page": "http://localhost:5185/workspace/local",
   "expected": {
     "modelVersionId": "7",
@@ -29,6 +29,7 @@
     "highlighted": null,
     "highlightSource": null,
     "lineEditing": false,
+    "picking": false,
     "canEditLine": true,
     "hasCustomProvider": false,
     "line": {
@@ -50,15 +51,15 @@
       "aborted": 0,
       "dropped": 0,
       "lastReason": "initial",
-      "lastRequestedAt": 1796886682721,
-      "lastAppliedAt": 1796886683736,
-      "lastLatencyMs": 1014.6000000238419
+      "lastRequestedAt": 1797217282137,
+      "lastAppliedAt": 1797217282182,
+      "lastLatencyMs": 45.5
     },
     "loading": false,
     "loadError": null,
     "source": {
       "source": "java",
-      "label": "Java W4 分析接口",
+      "label": "版本分析接口",
       "projectId": "7",
       "versionId": "7",
       "routeProjectId": "local",
@@ -84,6 +85,87 @@
       1293.34
     ],
     "lengthM": 12800,
+    "corridor": {
+      "modelVersionId": "7",
+      "lengthM": 12800,
+      "corridorHalfWidthM": 300,
+      "holeCount": 12,
+      "segmentCount": 268,
+      "holes": [
+        {
+          "code": "J1307",
+          "sM": 333.67499999701977,
+          "offsetM": 293.5650000004098,
+          "segments": 21
+        },
+        {
+          "code": "JB57",
+          "sM": 1566.164999999106,
+          "offsetM": -145.56500000040978,
+          "segments": 12
+        },
+        {
+          "code": "J1107",
+          "sM": 2321.015000000596,
+          "offsetM": -139.214999999851,
+          "segments": 17
+        },
+        {
+          "code": "J907",
+          "sM": 4347.384999997914,
+          "offsetM": -173.22499999962747,
+          "segments": 31
+        },
+        {
+          "code": "J807",
+          "sM": 5319.594999998808,
+          "offsetM": -113.96499999985099,
+          "segments": 29
+        },
+        {
+          "code": "J707",
+          "sM": 6268.054999999702,
+          "offsetM": -132.44500000029802,
+          "segments": 13
+        },
+        {
+          "code": "J607",
+          "sM": 7324.454999998211,
+          "offsetM": -155.67499999981374,
+          "segments": 11
+        },
+        {
+          "code": "J507",
+          "sM": 8327.035000003874,
+          "offsetM": -130.7050000000745,
+          "segments": 17
+        },
+        {
+          "code": "J407",
+          "sM": 9243.285000003874,
+          "offsetM": -193.34499999973923,
+          "segments": 21
+        },
+        {
+          "code": "J307",
+          "sM": 10329.375,
+          "offsetM": -143.98500000033528,
+          "segments": 18
+        },
+        {
+          "code": "J207",
+          "sM": 11326.765000000596,
+          "offsetM": -148.19500000029802,
+          "segments": 42
+        },
+        {
+          "code": "J107",
+          "sM": 12326.344999998808,
+          "offsetM": -149.59499999973923,
+          "segments": 36
+        }
+      ]
+    },
     "objectStates": {
       "L01": {
         "visible": true,
@@ -198,7 +280,7 @@
     "method": "POST",
     "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
     "status": 200,
-    "traceId": "fb11a3b0eb8d4b0da3f5242433870727"
+    "traceId": "d0ac83adbe074c17af86e26b845588dc"
   },
   "checks": [
     {
@@ -214,7 +296,7 @@
     {
       "name": "数据源为 Java W4 分析接口",
       "ok": true,
-      "detail": "{\"source\":\"java\",\"label\":\"Java W4 分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"local\",\"local\":true,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"}"
+      "detail": "{\"source\":\"java\",\"label\":\"版本分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"local\",\"local\":true,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"}"
     },
     {
       "name": "响应 modelVersionId = 7",
@@ -319,7 +401,7 @@
     {
       "name": "响应 HTTP 200 且带 X-Trace-Id",
       "ok": true,
-      "detail": "HTTP 200 traceId=fb11a3b0eb8d4b0da3f5242433870727"
+      "detail": "HTTP 200 traceId=d0ac83adbe074c17af86e26b845588dc"
     },
     {
       "name": "浏览器收到的响应 = 8 对象 / 27 环",
@@ -347,7 +429,7 @@
       "detail": "docs/java-backend/captures/w405-3d-highlight-u04f3.png"
     },
     {
-      "name": "打开「剖面填充」二维页签",
+      "name": "打开「勘探线剖面」二维页签",
       "ok": true,
       "detail": ""
     },

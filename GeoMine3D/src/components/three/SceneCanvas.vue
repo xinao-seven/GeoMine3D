@@ -217,7 +217,7 @@ const {
     lastMeasurementDistance,
 } = storeToRefs(sceneStore)
 const { enabled: sectionEnabled, objectStates: sectionObjectStates, highlightedObjectCode: sectionHighlighted } = storeToRefs(sectionStore)
-const { lineEditing: sectionLineEditing, line: sectionLine } = storeToRefs(sectionStore)
+const { lineEditing: sectionLineEditing, line: sectionLine, picking: sectionPicking } = storeToRefs(sectionStore)
 
 const containerRef = ref<HTMLDivElement>()
 const canvasRef = ref<HTMLCanvasElement>()
@@ -287,7 +287,6 @@ const sectionWorldA = ref<THREE.Vector3 | null>(null)
 const sectionWorldB = ref<THREE.Vector3 | null>(null)
 let sectionOverlay: THREE.Group | null = null
 let sectionOverlayResources: Array<THREE.BufferGeometry | THREE.Material> = []
-const sectionReady = computed(() => Boolean(sectionWorldA.value && sectionWorldB.value))
 // 地层埋深等值线
 const contourEnabled = ref(false)
 const contourLoading = ref(false)
@@ -971,18 +970,19 @@ function buildSectionFill(result: SectionResult, origin: SectionFillOrigin, sour
 /** 启用：拉取环数据 → 解析定位基准 → 重建网格并同步显隐/高亮 */
 async function enableSectionFill() {
     // 与轴向三轴剖切互斥：填充面是“任意剖面线”的读图产物，轴向剖切则靠
-    // 剖切平面处的封口面显示实体断面，两者叠加会互相裁切、也说不清当前剖面。
+    // 剖切平面处的封口面显示实体断面。这里按“最后启用者生效”释放轴切，
+    // 反之轴切打开时由 clipEnabled watcher 关闭勘探线 3D 面。
     if (toolState.value.clipEnabled) sceneStore.activateTool(null)
-    if (sceneStore.sectionState.active) deactivateSection()
-    const ok = await sectionStore.ensureLoaded()
-    // 等待数据期间用户可能已关掉开关：此时不能再把填充面建出来
+    await sectionStore.ensureLoaded()
+    // 等待数据期间用户可能已关掉开关：此时不能再把填充面建出来。
+    // 有旧结果时也照常先建（stale 会标注“上一剖线”），新回包到达后由 result watcher 原子替换。
     if (!sectionStore.enabled) return
     const result = sectionStore.result
-    if (!ok || !result || !sceneManager) return
+    if (!result || !sceneManager) return
 
     const resolved = resolveSectionOrigin()
     if (!resolved) {
-        sectionStore.loadError = '缺少工程原点：无法定位剖面填充面'
+        sectionStore.ringError = '缺少工程原点：无法定位剖面填充面'
         sectionStore.enabled = false
         return
     }
@@ -995,7 +995,7 @@ async function enableSectionFill() {
         if (!modelManager.getAllModels().length) fitCameraToSectionFill()
     } catch (err) {
         console.error('[SceneCanvas] 剖面填充面构建失败', err)
-        sectionStore.loadError = err instanceof Error ? err.message : String(err)
+        sectionStore.ringError = err instanceof Error ? err.message : String(err)
         sectionStore.enabled = false
     } finally {
         isLoading.value = false
@@ -1005,8 +1005,6 @@ async function enableSectionFill() {
 
 /** 全链路释放填充面（ResourceTracker 释放几何与材质，renderer.info 不增长） */
 function disableSectionFill() {
-    sectionLineManager?.dispose()
-    sectionLineManager = null
     if (sectionFillManager) {
         sectionFillManager.dispose()
         sectionFillManager = null
@@ -1059,12 +1057,11 @@ function scheduleAxialCap(delay = 120) {
 }
 
 /**
- * 剖面线管理器（F3）随“填充面已建 + 端点编辑开关”启用。
- * 管理器自己维护三维线与保留侧裁剪平面；端点变化只回调 store，
- * 由 store 统一做请求节流/取消，避免 UI 层直接管网络。
+ * 剖面线管理器随“端点编辑开关”启用，不依赖填充面已构建；
+ * 3D 填充关闭时仅显示线/手柄，保留侧裁切由 clippingEnabled 独立控制。
  */
 function syncSectionLineManager() {
-    const shouldRun = sectionEnabled.value && sectionLineEditing.value && Boolean(sectionFillManager?.built)
+    const shouldRun = sectionLineEditing.value && !toolState.value.clipEnabled
     if (!shouldRun) {
         sectionLineManager?.deactivate()
         return
@@ -1072,7 +1069,7 @@ function syncSectionLineManager() {
     const resolved = resolveSectionOrigin()
     if (!resolved || !canvasRef.value) {
         sectionStore.setLineEditing(false)
-        sectionStore.loadError = '缺少工程原点：无法显示可拖拽的剖面线'
+        sectionStore.ringError = '缺少工程原点：无法显示可拖拽的剖面线'
         return
     }
     if (!sectionLineManager) {
@@ -1091,6 +1088,7 @@ function syncSectionLineManager() {
             },
         })
     }
+    sectionLineManager.clippingEnabled = sectionEnabled.value
     sectionLineManager.updateFrame(resolved.origin, sectionStore.result?.zRangeM ?? null)
     sectionLineManager.setLine(sectionStore.line.a, sectionStore.line.b)
     sectionLineManager.setRetainedSide(sectionStore.line.retainedSide)
@@ -1408,115 +1406,68 @@ function openVirtualChart() {
 // ==================== 剖面工具 ====================
 
 function toggleSectionTool() {
-    const activating = !sceneStore.sectionState.active
-    if (activating) {
-        // 任意剖面线与轴向三轴剖切、剖面填充面互斥：同一时刻只保留一种剖切语义，
-        // 避免两套裁剪平面叠加导致“切了两次”的读图歧义。
+    if (sectionStore.picking) {
+        deactivateSection()
+        return
+    }
+    if (sectionStore.startPicking()) {
         if (toolState.value.clipEnabled) sceneStore.activateTool(null)
-        if (sectionStore.enabled) sectionStore.setEnabled(false)
-        sceneStore.setSectionActive(true)
         sectionWorldA.value = null
         sectionWorldB.value = null
         clearSectionOverlay()
         selectionManager?.setEnabled(false)
-        canvasRef.value?.addEventListener('click', onSectionClick)
-    } else {
-        deactivateSection()
     }
 }
 
 function deactivateSection() {
-    canvasRef.value?.removeEventListener('click', onSectionClick)
+    sectionStore.cancelPicking()
     clearSectionOverlay()
     sectionWorldA.value = null
     sectionWorldB.value = null
-    sceneStore.setSectionActive(false)
     selectionManager?.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled))
-    // 退出任意剖面模式：恢复轴向剖切或直接关闭
-    clipTool?.clearCustomPlane()
-    if (toolState.value.clipEnabled) {
-        syncToolRuntimeState()
-    } else {
-        clipTool?.disable()
-    }
 }
 
 const onSectionClick = (event: MouseEvent) => {
+    if (!sectionStore.picking) return
     const world = pickGroundPoint(event)
     if (!world) return
+    const projected = worldPointToProject(world)
     if (!sectionWorldA.value || sectionWorldB.value) {
-        // (重新)开始一轮拾取
-        clearSectionOverlay()
+        // 第一点仅预览，不写权威 line，也不发分析请求。
         sectionWorldA.value = world.clone()
         sectionWorldB.value = null
-        const projected = worldPointToProject(world)
-        sceneStore.resetSectionPoints()
-        sceneStore.setSectionPoint('a', { x: projected.x, y: projected.y })
+        drawSectionPreview()
         return
     }
     sectionWorldB.value = world.clone()
-    const projected = worldPointToProject(world)
-    sceneStore.setSectionPoint('b', { x: projected.x, y: projected.y })
-    applySectionClip()
-    drawSectionLine()
+    const a = worldPointToProject(sectionWorldA.value)
+    // 第二点一次性提交完整 A/B，保留当前走廊半宽与保留侧。
+    sectionStore.setLine(a, projected)
+    void sectionStore.requestSection('two-point-pick').then(ok => {
+        if (ok) {
+            sectionStore.setLineEditing(true)
+            sectionStore.setPicking(false)
+            workspaceStore.openDock('section')
+            sectionStore.setEnabled(true)
+            clearSectionOverlay()
+        }
+    })
 }
 
-/** 剖面线所在垂直面即为裁剪面：保留远离相机一侧，裁掉观察侧岩体 */
-function applySectionClip() {
-    if (!clipTool || !sectionWorldA.value || !sectionWorldB.value || !cameraManager) return
-    const a = sectionWorldA.value
-    const b = sectionWorldB.value
-    const direction = new THREE.Vector3(b.x - a.x, 0, b.z - a.z)
-    if (direction.lengthSq() < 1e-6) return
-    const normal = new THREE.Vector3(direction.z, 0, -direction.x).normalize()
-    const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5)
-    const toCamera = cameraManager.camera.position.clone().sub(mid)
-    if (normal.dot(toCamera) > 0) {
-        normal.negate()
-    }
-    const constant = -normal.dot(mid)
-    clipTool.setCustomPlane(normal, constant)
-}
-
-function drawSectionLine() {
+/** 第一点预览：只画标记，不触发后端计算。 */
+function drawSectionPreview() {
     clearSectionOverlay()
-    if (!sceneManager || !sectionWorldA.value || !sectionWorldB.value) return
-    const a = sectionWorldA.value.clone()
-    const b = sectionWorldB.value.clone()
-    const y = overlayYLevel() + 2
-    a.y = y
-    b.y = y
-
+    if (!sceneManager || !sectionWorldA.value) return
     const group = new THREE.Group()
     group.userData.overlayHelper = true
-
-    const distance = a.distanceTo(b)
-    const direction = b.clone().sub(a).normalize()
-    const radius = THREE.MathUtils.clamp(distance * 0.004, 1.2, 40)
-    const lineGeometry = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true)
-    const lineMaterial = new THREE.MeshBasicMaterial({ color: 0x37e0b7, transparent: true, opacity: 0.95, depthTest: false })
-    const lineMesh = new THREE.Mesh(lineGeometry, lineMaterial)
-    lineMesh.scale.set(radius, distance, radius)
-    lineMesh.position.copy(a).add(b).multiplyScalar(0.5)
-    lineMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction)
-    lineMesh.renderOrder = 997
-    lineMesh.userData.overlayHelper = true
-    group.add(lineMesh)
-    sectionOverlayResources.push(lineGeometry, lineMaterial)
-
-    for (const point of [a, b]) {
-        const markerGeometry = new THREE.SphereGeometry(radius * 1.8, 12, 12)
-        const markerMaterial = new THREE.MeshBasicMaterial({ color: 0x7cf0d2, depthTest: false, transparent: true, opacity: 0.95 })
-        const marker = new THREE.Mesh(markerGeometry, markerMaterial)
-        marker.position.copy(point)
-        marker.renderOrder = 998
-        marker.userData.overlayHelper = true
-        group.add(marker)
-        sectionOverlayResources.push(markerGeometry, markerMaterial)
-    }
-
+    const geometry = new THREE.SphereGeometry(32, 16, 12)
+    const material = new THREE.MeshBasicMaterial({ color: 0x7cf0d2, depthTest: false })
+    const marker = new THREE.Mesh(geometry, material)
+    marker.position.copy(sectionWorldA.value)
+    group.add(marker)
     sceneManager.scene.add(group)
     sectionOverlay = group
+    sectionOverlayResources.push(geometry, material)
 }
 
 function clearSectionOverlay() {
@@ -1526,32 +1477,6 @@ function clearSectionOverlay() {
     }
     for (const resource of sectionOverlayResources) resource.dispose()
     sectionOverlayResources = []
-}
-
-/** 相机对齐剖面：沿剖面线垂直方向观察切面 */
-function alignSectionView() {
-    if (!cameraManager || !controlsManager || !sectionWorldA.value || !sectionWorldB.value) return
-    const a = sectionWorldA.value
-    const b = sectionWorldB.value
-    const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5)
-    const direction = new THREE.Vector3(b.x - a.x, 0, b.z - a.z)
-    const length = direction.length()
-    if (length < 1e-6) return
-    const normal = new THREE.Vector3(direction.z, 0, -direction.x).normalize()
-    // 站在保留侧看切面：法向指向保留侧，相机在保留侧反向退后即看到切面
-    const distance = Math.max(length * 1.4, 600)
-    const position = mid.clone().addScaledVector(normal, distance)
-    position.y = mid.y + distance * 0.4
-    const startTarget = controlsManager.controls.target.clone()
-    cameraManager.animateTo(
-        position,
-        mid,
-        startTarget,
-        (lookAt) => {
-            controlsManager.controls.target.copy(lookAt)
-            controlsManager.controls.update()
-        }
-    )
 }
 
 // ==================== 模型体积估算 ====================
@@ -1961,6 +1886,10 @@ function syncToolRuntimeState() {
     if (!clipTool || !measureTool || !annotationTool || !selectionManager) return
 
     if (toolState.value.clipEnabled) {
+        // 轴切优先：释放勘探线 3D 填充和选点，2D 环/孔结果保留。
+        sectionStore.setEnabled(false)
+        sectionStore.cancelPicking()
+        sectionLineManager?.deactivate()
         clipTool.enable({
             axis: toolState.value.clipAxis,
             position: toolState.value.clipHeight,
@@ -2015,9 +1944,9 @@ function syncToolRuntimeState() {
         cancelAnnotation()
     }
 
-    selectionManager.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled))
-    // 剖切工具关闭时会复位 localClippingEnabled；重新断言剖面线的保留侧裁剪
-    sectionLineManager?.refreshModels()
+    selectionManager.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled || sectionStore.picking))
+    // 轴切关闭后按当前编辑/3D 状态恢复勘探线。
+    syncSectionLineManager()
 }
 
 function toggleClipTool() {
@@ -2288,31 +2217,16 @@ const allToolGroups = computed<ToolGroup[]>(() => [
     },
     {
         key: 'analysis', label: '分析', icon: 'DataAnalysis',
-        engaged: virtualBoreholeActive.value || sceneStore.sectionState.active,
+        engaged: sectionPicking.value || sectionLineEditing.value,
         controls: [
             {
                 kind: 'action',
-                label: virtualBoreholeActive.value ? '虚拟钻孔（点击场景取点）' : '虚拟钻孔查询',
-                icon: 'Search', event: 'virtual-borehole', primary: true,
+                label: sectionPicking.value ? '勘探线剖面（点击场景取点）' : '勘探线剖面',
+                icon: 'DataLine', event: 'section', primary: true,
             },
-            { kind: 'note', text: '单击场景平面位置，按邻近钻孔 <b>IDW 插值</b>生成虚拟钻孔柱状。' },
-            ...(virtualBoreholeActive.value
-                ? [{ kind: 'note' as const, text: '查询中：单击场景取点；再次点击上方按钮退出。' }]
-                : []),
-            {
-                kind: 'switch', label: '剖面工具（两点剖切）',
-                value: sceneStore.sectionState.active, event: 'section',
-            },
-            { kind: 'action', label: '对齐剖面视角', icon: 'Aim', event: 'section-align', disabled: !sectionReady.value },
-            { kind: 'action', label: '打开剖面图（沿线钻孔）', icon: 'Histogram', event: 'section-chart', disabled: !sectionReady.value },
-            { kind: 'note', text: '依次点击两点定义剖面线：自动裁剪观察侧岩体，剖面图会投影沿线钻孔柱状。' },
-            ...(sceneStore.sectionState.active
-                ? [{
-                    kind: 'note' as const,
-                    text: sectionReady.value
-                        ? `剖面线已就绪：A(${sceneStore.sectionState.pointA?.x.toFixed(0)}, ${sceneStore.sectionState.pointA?.y.toFixed(0)}) → B(${sceneStore.sectionState.pointB?.x.toFixed(0)}, ${sceneStore.sectionState.pointB?.y.toFixed(0)})`
-                        : '剖面工具已开启：单击场景拾取剖面线端点。',
-                }]
+            { kind: 'note', text: '依次点击两点定义勘探线；第一点仅预览，第二点提交完整 A/B。端点可拖拽，参数在右侧编辑。' },
+            ...(sectionPicking.value
+                ? [{ kind: 'note' as const, text: '正在选点：单击场景拾取 A、B；再次点击上方按钮取消。' }]
                 : []),
             {
                 kind: 'action', label: sceneStore.volumeComputing ? '体积计算中...' : '计算分层体积',
@@ -2496,8 +2410,6 @@ function onToolEvent(event: string, payload?: any) {
         case 'clear-annotations': clearAnnotations(); break
         case 'virtual-borehole': toggleVirtualBorehole(); break
         case 'section': toggleSectionTool(); break
-        case 'section-align': alignSectionView(); break
-        case 'section-chart': workspaceStore.openSectionDialog(); break
         case 'compute-volume': computeStratumVolumes(); break
         case 'contours':
             contourEnabled.value = Boolean(payload)
@@ -2820,7 +2732,7 @@ watch(() => sceneStore.modelVisibility, () => {
 watch(() => toolState.value.clipEnabled, (enabled) => {
     if (!enabled) return
     if (sectionStore.enabled) sectionStore.setEnabled(false)
-    if (sceneStore.sectionState.active) deactivateSection()
+    if (sectionStore.picking) deactivateSection()
 })
 
 watch(showEdges, (visible) => {
@@ -2911,23 +2823,34 @@ watch(() => sectionStore.result, (next) => {
     if (!next || next === lastBuiltSectionResult || !sectionEnabled.value) return
     const resolved = resolveSectionOrigin()
     if (!resolved) {
-        sectionStore.loadError = '缺少工程原点：无法重建剖面填充面'
+        sectionStore.ringError = '缺少工程原点：无法重建剖面填充面'
         return
     }
     try {
         buildSectionFill(next, resolved.origin, resolved.source)
     } catch (err) {
         console.error('[SceneCanvas] 剖面填充面重建失败', err)
-        sectionStore.loadError = err instanceof Error ? err.message : String(err)
+        sectionStore.ringError = err instanceof Error ? err.message : String(err)
     }
 })
 
 watch([sectionEnabled, sectionLineEditing], () => { syncSectionLineManager() })
 
+watch(sectionPicking, (picking) => {
+    selectionManager?.setEnabled(!(picking || toolState.value.measureEnabled || toolState.value.annotationEnabled))
+    canvasRef.value?.style.setProperty('cursor', picking ? 'crosshair' : '')
+    if (!picking) { clearSectionOverlay(); sectionWorldA.value = null; sectionWorldB.value = null }
+})
+
+watch(() => sectionStore.result?.zRangeM, () => { syncSectionLineManager() }, { deep: true })
+watch(coordinateOrigin, () => { syncSectionLineManager() }, { deep: true })
+
 // 线状态变化（拖动/书签恢复/重置）同步到三维手柄与裁剪平面
 watch(sectionLine, () => {
-    sectionLineManager?.setLine(sectionStore.line.a, sectionStore.line.b)
-    sectionLineManager?.setRetainedSide(sectionStore.line.retainedSide)
+    if (!sectionLineManager) return
+    sectionLineManager.clippingEnabled = sectionEnabled.value
+    sectionLineManager.setLine(sectionStore.line.a, sectionStore.line.b)
+    sectionLineManager.setRetainedSide(sectionStore.line.retainedSide)
 }, { deep: true })
 
 watch(sectionObjectStates, () => {
@@ -3028,7 +2951,10 @@ watch(() => sceneStore.annotationRemoveRequest, (req) => {
 
 // ==================== Lifecycle ====================
 
-onMounted(() => { initScene() })
+onMounted(() => {
+    initScene()
+    canvasRef.value?.addEventListener('click', onSectionClick)
+})
 
 onActivated(() => {
     startAnimate()

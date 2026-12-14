@@ -132,19 +132,6 @@
             </div>
         </el-dialog>
 
-        <el-dialog v-model="workspace.sectionDialogVisible" title="勘探线剖面图（分层模型剖面 + 沿线钻孔投影）"
-            width="min(1100px, 94vw)" append-to-body class="section-dialog" @opened="renderSectionChart"
-            @closed="disposeSectionChart">
-            <div class="section-toolbar">
-                <span class="section-meta">{{ sectionMetaText }}</span>
-                <el-button size="small" :disabled="!sectionHasContent" @click="exportSectionChart">导出 PNG</el-button>
-            </div>
-            <div v-loading="sectionProfileLoading" ref="sectionChartRef" class="section-chart"></div>
-            <p v-if="!sectionHasContent" class="section-empty">
-                暂无可绘制内容——剖面线走廊（±300m）内没有已加载分层数据的钻孔，或项目缺少分层模型。
-            </p>
-        </el-dialog>
-
         <el-dialog v-model="workspace.commandPaletteVisible" width="560px" :show-close="false" class="command-dialog">
             <el-input v-model="command" size="large" placeholder="输入命令，例如“启用剖切”" @keyup.enter="executeCommand"><template
                     #prefix><el-icon>
@@ -170,8 +157,8 @@ import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
 import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
 import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
-import { workspaceApi, type ProjectRecord, type SceneRecord, type SectionProfileResponse } from '@/api/workspace'
-import { useSceneStore, useWorkspaceStore, useBoreholeStore } from '@/stores'
+import { workspaceApi, type ProjectRecord, type SceneRecord } from '@/api/workspace'
+import { useSceneStore, useWorkspaceStore } from '@/stores'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
@@ -182,10 +169,8 @@ import { overviewLink, thesisLink, workspaceLink } from '@/router/links'
 import { LEGACY_BACKEND_ENABLED, SETTLEMENT_ENABLED } from '@/config/features'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
 import type { SceneSnapshot } from '@/stores/sceneStore'
-import { boreholeLayerColor } from '@/constants/strataColors'
-import type { BoreholeLayer } from '@/types'
 
-const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore(); const boreholeStore = useBoreholeStore()
+const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore();
 const bookmarkStore = useBookmarkStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
@@ -249,11 +234,16 @@ const activeMode = computed<WorkMode>(() => {
  * - 测量：打开测量与标注页签并激活测距工具；
  * - 浏览：只收起工具，不破坏现有图层/结果。
  */
+function openSectionMode() {
+    workspace.openDock('section')
+    sectionStore.setEnabled(true)
+    if (sectionStore.canEditLine) sectionStore.setLineEditing(true)
+    void sectionStore.ensureLoaded()
+}
+
 function setMode(mode: WorkMode) {
     if (mode === 'section') {
-        workspace.openDock('section')
-        sectionStore.setEnabled(true)
-        void sectionStore.ensureLoaded()
+        openSectionMode()
     } else if (mode === 'virtual') {
         workspace.openDock('virtual')
         void sectionStore.ensureLoaded()
@@ -416,309 +406,6 @@ function formatSceneTime(value: string) {
     return new Date(value).toLocaleString('zh-CN', { hour12: false })
 }
 
-// ==================== 勘探线剖面图 ====================
-
-const SECTION_CORRIDOR_M = 300
-
-interface SectionHole {
-    name: string
-    s: number
-    t: number
-    collarElevation: number
-    layers: BoreholeLayer[]
-}
-
-interface SectionPolygon {
-    name: string
-    color: string
-    points: number[][]
-}
-
-const sectionChartRef = ref<HTMLDivElement>()
-let sectionChart: import('echarts').ECharts | null = null
-const boreholesInSection = ref<SectionHole[]>([])
-const sectionProfile = ref<SectionProfileResponse | null>(null)
-const sectionProfileLoading = ref(false)
-const sectionProfileError = ref('')
-
-const sectionHasContent = computed(() =>
-    Boolean(boreholesInSection.value.length || sectionProfile.value?.layers.length))
-
-const sectionMetaText = computed(() => {
-    const a = sceneStore.sectionState.pointA
-    const b = sceneStore.sectionState.pointB
-    if (!a || !b) return '剖面线未定义'
-    const length = Math.hypot(b.x - a.x, b.y - a.y)
-    const bearing = (Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI + 360) % 360
-    const parts = [
-        `方位角 ${bearing.toFixed(1)}°`,
-        `长度 ${length.toFixed(0)} m`,
-        `沿线钻孔 ${boreholesInSection.value.length} 个（走廊 ±${SECTION_CORRIDOR_M}m）`,
-    ]
-    if (sectionProfile.value) {
-        parts.push(`模型剖面 ${sectionProfile.value.layer_count} 层`)
-    } else if (sectionProfileError.value) {
-        parts.push('模型剖面不可用（仅钻孔投影）')
-    } else if (sectionProfileLoading.value) {
-        parts.push('模型剖面计算中…')
-    }
-    return parts.join(' · ')
-})
-
-/** 把剖面线走廊内的钻孔投影到剖面线坐标系（s=沿线距离, t=偏距），并换算孔口标高 */
-function computeSectionHoles(): SectionHole[] {
-    const a = sceneStore.sectionState.pointA
-    const b = sceneStore.sectionState.pointB
-    if (!a || !b) return []
-    const dx = b.x - a.x
-    const dy = b.y - a.y
-    const length = Math.hypot(dx, dy)
-    if (length < 1) return []
-    const ux = dx / length
-    const uy = dy / length
-    const holes: SectionHole[] = []
-    for (const item of boreholeStore.list) {
-        if (!item.location || !item.layers?.length) continue
-        const vx = item.location.x - a.x
-        const vy = item.location.y - a.y
-        const s = vx * ux + vy * uy
-        if (s < -50 || s > length + 50) continue
-        const t = Math.abs(vx * uy - vy * ux)
-        if (t > SECTION_CORRIDOR_M) continue
-        holes.push({ name: item.name, s, t, collarElevation: item.location.z, layers: item.layers })
-    }
-    holes.sort((x, y) => x.s - y.s)
-    return holes
-}
-
-/** 拉取后端分层模型剖面（剖线 × 分层 GLB 闭合壳求交） */
-async function loadSectionProfile() {
-    const projectId = String(route.params.projectId)
-    const a = sceneStore.sectionState.pointA
-    const b = sceneStore.sectionState.pointB
-    sectionProfile.value = null
-    sectionProfileError.value = ''
-    // Java 版剖面走底部「剖面填充」页签（W4-01 环数据），这里不请求首版 FastAPI 接口
-    if (context.isJava || projectId === 'local' || !a || !b) {
-        if (context.isJava) sectionProfileError.value = 'unavailable'
-        return
-    }
-    sectionProfileLoading.value = true
-    try {
-        sectionProfile.value = await workspaceApi.getSectionProfile(projectId, {
-            ax: a.x, ay: a.y, bx: b.x, by: b.y,
-        })
-    } catch {
-        sectionProfileError.value = 'unavailable'
-    } finally {
-        sectionProfileLoading.value = false
-    }
-}
-
-function buildSectionOption(holes: SectionHole[], profile: SectionProfileResponse | null) {
-    // 剖面多边形：(s, 标高) 闭环，绘制顺序自下而上，后画的层覆盖在上面
-    const polygons: SectionPolygon[] = (profile?.layers ?? [])
-        .flatMap(layer => layer.loops.map(points => ({ name: layer.name, color: layer.color, points })))
-
-    const elevations: number[] = []
-    for (const poly of polygons) {
-        for (const [, z] of poly.points) elevations.push(z)
-    }
-    for (const hole of holes) {
-        elevations.push(hole.collarElevation)
-        for (const layer of hole.layers) elevations.push(hole.collarElevation - layer.bottomDepth)
-    }
-    const length = profile?.length_m
-        ?? Math.ceil(Math.max(1, holes.length ? holes[holes.length - 1].s : 1))
-    const zMin = elevations.length ? Math.min(...elevations) : 0
-    const zMax = elevations.length ? Math.max(...elevations) : 100
-    const zPad = Math.max(10, (zMax - zMin) * 0.06)
-
-    // 柱宽取相邻孔距中位数的 45%，夹在 8~40
-    const gaps: number[] = []
-    for (let i = 1; i < holes.length; i += 1) gaps.push(holes[i].s - holes[i - 1].s)
-    gaps.sort((x, y) => x - y)
-    const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 120
-    const barWidth = Math.min(40, Math.max(8, medianGap * 0.45))
-
-    const barData = holes.flatMap(hole =>
-        hole.layers.map((layer, layerIndex) => ({
-            value: [hole.s, hole.collarElevation - layer.topDepth],
-            holeIndex: holes.indexOf(hole),
-            layerIndex,
-            layer,
-        })))
-
-    const series: Record<string, any>[] = [
-        {
-            name: '地层剖面',
-            type: 'custom',
-            renderItem: (params: any, api: any) => {
-                const poly = polygons[params.dataIndex]
-                if (!poly || poly.points.length < 3) return null
-                const shape = {
-                    points: poly.points.map(([s, z]) => {
-                        const c = api.coord([s, z])
-                        return { x: c[0], y: c[1] }
-                    }),
-                }
-                return {
-                    type: 'polygon',
-                    shape,
-                    style: {
-                        fill: poly.color,
-                        opacity: 0.92,
-                        stroke: 'rgba(0,0,0,0.4)',
-                        lineWidth: 0.6,
-                    },
-                }
-            },
-            data: polygons.map((_, index) => index),
-            encode: { x: 0, y: 1 },
-            clip: true,
-            z: 2,
-            tooltip: {
-                formatter: (params: any) => {
-                    const poly = polygons[params.dataIndex]
-                    if (!poly) return ''
-                    return `<b>${poly.name}</b>`
-                },
-            },
-        },
-        {
-            name: '钻孔柱状',
-            type: 'custom',
-            renderItem: (params: any, api: any) => {
-                const bar = barData[params.dataIndex]
-                const hole = holes[bar.holeIndex]
-                const layer = bar.layer
-                const topElev = hole.collarElevation - layer.topDepth
-                const bottomElev = hole.collarElevation - layer.bottomDepth
-                const x0 = api.coord([hole.s - barWidth / 2, topElev])
-                const x1 = api.coord([hole.s + barWidth / 2, topElev])
-                const y1 = api.coord([hole.s, bottomElev])
-                return {
-                    type: 'rect',
-                    shape: {
-                        x: x0[0],
-                        y: x0[1],
-                        width: Math.max(2, x1[0] - x0[0]),
-                        height: Math.max(1, y1[1] - x0[1]),
-                    },
-                    style: {
-                        fill: boreholeLayerColor(layer.color, bar.holeIndex),
-                        opacity: 0.95,
-                        stroke: 'rgba(255,255,255,0.25)',
-                        lineWidth: 0.5,
-                    },
-                }
-            },
-            data: barData,
-            encode: { x: 0, y: 1 },
-            clip: true,
-            z: 3,
-            tooltip: {
-                formatter: (params: any) => {
-                    const bar = barData[params.dataIndex]
-                    if (!bar) return ''
-                    const hole = holes[bar.holeIndex]
-                    const layer = bar.layer
-                    return `<b>${hole.name}</b><br/>${layer.layerName}<br/>顶深 ${layer.topDepth} m · 底深 ${layer.bottomDepth} m<br/>偏距 ${hole.t.toFixed(0)} m`
-                },
-            },
-        },
-        {
-            name: '孔口标注',
-            type: 'custom',
-            renderItem: (params: any, api: any) => {
-                const hole = holes[params.dataIndex]
-                if (!hole) return null
-                const point = api.coord([hole.s, hole.collarElevation])
-                return {
-                    type: 'text',
-                    style: {
-                        text: hole.name,
-                        x: point[0],
-                        y: point[1] - 4,
-                        fill: '#9aa39a',
-                        fontSize: 9,
-                        align: 'center',
-                    },
-                }
-            },
-            data: holes.map((_, index) => index),
-            z: 4,
-            silent: true,
-        },
-    ]
-
-    return {
-        backgroundColor: 'transparent',
-        tooltip: { trigger: 'item' },
-        grid: { left: 56, right: 24, top: 30, bottom: 34 },
-        xAxis: {
-            type: 'value',
-            name: '沿线距离 m',
-            nameTextStyle: { color: '#77807a', fontSize: 10 },
-            min: 0,
-            max: length,
-            axisLabel: { color: '#8b948c', fontSize: 10 },
-            splitLine: { lineStyle: { color: '#1f251f' } },
-        },
-        yAxis: {
-            type: 'value',
-            name: '标高 m',
-            nameTextStyle: { color: '#77807a', fontSize: 10 },
-            min: Math.floor(zMin - zPad),
-            max: Math.ceil(zMax + zPad),
-            axisLabel: { color: '#8b948c', fontSize: 10 },
-            splitLine: { lineStyle: { color: '#1f251f' } },
-        },
-        series,
-    }
-}
-
-async function renderSectionChart() {
-    boreholesInSection.value = computeSectionHoles()
-    if (!sectionProfile.value && !sectionProfileError.value) {
-        await loadSectionProfile()
-    }
-    if (!sectionChartRef.value) return
-    const echarts = await import('echarts')
-    if (!sectionChartRef.value) return
-    if (!sectionChart) sectionChart = echarts.init(sectionChartRef.value)
-    if (!sectionHasContent.value) {
-        sectionChart.clear()
-        return
-    }
-    sectionChart.setOption(buildSectionOption(boreholesInSection.value, sectionProfile.value), true)
-}
-
-function disposeSectionChart() {
-    sectionChart?.dispose()
-    sectionChart = null
-}
-
-function exportSectionChart() {
-    if (!sectionChart) return
-    const url = sectionChart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#101411' })
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `section-${Date.now()}.png`
-    link.click()
-}
-
-// 剖面线第二点落定后自动打开剖面图
-watch(() => sceneStore.sectionState.pointB, (pointB) => {
-    if (pointB) {
-        sectionProfile.value = null
-        sectionProfileError.value = ''
-        workspace.openSectionDialog()
-    }
-})
-watch(() => workspace.sectionDialogVisible, (visible) => {
-    if (visible) void renderSectionChart()
-})
 // ==================== 工作上下文与资源释放（U02） ====================
 
 /** 上下文错误 → 状态面板图标/颜色 */
@@ -757,8 +444,6 @@ function openThesis(command: string | number | Record<string, unknown>) {
  * - 这里再关掉剖面图对话框并 dispose 它的 ECharts，避免遗留 canvas。
  */
 function teardownAnalysisSession() {
-    workspace.sectionDialogVisible = false
-    disposeSectionChart()
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
     settlementStore.resetSession()
@@ -820,9 +505,7 @@ function applyModeQuery() {
     const mode = String(raw ?? '').trim()
     if (!mode) return
     if (mode === 'section' || mode === 'bookmarks') {
-        workspace.openDock('section')
-        sectionStore.setEnabled(true)
-        void sectionStore.ensureLoaded()
+        openSectionMode()
     } else if (mode === 'virtual') {
         workspace.openDock('virtual')
         void sectionStore.ensureLoaded()
@@ -1383,31 +1066,6 @@ onUnmounted(() => {
 .scene-item-actions {
     display: flex;
     gap: 6px
-}
-
-.section-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px
-}
-
-.section-meta {
-    flex: 1;
-    color: #606266;
-    font-size: 12px
-}
-
-.section-chart {
-    width: 100%;
-    height: 460px;
-    background: #101411
-}
-
-.section-empty {
-    margin: 6px 0 0;
-    color: #909399;
-    font-size: 12px
 }
 
 .status-spacer {

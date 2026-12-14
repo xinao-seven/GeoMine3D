@@ -697,6 +697,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     highlighted: s?.highlightedObjectCode ?? null,
                     highlightSource: s?.highlightSource ?? null,
                     lineEditing: s?.lineEditing ?? false,
+                    picking: s?.picking ?? false,
                     canEditLine: s?.canEditLine ?? false,
                     hasCustomProvider: s?.hasCustomProvider ?? false,
                     line: s?.line ? { ...s.line } : null,
@@ -716,6 +717,22 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     netAreaM2: result?.netAreaM2 ?? null,
                     zRangeM: result?.zRangeM ?? null,
                     lengthM: result?.lengthM ?? null,
+                    // 走廊独立请求的摘要与孔序列，供 P1 取证断言 12 孔 / 268 层段
+                    corridor: s?.corridor
+                        ? {
+                            modelVersionId: s.corridor.modelVersionId,
+                            lengthM: s.corridor.lengthM,
+                            corridorHalfWidthM: s.corridor.corridorHalfWidthM,
+                            holeCount: s.corridor.holeCount,
+                            segmentCount: s.corridor.segmentCount,
+                            holes: s.corridor.holes.map((hole: { code: string; sM: number; offsetM: number; segments: unknown[] }) => ({
+                                code: hole.code,
+                                sM: hole.sM,
+                                offsetM: hole.offsetM,
+                                segments: hole.segments.length,
+                            })),
+                        }
+                        : null,
                     objectStates: { ...(s?.objectStates ?? {}) },
                     built: manager ? manager.getStats() : null,
                 }
