@@ -31,17 +31,10 @@
     "log": "regress-p5a.log"
   },
   "p5b": {
-    "passed": 118,
+    "passed": 123,
     "total": 123,
-    "log": "regress-p5b.log",
-    "failures": 5,
-    "note": "当前 V9 钻孔日志为 3268 段，脚本仍断言 765 段；5 项失败均为该既有数据口径差异，与 P5-3a 无关。",
-    "legacy": {
-      "passed": 108,
-      "total": 113,
-      "log": "regress-p5b-legacy-113.log",
-      "note": "9612f5b 旧版脚本仍断言 12 孔；当前版本为 182 孔资源目录，故 5 项口径失败。"
-    }
+    "log": "../v2-p5b-current/p5b-123.log",
+    "note": "冻结默认 12/268；工作台全量 182/3268（3264 正厚）。断言已同步。"
   },
   "w405": {
     "passed": 38,

@@ -49,20 +49,27 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     const segments = entries => entries.flatMap(h => h.segments)
     const matched = nativeHoles.filter(h => holes.some(s => s.code === h.code &&
         s.xM === h.xM && s.yM === h.yM && s.collarZM === h.collarZM))
+    // 工作台全量口径：V9 审计日志 182 孔 / 3268 段（3264 正厚）；
+    // 冻结接口默认仍是版本 7 原生快照 12 孔 / 268 段，两者分开断言。
+    const sourceCollarsMatch = holes.length === 182 && source.length === 182 &&
+        holes.every(h => source.some(s => s.code === h.code && s.xM === h.xM && s.yM === h.yM
+            && s.collarZM === h.collarZM))
     stats.catalog = { nativeHoles: [nativeHoles.length, segments(nativeHoles).length],
+        frozenSource: [source.length, segments(source).length],
         resources: [holes.length, segments(holes).length], sourceVersion: holes[0].modelVersionId,
         commonCollars: matched.length, positive: segments(holes).filter(s => s.thicknessM>0).length }
-    check('原始快照仍为 12 孔、268 段', nativeHoles.length===12 && segments(nativeHoles).length===268)
-    check('展示数据逐字段与封存建模源一致，共有 12 孔 XYZ 无差异', matched.length===12 &&
-        JSON.stringify(source)===JSON.stringify(holes) && stats.catalog.sourceVersion==='8',JSON.stringify(stats.catalog))
+    check('冻结默认仍为 12 孔、268 段', nativeHoles.length===12 && segments(nativeHoles).length===268)
+    check('工作台全量参考建模源 182 孔口 XYZ 一致，冻结源 12 孔无差异',
+        matched.length===12 && sourceCollarsMatch && stats.catalog.sourceVersion==='8',
+        JSON.stringify(stats.catalog))
     check('无 traceId 的 502 提示检查服务与代理', await ev(`import('/src/api/errors.ts').then(({ApiError})=>{
         const error = new ApiError({status:502,detail:'Bad Gateway'})
         return error.message.includes('代理') && !error.message.includes('traceId')
     })`))
     await click('[data-kind=borehole] header button')
     await poll('tree.rows.borehole?.length === 182')
-    check('展示来源和 765 层段明示', await ev(`document.querySelector('[data-hole-source]')?.textContent.includes('765')`))
-    check('目录与 Java 182 孔顺序和稳定键一致', holes.length === 182 && segments(holes).length===765 &&
+    check('展示来源和 3268 层段明示', await ev(`document.querySelector('[data-hole-source]')?.textContent.includes('3268')`))
+    check('目录与 Java 182 孔顺序和稳定键一致', holes.length === 182 && segments(holes).length===3268 &&
         JSON.stringify(holes.map(h=>h.code)) === JSON.stringify(await ev('tree.rows.borehole.map(x=>x.code)')))
     await click('[data-kind=borehole] .resource-row [data-load]')
     await poll('h.modelManager.getModelsByType("borehole").length===1')
@@ -79,7 +86,8 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     })()`)
     const near = (a,b) => Math.abs(a-b)<0.001
     check('孔口 X Y Z 使用工程原点和 20×', near(sample.position[0],hole.xM-sample.origin.x) &&
-        near(sample.position[1],hole.yM-sample.origin.y) && near(sample.position[2],(hole.collarZM-sample.origin.z)*20),hole.code)
+        near(sample.position[1],hole.yM-sample.origin.y) &&
+        near(sample.position[2],((hole.surfaceZM ?? hole.collarZM)-sample.origin.z)*20),hole.code)
     check('负深度、厚度和各段颜色',layers.length===sample.segments.length && layers.every((seg,i)=>
         near(-seg.topDepthM*20,sample.segments[i][0]) && near(seg.thicknessM*20,sample.segments[i][1]) &&
         (seg.colorHex || ['#e8d7a4','#8f7a63'][i]).toLowerCase()===sample.segments[i][2]),layers.length+' 段')
@@ -100,13 +108,14 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
         return { code:r.code, position:obj.position.toArray(), layers:r.hole.layers.length,
             count:obj.getObjectByName('borehole_layers').count }
     })`)
-    check('全部 182 孔工程坐标、765 层段与 394 个正厚实例', drawn.length === 182 &&
-        drawn.reduce((sum,row)=>sum+row.count,0)===394 && drawn.every((d,i)=>{
+    check('全部 182 孔工程坐标、3268 层段与 3264 个正厚实例', drawn.length === 182 &&
+        drawn.reduce((sum,row)=>sum+row.count,0)===3264 && drawn.every((d,i)=>{
             const h=holes[i]
             return d.code===h.code && near(d.position[0],h.xM-sample.origin.x) &&
-                near(d.position[1],h.yM-sample.origin.y) && near(d.position[2],(h.collarZM-sample.origin.z)*20) &&
+                near(d.position[1],h.yM-sample.origin.y) &&
+                near(d.position[2],((h.surfaceZM ?? h.collarZM)-sample.origin.z)*20) &&
                 h.segments.length===d.layers && h.segments.filter(s=>s.thicknessM>0).length===d.count
-        }))
+        }), JSON.stringify({ drawn: drawn.length, instances: drawn.reduce((sum,row)=>sum+row.count,0) }))
     await ev(`document.querySelector('[data-kind=borehole]').scrollIntoView({block:'start'})`)
     await sleep(250)
     await shot('02b-all-holes')

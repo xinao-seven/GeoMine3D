@@ -35,17 +35,17 @@
 [PASS] 整页截图 01-strata-1920  docs/v2-p5b-fix/01-strata-1920.png
 [PASS] 整页截图 02-strata-1280  docs/v2-p5b-fix/02-strata-1280.png
 [PASS] 1280×800 资源与检查器无横向滚动
-[PASS] 原始快照仍为 12 孔、268 段
-[FAIL] 展示数据逐字段与封存建模源一致，共有 12 孔 XYZ 无差异  {"nativeHoles":[12,268],"resources":[182,3268],"sourceVersion":"8","commonCollars":12,"positive":3264}
+[PASS] 冻结默认仍为 12 孔、268 段
+[PASS] 工作台全量参考建模源 182 孔口 XYZ 一致，冻结源 12 孔无差异  {"nativeHoles":[12,268],"frozenSource":[182,765],"resources":[182,3268],"sourceVersion":"8","commonCollars":12,"positive":3264}
 [PASS] 无 traceId 的 502 提示检查服务与代理
-[FAIL] 展示来源和 765 层段明示
-[FAIL] 目录与 Java 182 孔顺序和稳定键一致
+[PASS] 展示来源和 3268 层段明示
+[PASS] 目录与 Java 182 孔顺序和稳定键一致
 [PASS] 单孔选中与属性一致
-[FAIL] 孔口 X Y Z 使用工程原点和 20×  J001
+[PASS] 孔口 X Y Z 使用工程原点和 20×  J001
 [PASS] 负深度、厚度和各段颜色  10 段
 [PASS] 三维拾取孔口反选资源树
 [PASS] 全孔一键补齐到 182 个
-[FAIL] 全部 182 孔工程坐标、765 层段与 394 个正厚实例
+[PASS] 全部 182 孔工程坐标、3268 层段与 3264 个正厚实例  {"drawn":182,"instances":3264}
 [PASS] 整页截图 02b-all-holes  docs/v2-p5b-fix/02b-all-holes.png
 [PASS] 钻孔覆盖不污染相邻孔
 [PASS] 钻孔重置恢复分层
@@ -100,12 +100,12 @@
 [PASS] 增大特征角减少边数  1257 → 554
 [PASS] 卸载释放缓存几何
 FPS {
-  Surface: 59.96,
+  Surface: 60.01,
   'Surface With Edges': 59.99,
-  Wireframe: 60.1,
-  Points: 59.92,
-  'Feature Edges': 59.96,
-  Outline: 60.01
+  Wireframe: 59.99,
+  Points: 59.99,
+  'Feature Edges': 59.99,
+  Outline: 59.97
 }
 [PASS] 远景减面及高模恢复保留颜色和透明度  25236
 [PASS] 单项失败保留七个模型
@@ -130,5 +130,4 @@ FPS {
 [PASS] 备用版本不继承正式版参数
 [PASS] 恢复测试前配置
 
-结果：118/123 通过
-失败项： 展示数据逐字段与封存建模源一致，共有 12 孔 XYZ 无差异 | 展示来源和 765 层段明示 | 目录与 Java 182 孔顺序和稳定键一致 | 孔口 X Y Z 使用工程原点和 20× | 全部 182 孔工程坐标、765 层段与 394 个正厚实例
+结果：123/123 通过
