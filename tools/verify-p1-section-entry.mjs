@@ -317,7 +317,6 @@ try {
     await send('Page.enable')
     await send('Runtime.enable')
     await send('Network.enable')
-    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DOWNLOAD_DIR, eventsEnabled: true })
 
     // ---------------- 1920×1080 ----------------
     await setViewport(1920, 1080)
