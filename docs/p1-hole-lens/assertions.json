@@ -1,0 +1,35 @@
+{
+  "page": "http://localhost:5185/workspace/7?version=7&remote=1",
+  "checks": [
+    {
+      "name": "工作台与三维桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "勘探线剖面 8/27 与 12/268 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "面板出现用户可读的夹层说明",
+      "ok": true,
+      "detail": "图中细窄的内部夹层是真实地层透镜（由其它地层充填），不是数据缺失；层位断开表示该层在此缺失。"
+    },
+    {
+      "name": "U04F3 提示改为「内部夹层 1 处：局部煤2-2」",
+      "ok": true,
+      "detail": "泥岩净面积 182,877.903 m²剖面由 4 段组成（层位缺失处自然断开）内部夹层 1 处：局部煤2-2（真实地层透镜，不是数据缺失）"
+    },
+    {
+      "name": "多段层说明层位断开而非空洞",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "透镜区域放大截图已保存",
+      "ok": true,
+      "detail": "docs/p1-hole-lens/p1-lens-zoom.png"
+    }
+  ]
+}

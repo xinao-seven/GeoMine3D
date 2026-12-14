@@ -45,6 +45,9 @@
                 <template v-else-if="loadError">{{ loadError }}</template>
                 <template v-else>暂无剖面环数据<br />在工具箱「剖面填充」中启用后加载</template>
             </div>
+            <p v-if="hasInternalLens" class="geometry-note">
+                图中细窄的内部夹层是真实地层透镜（由其它地层充填），不是数据缺失；层位断开表示该层在此缺失。
+            </p>
             <SectionBookmarkPanel />
         </aside>
         <div ref="chartRef" class="profile-chart"></div>
@@ -57,7 +60,7 @@ import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import { storeToRefs } from 'pinia'
 import { useSectionStore } from '@/stores/sectionStore'
-import type { SectionObject } from '@/types'
+import type { SectionObject, SectionRing } from '@/types'
 import SectionBookmarkPanel from './SectionBookmarkPanel.vue'
 
 /**
@@ -85,6 +88,95 @@ const visibleCorridor = computed(() => {
 const chartRef = ref<HTMLDivElement>()
 let chart: echarts.ECharts | null = null
 let resizeObserver: ResizeObserver | null = null
+
+/** 环的平面面积质心；退化时退回顶点平均。用于判断洞环被哪个对象充填。 */
+function ringCentroid(ring: SectionRing): [number, number] {
+    const points = ring.vertices
+    let twiceArea = 0
+    let cx = 0
+    let cy = 0
+    for (let i = 0; i < points.length - 1; i += 1) {
+        const [x1, y1] = points[i]
+        const [x2, y2] = points[i + 1]
+        const cross = x1 * y2 - x2 * y1
+        twiceArea += cross
+        cx += (x1 + x2) * cross
+        cy += (y1 + y2) * cross
+    }
+    if (Math.abs(twiceArea) > 1e-9) {
+        return [cx / (3 * twiceArea), cy / (3 * twiceArea)]
+    }
+    const sum = points.reduce((acc, [x, y]) => [acc[0] + x, acc[1] + y], [0, 0])
+    return [sum[0] / points.length, sum[1] / points.length]
+}
+
+/** 射线法判断点是否在环内（顶点为 [s, z] 全精度坐标）。 */
+function pointInRing(point: [number, number], ring: SectionRing): boolean {
+    const [px, py] = point
+    const points = ring.vertices
+    let inside = false
+    for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+        const [xi, yi] = points[i]
+        const [xj, yj] = points[j]
+        if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
+            inside = !inside
+        }
+    }
+    return inside
+}
+
+interface GeometryHint {
+    /** 外轮廓段数：>1 表示该层沿剖面尖灭/缺失后重新出现 */
+    exteriorCount: number
+    /** 内部洞环数量 */
+    holes: number
+    /** 覆盖洞区域的其它对象名称（真实夹层的充填物） */
+    fillers: string[]
+}
+
+/** 洞环内的一组采样点：质心 + 质心到边界的若干中点，兼容凹多边形。 */
+function holeSamplePoints(ring: SectionRing): Array<[number, number]> {
+    const centroid = ringCentroid(ring)
+    const points = ring.vertices.slice(0, -1)
+    const step = Math.max(1, Math.floor(points.length / 8))
+    const samples: Array<[number, number]> = [centroid]
+    for (let i = 0; i < points.length; i += step) {
+        samples.push([(centroid[0] + points[i][0]) / 2, (centroid[1] + points[i][1]) / 2])
+    }
+    return samples
+}
+
+/**
+ * 把后端的 EXTERIOR/HOLE 技术口径翻译成用户可读的夹层说明。
+ * 例：U04F3 泥岩的 1 个 HOLE 正好由 C22 局部煤2-2 的透镜环覆盖，
+ * 说明它是真实夹层而不是数据缺口。
+ */
+const geometryHints = computed<Record<string, GeometryHint>>(() => {
+    const hints: Record<string, GeometryHint> = {}
+    for (const object of objects.value) {
+        const exteriors = object.rings.filter(ring => ring.role === 'EXTERIOR')
+        const holes = object.rings.filter(ring => ring.role === 'HOLE')
+        const fillers = new Set<string>()
+        for (const hole of holes) {
+            const samples = holeSamplePoints(hole)
+            for (const other of objects.value) {
+                if (other.objectCode === object.objectCode) continue
+                const covered = other.rings.some(ring => ring.role === 'EXTERIOR'
+                    && samples.some(point => pointInRing(point, ring)))
+                if (covered) fillers.add(other.name)
+            }
+        }
+        hints[object.objectCode] = {
+            exteriorCount: exteriors.length,
+            holes: holes.length,
+            fillers: [...fillers],
+        }
+    }
+    return hints
+})
+
+/** 当前剖面是否含真实内部夹层（用于面板的一句说明）。 */
+const hasInternalLens = computed(() => Object.values(geometryHints.value).some(hint => hint.holes > 0))
 
 /** 侧栏当前操作的对象（默认取高亮对象，否则第一个可见对象） */
 const selectedCode = computed(() =>
@@ -233,13 +325,28 @@ function buildOption(): echarts.EChartsOption {
         backgroundColor: 'transparent',
         tooltip: {
             trigger: 'item',
+            // 同屏时底部分析区只有 ~300px 高，ECharts 默认会把提示框限制在图表内导致
+            // 末行被裁掉；挂到 body 上才能完整显示“内部夹层”说明。
+            appendToBody: true,
+            confine: false,
             formatter: (params: any) => {
                 const object = objects.value.find(obj => obj.objectCode === params.seriesId)
                 if (!object) return ''
-                const holes = object.rings.filter(ring => ring.role === 'HOLE').length
-                return `<b>${object.name}</b><br/>` +
-                    `净面积 ${object.netAreaM2.toLocaleString('en-US', { minimumFractionDigits: 2 })} m²<br/>` +
-                    `环数 ${object.rings.length}（含洞 ${holes}）`
+                const hint = geometryHints.value[object.objectCode]
+                const lines = [
+                    `<b>${object.name}</b>`,
+                    `净面积 ${object.netAreaM2.toLocaleString('en-US', { minimumFractionDigits: 2 })} m²`,
+                ]
+                if (hint?.exteriorCount > 1) {
+                    lines.push(`剖面由 ${hint.exteriorCount} 段组成（层位缺失处自然断开）`)
+                }
+                if (hint?.holes) {
+                    // 不再写“含洞”这类技术词：告诉业主这是哪种夹层、由什么充填。
+                    lines.push(hint.fillers.length
+                        ? `内部夹层 ${hint.holes} 处：${hint.fillers.join('、')}（真实地层透镜，不是数据缺失）`
+                        : `内部夹层 ${hint.holes} 处（源模型该处无其它地层充填）`)
+                }
+                return lines.join('<br/>')
             },
         },
         grid: { left: 62, right: 24, top: 34, bottom: 40 },
@@ -471,6 +578,17 @@ watch(
     font-size: 11px;
     text-align: center;
     line-height: 1.8;
+}
+
+/* 对“层内看起来空了一段”的一句解释：真实夹层/尖灭，不是数据缺失 */
+.geometry-note {
+    margin: 8px 0 10px;
+    padding: 6px 8px;
+    border-left: 2px solid #4f6658;
+    background: #111713;
+    color: #8b948c;
+    font-size: 9px;
+    line-height: 1.6;
 }
 
 .profile-chart {
