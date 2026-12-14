@@ -23,7 +23,7 @@
 
 Java 合同详见 [P4_SETTLEMENT_FIELDS.md](../java-backend/P4_SETTLEMENT_FIELDS.md)。
 
-## 2. 浏览器验收（37/37）
+## 2. 浏览器验收（40/40）
 
 `node tools/verify-settlement-formal.mjs`：完整报告 `settlement-browser-evidence.json`。
 
@@ -40,6 +40,7 @@ Java 合同详见 [P4_SETTLEMENT_FIELDS.md](../java-backend/P4_SETTLEMENT_FIELDS
 | 退出后移除 `aSettleUv`、纹理 13→5、canon 画面与启用前一致 | PASS |
 | 零静态沉陷目录请求；manifest/data/profile 全走 Java | PASS |
 | 1280×800 无横向溢出，右侧面板可见 | PASS |
+| 切到无场版本（v8）会话重置、纹理 13→5、`aSettleUv=0`；回 v7 入口恢复且默认关闭 | PASS |
 
 截图（`docs/v2-p4/`）：
 

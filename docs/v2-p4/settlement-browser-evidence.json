@@ -1,5 +1,5 @@
 {
-  "generatedUtc": "2026-12-14T06:22:33.881Z",
+  "generatedUtc": "2026-12-14T06:24:13.882Z",
   "base": "http://localhost:5185",
   "projectId": "7",
   "versionId": "7",
@@ -189,6 +189,21 @@
       "name": "1280×800 右侧沉陷面板可见",
       "ok": true,
       "detail": "{\"width\":298,\"height\":704,\"visible\":\"visible\"}"
+    },
+    {
+      "name": "切到无场版本后沉陷会话重置",
+      "ok": true,
+      "detail": "{\"version\":\"8\",\"capability\":\"missing\",\"enabled\":false,\"bound\":0}"
+    },
+    {
+      "name": "切版本不残留沉陷采样属性/纹理",
+      "ok": true,
+      "detail": "aSettleUv=0, textures 13→5"
+    },
+    {
+      "name": "回到正式版后入口恢复可用且默认关闭",
+      "ok": true,
+      "detail": "{\"enabled\":false,\"stageIndex\":3,\"stageLabel\":\"12 个月\",\"stageCount\":4,\"stageMaxSubsidenceM\":3.9059722423553467,\"exaggeration\":8,\"colorMode\":\"dz\",\"baselineCompare\":false,\"dataKind\":\"simulated\",\"declaration\":\"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。\",\"fieldName\":\"formal_8obj_pim_v1\",\"capability\":\"ready\",\"maxSubsidenceM\":3.9059722423553467,\"boundLayers\":0,\"boundVertices\":0,\"appliedMaxDz\":0,\"loadError\":null,\"bindIssues\":[],\"gpu\":null}"
     }
   ],
   "passed": true,
@@ -320,6 +335,36 @@
       "points": 201
     }
   },
+  "versionSwitch": {
+    "v8": {
+      "enabled": false,
+      "stageIndex": 0,
+      "stageLabel": "",
+      "stageCount": 0,
+      "stageMaxSubsidenceM": 0,
+      "exaggeration": 8,
+      "colorMode": "dz",
+      "baselineCompare": false,
+      "dataKind": "simulated",
+      "declaration": "模拟数据 · 非实测",
+      "fieldName": "",
+      "capability": "missing",
+      "maxSubsidenceM": 0,
+      "boundLayers": 0,
+      "boundVertices": 0,
+      "appliedMaxDz": 0,
+      "loadError": null,
+      "bindIssues": [],
+      "gpu": null
+    },
+    "attrsV8": {
+      "sum": 3765286.491302,
+      "count": 344247,
+      "settleUv": 0
+    },
+    "texturesV7On": 13,
+    "texturesV8": 5
+  },
   "screenshots": [
     {
       "name": "01-before-settlement-canvas-1920",
@@ -363,7 +408,7 @@
     }
   ],
   "network": {
-    "settlement": 7,
+    "settlement": 9,
     "staticSettlement": 0
   }
 }

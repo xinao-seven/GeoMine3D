@@ -100,6 +100,6 @@ minDzM / maxAbsDzM / points[{s,dz}]`。
 | `validate_settlement_field.py --check-package` | 全部通过（字节序/布局/哈希/顶点序/GLB 绑定） |
 | 登记脚本 | 4 阶段、8 对象、344,047 顶点，manifest/data ETag 均 304 |
 | 剖面 | B—B′ 12,800 m：0 月全零，12 月沿线最小 dz = −3.431 m |
-| 浏览器 | `tools/verify-settlement-formal.mjs` **37/37**，零静态沉陷目录请求 |
+| 浏览器 | `tools/verify-settlement-formal.mjs` **40/40**，零静态沉陷目录请求 |
 
 证据：`docs/v2-p4/`（注册 JSON、API JSON、数据核验 JSON、截图与浏览器证据）。

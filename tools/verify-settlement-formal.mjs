@@ -367,12 +367,38 @@ try {
     await screenshot('11-settlement-1280')
     await evaluate('__geomine.settlement.enable(false)')
 
+    // ==================== 9. 切版本释放与复原 ====================
+    await setViewport(1920, 1080)
+    await evaluate('__geomine.settlement.enable(true)')
+    await poll(`__geomine.settlement.info().boundLayers === 8 ? 1 : 0`, { timeout: 90000 })
+    const texturesV7On = await evaluate('__geomine.handles.rendererManager.renderer.info.memory.textures')
+    await evaluate(`(async () => { await __geomine.setVersion('8'); return 1 })()`)
+    const switchedV8 = await poll(`__geomine.context().versionId === '8' ? 1 : 0`, { timeout: 60000 })
+    await poll(`__geomine.info().models.filter(m => m.type === 'stratum').length === 8 ? 1 : 0`, { timeout: 120000 })
+    const capabilityV8 = await poll(`__geomine.settlement.info().capability === 'missing' ? 1 : 0`, { timeout: 60000 })
+    const infoV8 = await evaluateJson(SETTLE_INFO)
+    const attrsV8 = await evaluateJson(POSITION_CHECKSUM)
+    const texturesV8 = await evaluate('__geomine.handles.rendererManager.renderer.info.memory.textures')
+    check('切到无场版本后沉陷会话重置', switchedV8 === 1 && capabilityV8 === 1
+        && infoV8.enabled === false && infoV8.boundLayers === 0,
+        JSON.stringify({ version: await evaluate('__geomine.context().versionId'),
+            capability: infoV8.capability, enabled: infoV8.enabled, bound: infoV8.boundLayers }))
+    check('切版本不残留沉陷采样属性/纹理', attrsV8.settleUv === 0 && texturesV8 <= texturesBefore + 1,
+        `aSettleUv=${attrsV8.settleUv}, textures ${texturesV7On}→${texturesV8}`)
+    await evaluate(`(async () => { await __geomine.setVersion('${VERSION_ID}'); return 1 })()`)
+    const backV7 = await poll(`__geomine.context().versionId === '${VERSION_ID}' ? 1 : 0`, { timeout: 60000 })
+    await poll(`__geomine.settlement.info().capability === 'ready' ? 1 : 0`, { timeout: 60000 })
+    check('回到正式版后入口恢复可用且默认关闭', backV7 === 1
+        && (await evaluateJson(SETTLE_INFO)).enabled === false,
+        JSON.stringify(await evaluateJson(SETTLE_INFO)))
+
     const summary = {
         generatedUtc: new Date().toISOString(),
         base: BASE, projectId: PROJECT_ID, versionId: VERSION_ID, fieldId: FIELD_ID,
         checks, passed: checks.every(item => item.ok),
         info: { before: info0, bound: infoBound, stage3: info3, baseline: infoBaseline },
         profile: { bBPrime: profile, stage0: profileZero, shortLine: profileShort },
+        versionSwitch: { v8: infoV8, attrsV8, texturesV7On, texturesV8 },
         screenshots: [shotBefore, shotStage0, shotStage1, shotStage2, shotStage3,
             shotBaseline, shotRestored, shotAfter],
         network: { settlement: network.settlement.length, staticSettlement: network.staticSettlement.length },
