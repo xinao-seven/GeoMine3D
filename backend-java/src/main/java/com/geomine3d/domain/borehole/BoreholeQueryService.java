@@ -23,10 +23,14 @@ public class BoreholeQueryService {
         this.boreholeRepository = boreholeRepository;
     }
 
-    public List<Borehole> list(long projectId, long versionId) {
+    public enum Scope { SNAPSHOT, RESOURCE }
+
+    public List<Borehole> list(long projectId, long versionId, Scope scope) {
         projectService.get(projectId);
         // 版本必须属于该项目，否则统一 404
         versionService.get(projectId, versionId);
-        return boreholeRepository.findByVersionId(versionId);
+        return scope == Scope.RESOURCE
+                ? boreholeRepository.findResources(versionId)
+                : boreholeRepository.findByVersionId(versionId);
     }
 }

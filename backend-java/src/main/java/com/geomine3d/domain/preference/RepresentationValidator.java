@@ -55,7 +55,7 @@ public record RepresentationValidator(AssetRepository assets, BoreholeRepository
         var layers = assets.findByVersionId(version);
         layers.forEach(layer -> keys.add("stratum:" + layer.code()));
         if (layers.size() == 8) keys.add("stratum:@combined");
-        holes.findByVersionId(version).forEach(hole -> keys.add("borehole:" + hole.code()));
+        holes.findResources(version).forEach(hole -> keys.add("borehole:" + hole.code()));
         auxiliary.list(project, version).forEach(model -> keys.add(model.kind() +
                 ("roadway".equals(model.kind()) ? ":roadways" : ":working_faces")));
         return keys;

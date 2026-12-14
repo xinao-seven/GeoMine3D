@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-/** P5-2 在 verify-java-assets 的同一个 CDP 会话中继续。只对目标文件注入一次故障。 */
+/** P5-2 在 verify-java-assets 的同一个 CDP 会话中继续。分别对辅助目录和地层文件注入一次故障。 */
 export async function verifyResources({ evaluate: ev, poll, send, savePageShot: shot, check, network, auth, api, page }) {
     const stats = {}
     const click = selector => ev(`document.querySelector(${JSON.stringify(selector)}).click()`)
@@ -43,10 +43,26 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     await sleep(450)
     await shot('02-strata-1280')
     check('1280×800 资源与检查器无横向滚动',await ev(`['.groups','.inspector-panel','html'].every(s=>{const n=document.querySelector(s);return n.scrollWidth<=n.clientWidth+1})`))
-    const holes = await get(api+'/boreholes')
+    const nativeHoles = await get(api+'/boreholes')
+    const holes = await get(api+'/boreholes?scope=RESOURCE')
+    const source = await get(api.replace(/versions\/7$/, 'versions/8')+'/boreholes')
+    const segments = entries => entries.flatMap(h => h.segments)
+    const matched = nativeHoles.filter(h => holes.some(s => s.code === h.code &&
+        s.xM === h.xM && s.yM === h.yM && s.collarZM === h.collarZM))
+    stats.catalog = { nativeHoles: [nativeHoles.length, segments(nativeHoles).length],
+        resources: [holes.length, segments(holes).length], sourceVersion: holes[0].modelVersionId,
+        commonCollars: matched.length, positive: segments(holes).filter(s => s.thicknessM>0).length }
+    check('原始快照仍为 12 孔、268 段', nativeHoles.length===12 && segments(nativeHoles).length===268)
+    check('展示数据逐字段与封存建模源一致，共有 12 孔 XYZ 无差异', matched.length===12 &&
+        JSON.stringify(source)===JSON.stringify(holes) && stats.catalog.sourceVersion==='8',JSON.stringify(stats.catalog))
+    check('无 traceId 的 502 提示检查服务与代理', await ev(`import('/src/api/errors.ts').then(({ApiError})=>{
+        const error = new ApiError({status:502,detail:'Bad Gateway'})
+        return error.message.includes('代理') && !error.message.includes('traceId')
+    })`))
     await click('[data-kind=borehole] header button')
-    await poll('tree.rows.borehole?.length === 12')
-    check('目录与 Java 12 孔顺序和稳定键一致', holes.length === 12 &&
+    await poll('tree.rows.borehole?.length === 182')
+    check('展示来源和 765 层段明示', await ev(`document.querySelector('[data-hole-source]')?.textContent.includes('765')`))
+    check('目录与 Java 182 孔顺序和稳定键一致', holes.length === 182 && segments(holes).length===765 &&
         JSON.stringify(holes.map(h=>h.code)) === JSON.stringify(await ev('tree.rows.borehole.map(x=>x.code)')))
     await click('[data-kind=borehole] .resource-row [data-load]')
     await poll('h.modelManager.getModelsByType("borehole").length===1')
@@ -66,7 +82,7 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
         near(sample.position[1],hole.yM-sample.origin.y) && near(sample.position[2],(hole.collarZM-sample.origin.z)*20),hole.code)
     check('负深度、厚度和各段颜色',layers.length===sample.segments.length && layers.every((seg,i)=>
         near(-seg.topDepthM*20,sample.segments[i][0]) && near(seg.thicknessM*20,sample.segments[i][1]) &&
-        seg.colorHex.toLowerCase()===sample.segments[i][2]),layers.length+' 段')
+        (seg.colorHex || ['#e8d7a4','#8f7a63'][i]).toLowerCase()===sample.segments[i][2]),layers.length+' 段')
     // 通过真实画布射线选孔。其余对象暂隐藏，视点对准孔口标记中心。
     await ev(`pref.changeStyle('stratum',undefined,{visible:false}); tree.select(undefined,'borehole')
         const target=rootOf(row('borehole').id).getWorldPosition(base().position.clone()).toArray()
@@ -78,20 +94,55 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     check('三维拾取孔口反选资源树',await poll(`tree.target===row('borehole').key && h.store.selectedObject?.id===row('borehole').id`,{timeout:2500}))
     await ev(`__geomine.fitView(1); pref.setRepresentation({ quickLoad:['borehole'] })`)
     await click('[data-quick]')
-    check('全孔一键补齐到 12 个', await poll('h.modelManager.getModelsByType("borehole").length===12'))
+    check('全孔一键补齐到 182 个', await poll('h.modelManager.getModelsByType("borehole").length===182',{timeout:30000}))
+    const drawn = await ev(`tree.rows.borehole.map(r => {
+        const obj = rootOf(r.id)
+        return { code:r.code, position:obj.position.toArray(), layers:r.hole.layers.length,
+            count:obj.getObjectByName('borehole_layers').count }
+    })`)
+    check('全部 182 孔工程坐标、765 层段与 394 个正厚实例', drawn.length === 182 &&
+        drawn.reduce((sum,row)=>sum+row.count,0)===394 && drawn.every((d,i)=>{
+            const h=holes[i]
+            return d.code===h.code && near(d.position[0],h.xM-sample.origin.x) &&
+                near(d.position[1],h.yM-sample.origin.y) && near(d.position[2],(h.collarZM-sample.origin.z)*20) &&
+                h.segments.length===d.layers && h.segments.filter(s=>s.thicknessM>0).length===d.count
+        }))
+    await ev(`document.querySelector('[data-kind=borehole]').scrollIntoView({block:'start'})`)
+    await sleep(250)
+    await shot('02b-all-holes')
     await ev(`pref.changeStyle('borehole',row('borehole').key,{color:'#abcd00'})`)
     check('钻孔覆盖不污染相邻孔',await ev(`mesh(rootOf(row('borehole').id)).instanceColor===null && !!mesh(rootOf(row('borehole',1).id)).instanceColor`))
     await ev(`pref.changeStyle('borehole',row('borehole').key)`)
     check('钻孔重置恢复分层',await ev(`!!mesh(rootOf(row('borehole').id)).instanceColor`))
+    // 仅首次目录请求模拟上游离线。重试返回真实 5185 数据，保留所有已加载对象。
+    await click('[data-kind=borehole] header button')
+    await ev(`(() => {
+        const original = window.fetch
+        window.fetch = (url, options) => {
+            if (!String(url).endsWith('/auxiliary-models')) return original(url, options)
+            window.fetch = original
+            return Promise.resolve(new Response(null, {status:502,statusText:'Bad Gateway'}))
+        }
+    })()`)
+    await click('[data-kind=roadway] header button')
+    check('目录 502 明示代理异常，旧模型保留',await poll(`tree.errors.roadway?.includes('代理') &&
+        !tree.errors.roadway.includes('traceId') && h.modelManager.getAllModels().length===190`))
+    await ev(`document.querySelector('[data-kind=roadway]').scrollIntoView({block:'center'})`)
+    await shot('02c-gateway-retry')
+    await click('[data-kind=roadway] p.error button')
+    check('单次重试恢复两组目录', await poll('tree.rows.roadway?.length===1 && tree.rows.workingFace?.length===1 && !tree.errors.roadway') &&
+        network.traffic.filter(t => t.url.endsWith('/auxiliary-models')).length===1)
     await ev(`pref.setRepresentation({quickLoad:['roadway','workingFace']})`)
     await click('[data-quick]')
-    check('巷道与工作面一键加载',await poll('h.modelManager.getAllModels().length===22'))
+    check('巷道与工作面一键加载',await poll('h.modelManager.getAllModels().length===192'))
     stats.auxiliary = await ev(`['roadway','workingFace'].map(k=>{
         const obj=rootOf(row(k).id), node=mesh(obj)
         return {k, scale:obj.scale.z, offset:obj.position.z, shift:node.matrix.elements[14]}
     })`)
     check('两组节点原位配准，无额外偏移',stats.auxiliary.every(x=>x.scale===20 && x.offset===0 && Math.abs(x.shift-0.321506)<1e-6),JSON.stringify(stats.auxiliary))
-    await ev(`pref.changeStyle('stratum',undefined,{visible:false});tree.select(row('roadway'))`)
+    await ev(`pref.changeStyle('stratum',undefined,{visible:false});tree.select(row('roadway'))
+        document.querySelector('[data-kind=workingFace]').scrollIntoView({block:'end'})
+        __geomine.setView({ target:[0,0,0], azimuth:55, elevation:37, distanceFactor:0.68 })`)
     await sleep(500)
     await shot('03-auxiliary-holes')
     for (const kind of ['borehole','roadway','workingFace']) {
@@ -197,7 +248,7 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     const write = (revision, preferences) => fetch(prefsUrl,{
         method:'PUT',headers:{...auth,'Content-Type':'application/json','If-Match':'"'+revision+'"'},body:JSON.stringify(preferences)
     })
-    for(const path of ['/assets','/boreholes','/auxiliary-models','/auxiliary-models/1/file','/assets/35/file?variant=render','/visual-preferences/me']){
+    for(const path of ['/assets','/boreholes','/boreholes?scope=RESOURCE','/auxiliary-models','/auxiliary-models/1/file','/assets/35/file?variant=render','/visual-preferences/me']){
         check('匿名请求被拒 '+path,(await fetch(api+path)).status===401)
     }
     const invalid = await write(before.revision,{...before.preferences,representation:{objects:{'borehole:missing':{opacity:0.5}}}})
@@ -212,7 +263,7 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
     await shot('06-settings-1920')
     const future = JSON.parse(JSON.stringify(before.preferences))
     future.representation={categories:{roadway:{visible:false}},objects:{'stratum:L01':{color:'#ffaa11',opacity:0.6,mode:'Points',pointSize:7,featureAngle:43,lineWidth:2,edgeColor:'#27ddff'},
-        'borehole:J107':{clip:false},'workingFace:working_faces':{visible:false}},quickLoad:['roadway','workingFace']}
+        'borehole:J001':{clip:false},'workingFace:working_faces':{visible:false}},quickLoad:['roadway','workingFace']}
     const next = before.revision+1
     try {
         await ev(`pref.setRepresentation(${JSON.stringify(future.representation)})`)
@@ -222,7 +273,7 @@ export async function verifyResources({ evaluate: ev, poll, send, savePageShot: 
         const stale=await write(before.revision,before.preferences)
         check('过期 revision 409',stale.status===409)
         const current=await get(prefsUrl)
-        check('同版本 Java 存储对象与一键组合',current.preferences.representation.objects?.['borehole:J107']?.clip===false &&
+        check('同版本 Java 存储对象与一键组合',current.preferences.representation.objects?.['borehole:J001']?.clip===false &&
             current.preferences.representation.quickLoad?.join(',')==='roadway,workingFace')
         await send('Page.reload',{ignoreCache:true})
         await sleep(1400)

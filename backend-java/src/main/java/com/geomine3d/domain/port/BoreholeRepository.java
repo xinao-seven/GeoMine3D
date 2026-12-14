@@ -14,5 +14,8 @@ public interface BoreholeRepository {
      */
     void insertAll(long modelVersionId, List<BoreholeSnapshotHole> holes);
 
+    /** 仅用于三维展示与对象键校验，未挂接时使用本版本原始快照。 */
+    List<Borehole> findResources(long versionId);
+
     List<Borehole> findByVersionId(long versionId);
 }

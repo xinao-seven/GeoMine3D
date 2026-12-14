@@ -33,6 +33,10 @@
                         <el-button link size="small" @click="tree.ensure(kind)">重试</el-button>
                     </p>
                     <p v-else-if="tree.rows[kind]?.length === 0">当前版本缺数据</p>
+                    <p v-else-if="kind === 'borehole' && holes.sourceVersion" data-hole-source>
+                        展示快照 · 版本 ID {{ holes.sourceVersion }} · {{ segmentCount }} 层段<br>
+                        剖面分析沿用当前版本的原始钻孔
+                    </p>
                     <div v-for="row in items(kind)" :key="row.key" class="resource-row"
                         :class="{ active: tree.target === row.key, 'is-loaded': tree.status(row).loaded }" :data-key="row.key">
                         <el-button text data-eye :title="row.name + '显隐'" size="small" @click="visibility(kind,row)">
@@ -59,15 +63,18 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { ArrowDown, ArrowRight, Refresh, Remove, View, Hide } from '@element-plus/icons-vue'
 import { kindLabels, resolveStyle, type Kind } from '@/api/visualPreferences'
+import { useBoreholeStore } from '@/stores/boreholeStore'
 import { useSceneStore } from '@/stores/sceneStore'
 import { useResourceStore, type Resource } from '@/stores/resourceStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import QuickLoadOptions from './QuickLoadOptions.vue'
 
 const scene = useSceneStore()
+const holes = useBoreholeStore()
+const segmentCount = computed(() => holes.list.reduce((sum, hole) => sum + hole.layerCount, 0))
 const tree = useResourceStore()
 const store = useVisualPreferencesStore()
 const expanded = reactive({ stratum: true, borehole: false, roadway: false, workingFace: false })

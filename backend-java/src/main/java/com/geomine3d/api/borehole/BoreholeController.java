@@ -7,11 +7,12 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** 版本内钻孔与层段只读接口；W4 走廊/虚拟孔会复用同一批快照数据。 */
+/** 默认返回版本原始快照。RESOURCE 返回已挂接的展示孔，响应保留真实来源版本。 */
 @RestController
 @RequestMapping("/api/v1/projects/{projectId}/versions/{versionId}/boreholes")
 public class BoreholeController {
@@ -25,8 +26,9 @@ public class BoreholeController {
     @GetMapping
     @PreAuthorize("@authz.has('PROJECT_READ')")
     public ApiResponse<List<BoreholeView>> list(@PathVariable long projectId,
-                                                @PathVariable long versionId) {
-        return ApiResponse.of(boreholeQueryService.list(projectId, versionId).stream()
+                                                @PathVariable long versionId,
+                                                @RequestParam(defaultValue = "SNAPSHOT") BoreholeQueryService.Scope scope) {
+        return ApiResponse.of(boreholeQueryService.list(projectId, versionId, scope).stream()
                 .map(BoreholeView::from)
                 .toList());
     }

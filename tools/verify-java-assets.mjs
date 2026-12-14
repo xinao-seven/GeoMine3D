@@ -20,7 +20,7 @@ const ADMIN_USER = process.env.W6_ADMIN_USER || 'admin'
 const ADMIN_PASSWORD = process.env.W6_ADMIN_PASSWORD || 'Admin@12345'
 const PAGE = `${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = path.join(ROOT, 'docs', 'v2-p5b')
+const OUT_DIR = process.env.P5B_OUT_DIR || path.join(ROOT, 'docs', 'v2-p5b-fix')
 
 const EXPECTED = {
     assetCount: 8,
@@ -99,13 +99,13 @@ async function saveCanvasCapture(name) {
         return
     }
     writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'))
-    check(`截图 ${name}`, true, `docs/v2-p5b/${name}.png`)
+    check(`截图 ${name}`, true, `${path.relative(ROOT, OUT_DIR).split(path.sep).join("/")}/${name}.png`)
 }
 
 async function savePageShot(name) {
     const shot = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(shot.data, 'base64'))
-    check(`整页截图 ${name}`, true, `docs/v2-p5b/${name}.png`)
+    check(`整页截图 ${name}`, true, `${path.relative(ROOT, OUT_DIR).split(path.sep).join("/")}/${name}.png`)
 }
 
 try {

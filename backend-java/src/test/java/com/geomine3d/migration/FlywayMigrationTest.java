@@ -35,19 +35,19 @@ class FlywayMigrationTest {
                 .locations("classpath:db/migration")
                 .load();
         MigrateResult first = flyway.migrate();
-        assertThat(first.migrationsExecuted).isEqualTo(7);
+        assertThat(first.migrationsExecuted).isEqualTo(8);
     }
 
     @Test
     void emptyDatabaseMigratesAndRestartDoesNotReapply() {
-        assertThat(flyway.info().applied()).hasSize(7);
+        assertThat(flyway.info().applied()).hasSize(8);
         assertThat(flyway.info().pending()).isEmpty();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
 
         MigrateResult second = flyway.migrate();
 
         assertThat(second.migrationsExecuted).isZero();
-        assertThat(flyway.info().applied()).hasSize(7);
+        assertThat(flyway.info().applied()).hasSize(8);
         flyway.validate();
     }
 
@@ -70,8 +70,9 @@ class FlywayMigrationTest {
                 "section_jobs",
                 "audit_events",
                 "modeling_tasks",
-                "visual_preferences");
-        assertThat(tableNames()).hasSize(17);
+                "visual_preferences",
+                "borehole_resource_sources");
+        assertThat(tableNames()).hasSize(18);
     }
 
     private Set<String> tableNames() throws SQLException {

@@ -119,6 +119,40 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
     }
 
     @Test
+    void resourceBindingKeepsSourceIdentityAndLeavesNativeSnapshotUntouched() throws Exception {
+        String admin = adminToken();
+        String project = createProject(admin, "resource-binding", "Gauss-Kruger").path("id").asText();
+        String target = json(importPackage(admin, project, PackageFixtures.singleLayer("L01", 3, true), null))
+                .at("/data/version/id").asText();
+        String source = json(importPackage(admin, project, PackageFixtures.singleLayer("L01", 3, true), snapshot()))
+                .at("/data/version/id").asText();
+        String path = "/api/v1/projects/{p}/versions/{v}/boreholes";
+        String resources = path + "?scope=RESOURCE";
+        assertThat(getJson(path, admin, project, target).path("data")).isEmpty();
+        assertThat(getJson(resources, admin, project, source).path("data")).hasSize(12);
+        jdbcTemplate.update("INSERT INTO borehole_resource_sources "
+                + "(project_id, model_version_id, source_version_id) VALUES (?, ?, ?)", project, target, source);
+        JsonNode rows = getJson(resources, admin, project, target).path("data");
+        assertThat(rows).hasSize(12);
+        assertThat(rows.get(0).path("modelVersionId").asText()).isEqualTo(source);
+        assertThat(getJson(path, admin, project, target).path("data")).isEmpty();
+    }
+
+    @Test
+    void resourceSourceMustBelongToSameProject() throws Exception {
+        String admin = adminToken();
+        String project = createProject(admin, "resource-owner", "Gauss-Kruger").path("id").asText();
+        String other = createProject(admin, "other-project", "Gauss-Kruger").path("id").asText();
+        String target = json(importPackage(admin, project, PackageFixtures.singleLayer("L01", 3, true), null))
+                .at("/data/version/id").asText();
+        String source = json(importPackage(admin, other, PackageFixtures.singleLayer("L01", 3, true), snapshot()))
+                .at("/data/version/id").asText();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbcTemplate.update(
+                "INSERT INTO borehole_resource_sources (project_id, model_version_id, source_version_id) VALUES (?, ?, ?)",
+                project, target, source)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
+    @Test
     void rejectsSnapshotCrsMismatch() throws Exception {
         String admin = adminToken();
         // 项目 CRS 与快照 crsKey=Gauss-Kruger 不一致

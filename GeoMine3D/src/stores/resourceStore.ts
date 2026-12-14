@@ -65,6 +65,7 @@ export const useResourceStore = defineStore('resources', () => {
             for (const key of Object.keys(map)) Reflect.deleteProperty(map, key)
         }
         holes.list = []
+        holes.sourceVersion = undefined
         holes.currentDetail = null
         target.value = 'stratum'
     }

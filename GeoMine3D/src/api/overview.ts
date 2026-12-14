@@ -67,9 +67,10 @@ export async function listJavaBoreholes(
     versionId: string,
     signal?: AbortSignal,
     projectId: string = requireJavaProjectId(),
+    scope: 'SNAPSHOT' | 'RESOURCE' = 'SNAPSHOT',
 ): Promise<JavaBorehole[]> {
     const holes = await javaRequest<JavaBorehole[]>(
-        `/projects/${projectId}/versions/${versionId}/boreholes`,
+        `/projects/${projectId}/versions/${versionId}/boreholes${scope === 'RESOURCE' ? '?scope=RESOURCE' : ''}`,
         { signal },
     )
     return Array.isArray(holes) ? holes : []

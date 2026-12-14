@@ -1,0 +1,27 @@
+mvn test
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.geomine3d.analysis.AnalysisCachePerformanceIT
+[INFO] Running com.geomine3d.borehole.BoreholeSnapshotApiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.067 s -- in com.geomine3d.borehole.BoreholeSnapshotApiTest
+[INFO] Running com.geomine3d.domain.model.AuxiliaryModelApiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.917 s -- in com.geomine3d.domain.model.AuxiliaryModelApiTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.040 s -- in com.geomine3d.geometry.section.SectionGoldenTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.003 s -- in com.geomine3d.geometry.vtu.VtuSliceGoldenTest
+[INFO] Running com.geomine3d.migration.FlywayMigrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.914 s -- in com.geomine3d.migration.FlywayMigrationTest
+[WARNING] Tests run: 249, Failures: 0, Errors: 0, Skipped: 3
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:16 min
+
+mvn package -DskipTests
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.009 s
+[INFO] Finished at: 2026-12-14T15:59:05+08:00
+[INFO] ------------------------------------------------------------------------
+
+npm run build
+npm notice run geomine3d@0.0.0 build
+npm notice run vue-tsc -b && vite build
+transforming...✓ 2454 modules transformed.
+✓ built in 1.56s
+(!) Some chunks are larger than 500 kB after minification. Consider:

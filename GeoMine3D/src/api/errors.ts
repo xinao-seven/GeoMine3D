@@ -209,9 +209,16 @@ export function describeApiError(error: unknown, path?: string): ApiErrorPresent
                 action: '同源重试', status, code, traceId, detail, retryable: true,
             }
         case 'server':
+            if (status === 502 && !traceId) {
+                return {
+                    kind: resolvedKind, title: '网关错误（502）',
+                    message: `网关未收到有效响应${where}。请检查 Java 服务与代理连接后重试。`,
+                    action: '同源重试', status, code, traceId, detail, retryable: true,
+                }
+            }
             return {
                 kind: resolvedKind, title: '服务端失败（5xx）',
-                message: `数据服务处理本次请求时出错${where}。请复制 traceId 并联系维护人员。`,
+                message: `数据服务处理本次请求时出错${where}。${traceId ? '请复制 traceId 并联系维护人员。' : '请稍后重试或联系维护人员。'}`,
                 action: '同源重试', status: status ?? 500, code, traceId, detail, retryable: true,
             }
         case 'aborted':

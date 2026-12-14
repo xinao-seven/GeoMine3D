@@ -62,6 +62,12 @@ public class MybatisBoreholeRepository implements BoreholeRepository {
     }
 
     @Override
+    public List<Borehole> findResources(long versionId) {
+        Long source = boreholeMapper.resourceSource(versionId);
+        return findByVersionId(source == null ? versionId : source);
+    }
+
+    @Override
     public List<Borehole> findByVersionId(long versionId) {
         List<BoreholeDO> rows = boreholeMapper.selectList(Wrappers.<BoreholeDO>lambdaQuery()
                 .eq(BoreholeDO::getModelVersionId, versionId)

@@ -1,0 +1,222 @@
+{
+  "http://127.0.0.1:18080/api/v1": {
+    "7/boreholes": {
+      "status": 200,
+      "trace": "1caa9c9213984cf385e9614ddc0ce203",
+      "count": 12,
+      "segments": 268,
+      "positive": 268,
+      "collars": [
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 36,
+          "sourceVersion": "7"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 21,
+          "sourceVersion": "7"
+        }
+      ]
+    },
+    "7/boreholes?scope=RESOURCE": {
+      "status": 200,
+      "trace": "783de4e758864714b2960ddf566af449",
+      "count": 182,
+      "segments": 765,
+      "positive": 394,
+      "collars": [
+        {
+          "code": "J001",
+          "x": 37433000.36,
+          "y": 4295034.08,
+          "z": 1251.2,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 6,
+          "sourceVersion": "8"
+        }
+      ]
+    },
+    "8/boreholes": {
+      "status": 200,
+      "trace": "d7ab9dcf164b4bc0a562470337918452",
+      "count": 182,
+      "segments": 765,
+      "positive": 394,
+      "collars": [
+        {
+          "code": "J001",
+          "x": 37433000.36,
+          "y": 4295034.08,
+          "z": 1251.2,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 6,
+          "sourceVersion": "8"
+        }
+      ]
+    },
+    "7/auxiliary-models": {
+      "status": 200,
+      "trace": "ddd63d61c59f4064ba43936f8d56ef6a",
+      "count": 2
+    },
+    "7/auxiliary-models/1/file": {
+      "status": 200,
+      "trace": "b65ff0b644a14c329c1431deee78846f",
+      "bytes": 8446600,
+      "sha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab"
+    },
+    "7/auxiliary-models/2/file": {
+      "status": 200,
+      "trace": "e551478ca81643d7b61e57ed78ea9387",
+      "bytes": 639800,
+      "sha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8"
+    }
+  },
+  "http://localhost:5185/java-api/v1": {
+    "7/boreholes": {
+      "status": 200,
+      "trace": "cbcda8685c35415c9f04a7a4673187f8",
+      "count": 12,
+      "segments": 268,
+      "positive": 268,
+      "collars": [
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 36,
+          "sourceVersion": "7"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 21,
+          "sourceVersion": "7"
+        }
+      ]
+    },
+    "7/boreholes?scope=RESOURCE": {
+      "status": 200,
+      "trace": "35dd42c94f564e06aff1eb0e110bcfd6",
+      "count": 182,
+      "segments": 765,
+      "positive": 394,
+      "collars": [
+        {
+          "code": "J001",
+          "x": 37433000.36,
+          "y": 4295034.08,
+          "z": 1251.2,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 6,
+          "sourceVersion": "8"
+        }
+      ]
+    },
+    "8/boreholes": {
+      "status": 200,
+      "trace": "5a11165464bf4fdc9d4d503a46c8c530",
+      "count": 182,
+      "segments": 765,
+      "positive": 394,
+      "collars": [
+        {
+          "code": "J001",
+          "x": 37433000.36,
+          "y": 4295034.08,
+          "z": 1251.2,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J107",
+          "x": 37433998.83,
+          "y": 4299994.49,
+          "z": 1276.46,
+          "segments": 4,
+          "sourceVersion": "8"
+        },
+        {
+          "code": "J1307",
+          "x": 37422006.16,
+          "y": 4300437.65,
+          "z": 1174.67,
+          "segments": 6,
+          "sourceVersion": "8"
+        }
+      ]
+    },
+    "7/auxiliary-models": {
+      "status": 200,
+      "trace": "197f61f1f95b4446b88847d6a2ae8669",
+      "count": 2
+    },
+    "7/auxiliary-models/1/file": {
+      "status": 200,
+      "trace": "869f95f8b7ed413f82d3029fd1059be3",
+      "bytes": 8446600,
+      "sha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab"
+    },
+    "7/auxiliary-models/2/file": {
+      "status": 200,
+      "trace": "1d67e919b5b64579a18b4eacc0a2d3f9",
+      "bytes": 639800,
+      "sha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "result": "PASS",
+  "fixture": false,
+  "projectId": "7",
+  "versionId": "7",
+  "state": "READY",
+  "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+  "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+  "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+  "geologyUnchanged": 8,
+  "originM": {
+    "x": 37428072.48500001,
+    "y": 4300144.084999999,
+    "z": 1149.6585127075148
+  },
+  "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce",
+  "shiftM": 0.321506,
+  "shiftApplied": true,
+  "downloads": [
+    {
+      "id": "1",
+      "kind": "roadway",
+      "bytes": 8446600,
+      "sha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+      "conditional": 304,
+      "registration": {
+        "nodeShiftM": [
+          0,
+          9.313225746154785e-10,
+          0.32150643901923104
+        ],
+        "firstPositionM": [
+          -5869.10009765625,
+          6267.2001953125,
+          -101.93281555175781
+        ],
+        "localZ": -101.61130911273858,
+        "displayDelta20": 6.430128780384621
+      }
+    },
+    {
+      "id": "2",
+      "kind": "workingFace",
+      "bytes": 639800,
+      "sha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+      "conditional": 304,
+      "registration": {
+        "nodeShiftM": [
+          0,
+          9.313225746154785e-10,
+          0.32150643901923104
+        ],
+        "firstPositionM": [
+          1708.0986328125,
+          -6091.2880859375,
+          -29.39272117614746
+        ],
+        "localZ": -29.07121473712823,
+        "displayDelta20": 6.430128780384621
+      }
+    }
+  ],
+  "audits": [
+    {
+      "id": "24",
+      "actorId": "1",
+      "traceId": "4d58b49c1c7d4a8b88e96fdb57fb96cf",
+      "reused": true,
+      "before": 2,
+      "after": 2
+    },
+    {
+      "id": "25",
+      "actorId": "1",
+      "traceId": "dadf7e32db5f457cafe869eb6b5f3e3f",
+      "reused": true,
+      "before": 2,
+      "after": 2
+    }
+  ],
+  "anonymous": 401,
+  "editorPost": 403,
+  "badFile": 422,
+  "section": {
+    "lengthM": 12800,
+    "objects": 8,
+    "rings": 27,
+    "points": 5474,
+    "holes": 12,
+    "segments": 268
+  }
+}
