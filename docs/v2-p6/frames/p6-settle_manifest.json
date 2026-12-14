@@ -1,0 +1,111 @@
+{
+  "kind": "frame-sequence",
+  "mode": "settlement",
+  "target": "settlement-stage",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-14T16:39:48.978Z",
+  "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+  "projectId": "7",
+  "versionId": "7",
+  "prefix": "p6-settle",
+  "frameCount": 4,
+  "frames": [
+    {
+      "frameIndex": 0,
+      "time": 0,
+      "timeUnit": "months",
+      "label": "t=0月",
+      "file": "p6-settle_f000_t00m.png",
+      "width": 1228,
+      "height": 676,
+      "sha256": "9fd68a56d737f7c8c0c69205d22fbf681fa0256683e88a13198f6c832d3d32b1",
+      "params": {
+        "stageIndex": 0,
+        "months": 0,
+        "stageLabel": "0 个月（采前）",
+        "maxSubsidenceM": 0,
+        "exaggeration": 8,
+        "colorMode": "dz",
+        "baselineCompare": false,
+        "fieldId": "1",
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "boundLayers": 8,
+        "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+      },
+      "capturedAt": "2026-12-14T16:39:47.528Z"
+    },
+    {
+      "frameIndex": 1,
+      "time": 3,
+      "timeUnit": "months",
+      "label": "t=3月",
+      "file": "p6-settle_f001_t03m.png",
+      "width": 1228,
+      "height": 676,
+      "sha256": "072d31aeaf619d29e426adfefcf467d29fdb2b553ab5369b3626bd80cdc01611",
+      "params": {
+        "stageIndex": 1,
+        "months": 3,
+        "stageLabel": "3 个月",
+        "maxSubsidenceM": 1.822503685951233,
+        "exaggeration": 8,
+        "colorMode": "dz",
+        "baselineCompare": false,
+        "fieldId": "1",
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "boundLayers": 8,
+        "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+      },
+      "capturedAt": "2026-12-14T16:39:48.001Z"
+    },
+    {
+      "frameIndex": 2,
+      "time": 6,
+      "timeUnit": "months",
+      "label": "t=6月",
+      "file": "p6-settle_f002_t06m.png",
+      "width": 1228,
+      "height": 676,
+      "sha256": "081af907f216c637e61b14a5e4e134b865adce08d3a3590c36862fbe60ecbd89",
+      "params": {
+        "stageIndex": 2,
+        "months": 6,
+        "stageLabel": "6 个月",
+        "maxSubsidenceM": 3.0840868949890137,
+        "exaggeration": 8,
+        "colorMode": "dz",
+        "baselineCompare": false,
+        "fieldId": "1",
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "boundLayers": 8,
+        "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+      },
+      "capturedAt": "2026-12-14T16:39:48.486Z"
+    },
+    {
+      "frameIndex": 3,
+      "time": 12,
+      "timeUnit": "months",
+      "label": "t=12月",
+      "file": "p6-settle_f003_t12m.png",
+      "width": 1228,
+      "height": 676,
+      "sha256": "58667118282c0f602083c12d5a659246db697e915355545fb22d277969b80322",
+      "params": {
+        "stageIndex": 3,
+        "months": 12,
+        "stageLabel": "12 个月",
+        "maxSubsidenceM": 3.9059722423553467,
+        "exaggeration": 8,
+        "colorMode": "dz",
+        "baselineCompare": false,
+        "fieldId": "1",
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "boundLayers": 8,
+        "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+      },
+      "capturedAt": "2026-12-14T16:39:48.978Z"
+    }
+  ],
+  "note": "沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；每帧 PNG 由 captureFrame 钩子捕获。"
+}

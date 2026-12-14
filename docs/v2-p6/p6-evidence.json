@@ -1,0 +1,1051 @@
+{
+  "generatedAt": "2026-12-14T16:39:53.511Z",
+  "base": "http://localhost:5185",
+  "java": "http://127.0.0.1:18080/api/v1",
+  "projectId": "7",
+  "versionId": "7",
+  "viewport": "1920x1080 / 1280x800",
+  "passed": 62,
+  "total": 62,
+  "failed": [],
+  "checks": [
+    {
+      "name": "Java 独立复算正式样本 4 KPI = 8 / 8 / 12 / 268",
+      "ok": true,
+      "detail": "{\"strataObjects\":8,\"strataLayers\":8,\"boreholes\":12,\"segments\":268,\"thicknessValid\":268,\"thicknessMissing\":0,\"thicknessMin\":0.09999999999999432,\"thicknessMax\":73.5,\"collarValid\":12,\"collarMissing\":0,\"collarMin\":1174.67,\"collarMax\":1276.46}"
+    },
+    {
+      "name": "Java 全量实测口径独立复算 = 182 孔 / 3268 段（与快照分开）",
+      "ok": true,
+      "detail": "{\"holes\":182,\"segments\":3268}"
+    },
+    {
+      "name": "统计模块在 1920 加载真实版本快照",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "统计模块 4 KPI = 8 / 8 / 12 / 268（与 Java 独立复算一致）",
+      "ok": true,
+      "detail": "{\"a\":\"8\",\"l\":\"8\",\"h\":\"12\",\"s\":\"268\"}"
+    },
+    {
+      "name": "两张直方图渲染且分箱总数 = 有效样本数（快照）",
+      "ok": true,
+      "detail": "{\"t\":[268,0,268],\"e\":[12,0,12]}"
+    },
+    {
+      "name": "统计导航在左、单位/分箱/来源在右",
+      "ok": true,
+      "detail": "{\"nav\":5,\"controls\":true}"
+    },
+    {
+      "name": "来源切换全量实测：182 孔 / 3268 段，分箱合计 = 有效样本",
+      "ok": true,
+      "detail": "{\"h\":\"182\",\"s\":\"3268\",\"tv\":3268,\"tbt\":3268}"
+    },
+    {
+      "name": "单位切 cm 且分箱 8→10；分箱重算合计仍等于有效样本",
+      "ok": true,
+      "detail": "{\"unit\":\"cm\",\"bins\":10,\"lengths\":10,\"total\":3268}"
+    },
+    {
+      "name": "注入 0 与缺失：真实 0 入箱、缺失计数正确、分箱合计 = 有效样本",
+      "ok": true,
+      "detail": "{\"holes\":\"2\",\"segments\":\"3\",\"t\":[2,1,0,[{\"index\":0,\"start\":0,\"end\":1.25,\"label\":\"0–1\",\"count\":1},{\"index\":1,\"start\":1.25,\"end\":2.5,\"label\":\"1–3\",\"count\":0},{\"index\":2,\"start\":2.5,\"end\":3.75,\"label\":\"3–4\",\"count\":0},{\"index\":3,\"start\":3.75,\"end\":5,\"label\":\"4–5\",\"count\":0},{\"index\":4,\"start\":5,\"end\":6.25,\"label\":\"5–6\",\"count\":0},{\"index\":5,\"start\":6.25,\"end\":7.5,\"label\":\"6–8\",\"count\":0},{\"index\":6,\"start\":7.5,\"end\":8.75,\"label\":\"8–9\",\"count\":0},{\"index\":7,\"start\":8.75,\"end\":10,\"label\":\"9–10\",\"count\":1}]],\"e\":[1,1,0,0]}"
+    },
+    {
+      "name": "注入空数组：4 KPI 归零、有效/缺失/分箱均为 0，不崩溃",
+      "ok": true,
+      "detail": "{\"a\":\"0\",\"h\":\"0\",\"t\":[0,0]}"
+    },
+    {
+      "name": "局部 5xx（资产失败）：地层 KPI 显示缺失，钻孔/图表仍按真实快照呈现",
+      "ok": true,
+      "detail": "{\"a\":\"\",\"h\":\"12\",\"err\":true}"
+    },
+    {
+      "name": "局部 5xx（钻孔失败）：孔/层段显示缺失，地层 KPI 仍为 8/8 且显示错误",
+      "ok": true,
+      "detail": "{\"a\":\"8\",\"h\":\"\",\"err\":true}"
+    },
+    {
+      "name": "慢响应加载态可见；切来源后迟到旧快照（1 孔）未回填",
+      "ok": true,
+      "detail": "{\"slowLoading\":\"1\",\"source\":\"RESOURCE\",\"holes\":\"182\"}"
+    },
+    {
+      "name": "辅助资产（巷道/工作面）不改变地层对象/地层数 KPI",
+      "ok": true,
+      "detail": "{\"assets\":\"8\",\"layers\":\"8\",\"strataRows\":8}"
+    },
+    {
+      "name": "注入结束恢复真实 Java 统计（8 / 8 / 12 / 268）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×800 统计无横向溢出、4 KPI 与 2 图可见、右列控制可用",
+      "ok": true,
+      "detail": "{\"overflowX\":false,\"kpis\":4,\"canvases\":2,\"controlsRight\":true}"
+    },
+    {
+      "name": "工作台剖面与 fig5-6 同口径：工作台发两路 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "1/1"
+    },
+    {
+      "name": "fig5-4 白底舞台数据就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 画布纯白且图元正确（3D 剖切填充）",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"legend\":8,\"overlay\":\"\"}"
+    },
+    {
+      "name": "fig5-4 导出 PNG + provenance 文件",
+      "ok": true,
+      "detail": "fig5-4_3d_section_v7_20261215.png | fig5-4_3d_section_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-4 PNG 可解码、输出 3840×2160、四角纯白且非空",
+      "ok": true,
+      "detail": "{\"w\":3840,\"h\":2160,\"colors\":983,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}"
+    },
+    {
+      "name": "fig5-4 文件 SHA-256 与 provenance.output.sha256 对应",
+      "ok": true,
+      "detail": "87161b38e91b643b vs 87161b38e91b643b"
+    },
+    {
+      "name": "fig5-4 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）",
+      "ok": true,
+      "detail": "{\"fig\":\"fig5-4\",\"cam\":{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"layers\":8,\"pkg\":true}"
+    },
+    {
+      "name": "fig5-4 provenance 记录具体 3D 机位",
+      "ok": true,
+      "detail": "{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000}"
+    },
+    {
+      "name": "fig5-5 白底舞台数据就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 画布纯白且图元正确（P1/P2+距离）",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"legend\":8,\"overlay\":\"P1P2 D = 8242.045 m\"}"
+    },
+    {
+      "name": "fig5-5 导出 PNG + provenance 文件",
+      "ok": true,
+      "detail": "fig5-5_measure_v7_20261215.png | fig5-5_measure_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-5 PNG 可解码、输出 3840×2160、四角纯白且非空",
+      "ok": true,
+      "detail": "{\"w\":3840,\"h\":2160,\"colors\":1071,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}"
+    },
+    {
+      "name": "fig5-5 文件 SHA-256 与 provenance.output.sha256 对应",
+      "ok": true,
+      "detail": "122b273be0c9441f vs 122b273be0c9441f"
+    },
+    {
+      "name": "fig5-5 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）",
+      "ok": true,
+      "detail": "{\"fig\":\"fig5-5\",\"cam\":{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"layers\":8,\"pkg\":true}"
+    },
+    {
+      "name": "fig5-5 provenance 记录具体 3D 机位",
+      "ok": true,
+      "detail": "{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000}"
+    },
+    {
+      "name": "fig5-5 使用 measurement.ts 固定取证点复算工程距离 ≈ 8242.045 m",
+      "ok": true,
+      "detail": "{\"recomputed\":8242.045322599455,\"prov\":{\"p1\":{\"x\":37422090.05,\"y\":4304909.24,\"z\":1203.95},\"p2\":{\"x\":37428985.95,\"y\":4300395.08,\"z\":1219.24},\"distanceM\":8242.045322599455,\"displayDistanceM\":8247.70216215908,\"distanceText\":\"8242.045 m\",\"method\":\"engineeringDistance(p1, p2) = sqrt((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)\",\"unit\":\"m\",\"displayZScale\":20,\"source\":\"docs/java-backend/FIG5_MEASURE_VIRTUAL_BOREHOLE.md §2.2 固定取证点\",\"note\":\"displayDistanceM 仅作 20× 显示对照，不进入工程距离与图注标注\"}}"
+    },
+    {
+      "name": "fig5-6 白底舞台数据就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 画布纯白且图元正确（2D 环+走廊孔）",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"legend\":8,\"overlay\":\"\"}"
+    },
+    {
+      "name": "fig5-6 复用 P1 两 API 且与工作台同一冻结快照请求体",
+      "ok": true,
+      "detail": "1/1 equal=true"
+    },
+    {
+      "name": "fig5-6 导出 PNG + provenance 文件",
+      "ok": true,
+      "detail": "fig5-6_BB_section_v7_20261215.png | fig5-6_BB_section_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-6 PNG 可解码、输出 3840×2160、四角纯白且非空",
+      "ok": true,
+      "detail": "{\"w\":3840,\"h\":2160,\"colors\":1238,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}"
+    },
+    {
+      "name": "fig5-6 文件 SHA-256 与 provenance.output.sha256 对应",
+      "ok": true,
+      "detail": "8fde67fc1d84e9b3 vs 8fde67fc1d84e9b3"
+    },
+    {
+      "name": "fig5-6 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）",
+      "ok": true,
+      "detail": "{\"fig\":\"fig5-6\",\"cam\":null,\"layers\":8,\"pkg\":true}"
+    },
+    {
+      "name": "fig5-6 provenance 记录双请求、A/B、8/27 环与走廊 16/305 孔段",
+      "ok": true,
+      "detail": "{\"section\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"keepSide\":\"north\",\"modelVersionId\":\"7\",\"useResourceBoreholes\":true,\"dualRequest\":true,\"requestBody\":{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true},\"requests\":[\"/projects/7/analysis/section\",\"/projects/7/analysis/section-boreholes\"],\"objects\":8,\"rings\":27,\"corridor\":{\"holeCount\":16,\"segmentCount\":305,\"algorithmVersion\":\"corridor-projection-v1\",\"holes\":[\"J1307\",\"JB60\",\"JB58\",\"J1207\",\"JB57\",\"JB56\",\"J1107\",\"J907\",\"J807\",\"J707\",\"J607\",\"J507\",\"J407\",\"J307\",\"J207\",\"J107\"]}},\"chart\":{\"xRangeM\":[0,12800],\"zRangeM\":[1041,1293.34],\"series\":8,\"rings\":27,\"boreholeSource\":\"section-boreholes\",\"boreholes\":16,\"segments\":305,\"corridorHoleCount\":16,\"corridorSegmentCount\":305}}"
+    },
+    {
+      "name": "fig5-7 白底舞台数据就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 画布纯白且图元正确（虚拟孔+层柱）",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"legend\":8,\"overlay\":\"取样点 · 剖面中点\"}"
+    },
+    {
+      "name": "fig5-7 虚拟孔请求带当前版本且层柱来自 Java 同版本响应",
+      "ok": true,
+      "detail": "{\"modelVersionId\":\"7\",\"point\":{\"x\":37428072.485,\"y\":4300144.085},\"useResourceBoreholes\":true}"
+    },
+    {
+      "name": "fig5-7 导出 PNG + provenance 文件",
+      "ok": true,
+      "detail": "fig5-7_virtual_borehole_v7_20261215.png | fig5-7_virtual_borehole_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-7 PNG 可解码、输出 3840×2160、四角纯白且非空",
+      "ok": true,
+      "detail": "{\"w\":3840,\"h\":2160,\"colors\":1140,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}"
+    },
+    {
+      "name": "fig5-7 文件 SHA-256 与 provenance.output.sha256 对应",
+      "ok": true,
+      "detail": "4cbe3771cac93fe7 vs 4cbe3771cac93fe7"
+    },
+    {
+      "name": "fig5-7 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）",
+      "ok": true,
+      "detail": "{\"fig\":\"fig5-7\",\"cam\":{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"layers\":8,\"pkg\":true}"
+    },
+    {
+      "name": "fig5-7 provenance 记录具体 3D 机位",
+      "ok": true,
+      "detail": "{\"type\":\"perspective\",\"position\":[0,3999.768784101272,9659.998898103386],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000}"
+    },
+    {
+      "name": "fig5-7 provenance 记录同版本虚拟孔输入与层柱读数",
+      "ok": true,
+      "detail": "{\"v\":{\"v\":\"7\",\"n\":17,\"coal\":{\"topDepthM\":104.83,\"bottomDepthM\":108.08,\"thicknessM\":3.24}}}"
+    },
+    {
+      "name": "工作台分析视图（剖切）可作为白底返回目标",
+      "ok": true,
+      "detail": "/workspace/7?version=7&remote=1&mode=clip"
+    },
+    {
+      "name": "顶栏白底入口带项目/版本/分析视图进入 fig5-5",
+      "ok": true,
+      "detail": "/thesis/7/fig5-5?version=7&mode=clip"
+    },
+    {
+      "name": "干净模式纯白背景且无控制栏/图注",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"hasBar\":false,\"hasCaption\":false,\"pageBg\":\"rgb(255, 255, 255)\",\"canvasBg\":\"rgb(255, 255, 255)\",\"overflowX\":false}"
+    },
+    {
+      "name": "Esc 恢复同项目版本与分析视图（/workspace/7?version=7&mode=clip + 剖切面板）",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=clip"
+    },
+    {
+      "name": "旧 fig5-8 链接跳转同项目版本工作台沉陷模块",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=settlement&figureFallback=settlement"
+    },
+    {
+      "name": "非法图号提示并回工作台",
+      "ok": true,
+      "detail": "/workspace/7?version=7&invalidFigure=fig5-9"
+    },
+    {
+      "name": "1280×800 白底页无横向溢出、预览与导出按钮可见",
+      "ok": true,
+      "detail": "{\"overflowX\":false,\"canvasInside\":true,\"exportVisible\":true,\"barVisible\":true}"
+    },
+    {
+      "name": "扫掠帧序列导出返回 4 帧 + manifest 元数据",
+      "ok": true,
+      "detail": "{\"mode\":\"sweep\",\"n\":4}"
+    },
+    {
+      "name": "扫掠帧序列：4 帧 PNG 可解码、哈希对应 manifest（帧号/时间/参数）且画面有差异",
+      "ok": true,
+      "detail": "{\"pngs\":[\"p6-sweep_f000_f00.png\",\"p6-sweep_f001_f01.png\",\"p6-sweep_f002_f02.png\",\"p6-sweep_f003_f03.png\"],\"manifest\":{\"n\":4,\"hashes\":4}}"
+    },
+    {
+      "name": "沉陷对比启用并绑定 8 层（阶段帧序列前置）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "沉陷阶段帧序列：0/3/6/12 月 4 帧 PNG、哈希与 manifest 对应且画面有差异",
+      "ok": true,
+      "detail": "{\"pngs\":[\"p6-settle_f000_t00m.png\",\"p6-settle_f001_t03m.png\",\"p6-settle_f002_t06m.png\",\"p6-settle_f003_t12m.png\"],\"manifest\":[[0,0],[3,1],[6,2],[12,3]],\"hashes\":4}"
+    },
+    {
+      "name": "统计与白底流程只请求 Java /java-api，无 Python 业务代理/静态模型请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "independentStats": {
+    "snapshot": {
+      "strataObjects": 8,
+      "strataLayers": 8,
+      "boreholes": 12,
+      "segments": 268,
+      "thicknessValid": 268,
+      "thicknessMissing": 0,
+      "thicknessMin": 0.09999999999999432,
+      "thicknessMax": 73.5,
+      "collarValid": 12,
+      "collarMissing": 0,
+      "collarMin": 1174.67,
+      "collarMax": 1276.46
+    },
+    "resource": {
+      "strataObjects": 8,
+      "strataLayers": 8,
+      "boreholes": 182,
+      "segments": 3268,
+      "thicknessValid": 3268,
+      "thicknessMissing": 0,
+      "thicknessMin": 0,
+      "thicknessMax": 107.01,
+      "collarValid": 182,
+      "collarMissing": 0,
+      "collarMin": 1145.66,
+      "collarMax": 1303.7
+    }
+  },
+  "provenance": {
+    "fig5-4": {
+      "figureId": "fig5-4",
+      "output": {
+        "file": "fig5-4_3d_section_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "87161b38e91b643bebd9297773f2caedf3f74a023b15a824e42a859fa54b6156"
+      },
+      "camera": {
+        "type": "perspective",
+        "position": [
+          0,
+          3999.768784101272,
+          9659.998898103386
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "objects": 8,
+        "rings": 27
+      },
+      "measure": null,
+      "virtualBorehole": null,
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "exportedAt": "2026-12-14T16:38:45.353Z"
+    },
+    "fig5-5": {
+      "figureId": "fig5-5",
+      "output": {
+        "file": "fig5-5_measure_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "122b273be0c9441fcd3b6977a89b096788991744d9ae5c1c22a8bfe34a9de97c"
+      },
+      "camera": {
+        "type": "perspective",
+        "position": [
+          0,
+          3999.768784101272,
+          9659.998898103386
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "objects": 8,
+        "rings": 27
+      },
+      "measure": {
+        "p1": {
+          "x": 37422090.05,
+          "y": 4304909.24,
+          "z": 1203.95
+        },
+        "p2": {
+          "x": 37428985.95,
+          "y": 4300395.08,
+          "z": 1219.24
+        },
+        "distanceM": 8242.045322599455,
+        "displayDistanceM": 8247.70216215908,
+        "distanceText": "8242.045 m",
+        "method": "engineeringDistance(p1, p2) = sqrt((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)",
+        "unit": "m",
+        "displayZScale": 20,
+        "source": "docs/java-backend/FIG5_MEASURE_VIRTUAL_BOREHOLE.md §2.2 固定取证点",
+        "note": "displayDistanceM 仅作 20× 显示对照，不进入工程距离与图注标注"
+      },
+      "virtualBorehole": null,
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "exportedAt": "2026-12-14T16:38:58.927Z"
+    },
+    "fig5-6": {
+      "figureId": "fig5-6",
+      "output": {
+        "file": "fig5-6_BB_section_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "8fde67fc1d84e9b3b246cbe1048e569195da606816636063489ae9b2c37c5fef"
+      },
+      "camera": null,
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "dualRequest": true,
+        "requestBody": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        },
+        "requests": [
+          "/projects/7/analysis/section",
+          "/projects/7/analysis/section-boreholes"
+        ],
+        "objects": 8,
+        "rings": 27,
+        "corridor": {
+          "holeCount": 16,
+          "segmentCount": 305,
+          "algorithmVersion": "corridor-projection-v1",
+          "holes": [
+            "J1307",
+            "JB60",
+            "JB58",
+            "J1207",
+            "JB57",
+            "JB56",
+            "J1107",
+            "J907",
+            "J807",
+            "J707",
+            "J607",
+            "J507",
+            "J407",
+            "J307",
+            "J207",
+            "J107"
+          ]
+        }
+      },
+      "measure": null,
+      "virtualBorehole": null,
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "exportedAt": "2026-12-14T16:39:03.729Z"
+    },
+    "fig5-7": {
+      "figureId": "fig5-7",
+      "output": {
+        "file": "fig5-7_virtual_borehole_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "4cbe3771cac93fe7af8e90b8d3b172269fddf5298d597ddbfadb36487b391f72"
+      },
+      "camera": {
+        "type": "perspective",
+        "position": [
+          0,
+          3999.768784101272,
+          9659.998898103386
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "objects": 8,
+        "rings": 27
+      },
+      "measure": null,
+      "virtualBorehole": {
+        "modelVersionId": "7",
+        "point": {
+          "x": 37428072.485,
+          "y": 4300144.085
+        },
+        "neighbors": [
+          {
+            "code": "J707",
+            "distanceM": 186.95
+          },
+          {
+            "code": "J607",
+            "distanceM": 937.47
+          },
+          {
+            "code": "J807",
+            "distanceM": 1086.4
+          },
+          {
+            "code": "J706",
+            "distanceM": 1146.31
+          },
+          {
+            "code": "J608",
+            "distanceM": 1230.04
+          },
+          {
+            "code": "J808",
+            "distanceM": 1385.23
+          },
+          {
+            "code": "J606",
+            "distanceM": 1443.22
+          },
+          {
+            "code": "J806",
+            "distanceM": 1575.25
+          }
+        ],
+        "usedNeighbors": 8,
+        "nearestDistanceM": 186.95,
+        "layerCount": 17,
+        "layers": [
+          {
+            "layerName": "风积砂",
+            "topDepthM": 0,
+            "bottomDepthM": 23.46,
+            "thicknessM": 23.46
+          },
+          {
+            "layerName": "黄土",
+            "topDepthM": 21.39,
+            "bottomDepthM": 40.84,
+            "thicknessM": 19.45
+          },
+          {
+            "layerName": "粗粒砂岩",
+            "topDepthM": 44.02,
+            "bottomDepthM": 69.33,
+            "thicknessM": 25.31
+          },
+          {
+            "layerName": "砾岩",
+            "topDepthM": 68.18,
+            "bottomDepthM": 68.73,
+            "thicknessM": 0.55
+          },
+          {
+            "layerName": "粉砂岩",
+            "topDepthM": 105.5,
+            "bottomDepthM": 116.29,
+            "thicknessM": 10.79
+          },
+          {
+            "layerName": "细粒砂岩",
+            "topDepthM": 109.04,
+            "bottomDepthM": 115.84,
+            "thicknessM": 6.79
+          },
+          {
+            "layerName": "煤3-1",
+            "topDepthM": 104.83,
+            "bottomDepthM": 108.08,
+            "thicknessM": 3.24
+          },
+          {
+            "layerName": "中粒砂岩",
+            "topDepthM": 81.48,
+            "bottomDepthM": 92.27,
+            "thicknessM": 10.79
+          },
+          {
+            "layerName": "2-2煤",
+            "topDepthM": 67.89,
+            "bottomDepthM": 68.54,
+            "thicknessM": 0.65
+          },
+          {
+            "layerName": "泥岩",
+            "topDepthM": 105.17,
+            "bottomDepthM": 106.35,
+            "thicknessM": 1.17
+          },
+          {
+            "layerName": "砂质泥岩",
+            "topDepthM": 82.95,
+            "bottomDepthM": 84.77,
+            "thicknessM": 1.82
+          },
+          {
+            "layerName": "且粒砂岩",
+            "topDepthM": 59.24,
+            "bottomDepthM": 66.28,
+            "thicknessM": 7.04
+          },
+          {
+            "layerName": "煤2-2",
+            "topDepthM": 74.41,
+            "bottomDepthM": 75.68,
+            "thicknessM": 1.27
+          },
+          {
+            "layerName": "煤",
+            "topDepthM": 146.64,
+            "bottomDepthM": 146.87,
+            "thicknessM": 0.23
+          },
+          {
+            "layerName": "炭质泥岩",
+            "topDepthM": 120.58,
+            "bottomDepthM": 120.88,
+            "thicknessM": 0.3
+          },
+          {
+            "layerName": "盼砂质泥岩",
+            "topDepthM": 93.24,
+            "bottomDepthM": 95.74,
+            "thicknessM": 2.5
+          },
+          {
+            "layerName": "粉砂质泥岩",
+            "topDepthM": 102.91,
+            "bottomDepthM": 104.74,
+            "thicknessM": 1.83
+          }
+        ],
+        "coal31": {
+          "topDepthM": 104.83,
+          "bottomDepthM": 108.08,
+          "thicknessM": 3.24
+        },
+        "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+        "source": "POST /analysis/virtual-borehole"
+      },
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "exportedAt": "2026-12-14T16:39:17.301Z"
+    }
+  },
+  "frames": {
+    "sweep": {
+      "kind": "frame-sequence",
+      "mode": "sweep",
+      "target": "clip",
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-14T16:39:41.848Z",
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "projectId": "7",
+      "versionId": "7",
+      "prefix": "p6-sweep",
+      "frameCount": 4,
+      "frames": [
+        {
+          "frameIndex": 0,
+          "time": 325,
+          "timeUnit": "ms",
+          "label": "clip Y=-2173.17",
+          "file": "p6-sweep_f000_f00.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "cfebfc7420b55dcce23e6ee559e565cb7b83d0668187bc1d0d72e8ec903327fa",
+          "params": {
+            "target": "clip",
+            "value": -2173.170318603517,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 0,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1040.999996777339,
+            "keepLower": true,
+            "clipEnabled": true
+          },
+          "capturedAt": "2026-12-14T16:39:40.737Z"
+        },
+        {
+          "frameIndex": 1,
+          "time": 651,
+          "timeUnit": "ms",
+          "label": "clip Y=-1954.82",
+          "file": "p6-sweep_f001_f01.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "5bdfdd9f1eeb5c66687eb42fdde208b0e1fbbdd4cfeeed6370e546f0455c392c",
+          "params": {
+            "target": "clip",
+            "value": -1954.8240478515638,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 1,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1051.9173103149367,
+            "keepLower": true,
+            "clipEnabled": true
+          },
+          "capturedAt": "2026-12-14T16:39:41.058Z"
+        },
+        {
+          "frameIndex": 2,
+          "time": 1043,
+          "timeUnit": "ms",
+          "label": "clip Y=-1736.48",
+          "file": "p6-sweep_f002_f02.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "0675591afd7322f182667fd572f2b62e986fdeedb40612f339070556d2365a34",
+          "params": {
+            "target": "clip",
+            "value": -1736.4777770996104,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 2,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1062.8346238525342,
+            "keepLower": true,
+            "clipEnabled": true
+          },
+          "capturedAt": "2026-12-14T16:39:41.461Z"
+        },
+        {
+          "frameIndex": 3,
+          "time": 1439,
+          "timeUnit": "ms",
+          "label": "clip Y=-1518.13",
+          "file": "p6-sweep_f003_f03.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "72a87cea0cc56764663aa949a86e1bbd8fef643dbae8fe1cd5ae8d2546ef85da",
+          "params": {
+            "target": "clip",
+            "value": -1518.1315063476573,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 3,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1073.7519373901318,
+            "keepLower": true,
+            "clipEnabled": true
+          },
+          "capturedAt": "2026-12-14T16:39:41.847Z"
+        }
+      ],
+      "note": "扫掠动画帧序列（clip）；每帧 PNG 由 captureFrame 钩子捕获，当前值已恢复为 -1518.1315063476573。"
+    },
+    "settlement": {
+      "kind": "frame-sequence",
+      "mode": "settlement",
+      "target": "settlement-stage",
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-14T16:39:48.978Z",
+      "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+      "projectId": "7",
+      "versionId": "7",
+      "prefix": "p6-settle",
+      "frameCount": 4,
+      "frames": [
+        {
+          "frameIndex": 0,
+          "time": 0,
+          "timeUnit": "months",
+          "label": "t=0月",
+          "file": "p6-settle_f000_t00m.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "9fd68a56d737f7c8c0c69205d22fbf681fa0256683e88a13198f6c832d3d32b1",
+          "params": {
+            "stageIndex": 0,
+            "months": 0,
+            "stageLabel": "0 个月（采前）",
+            "maxSubsidenceM": 0,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+          },
+          "capturedAt": "2026-12-14T16:39:47.528Z"
+        },
+        {
+          "frameIndex": 1,
+          "time": 3,
+          "timeUnit": "months",
+          "label": "t=3月",
+          "file": "p6-settle_f001_t03m.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "072d31aeaf619d29e426adfefcf467d29fdb2b553ab5369b3626bd80cdc01611",
+          "params": {
+            "stageIndex": 1,
+            "months": 3,
+            "stageLabel": "3 个月",
+            "maxSubsidenceM": 1.822503685951233,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+          },
+          "capturedAt": "2026-12-14T16:39:48.001Z"
+        },
+        {
+          "frameIndex": 2,
+          "time": 6,
+          "timeUnit": "months",
+          "label": "t=6月",
+          "file": "p6-settle_f002_t06m.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "081af907f216c637e61b14a5e4e134b865adce08d3a3590c36862fbe60ecbd89",
+          "params": {
+            "stageIndex": 2,
+            "months": 6,
+            "stageLabel": "6 个月",
+            "maxSubsidenceM": 3.0840868949890137,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+          },
+          "capturedAt": "2026-12-14T16:39:48.486Z"
+        },
+        {
+          "frameIndex": 3,
+          "time": 12,
+          "timeUnit": "months",
+          "label": "t=12月",
+          "file": "p6-settle_f003_t12m.png",
+          "width": 1228,
+          "height": 676,
+          "sha256": "58667118282c0f602083c12d5a659246db697e915355545fb22d277969b80322",
+          "params": {
+            "stageIndex": 3,
+            "months": 12,
+            "stageLabel": "12 个月",
+            "maxSubsidenceM": 3.9059722423553467,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"
+          },
+          "capturedAt": "2026-12-14T16:39:48.978Z"
+        }
+      ],
+      "note": "沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；每帧 PNG 由 captureFrame 钩子捕获。"
+    }
+  },
+  "exportedFiles": {
+    "figures": [
+      "fig5-4_3d_section_v7_20261215.png",
+      "fig5-4_3d_section_v7_20261215.provenance.json",
+      "fig5-5_measure_v7_20261215.png",
+      "fig5-5_measure_v7_20261215.provenance.json",
+      "fig5-6_BB_section_v7_20261215.png",
+      "fig5-6_BB_section_v7_20261215.provenance.json",
+      "fig5-7_virtual_borehole_v7_20261215.png",
+      "fig5-7_virtual_borehole_v7_20261215.provenance.json"
+    ],
+    "frames": [
+      "p6-settle_f000_t00m.png",
+      "p6-settle_f001_t03m.png",
+      "p6-settle_f002_t06m.png",
+      "p6-settle_f003_t12m.png",
+      "p6-settle_manifest.json"
+    ]
+  },
+  "network": {
+    "sectionRequests": 3,
+    "corridorRequests": 0,
+    "virtualRequests": 1,
+    "pythonBusinessRequests": 0
+  }
+}

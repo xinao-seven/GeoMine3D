@@ -1,0 +1,257 @@
+{
+  "figureId": "fig5-7",
+  "projectId": "7",
+  "versionId": "7",
+  "source": "java",
+  "exportedAt": "2026-12-14T16:39:17.301Z",
+  "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+  "output": {
+    "file": "fig5-7_virtual_borehole_v7_20261215.png",
+    "width": 3840,
+    "height": 2160,
+    "previewWidth": 1920,
+    "previewHeight": 1080,
+    "dpr": 2,
+    "supersample": 2,
+    "background": "#FFFFFF",
+    "format": "PNG",
+    "sha256": "4cbe3771cac93fe7af8e90b8d3b172269fddf5298d597ddbfadb36487b391f72"
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [
+      0,
+      3999.768784101272,
+      9659.998898103386
+    ],
+    "target": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "fov": 45,
+    "near": 1,
+    "far": 500000
+  },
+  "displayZScale": 20,
+  "visibleLayers": [
+    "风积砂层",
+    "土层",
+    "砂岩",
+    "粉砂岩",
+    "泥岩",
+    "局部煤2-2",
+    "煤3-1",
+    "下伏岩层（理论层）"
+  ],
+  "visibleObjects": [
+    "L01:风积砂层",
+    "L02:土层",
+    "U04F1:砂岩",
+    "U04F2:粉砂岩",
+    "U04F3:泥岩",
+    "C22:局部煤2-2",
+    "L06:煤3-1",
+    "L07:下伏岩层（理论层）"
+  ],
+  "dataSources": [
+    "GET /api/v1/projects/7/versions/7/assets",
+    "GET /api/v1/projects/7/versions/7/boreholes",
+    "POST /api/v1/projects/7/analysis/section",
+    "POST /api/v1/projects/7/analysis/virtual-borehole"
+  ],
+  "section": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300,
+    "keepSide": "north",
+    "modelVersionId": "7",
+    "useResourceBoreholes": true,
+    "objects": 8,
+    "rings": 27
+  },
+  "virtualBorehole": {
+    "modelVersionId": "7",
+    "point": {
+      "x": 37428072.485,
+      "y": 4300144.085
+    },
+    "neighbors": [
+      {
+        "code": "J707",
+        "distanceM": 186.95
+      },
+      {
+        "code": "J607",
+        "distanceM": 937.47
+      },
+      {
+        "code": "J807",
+        "distanceM": 1086.4
+      },
+      {
+        "code": "J706",
+        "distanceM": 1146.31
+      },
+      {
+        "code": "J608",
+        "distanceM": 1230.04
+      },
+      {
+        "code": "J808",
+        "distanceM": 1385.23
+      },
+      {
+        "code": "J606",
+        "distanceM": 1443.22
+      },
+      {
+        "code": "J806",
+        "distanceM": 1575.25
+      }
+    ],
+    "usedNeighbors": 8,
+    "nearestDistanceM": 186.95,
+    "layerCount": 17,
+    "layers": [
+      {
+        "layerName": "风积砂",
+        "topDepthM": 0,
+        "bottomDepthM": 23.46,
+        "thicknessM": 23.46
+      },
+      {
+        "layerName": "黄土",
+        "topDepthM": 21.39,
+        "bottomDepthM": 40.84,
+        "thicknessM": 19.45
+      },
+      {
+        "layerName": "粗粒砂岩",
+        "topDepthM": 44.02,
+        "bottomDepthM": 69.33,
+        "thicknessM": 25.31
+      },
+      {
+        "layerName": "砾岩",
+        "topDepthM": 68.18,
+        "bottomDepthM": 68.73,
+        "thicknessM": 0.55
+      },
+      {
+        "layerName": "粉砂岩",
+        "topDepthM": 105.5,
+        "bottomDepthM": 116.29,
+        "thicknessM": 10.79
+      },
+      {
+        "layerName": "细粒砂岩",
+        "topDepthM": 109.04,
+        "bottomDepthM": 115.84,
+        "thicknessM": 6.79
+      },
+      {
+        "layerName": "煤3-1",
+        "topDepthM": 104.83,
+        "bottomDepthM": 108.08,
+        "thicknessM": 3.24
+      },
+      {
+        "layerName": "中粒砂岩",
+        "topDepthM": 81.48,
+        "bottomDepthM": 92.27,
+        "thicknessM": 10.79
+      },
+      {
+        "layerName": "2-2煤",
+        "topDepthM": 67.89,
+        "bottomDepthM": 68.54,
+        "thicknessM": 0.65
+      },
+      {
+        "layerName": "泥岩",
+        "topDepthM": 105.17,
+        "bottomDepthM": 106.35,
+        "thicknessM": 1.17
+      },
+      {
+        "layerName": "砂质泥岩",
+        "topDepthM": 82.95,
+        "bottomDepthM": 84.77,
+        "thicknessM": 1.82
+      },
+      {
+        "layerName": "且粒砂岩",
+        "topDepthM": 59.24,
+        "bottomDepthM": 66.28,
+        "thicknessM": 7.04
+      },
+      {
+        "layerName": "煤2-2",
+        "topDepthM": 74.41,
+        "bottomDepthM": 75.68,
+        "thicknessM": 1.27
+      },
+      {
+        "layerName": "煤",
+        "topDepthM": 146.64,
+        "bottomDepthM": 146.87,
+        "thicknessM": 0.23
+      },
+      {
+        "layerName": "炭质泥岩",
+        "topDepthM": 120.58,
+        "bottomDepthM": 120.88,
+        "thicknessM": 0.3
+      },
+      {
+        "layerName": "盼砂质泥岩",
+        "topDepthM": 93.24,
+        "bottomDepthM": 95.74,
+        "thicknessM": 2.5
+      },
+      {
+        "layerName": "粉砂质泥岩",
+        "topDepthM": 102.91,
+        "bottomDepthM": 104.74,
+        "thicknessM": 1.83
+      }
+    ],
+    "coal31": {
+      "topDepthM": 104.83,
+      "bottomDepthM": 108.08,
+      "thicknessM": 3.24
+    },
+    "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+    "source": "POST /analysis/virtual-borehole"
+  },
+  "measure": null,
+  "package": {
+    "versionId": "7",
+    "label": "hybrid_five_unit_gpr_engineering_20261204",
+    "state": "READY",
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "snapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "displayZScale": 20,
+    "originM": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148
+    }
+  },
+  "chart": null,
+  "legend": {
+    "position": "bottom-right",
+    "items": 8,
+    "fontPx": 12
+  },
+  "notes": "虚拟孔经 POST /analysis/virtual-borehole 取当前版本结果；层段数量/颜色取 Java 响应，煤3-1 读数随同一版本实测口径。"
+}

@@ -1,0 +1,102 @@
+{
+  "figureId": "fig5-4",
+  "projectId": "7",
+  "versionId": "7",
+  "source": "java",
+  "exportedAt": "2026-12-14T16:40:33.702Z",
+  "appCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+  "output": {
+    "file": "fig5-4_3d_section_v7_20261215.png",
+    "width": 3840,
+    "height": 2160,
+    "previewWidth": 1920,
+    "previewHeight": 1080,
+    "dpr": 2,
+    "supersample": 2,
+    "background": "#FFFFFF",
+    "format": "PNG",
+    "sha256": "4dbc853671f78499802360863051b27428a635923809b29e494423afbec76655"
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [
+      0,
+      3999.750954794767,
+      9659.948883425399
+    ],
+    "target": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "fov": 45,
+    "near": 1,
+    "far": 500000
+  },
+  "displayZScale": 20,
+  "visibleLayers": [
+    "风积砂层",
+    "土层",
+    "砂岩",
+    "粉砂岩",
+    "泥岩",
+    "局部煤2-2",
+    "煤3-1",
+    "下伏岩层（理论层）"
+  ],
+  "visibleObjects": [
+    "L01:风积砂层",
+    "L02:土层",
+    "U04F1:砂岩",
+    "U04F2:粉砂岩",
+    "U04F3:泥岩",
+    "C22:局部煤2-2",
+    "L06:煤3-1",
+    "L07:下伏岩层（理论层）"
+  ],
+  "dataSources": [
+    "GET /api/v1/projects/7/versions/7/assets",
+    "GET /api/v1/projects/7/versions/7/boreholes",
+    "POST /api/v1/projects/7/analysis/section"
+  ],
+  "section": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300,
+    "keepSide": "north",
+    "modelVersionId": "7",
+    "useResourceBoreholes": true,
+    "objects": 8,
+    "rings": 27
+  },
+  "virtualBorehole": null,
+  "measure": null,
+  "package": {
+    "versionId": "7",
+    "label": "hybrid_five_unit_gpr_engineering_20261204",
+    "state": "READY",
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "snapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "displayZScale": 20,
+    "originM": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148
+    }
+  },
+  "chart": null,
+  "legend": {
+    "position": "bottom-right",
+    "items": 8,
+    "fontPx": 12
+  },
+  "notes": "与 fig5-5 共用机位；白底、无界面元素；输出 3840×2160（1920×1080 预览 2×）。"
+}

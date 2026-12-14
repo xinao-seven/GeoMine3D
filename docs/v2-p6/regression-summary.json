@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-15T00:45:00+08:00",
+  "implementationCommit": "58fa05f6a769c67faf5ff478d5b0ce4db913cec5",
+  "services": { "java": 18080, "frontend": 5185 },
+  "p6": {
+    "passed": 62,
+    "total": 62,
+    "log": "regress-p6.log",
+    "evidence": "p6-evidence.json"
+  },
+  "u03": {
+    "verify": { "passed": 15, "total": 15, "log": "regress-u03-verify.log", "evidence": "u03/u03-verify-evidence.json" },
+    "capture": { "passed": 19, "total": 19, "log": "regress-u03-capture.log", "evidence": "u03-captures/u03-real-evidence.json" }
+  },
+  "java": {
+    "total": 258,
+    "passed": 255,
+    "failed": 0,
+    "skipped": 3,
+    "baseline": "P5-3b 256 total / 253 passed / 3 skipped (+2 StatisticsContractApiTest)",
+    "log": "java-tests.log"
+  },
+  "build": { "ok": true, "log": "build.log" },
+  "p1": { "passed": 81, "total": 81, "log": "regress-p1.log" },
+  "p2": {
+    "workbench": 35,
+    "clip": 23,
+    "measure": 34,
+    "logs": ["regress-p2-workbench.log", "regress-p2-clip.log", "regress-p2-measure.log"]
+  },
+  "p4": { "passed": 40, "total": 40, "log": "regress-p4-settlement.log" },
+  "p5a": { "passed": 59, "total": 59, "log": "regress-p5a.log" },
+  "p5b": { "passed": 123, "total": 123, "log": "regress-p5b.log" },
+  "p5c": { "passed": 46, "total": 46, "log": "regress-p5c.log" },
+  "p5d": { "passed": 62, "total": 62, "log": "regress-p5d.log" },
+  "w405": { "passed": 38, "total": 38, "log": "regress-w405.log", "note": "temporary debug server 5178 for /workspace/local remote bridge; stopped after run" },
+  "f1": { "passed": 33, "total": 33, "log": "regress-f1.log" },
+  "f3": { "passed": 53, "total": 53, "log": "regress-f3.log" }
+}

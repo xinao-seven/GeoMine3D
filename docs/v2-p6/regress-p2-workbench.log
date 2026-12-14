@@ -1,0 +1,37 @@
+[PASS] / 自动落到演示项目/正式版本  /workspace/7?version=7
+[PASS] V2 工作台渲染且无上下文错误闸门
+[PASS] 资源树显示 8 个正式对象  rows=8
+[PASS] 首屏自动加载 8 个地层对象  loaded=8
+[PASS] 首屏地层 GLB 请求数为 8  requests=8
+[PASS] 远程桥场景内 8 个地层对象  models=8
+[PASS] 重进工作台仍只发 8 个地层 GLB 请求  requests=8
+[PASS] 模块「分析」可切换
+[PASS] 模块「统计」可切换
+[PASS] 模块「模型」可切换
+[PASS] 分析左列显示 5 项任务  tasks=5
+[PASS] 分析任务「勘探线剖面」可点击
+[PASS] 分析任务「虚拟钻孔」可点击
+[PASS] 分析任务「实时三轴剖切」可点击
+[PASS] 分析任务「测距」可点击
+[PASS] 分析任务「沉陷对比」可点击
+[PASS] 模块/任务切换不重复下载地层 GLB  8 → 8
+[PASS] 模块切换后场景仍是同一 8 个模型  models=8
+[PASS] 模块切换保持相机机位  Δ=0.00e+0
+[PASS] 1920 无横向溢出
+[PASS] 顶栏项目/版本/白底入口可见  version=v1 · READY · 活动
+[PASS] 三模块导航完整  rail=3
+[PASS] 1280 无横向溢出
+[PASS] 1280 三模块可点击
+[PASS] 1280 五个分析任务可点击  tasks=5
+[PASS] 1280 白底入口可点击
+[PASS] 旧大屏深链转入工作台统计模块  /workspace/7?version=7&mode=statistics
+[PASS] 统计模块显示真实版本 KPI 与直方图（P6）  {"a":"8","h":"12","s":"268"}
+[PASS] 旧建模深链回工作台  /workspace/7?unavailable=modeling&version=7
+[PASS] 交付构建不渲染旧建模页面
+[PASS] 旧 ?toolbox=clip 转为 V2 剖切任务  ?version=7&mode=clip
+[PASS] 剖切任务右栏挂载
+[PASS] 真实路由项目优先于部署默认（不存在项目显式报错）  /workspace/999999?version=7
+[PASS] 切版本后上下文 = v8 且三维实例重挂  version=8
+[PASS] 慢版本切换清空旧剖面会话（enabled=false / 无环数据）  {"enabled":false,"modelVersionId":null,"objectCount":0}
+
+结果：35/35 通过

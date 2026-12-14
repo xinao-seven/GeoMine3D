@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-14T16:41:05.457Z",
+  "base": "http://localhost:5185",
+  "projectId": "7",
+  "versionId": "7",
+  "results": [
+    {
+      "name": "统计模块就绪且 4 KPI = 8 / 8 / 12 / 268",
+      "ok": true,
+      "detail": "{\"assets\":\"8\",\"layers\":\"8\",\"holes\":\"12\",\"segments\":\"268\"}"
+    },
+    {
+      "name": "fig5-4 白底舞台就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-4_3d_section_v7_20261215.png fig5-4_3d_section_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-4 输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"4dbc853671f7\"}"
+    },
+    {
+      "name": "fig5-5 白底舞台就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-5_measure_v7_20261215.png fig5-5_measure_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-5 输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"7a8ad59ce672\"}"
+    },
+    {
+      "name": "fig5-6 白底舞台就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-6_BB_section_v7_20261215.png fig5-6_BB_section_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-6 输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"8fde67fc1d84\"}"
+    },
+    {
+      "name": "fig5-7 白底舞台就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 导出按钮可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 导出 PNG + provenance",
+      "ok": true,
+      "detail": "fig5-7_virtual_borehole_v7_20261215.png fig5-7_virtual_borehole_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-7 输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"a25a1fe342c0\"}"
+    },
+    {
+      "name": "干净模式截图完成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "exports": [
+    "fig5-4_3d_section_v7_20261215.png",
+    "fig5-4_3d_section_v7_20261215.provenance.json",
+    "fig5-5_measure_v7_20261215.png",
+    "fig5-5_measure_v7_20261215.provenance.json",
+    "fig5-6_BB_section_v7_20261215.png",
+    "fig5-6_BB_section_v7_20261215.provenance.json",
+    "fig5-7_virtual_borehole_v7_20261215.png",
+    "fig5-7_virtual_borehole_v7_20261215.provenance.json"
+  ]
+}

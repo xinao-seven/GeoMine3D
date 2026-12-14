@@ -1,0 +1,64 @@
+[PASS] Java 独立复算正式样本 4 KPI = 8 / 8 / 12 / 268  {"strataObjects":8,"strataLayers":8,"boreholes":12,"segments":268,"thicknessValid":268,"thicknessMissing":0,"thicknessMin":0.09999999999999432,"thicknessMax":73.5,"collarValid":12,"collarMissing":0,"collarMin":1174.67,"collarMax":1276.46}
+[PASS] Java 全量实测口径独立复算 = 182 孔 / 3268 段（与快照分开）  {"holes":182,"segments":3268}
+[PASS] 统计模块在 1920 加载真实版本快照
+[PASS] 统计模块 4 KPI = 8 / 8 / 12 / 268（与 Java 独立复算一致）  {"a":"8","l":"8","h":"12","s":"268"}
+[PASS] 两张直方图渲染且分箱总数 = 有效样本数（快照）  {"t":[268,0,268],"e":[12,0,12]}
+[PASS] 统计导航在左、单位/分箱/来源在右  {"nav":5,"controls":true}
+[PASS] 来源切换全量实测：182 孔 / 3268 段，分箱合计 = 有效样本  {"h":"182","s":"3268","tv":3268,"tbt":3268}
+[PASS] 单位切 cm 且分箱 8→10；分箱重算合计仍等于有效样本  {"unit":"cm","bins":10,"lengths":10,"total":3268}
+[PASS] 注入 0 与缺失：真实 0 入箱、缺失计数正确、分箱合计 = 有效样本  {"holes":"2","segments":"3","t":[2,1,0,[{"index":0,"start":0,"end":1.25,"label":"0–1","count":1},{"index":1,"start":1.25,"end":2.5,"label":"1–3","count":0},{"index":2,"start":2.5,"end":3.75,"label":"3–4","count":0},{"index":3,"start":3.75,"end":5,"label":"4–5","count":0},{"index":4,"start":5,"end":6.25,"label":"5–6","count":0},{"index":5,"start":6.25,"end":7.5,"label":"6–8","count":0},{"index":6,"start":7.5,"end":8.75,"label":"8–9","count":0},{"index":7,"start":8.75,"end":10,"label":"9–10","count":1}]],"e":[1,1,0,0]}
+[PASS] 注入空数组：4 KPI 归零、有效/缺失/分箱均为 0，不崩溃  {"a":"0","h":"0","t":[0,0]}
+[PASS] 局部 5xx（资产失败）：地层 KPI 显示缺失，钻孔/图表仍按真实快照呈现  {"a":"","h":"12","err":true}
+[PASS] 局部 5xx（钻孔失败）：孔/层段显示缺失，地层 KPI 仍为 8/8 且显示错误  {"a":"8","h":"","err":true}
+[PASS] 慢响应加载态可见；切来源后迟到旧快照（1 孔）未回填  {"slowLoading":"1","source":"RESOURCE","holes":"182"}
+[PASS] 辅助资产（巷道/工作面）不改变地层对象/地层数 KPI  {"assets":"8","layers":"8","strataRows":8}
+[PASS] 注入结束恢复真实 Java 统计（8 / 8 / 12 / 268）
+[PASS] 1280×800 统计无横向溢出、4 KPI 与 2 图可见、右列控制可用  {"overflowX":false,"kpis":4,"canvases":2,"controlsRight":true}
+[PASS] 工作台剖面与 fig5-6 同口径：工作台发两路 POST（section + section-boreholes）  1/1
+[PASS] fig5-4 白底舞台数据就绪
+[PASS] fig5-4 画布纯白且图元正确（3D 剖切填充）  {"bg":"rgb(255, 255, 255)","legend":8,"overlay":""}
+[PASS] fig5-4 导出 PNG + provenance 文件  fig5-4_3d_section_v7_20261215.png | fig5-4_3d_section_v7_20261215.provenance.json
+[PASS] fig5-4 PNG 可解码、输出 3840×2160、四角纯白且非空  {"w":3840,"h":2160,"colors":983,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}
+[PASS] fig5-4 文件 SHA-256 与 provenance.output.sha256 对应  87161b38e91b643b vs 87161b38e91b643b
+[PASS] fig5-4 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）  {"fig":"fig5-4","cam":{"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000},"layers":8,"pkg":true}
+[PASS] fig5-4 provenance 记录具体 3D 机位  {"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000}
+[PASS] fig5-5 白底舞台数据就绪
+[PASS] fig5-5 画布纯白且图元正确（P1/P2+距离）  {"bg":"rgb(255, 255, 255)","legend":8,"overlay":"P1P2 D = 8242.045 m"}
+[PASS] fig5-5 导出 PNG + provenance 文件  fig5-5_measure_v7_20261215.png | fig5-5_measure_v7_20261215.provenance.json
+[PASS] fig5-5 PNG 可解码、输出 3840×2160、四角纯白且非空  {"w":3840,"h":2160,"colors":1071,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}
+[PASS] fig5-5 文件 SHA-256 与 provenance.output.sha256 对应  122b273be0c9441f vs 122b273be0c9441f
+[PASS] fig5-5 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）  {"fig":"fig5-5","cam":{"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000},"layers":8,"pkg":true}
+[PASS] fig5-5 provenance 记录具体 3D 机位  {"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000}
+[PASS] fig5-5 使用 measurement.ts 固定取证点复算工程距离 ≈ 8242.045 m  {"recomputed":8242.045322599455,"prov":{"p1":{"x":37422090.05,"y":4304909.24,"z":1203.95},"p2":{"x":37428985.95,"y":4300395.08,"z":1219.24},"distanceM":8242.045322599455,"displayDistanceM":8247.70216215908,"distanceText":"8242.045 m","method":"engineeringDistance(p1, p2) = sqrt((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)","unit":"m","displayZScale":20,"source":"docs/java-backend/FIG5_MEASURE_VIRTUAL_BOREHOLE.md §2.2 固定取证点","note":"displayDistanceM 仅作 20× 显示对照，不进入工程距离与图注标注"}}
+[PASS] fig5-6 白底舞台数据就绪
+[PASS] fig5-6 画布纯白且图元正确（2D 环+走廊孔）  {"bg":"rgb(255, 255, 255)","legend":8,"overlay":""}
+[PASS] fig5-6 复用 P1 两 API 且与工作台同一冻结快照请求体  1/1 equal=true
+[PASS] fig5-6 导出 PNG + provenance 文件  fig5-6_BB_section_v7_20261215.png | fig5-6_BB_section_v7_20261215.provenance.json
+[PASS] fig5-6 PNG 可解码、输出 3840×2160、四角纯白且非空  {"w":3840,"h":2160,"colors":1238,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}
+[PASS] fig5-6 文件 SHA-256 与 provenance.output.sha256 对应  8fde67fc1d84e9b3 vs 8fde67fc1d84e9b3
+[PASS] fig5-6 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）  {"fig":"fig5-6","cam":null,"layers":8,"pkg":true}
+[PASS] fig5-6 provenance 记录双请求、A/B、8/27 环与走廊 16/305 孔段  {"section":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"keepSide":"north","modelVersionId":"7","useResourceBoreholes":true,"dualRequest":true,"requestBody":{"modelVersionId":"7","a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"useResourceBoreholes":true},"requests":["/projects/7/analysis/section","/projects/7/analysis/section-boreholes"],"objects":8,"rings":27,"corridor":{"holeCount":16,"segmentCount":305,"algorithmVersion":"corridor-projection-v1","holes":["J1307","JB60","JB58","J1207","JB57","JB56","J1107","J907","J807","J707","J607","J507","J407","J307","J207","J107"]}},"chart":{"xRangeM":[0,12800],"zRangeM":[1041,1293.34],"series":8,"rings":27,"boreholeSource":"section-boreholes","boreholes":16,"segments":305,"corridorHoleCount":16,"corridorSegmentCount":305}}
+[PASS] fig5-7 白底舞台数据就绪
+[PASS] fig5-7 画布纯白且图元正确（虚拟孔+层柱）  {"bg":"rgb(255, 255, 255)","legend":8,"overlay":"取样点 · 剖面中点"}
+[PASS] fig5-7 虚拟孔请求带当前版本且层柱来自 Java 同版本响应  {"modelVersionId":"7","point":{"x":37428072.485,"y":4300144.085},"useResourceBoreholes":true}
+[PASS] fig5-7 导出 PNG + provenance 文件  fig5-7_virtual_borehole_v7_20261215.png | fig5-7_virtual_borehole_v7_20261215.provenance.json
+[PASS] fig5-7 PNG 可解码、输出 3840×2160、四角纯白且非空  {"w":3840,"h":2160,"colors":1140,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]]}
+[PASS] fig5-7 文件 SHA-256 与 provenance.output.sha256 对应  4cbe3771cac93fe7 vs 4cbe3771cac93fe7
+[PASS] fig5-7 provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）  {"fig":"fig5-7","cam":{"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000},"layers":8,"pkg":true}
+[PASS] fig5-7 provenance 记录具体 3D 机位  {"type":"perspective","position":[0,3999.768784101272,9659.998898103386],"target":[0,556.1580657958984,0],"fov":45,"near":1,"far":500000}
+[PASS] fig5-7 provenance 记录同版本虚拟孔输入与层柱读数  {"v":{"v":"7","n":17,"coal":{"topDepthM":104.83,"bottomDepthM":108.08,"thicknessM":3.24}}}
+[PASS] 工作台分析视图（剖切）可作为白底返回目标  /workspace/7?version=7&remote=1&mode=clip
+[PASS] 顶栏白底入口带项目/版本/分析视图进入 fig5-5  /thesis/7/fig5-5?version=7&mode=clip
+[PASS] 干净模式纯白背景且无控制栏/图注  {"clean":"1","hasBar":false,"hasCaption":false,"pageBg":"rgb(255, 255, 255)","canvasBg":"rgb(255, 255, 255)","overflowX":false}
+[PASS] Esc 恢复同项目版本与分析视图（/workspace/7?version=7&mode=clip + 剖切面板）  /workspace/7?version=7&mode=clip
+[PASS] 旧 fig5-8 链接跳转同项目版本工作台沉陷模块  /workspace/7?version=7&mode=settlement&figureFallback=settlement
+[PASS] 非法图号提示并回工作台  /workspace/7?version=7&invalidFigure=fig5-9
+[PASS] 1280×800 白底页无横向溢出、预览与导出按钮可见  {"overflowX":false,"canvasInside":true,"exportVisible":true,"barVisible":true}
+[PASS] 扫掠帧序列导出返回 4 帧 + manifest 元数据  {"mode":"sweep","n":4}
+[PASS] 扫掠帧序列：4 帧 PNG 可解码、哈希对应 manifest（帧号/时间/参数）且画面有差异  {"pngs":["p6-sweep_f000_f00.png","p6-sweep_f001_f01.png","p6-sweep_f002_f02.png","p6-sweep_f003_f03.png"],"manifest":{"n":4,"hashes":4}}
+[PASS] 沉陷对比启用并绑定 8 层（阶段帧序列前置）
+[PASS] 沉陷阶段帧序列：0/3/6/12 月 4 帧 PNG、哈希与 manifest 对应且画面有差异  {"pngs":["p6-settle_f000_t00m.png","p6-settle_f001_t03m.png","p6-settle_f002_t06m.png","p6-settle_f003_t12m.png"],"manifest":[[0,0],[3,1],[6,2],[12,3]],"hashes":4}
+[PASS] 统计与白底流程只请求 Java /java-api，无 Python 业务代理/静态模型请求
+[PASS] 页面无未捕获异常
+
+P6: 62/62 checks passed

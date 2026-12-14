@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-12-14T16:40:20.546Z",
+  "base": "http://localhost:5185",
+  "java": "http://127.0.0.1:18080/api/v1",
+  "projectId": "7",
+  "versionId": "7",
+  "results": [
+    {
+      "name": "Java 独立复算统计样本 = 8 / 8 / 12 / 268",
+      "ok": true,
+      "detail": "8/8/12/268"
+    },
+    {
+      "name": "统计模块可直达并显示 8 / 8 / 12 / 268 与 2 张直方图",
+      "ok": true,
+      "detail": "{\"assets\":\"8\",\"layers\":\"8\",\"holes\":\"12\",\"segments\":\"268\",\"thicknessTotal\":\"268\",\"thicknessValid\":\"268\",\"elevationTotal\":\"12\",\"elevationValid\":\"12\",\"canvases\":2,\"nav\":5,\"controls\":true}"
+    },
+    {
+      "name": "统计来源可切到全量实测 182 孔 / 3268 段",
+      "ok": true,
+      "detail": "3268"
+    },
+    {
+      "name": "fig5-6 白底页面就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 画布纯白",
+      "ok": true,
+      "detail": "rgb(255, 255, 255)"
+    },
+    {
+      "name": "fig5-6 发同一冻结快照的两路 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "1/1"
+    },
+    {
+      "name": "fig5-6 导出 PNG + provenance 伴随文件",
+      "ok": true,
+      "detail": "fig5-6_BB_section_v7_20261215.png, fig5-6_BB_section_v7_20261215.provenance.json"
+    },
+    {
+      "name": "fig5-6 PNG 为 3840×2160 且 SHA-256 与 provenance 对应",
+      "ok": true,
+      "detail": "{\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"8fde67fc1d84e9b3\",\"prov\":\"8fde67fc1d84e9b3\"}"
+    },
+    {
+      "name": "fig5-6 provenance 记录双请求、A/B、机位与 8/27 环",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"objects\":8,\"rings\":27}"
+    },
+    {
+      "name": "干净模式无控制条/图注且画布纯白",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"hasBar\":false,\"hasCaption\":false,\"background\":\"rgb(255, 255, 255)\"}"
+    },
+    {
+      "name": "fig5-4 白底预设就绪且图元/读数正确",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"specific\":true}"
+    },
+    {
+      "name": "fig5-5 白底预设就绪且图元/读数正确",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"specific\":true}"
+    },
+    {
+      "name": "fig5-7 白底预设就绪且图元/读数正确",
+      "ok": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"specific\":true}"
+    },
+    {
+      "name": "旧 fig5-8 深链转同版本工作台沉陷模块",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=settlement&figureFallback=settlement"
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,27 @@
+[PASS] 统计模块就绪且 4 KPI = 8 / 8 / 12 / 268  {"assets":"8","layers":"8","holes":"12","segments":"268"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-stats.png
+[PASS] fig5-4 白底舞台就绪
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-thesis-fig5-4.png
+[PASS] fig5-4 导出按钮可用
+[PASS] fig5-4 导出 PNG + provenance  fig5-4_3d_section_v7_20261215.png fig5-4_3d_section_v7_20261215.provenance.json
+[PASS] fig5-4 输出 3840×2160 且 SHA-256 对应  {"size":{"width":3840,"height":2160},"hash":"4dbc853671f7"}
+[PASS] fig5-5 白底舞台就绪
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-thesis-fig5-5.png
+[PASS] fig5-5 导出按钮可用
+[PASS] fig5-5 导出 PNG + provenance  fig5-5_measure_v7_20261215.png fig5-5_measure_v7_20261215.provenance.json
+[PASS] fig5-5 输出 3840×2160 且 SHA-256 对应  {"size":{"width":3840,"height":2160},"hash":"7a8ad59ce672"}
+[PASS] fig5-6 白底舞台就绪
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-thesis-fig5-6.png
+[PASS] fig5-6 导出按钮可用
+[PASS] fig5-6 导出 PNG + provenance  fig5-6_BB_section_v7_20261215.png fig5-6_BB_section_v7_20261215.provenance.json
+[PASS] fig5-6 输出 3840×2160 且 SHA-256 对应  {"size":{"width":3840,"height":2160},"hash":"8fde67fc1d84"}
+[PASS] fig5-7 白底舞台就绪
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-thesis-fig5-7.png
+[PASS] fig5-7 导出按钮可用
+[PASS] fig5-7 导出 PNG + provenance  fig5-7_virtual_borehole_v7_20261215.png fig5-7_virtual_borehole_v7_20261215.provenance.json
+[PASS] fig5-7 输出 3840×2160 且 SHA-256 对应  {"size":{"width":3840,"height":2160},"hash":"a25a1fe342c0"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p6\u03-captures/u03-real-thesis-fig5-6-clean.png
+[PASS] 干净模式截图完成
+[PASS] 页面无未捕获异常
+
+===== U03(P6) 真实证据：全部 PASS (19/19) =====
