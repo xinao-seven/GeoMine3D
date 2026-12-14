@@ -91,6 +91,13 @@ export const useWorkContextStore = defineStore('workContext', () => {
      */
     function applyRoute(input: WorkContextRouteInput): boolean {
         const next = deriveWorkContext(input)
+        // 同一项目内的 URL 变更（例如追加 ?mode=section）不带 version 时，
+        // 不能把已解析的活动版本清空再重载——那会让 SceneCanvas 重挂、工具状态丢失。
+        const sameProject = Boolean(next.projectId) && next.projectId === context.projectId
+        const noExplicitVersion = !String(input.version ?? '').trim()
+        if (sameProject && noExplicitVersion && context.versionId) {
+            next.versionId = context.versionId
+        }
         const changed = getContextKey(next) !== getContextKey(context)
         const applied = applyWorkContext(next)
         Object.assign(context, next)

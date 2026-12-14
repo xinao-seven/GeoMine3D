@@ -109,6 +109,36 @@ export class MeasureTool {
     this.resources = []
   }
 
+  /**
+   * 取消尚未完成的拾取（V2：Esc / 切换任务）。
+   * 只移除第一点标记，已完成的历史测线保持不变。
+   */
+  cancelPending() {
+    if (!this.pendingPoint) return false
+    this.pendingPoint = null
+    const marker = this.pendingMarker
+    this.pendingMarker = null
+    if (marker) {
+      this.group.remove(marker)
+      marker.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        const geometry = mesh.geometry
+        const material = (mesh as any).material
+        if (geometry) {
+          const index = this.resources.indexOf(geometry)
+          if (index >= 0) this.resources.splice(index, 1)
+          geometry.dispose()
+        }
+        if (material) {
+          const index = this.resources.indexOf(material)
+          if (index >= 0) this.resources.splice(index, 1)
+          material.dispose?.()
+        }
+      })
+    }
+    return true
+  }
+
   // 删除单条测量结果（含测线、端点与标签）。
   remove(id: string) {
     const visuals = this.resultVisuals.get(id)

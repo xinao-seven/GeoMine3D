@@ -1,0 +1,478 @@
+{
+  "capturedAt": "2026-12-14T04:54:22.415Z",
+  "page": "http://localhost:5185/workspace/local",
+  "expected": {
+    "modelVersionId": "7",
+    "lengthM": 12800,
+    "objectCount": 8,
+    "ringCount": 27,
+    "zMin": 1041,
+    "zMax": 1293.34,
+    "netAreaM2": 2262880.1877499926,
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "origin": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148,
+      "displayZScale": 20
+    }
+  },
+  "section": {
+    "enabled": true,
+    "highlighted": null,
+    "highlightSource": null,
+    "lineEditing": false,
+    "picking": false,
+    "canEditLine": true,
+    "hasCustomProvider": false,
+    "line": {
+      "a": {
+        "x": 37421672.485,
+        "y": 4300144.085
+      },
+      "b": {
+        "x": 37434472.485,
+        "y": 4300144.085
+      },
+      "corridorHalfWidthM": 300,
+      "retainedSide": "LEFT"
+    },
+    "pinnedModelVersionId": null,
+    "requestInfo": {
+      "issued": 1,
+      "applied": 1,
+      "aborted": 0,
+      "dropped": 0,
+      "lastReason": "initial",
+      "lastRequestedAt": 1797224057402,
+      "lastAppliedAt": 1797224057449,
+      "lastLatencyMs": 46.79999999701977
+    },
+    "loading": false,
+    "loadError": null,
+    "source": {
+      "source": "java",
+      "label": "版本分析接口",
+      "projectId": "7",
+      "versionId": "7",
+      "routeProjectId": "local",
+      "local": true,
+      "endpoint": "POST /java-api/v1/projects/7/analysis/section"
+    },
+    "modelVersionId": "7",
+    "crsKey": "Gauss-Kruger",
+    "algorithmVersion": "frozen-python-section-v1",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "objectCount": 8,
+    "ringCount": 27,
+    "netAreaM2": 2262880.1877499926,
+    "zRangeM": [
+      1041,
+      1293.34
+    ],
+    "lengthM": 12800,
+    "corridor": {
+      "modelVersionId": "7",
+      "lengthM": 12800,
+      "corridorHalfWidthM": 300,
+      "holeCount": 12,
+      "segmentCount": 268,
+      "holes": [
+        {
+          "code": "J1307",
+          "sM": 333.67499999701977,
+          "offsetM": 293.5650000004098,
+          "segments": 21
+        },
+        {
+          "code": "JB57",
+          "sM": 1566.164999999106,
+          "offsetM": -145.56500000040978,
+          "segments": 12
+        },
+        {
+          "code": "J1107",
+          "sM": 2321.015000000596,
+          "offsetM": -139.214999999851,
+          "segments": 17
+        },
+        {
+          "code": "J907",
+          "sM": 4347.384999997914,
+          "offsetM": -173.22499999962747,
+          "segments": 31
+        },
+        {
+          "code": "J807",
+          "sM": 5319.594999998808,
+          "offsetM": -113.964999999851,
+          "segments": 29
+        },
+        {
+          "code": "J707",
+          "sM": 6268.054999999702,
+          "offsetM": -132.44500000029802,
+          "segments": 13
+        },
+        {
+          "code": "J607",
+          "sM": 7324.454999998211,
+          "offsetM": -155.67499999981374,
+          "segments": 11
+        },
+        {
+          "code": "J507",
+          "sM": 8327.035000003874,
+          "offsetM": -130.7050000000745,
+          "segments": 17
+        },
+        {
+          "code": "J407",
+          "sM": 9243.285000003874,
+          "offsetM": -193.34499999973923,
+          "segments": 21
+        },
+        {
+          "code": "J307",
+          "sM": 10329.375,
+          "offsetM": -143.98500000033528,
+          "segments": 18
+        },
+        {
+          "code": "J207",
+          "sM": 11326.765000000596,
+          "offsetM": -148.19500000029802,
+          "segments": 42
+        },
+        {
+          "code": "J107",
+          "sM": 12326.344999998808,
+          "offsetM": -149.59499999973923,
+          "segments": 36
+        }
+      ]
+    },
+    "objectStates": {
+      "L01": {
+        "visible": true,
+        "opacity": 1
+      },
+      "L02": {
+        "visible": true,
+        "opacity": 1
+      },
+      "U04F1": {
+        "visible": true,
+        "opacity": 1
+      },
+      "U04F2": {
+        "visible": true,
+        "opacity": 1
+      },
+      "U04F3": {
+        "visible": true,
+        "opacity": 1
+      },
+      "C22": {
+        "visible": true,
+        "opacity": 1
+      },
+      "L06": {
+        "visible": true,
+        "opacity": 1
+      },
+      "L07": {
+        "visible": true,
+        "opacity": 1
+      }
+    },
+    "built": {
+      "objectCount": 8,
+      "ringCount": 27,
+      "triangleCount": 5084,
+      "rootVisible": true,
+      "originSource": "java",
+      "origin": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148,
+        "displayZScale": 20
+      },
+      "highlighted": null
+    }
+  },
+  "precision": {
+    "maxFullVsGolden": 1.8189894035458565e-12,
+    "maxRoundedVsGolden": 0,
+    "maxFullVsRounded": 0.004996798956426574,
+    "different": 5474,
+    "total": 5474,
+    "roundedMissing": 0,
+    "l01Different": 261,
+    "l01Total": 261
+  },
+  "meshAreaDiffs": [
+    {
+      "code": "L01",
+      "value": 326779.16143861256,
+      "diff": 6.161438613082282,
+      "tolerance": 980.3189999999985
+    },
+    {
+      "code": "L02",
+      "value": 219782.8748163427,
+      "diff": -16.125183654861758,
+      "tolerance": 659.3969999999927
+    },
+    {
+      "code": "U04F1",
+      "value": 391324.21674281533,
+      "diff": 110.41189281095285,
+      "tolerance": 1173.6414145500132
+    },
+    {
+      "code": "U04F2",
+      "value": 170994.6311666397,
+      "diff": 33.15141663674149,
+      "tolerance": 512.8844392500089
+    },
+    {
+      "code": "U04F3",
+      "value": 182877.92178388545,
+      "diff": 0.018633896426763386,
+      "tolerance": 548.6337094499671
+    },
+    {
+      "code": "C22",
+      "value": 8119.672137423324,
+      "diff": 10.672137423542154,
+      "tolerance": 24.326999999999344
+    },
+    {
+      "code": "L06",
+      "value": 42691.47425077994,
+      "diff": -6.525749219596037,
+      "tolerance": 128.0939999999986
+    },
+    {
+      "code": "L07",
+      "value": 920458.3577763555,
+      "diff": 10.357776355464011,
+      "tolerance": 2761.344
+    }
+  ],
+  "network": {
+    "url": "http://localhost:5185/java-api/v1/projects/7/analysis/section",
+    "method": "POST",
+    "postData": "{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300}",
+    "status": 200,
+    "traceId": "e569f74e609a48f4b228f19f5e773119"
+  },
+  "checks": [
+    {
+      "name": "远程控制桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B—B′ 8 对象全部构建",
+      "ok": true,
+      "detail": "objectCount=8"
+    },
+    {
+      "name": "数据源为 Java W4 分析接口",
+      "ok": true,
+      "detail": "{\"source\":\"java\",\"label\":\"版本分析接口\",\"projectId\":\"7\",\"versionId\":\"7\",\"routeProjectId\":\"local\",\"local\":true,\"endpoint\":\"POST /java-api/v1/projects/7/analysis/section\"}"
+    },
+    {
+      "name": "响应 modelVersionId = 7",
+      "ok": true,
+      "detail": "modelVersionId=7"
+    },
+    {
+      "name": "响应端点 A = 请求端点 A",
+      "ok": true,
+      "detail": "37421672.485, 4300144.085"
+    },
+    {
+      "name": "响应端点 B = 请求端点 B",
+      "ok": true,
+      "detail": "37434472.485, 4300144.085"
+    },
+    {
+      "name": "剖面长度 = 12800.00 m",
+      "ok": true,
+      "detail": "lengthM=12800"
+    },
+    {
+      "name": "8 对象 / 27 环",
+      "ok": true,
+      "detail": "8 对象 / 27 环"
+    },
+    {
+      "name": "净面积 = Java/Golden 全精度值",
+      "ok": true,
+      "detail": "netAreaM2=2262880.1877499926"
+    },
+    {
+      "name": "标高范围 1041.00 ~ 1293.34 m",
+      "ok": true,
+      "detail": "1041 ~ 1293.34"
+    },
+    {
+      "name": "27 环全部重建（场景网格口径）",
+      "ok": true,
+      "detail": "built.ringCount=27"
+    },
+    {
+      "name": "三角化产出非空",
+      "ok": true,
+      "detail": "triangles=5084"
+    },
+    {
+      "name": "逐对象三角化面积 = Java 净面积（洞真实扣除）",
+      "ok": true,
+      "detail": "L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36"
+    },
+    {
+      "name": "浏览器 vertices = 论文 Golden 全精度（逐位一致）",
+      "ok": true,
+      "detail": "maxDiff=1.8189894035458565e-12"
+    },
+    {
+      "name": "浏览器 verticesRounded = Golden 两位小数（逐点一致）",
+      "ok": true,
+      "detail": "maxDiff=0 missing=0"
+    },
+    {
+      "name": "全精度与两位小数确为两套值（L01 261/261 不同）",
+      "ok": true,
+      "detail": "L01 261/261，全部 5474/5474"
+    },
+    {
+      "name": "全精度≠两位小数最大偏差 ≈ 0.005 m",
+      "ok": true,
+      "detail": "max=0.004996798956426574"
+    },
+    {
+      "name": "local 演示定位基准 = Java 版本原点",
+      "ok": true,
+      "detail": "originSource=java"
+    },
+    {
+      "name": "原点数值 = 版本 originM / displayZScale=20",
+      "ok": true,
+      "detail": "{\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20}"
+    },
+    {
+      "name": "捕获浏览器发往 Java 的 POST /analysis/section",
+      "ok": true,
+      "detail": "200 http://localhost:5185/java-api/v1/projects/7/analysis/section"
+    },
+    {
+      "name": "请求 modelVersionId = 目标版本",
+      "ok": true,
+      "detail": "modelVersionId=7"
+    },
+    {
+      "name": "请求端点 A/B 为 B—B′ 精确值",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085}}"
+    },
+    {
+      "name": "请求走廊半宽 = 300 m",
+      "ok": true,
+      "detail": "corridorHalfWidthM=300"
+    },
+    {
+      "name": "响应 HTTP 200 且带 X-Trace-Id",
+      "ok": true,
+      "detail": "HTTP 200 traceId=e569f74e609a48f4b228f19f5e773119"
+    },
+    {
+      "name": "浏览器收到的响应 = 8 对象 / 27 环",
+      "ok": true,
+      "detail": "8 / 27"
+    },
+    {
+      "name": "浏览器收到的响应无跳过层",
+      "ok": true,
+      "detail": "skipped=[]"
+    },
+    {
+      "name": "启用后 GPU 几何数增加",
+      "ok": true,
+      "detail": "4 → 20"
+    },
+    {
+      "name": "截图 w405-3d-section-fill-java",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w405-3d-section-fill-java.png"
+    },
+    {
+      "name": "截图 w405-3d-highlight-u04f3",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w405-3d-highlight-u04f3.png"
+    },
+    {
+      "name": "打开「勘探线剖面」二维页签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维剖面图 ECharts 实例可读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维图 8 个对象序列 = Java 响应对象",
+      "ok": true,
+      "detail": "L01,L02,U04F1,U04F2,U04F3,C22,L06,L07"
+    },
+    {
+      "name": "二维图对象名称 = Java 响应名称",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维图逐对象环数 = Java 响应（合计 27 子路径）",
+      "ok": true,
+      "detail": "M 数 1,2,8,7,5,2,1,1 合计 27"
+    },
+    {
+      "name": "二维图取点 = Java 响应环首顶点（二维/三维同源）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 w405-2d-profile-java",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w405-2d-profile-java.png"
+    },
+    {
+      "name": "整页截图 w405-3d-and-2d-java",
+      "ok": true,
+      "detail": "docs/java-backend/captures/w405-3d-and-2d-java.png"
+    },
+    {
+      "name": "关闭后 GPU 几何数回落到基线",
+      "ok": true,
+      "detail": "20 → 4（基线 4）"
+    }
+  ],
+  "failures": []
+}

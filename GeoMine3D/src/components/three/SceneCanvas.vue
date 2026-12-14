@@ -1022,17 +1022,25 @@ function disableSectionFill() {
 let axialCapTimer: ReturnType<typeof setTimeout> | null = null
 let axialCapToken = 0
 
-/** 立即按当前剖切平面重建封口面（无剖切/任意剖面模式时直接清空） */
+/** 立即按当前剖切平面重建封口面（无剖切/任意剖面模式/封口关闭时直接清空） */
 function rebuildAxialCapNow() {
     if (!sceneManager || !modelManager || !clipTool) return
     // 任意剖面线（setCustomPlane）走填充面/剖面工具，不在这里生成封口
-    if (!toolState.value.clipEnabled || clipTool.isCustomActive()) {
+    if (!toolState.value.clipEnabled || clipTool.isCustomActive() || !sceneStore.clipCapEnabled) {
         axialCapManager?.dispose()
+        sceneStore.setClipCapStats(null)
         return
     }
     if (!axialCapManager) axialCapManager = new AxialCapManager(sceneManager)
     const models = modelManager.getModelsByType('stratum').map(item => item.object)
-    axialCapManager.build(models, clipTool.getPlane())
+    const stats = axialCapManager.build(models, clipTool.getPlane())
+    // V2 分析右栏直接显示封口层数/三角形数；也为脚本提供同一口径。
+    sceneStore.setClipCapStats({
+        built: stats.built,
+        layerCount: stats.layerCount,
+        loopCount: stats.loopCount,
+        triangleCount: stats.triangleCount,
+    })
 }
 
 /**
@@ -1045,6 +1053,7 @@ function scheduleAxialCap(delay = 120) {
         axialCapTimer = null
         axialCapToken += 1
         axialCapManager?.dispose()
+        sceneStore.setClipCapStats(null)
         return
     }
     const token = ++axialCapToken
@@ -1380,6 +1389,47 @@ function closeVirtualBoreholeResult() {
     virtualBoreholeResult.value = null
     clearVirtualMarker()
 }
+
+/**
+ * V2 虚拟孔「场景点选」：在投影面取一个点，按当前工程基准反算 XY，
+ * 交给 virtualBoreholeStore 发起同版本 Java 请求。
+ * 与测距/勘探线选点一样，拾取期间暂停普通对象选择。
+ */
+const onVirtualScenePick = (event: MouseEvent) => {
+    if (!virtualBoreholeStore.scenePicking) return
+    const world = pickGroundPoint(event)
+    if (!world) return
+    const basis = resolveEngineeringBasis()
+    let point: { x: number; y: number }
+    if (basis) {
+        const engineering = worldToEngineering(world, basis.origin, basis.rotationXEnabled)
+        point = { x: engineering.x, y: engineering.y }
+    } else {
+        // 无工程原点时退回场景局部坐标（面板会明确标注，不冒充真实 CRS）
+        point = { x: world.x, y: -world.z }
+    }
+    showVirtualMarker(world.clone())
+    void virtualBoreholeStore.applyScenePick(point)
+}
+
+watch(() => virtualBoreholeStore.scenePicking, (picking) => {
+    const canvas = canvasRef.value
+    if (!canvas) return
+    if (picking) {
+        // 点选虚拟孔前先退出其它拾取工具，避免一次点击触发两条业务链路。
+        if (sectionStore.picking) sectionStore.cancelPicking()
+        if (toolState.value.measureEnabled) sceneStore.activateTool(null)
+        selectionManager?.setEnabled(false)
+        canvas.style.cursor = 'crosshair'
+        canvas.addEventListener('click', onVirtualScenePick)
+    } else {
+        canvas.removeEventListener('click', onVirtualScenePick)
+        canvas.style.cursor = ''
+        if (selectionManager && !toolState.value.measureEnabled && !toolState.value.annotationEnabled) {
+            selectionManager.setEnabled(!sectionStore.picking)
+        }
+    }
+})
 
 /** 把虚拟钻孔结果送入底部柱状图页签 */
 function openVirtualChart() {
@@ -2451,6 +2501,11 @@ function clearMeasurements() {
     measureTool?.clear()
 }
 
+/** V2：Esc 取消尚未完成的测距拾取（已完成记录保持不变） */
+function cancelMeasurePending() {
+    return measureTool?.cancelPending() ?? false
+}
+
 function clearAnnotations() {
     const serverIds = [...annotationServerIds.values()]
     annotationTool?.clear()
@@ -2563,6 +2618,7 @@ async function initScene() {
             onPositionChange: (position) => { sceneStore.setClipHeight(position) },
             onRangeChange: (min, max) => {
                 clipRange.value = { min, max }
+                sceneStore.setClipRange(min, max, toolState.value.clipAxis)
                 const span = Math.max(1, max - min)
                 clipStep.value = Math.max(0.1, Number((span / 200).toFixed(2)))
             },
@@ -2909,6 +2965,11 @@ watch(
     ([enabled]) => { scheduleAxialCap(enabled ? 60 : 0) },
 )
 
+// V2 剖切面板的「封口」开关：关闭只释放封口面，裁切平面与范围不变。
+watch(() => sceneStore.clipCapEnabled, () => {
+    scheduleAxialCap(0)
+})
+
 watch(loadRequest, (req) => {
     if (req) {
         loadModelByRequest(req)
@@ -2933,6 +2994,13 @@ watch(() => sceneStore.measurementRemoveRequest, (req) => {
     if (!req) return
     measureTool?.remove(req.id)
     sceneStore.removeMeasurement(req.id)
+})
+
+// V2 测距面板「清空」：同时释放场景中的测线与记录
+watch(() => sceneStore.measurementClearRequest, (seq) => {
+    if (!seq) return
+    measureTool?.clear()
+    sceneStore.clearMeasurements()
 })
 
 // 管理面板请求单条删除标注：移除图元 + 同步镜像 + 删除服务端记录
@@ -2979,7 +3047,9 @@ onUnmounted(() => {
     canvasRef.value?.removeEventListener('pointermove', onCanvasPointerMove)
     canvasRef.value?.removeEventListener('pointerleave', onCanvasPointerLeave)
     canvasRef.value?.removeEventListener('click', onVirtualBoreholeClick)
+    canvasRef.value?.removeEventListener('click', onVirtualScenePick)
     canvasRef.value?.removeEventListener('click', onSectionClick)
+    if (virtualBoreholeStore.scenePicking) virtualBoreholeStore.cancelScenePick()
     clearVirtualMarker()
     clearSectionOverlay()
     sceneStore.activateTool(null)
@@ -3036,6 +3106,8 @@ defineExpose({
     getSceneState,
     applySceneState,
     focusStratum,
+    cancelMeasurePending,
+    clearMeasurements,
 })
 </script>
 
@@ -3503,6 +3575,8 @@ defineExpose({
     background: rgba(6, 16, 30, 0.7);
     backdrop-filter: blur(3px);
     border-radius: 8px;
+    /* 仅作视觉提示：默认 8 地层自动加载期间不应拦住勘探线/虚拟孔/测距的指针拾取 */
+    pointer-events: none;
 }
 
 .loading-card {

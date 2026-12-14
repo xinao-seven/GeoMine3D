@@ -15,9 +15,15 @@ export function projectsLink() {
     return '/projects'
 }
 
-/** 总览大屏 */
+/** 总览大屏已并入 V2 工作台「统计」模块（P2）；旧链接仍指向同项目/版本。 */
+export function statisticsLink(projectId: string, versionId?: string | null) {
+    const path = withVersion(`/workspace/${encodeURIComponent(projectId)}`, versionId)
+    return `${path}${path.includes('?') ? '&' : '?'}mode=statistics`
+}
+
+/** 兼容旧调用名：大屏生成器在 P2 已删除，统一转为工作台统计模块。 */
 export function overviewLink(projectId: string, versionId?: string | null) {
-    return withVersion(`/overview/${encodeURIComponent(projectId)}`, versionId)
+    return statisticsLink(projectId, versionId)
 }
 
 /** 分析工作台 */

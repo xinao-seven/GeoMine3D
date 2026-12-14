@@ -70,7 +70,8 @@ function parseSource(value?: string | null): WorkSource | null {
  * 2. `/workspace/local` 与显式 `VITE_SECTION_SOURCE=fixture` 保留冻结夹具，
  *    仅用于开发/验收，不作为用户界面入口；
  * 3. 历史 `?source=python` 链接按夹具处理，界面不再出现 Python 徽标；
- * 4. 显式 `?source=java` 且路由带真实项目 ID 时，路由项目优先于环境变量项目；
+ * 4. 路由里的真实项目 ID 永远优先于部署默认（环境变量）项目；
+ *    部署默认只在首屏（路由没有项目或 /workspace/local）时使用；
  * 5. 版本只对 Java 有意义：query.version 优先，其次环境变量固定版本；
  *    都没有时保持 null，由 store 解析项目 activeVersionId 后回写 URL。
  */
@@ -95,12 +96,11 @@ export function deriveWorkContext(input: WorkContextRouteInput): WorkContext {
     }
 
     const routeHasRealProject = Boolean(routeProjectId) && !local
-    const explicitJava = explicitSource === 'java'
-    // 显式 source=java 时路由项目优先；否则沿用环境变量配置的 Java 项目
-    let projectId = explicitJava && routeHasRealProject ? routeProjectId : ENV_JAVA_PROJECT_ID
-    if (!projectId && routeHasRealProject) projectId = routeProjectId
+    // 真实路由项目优先；部署默认（VITE_JAVA_PROJECT_ID）只在首屏兜底。
+    // 这样顶栏切到 /workspace/{另一项目} 后不会被环境变量“拉回”演示项目。
+    const projectId = routeHasRealProject ? routeProjectId : ENV_JAVA_PROJECT_ID
 
-    // 只有“环境变量项目”才继承环境变量固定版本；路由指定的新项目不串版本
+    // 只有“环境变量默认项目”才继承环境变量固定版本；路由指定的新项目不串版本
     let versionId = routeVersion
     if (!versionId && projectId === ENV_JAVA_PROJECT_ID) {
         versionId = ENV_JAVA_VERSION_ID || null

@@ -272,8 +272,12 @@ const sceneStore = useSceneStore()
 const workContext = useWorkContextStore()
 const { layerVisible, showEdges, stratumLayers, groupOpacity } = storeToRefs(sceneStore)
 
+/** V2 工作台：默认直接显示资源树（不做场景/资源二级页签的默认歧义）。 */
+const props = withDefaults(defineProps<{ v2?: boolean }>(), { v2: false })
 const tab = ref<'scene' | 'assets'>(
-    route.params.projectId === 'local' && !workContext.isJava ? 'scene' : 'assets',
+    props.v2
+        ? 'assets'
+        : (route.params.projectId === 'local' && !workContext.isJava ? 'scene' : 'assets'),
 )
 const selectedLayerKey = ref<string | null>(null)
 const loading = ref(false)

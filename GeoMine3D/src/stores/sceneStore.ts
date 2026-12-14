@@ -91,6 +91,21 @@ export const useSceneStore = defineStore('scene', () => {
         // 地层炸开间距,单位为世界显示单位
         explodeGap: 1000,
     })
+    /** 当前活动剖切轴在场景里的可滑动范围（世界坐标，由 ClipTool 回填） */
+    const clipRange = reactive<{ min: number; max: number; axis: 'x' | 'y' | 'z' }>({
+        min: -1000,
+        max: 1000,
+        axis: 'y',
+    })
+    /** V2 剖切面板的封口显示开关（默认开；关闭后释放 AxialCapManager 生成的封口面） */
+    const clipCapEnabled = ref(true)
+    /** 最近一次封口面统计（周期/三角形数，供面板显示与验收读取） */
+    const clipCapStats = ref<{ built: boolean; layerCount: number; loopCount: number; triangleCount: number } | null>(null)
+    /**
+     * 默认 8 地层自动加载标记：值为已尝试加载的上下文键。
+     * 同一项目/版本在模块切换、面板重挂时不重复发起 GLB 请求。
+     */
+    const autoLoadContextKey = ref<string | null>(null)
     // 测量结果列表（历史记录）
     const measurements = ref<MeasurementRecord[]>([])
     // 最近一次测量距离（用于快捷展示）
@@ -99,6 +114,8 @@ export const useSceneStore = defineStore('scene', () => {
     const annotations = ref<AnnotationRecord[]>([])
     // 单条删除请求（由管理面板发起，SceneCanvas 监听消费）
     const measurementRemoveRequest = ref<{ id: string; requestId: number } | null>(null)
+    /** 清空全部测距的请求序号（V2 面板发起，SceneCanvas 消费并释放图元） */
+    const measurementClearRequest = ref(0)
     const annotationRemoveRequest = ref<{ id: string; requestId: number } | null>(null)
 
     // 模型加载状态表，key 为 type:id
@@ -213,6 +230,11 @@ export const useSceneStore = defineStore('scene', () => {
         measurementRemoveRequest.value = { id, requestId: Date.now() }
     }
 
+    /** 请求清空全部测量（图元 + 记录）；SceneCanvas 监听后调用 MeasureTool.clear */
+    function requestClearMeasurements() {
+        measurementClearRequest.value += 1
+    }
+
     /** 请求移除场景中的单条标注（图元 + 镜像 + 服务端持久化记录） */
     function requestRemoveAnnotation(id: string) {
         annotationRemoveRequest.value = { id, requestId: Date.now() }
@@ -286,10 +308,39 @@ export const useSceneStore = defineStore('scene', () => {
         lastMeasurementDistance.value = null
         annotations.value = []
         measurementRemoveRequest.value = null
+        measurementClearRequest.value = 0
         annotationRemoveRequest.value = null
         loadRequest.value = null
         unloadRequest.value = null
         resetGroupOpacity()
+        // 工具/剖切状态属于旧会话：切项目或版本后不得带进新场景。
+        toolState.clipEnabled = false
+        toolState.measureEnabled = false
+        toolState.annotationEnabled = false
+        toolState.clipHeight = 0
+        toolState.clipAxis = 'y'
+        toolState.clipKeepLower = true
+        clipRange.min = -1000
+        clipRange.max = 1000
+        clipRange.axis = 'y'
+        clipCapEnabled.value = true
+        clipCapStats.value = null
+        autoLoadContextKey.value = null
+    }
+
+    /** 回填当前剖切轴的可滑动范围（由 SceneCanvas 的 ClipTool 回调触发） */
+    function setClipRange(min: number, max: number, axis: 'x' | 'y' | 'z') {
+        clipRange.min = Number.isFinite(min) ? min : -1000
+        clipRange.max = Number.isFinite(max) ? max : 1000
+        clipRange.axis = axis
+    }
+
+    function setClipCapEnabled(enabled: boolean) {
+        clipCapEnabled.value = Boolean(enabled)
+    }
+
+    function setClipCapStats(stats: { built: boolean; layerCount: number; loopCount: number; triangleCount: number } | null) {
+        clipCapStats.value = stats
     }
 
     /** 请求三维场景定位并高亮某个地层（按层名） */
@@ -357,10 +408,15 @@ export const useSceneStore = defineStore('scene', () => {
         showEdges,
         groupOpacity,
         toolState,
+        clipRange,
+        clipCapEnabled,
+        clipCapStats,
+        autoLoadContextKey,
         measurements,
         lastMeasurementDistance,
         annotations,
         measurementRemoveRequest,
+        measurementClearRequest,
         annotationRemoveRequest,
         modelLoadStatus,
         modelVisibility,
@@ -393,11 +449,15 @@ export const useSceneStore = defineStore('scene', () => {
         resetSceneSession,
         setClipAxis,
         setClipKeepLower,
+        setClipRange,
+        setClipCapEnabled,
+        setClipCapStats,
         setExplodeGap,
         addMeasurement,
         clearMeasurements,
         removeMeasurement,
         requestRemoveMeasurement,
+        requestClearMeasurements,
         requestRemoveAnnotation,
         setAnnotations,
         getModelKey,

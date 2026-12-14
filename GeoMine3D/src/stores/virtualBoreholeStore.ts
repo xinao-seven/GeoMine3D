@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import {
     fetchVirtualBorehole,
     getVirtualBoreholeSourceInfo,
@@ -45,20 +45,26 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
     /** 是否跟随剖面线中点自动重取样 */
     const autoFollowLine = ref(true)
 
+    /**
+     * V2 场景点选模式：面板置 true 后，SceneCanvas 监听画布点击，
+     * 把落点反算成工程 XY 再调用 `sample(point, 'scene-pick')`。
+     */
+    const scenePicking = ref(false)
+
     /** 数据源信息（java / fixture），随上下文版本解析与项目切换更新 */
     const sourceInfo = computed(() => {
         void workContext.contextKey
         return getVirtualBoreholeSourceInfo()
     })
 
-    const requestInfo: VirtualBoreholeRequestInfo = {
+    const requestInfo = reactive<VirtualBoreholeRequestInfo>({
         issued: 0,
         applied: 0,
         aborted: 0,
         dropped: 0,
         lastReason: '',
         lastLatencyMs: 0,
-    }
+    })
 
     let controller: AbortController | null = null
     let requestSeq = 0
@@ -79,6 +85,8 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
     async function sample(target?: VirtualBoreholePoint, reason = 'manual'): Promise<boolean> {
         const next = target ? { x: target.x, y: target.y } : currentMidpoint()
         point.value = next
+        // 手动换点（场景点选/工程输入）后不再被剖面线中点自动覆盖
+        if (reason === 'scene-pick' || reason === 'engineering-input') autoFollowLine.value = false
         const mySeq = ++requestSeq
         requestInfo.issued += 1
         requestInfo.lastReason = reason
@@ -132,6 +140,21 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
         return sample(undefined, reason)
     }
 
+    /** 进入/退出场景点选模式（SceneCanvas 负责实际拾取） */
+    function requestScenePick() {
+        scenePicking.value = true
+    }
+
+    function cancelScenePick() {
+        scenePicking.value = false
+    }
+
+    /** SceneCanvas 完成一次场景拾取后调用；快速重复换点仍由 sample 的序号/取消保护兜底 */
+    function applyScenePick(point: VirtualBoreholePoint) {
+        scenePicking.value = false
+        return sample(point, 'scene-pick')
+    }
+
     /** 注入测试 provider（远程控制桥用；不改产物默认行为） */
     function setProvider(provider: VirtualBoreholeProvider | null) {
         setVirtualBoreholeProviderOverride(provider)
@@ -146,6 +169,7 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
         loading.value = false
         error.value = null
         autoFollowLine.value = true
+        scenePicking.value = false
         point.value = currentMidpoint()
         requestInfo.issued = 0
         requestInfo.applied = 0
@@ -162,11 +186,15 @@ export const useVirtualBoreholeStore = defineStore('virtualBorehole', () => {
         error,
         point,
         autoFollowLine,
+        scenePicking,
         sourceInfo,
         requestInfo,
         sample,
         sampleMidpoint,
         currentMidpoint,
+        requestScenePick,
+        cancelScenePick,
+        applyScenePick,
         setProvider,
         resetSession,
     }

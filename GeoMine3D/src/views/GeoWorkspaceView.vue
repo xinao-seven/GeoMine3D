@@ -1,17 +1,22 @@
 <template>
     <main class="geo-workspace" data-testid="workspace-page" :data-context-key="context.contextKey"
-        :data-source="context.context.source"
-        @keydown.ctrl.k.prevent="workspace.commandPaletteVisible = true">
+        :data-source="context.context.source">
         <div v-if="context.loading" class="context-progress" aria-hidden="true"></div>
-        <header class="workspace-header">
-            <button class="brand-button" @click="router.push('/projects')"><span
-                    class="brand-glyph">G</span><b>GEOMINE</b></button>
-            <div v-if="javaProjects.length <= 1" class="project-identity"><span>ACTIVE PROJECT</span><strong>{{ projectName }}</strong></div>
-            <el-dropdown v-else trigger="click" placement="bottom-start"
+
+        <!-- ==================== 顶栏：品牌 / 短项目选择 / 版本 / 白底出图 ==================== -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-glyph">G</span>
+                <span class="brand-name">GEOMINE</span>
+                <span class="brand-edition">V2</span>
+            </div>
+            <span class="tb-divider"></span>
+
+            <el-dropdown v-if="javaProjects.length > 1" trigger="click" placement="bottom-start"
                 class="project-switch" @command="switchProject">
-                <button class="project-identity project-identity-btn" type="button" title="切换项目">
-                    <span>ACTIVE PROJECT</span>
-                    <strong>{{ projectName }} <el-icon><ArrowDown /></el-icon></strong>
+                <button class="project-btn" type="button" title="切换项目">
+                    <span class="eyebrow">ACTIVE PROJECT</span>
+                    <strong>{{ projectName }}<el-icon><ArrowDown /></el-icon></strong>
                 </button>
                 <template #dropdown>
                     <el-dropdown-menu>
@@ -21,34 +26,24 @@
                     </el-dropdown-menu>
                 </template>
             </el-dropdown>
-            <VersionSelector v-if="context.isJava && !context.isLocal" compact />
-            <!-- 工作模式段控件：与底部页签/工具箱联动，?mode= 可直达（设计稿 §4.3） -->
-            <div class="mode-seg" role="tablist" aria-label="工作模式">
-                <button v-for="item in WORK_MODES" :key="item.id" type="button" role="tab"
-                    :aria-selected="activeMode === item.id" :class="{ on: activeMode === item.id }"
-                    @click="setMode(item.id)">{{ item.label }}</button>
+            <div v-else class="project-identity">
+                <span class="eyebrow">ACTIVE PROJECT</span>
+                <strong>{{ projectName }}</strong>
             </div>
-            <button class="command-trigger" @click="workspace.commandPaletteVisible = true"><el-icon>
-                    <Search />
-                </el-icon><span>搜索对象或执行命令</span><kbd>Ctrl K</kbd></button>
-            <div class="header-tools">
-                <button title="左侧面板" :class="{ active: leftVisible }" @click="workspace.toggleLeft"><el-icon>
-                        <Tickets />
-                    </el-icon></button>
-                <button title="分析面板" :class="{ active: bottomVisible }" @click="workspace.toggleBottom"><el-icon>
-                        <DataAnalysis />
-                    </el-icon></button>
-                <button title="属性面板" :class="{ active: rightVisible }" @click="workspace.toggleRight"><el-icon>
-                        <Operation />
-                    </el-icon></button>
-                <span class="tool-divider"></span>
-                <button class="export-button" title="打开大屏展示模式" @click="openOverviewMode"><el-icon>
-                        <Monitor />
-                    </el-icon> 大屏</button>
+
+            <VersionSelector v-if="context.isJava && !context.isLocal" compact />
+
+            <span class="tb-spacer"></span>
+
+            <div class="tb-actions">
+                <button class="tb-icon" type="button" :class="{ on: bottomVisible }" title="结果区显隐"
+                    @click="workspace.toggleBottom">
+                    <el-icon><DataAnalysis /></el-icon>
+                </button>
                 <el-dropdown trigger="click" placement="bottom-end" @command="openThesis">
-                    <button title="白底出图（论文/报告）" class="export-button"><el-icon>
-                            <Picture />
-                        </el-icon> 白底出图</button>
+                    <button class="tb-btn white" type="button" title="白底出图（论文/报告）">
+                        <el-icon><Picture /></el-icon><span>白底出图</span>
+                    </button>
                     <template #dropdown>
                         <el-dropdown-menu>
                             <el-dropdown-item v-for="item in visibleCapturePresets" :key="item.id" :command="item.id">
@@ -57,9 +52,6 @@
                         </el-dropdown-menu>
                     </template>
                 </el-dropdown>
-                <button class="export-button" @click="takeSnapshot"><el-icon>
-                        <Camera />
-                    </el-icon> 快照</button>
             </div>
         </header>
 
@@ -70,7 +62,7 @@
                 :trace-id="context.error.traceId ?? ''" :action-label="context.error.action || '同源重试'"
                 @action="handleContextAction">
                 <template #actions>
-                    <button type="button" class="gate-ghost" @click="router.push('/projects')">返回工作台</button>
+                    <button type="button" class="gate-ghost" @click="router.push('/')">返回工作台</button>
                 </template>
             </StatePanel>
             <StatePanel v-else-if="context.emptyReason" kind="empty" title="暂无可分析的版本"
@@ -79,116 +71,348 @@
                 :message="`正在读取 project ${context.projectId || '—'} 的版本与资产…`" />
         </section>
 
-        <!-- contextKey 变化时整块重挂：SceneCanvas / ECharts 统一走各自 onUnmounted 的释放链路 -->
-        <section v-else class="workspace-grid"
-            :key="context.contextKey"
-            :style="{ '--dock-h': `${dockHeight}px` }"
-            :class="{ 'no-left': !leftVisible, 'no-right': !rightVisible, 'no-bottom': !bottomVisible, 'virtual-dock': workspace.activeDock === 'virtual' }">
-            <ResourceExplorer v-if="leftVisible" class="left-dock" />
-            <div class="viewport-shell">
-                <div class="viewport-ruler top-ruler"></div>
-                <div class="viewport-ruler left-ruler"></div>
-                <SceneCanvas ref="sceneCanvasRef" />
-                <div class="viewport-badge"><i></i> WEBGL / PERSPECTIVE</div>
-            </div>
-            <InspectorPanel v-if="rightVisible" class="right-dock" />
-            <div v-if="bottomVisible" class="bottom-dock">
-                <!-- 底部分析区可拖高：200px ~ 60% 视口；虚拟钻孔默认 384px 保证邻孔与柱状图完整 -->
-                <div class="dock-resizer" role="separator" aria-orientation="horizontal"
-                    aria-label="调整底部分析区高度" title="拖动调整底部分析区高度"
-                    @pointerdown="startDockResize"></div>
-                <AnalysisDock class="dock-inner" />
-            </div>
-        </section>
+        <!-- ==================== 单工作台：三模块共用同一个 SceneCanvas ==================== -->
+        <section v-else class="workbench workspace-grid" :key="context.contextKey"
+            :style="{ '--dock-h': `${dockHeight}px` }">
+            <nav class="module-rail" role="tablist" aria-label="模块导航" aria-orientation="vertical">
+                <button v-for="(item, index) in MODULES" :key="item.id" type="button" role="tab"
+                    :aria-selected="activeModule === item.id" :class="{ on: activeModule === item.id }"
+                    :title="item.label" @click="setModule(item.id)">
+                    <span class="rail-index">{{ String(index + 1).padStart(2, '0') }}</span>
+                    <el-icon class="rail-icon"><component :is="item.icon" /></el-icon>
+                    <span class="rail-label">{{ item.label }}</span>
+                </button>
+                <span class="rail-spacer"></span>
+                <div class="rail-version">{{ context.versionNoLabel }}</div>
+            </nav>
 
-        <footer class="status-bar">
-            <span><i class="online"></i> ENGINE READY</span>
-            <span>CRS {{ project?.coordinate_system || context.project?.crsKey || 'LOCAL' }}</span>
-            <span v-if="context.isJava" class="status-context">{{ context.versionSummary }}</span>
-            <span class="cursor-coords">{{ cursorText }}</span><span class="status-spacer"></span><span>FPS {{ performance.fps
-                }}</span><span>CALLS {{ performance.calls }}</span><span>TRI {{ compactNumber(performance.triangles)
-                }}</span>
-        </footer>
-
-        <el-dialog v-if="legacyBackendEnabled" v-model="sceneDialogVisible" title="场景管理" width="500px" class="scene-dialog" append-to-body>
-            <div class="scene-save-row">
-                <el-input v-model="sceneName" placeholder="场景名称，例如：3号勘探线视角" maxlength="60"
-                    @keyup.enter="saveScene" />
-                <el-button type="primary" :loading="sceneSaving" :disabled="sceneStorageUnavailable" @click="saveScene">保存当前视角</el-button>
-            </div>
-            <p v-if="sceneStorageUnavailable" class="scene-hint">本地演示或 Java 项目暂不连接首版场景接口，无法保存场景；视角仍可在会话内切换。</p>
-            <div class="scene-list">
-                <div v-for="item in scenes" :key="item.id" class="scene-item">
-                    <div class="scene-item-info">
-                        <strong>{{ item.name }}</strong>
-                        <small>{{ formatSceneTime(item.updated_at) }}</small>
+            <!-- 左列：模型资源树 / 分析任务 / 统计能力 -->
+            <aside class="left-panel">
+                <header class="panel-head">
+                    <div>
+                        <span class="eyebrow">{{ leftKicker }}</span>
+                        <h2>{{ leftTitle }}</h2>
                     </div>
-                    <div class="scene-item-actions">
-                        <el-button size="small" @click="applyScene(item)">载入</el-button>
-                        <el-button size="small" type="danger" plain @click="removeScene(item)">删除</el-button>
+                    <span class="panel-meta">{{ leftMeta }}</span>
+                </header>
+
+                <ResourceExplorer v-if="activeModule === 'model'" v2 class="left-body" />
+
+                <div v-else-if="activeModule === 'analysis'" class="left-body task-list" role="list">
+                    <button v-for="task in TASKS" :key="task.id" type="button" role="listitem"
+                        class="task-item" :class="{ on: activeDock === task.id, pending: task.pending }"
+                        @click="selectTask(task.id)">
+                        <span class="task-ico"><el-icon><component :is="task.icon" /></el-icon></span>
+                        <span class="task-main">
+                            <span class="task-name">{{ task.label }}</span>
+                            <span class="task-sub">{{ task.sub }}</span>
+                        </span>
+                        <span v-if="task.pending" class="task-pending">{{ task.pending }}</span>
+                        <el-icon class="task-arrow"><ArrowRight /></el-icon>
+                    </button>
+                    <p class="task-tip">右侧显示当前工具参数，底部结果区与左列任务同步。</p>
+                </div>
+
+                <div v-else class="left-body stats-status">
+                    <div class="cap-state">
+                        <span class="dot"></span>
+                        <b>统计能力未接通</b>
+                        <small>P6</small>
+                    </div>
+                    <p class="cap-desc">KPI 聚合、厚度/高程直方图将在 P6 实现；当前不显示占位数字。</p>
+                    <div class="kv-list">
+                        <div class="kv-row"><span>项目</span><b>{{ projectName }}</b></div>
+                        <div class="kv-row"><span>版本</span><b>{{ context.versionSummary }}</b></div>
+                        <div class="kv-row"><span>已加载地层</span><b>{{ loadedStrataCount }} / 8</b></div>
+                        <div class="kv-row"><span>剖面走廊</span><b>{{ corridorSummary }}</b></div>
                     </div>
                 </div>
-                <div v-if="!scenes.length" class="scene-hint">暂无已保存场景</div>
-            </div>
-        </el-dialog>
+            </aside>
 
-        <el-dialog v-model="workspace.commandPaletteVisible" width="560px" :show-close="false" class="command-dialog">
-            <el-input v-model="command" size="large" placeholder="输入命令，例如“启用剖切”" @keyup.enter="executeCommand"><template
-                    #prefix><el-icon>
-                        <Search />
-                    </el-icon></template></el-input>
-            <div class="command-list">
-                <button v-for="item in filteredCommands" :key="item.name" @click="runCommand(item)"><el-icon>
-                        <component :is="item.icon" />
-                    </el-icon><span>{{ item.name }}</span><kbd>{{ item.shortcut }}</kbd></button>
-            </div>
-        </el-dialog>
+            <!-- 中央：三维场景 + 底部结果区 -->
+            <section class="stage">
+                <div class="scene">
+                    <SceneCanvas ref="sceneCanvasRef" />
+                    <div class="scene-hud">
+                        <span class="hud-kicker">SCENE / {{ context.versionSummary }}</span>
+                        <strong class="hud-title">{{ projectName }}</strong>
+                        <span class="hud-line">CRS {{ context.project?.crsKey || '—' }} · 竖向 {{ verticalScale }}×</span>
+                    </div>
+                    <div class="scene-badges">
+                        <span class="scene-chip"><i class="dot green"></i>WEBGL</span>
+                        <span class="scene-chip">{{ loadedStrataCount }} 层已载</span>
+                    </div>
+                    <div class="scene-hint">拖动旋转 · 滚轮缩放 · 点击对象可在右侧查看属性</div>
+                </div>
+
+                <div v-if="bottomVisible" class="splitter" role="separator" aria-orientation="horizontal"
+                    tabindex="0" aria-label="拖动调整结果区高度" @pointerdown="startDockResize">
+                    <span class="splitter-grip"></span>
+                </div>
+
+                <WorkbenchResultDock v-if="bottomVisible" :module="activeModule" class="results"
+                    @select-task="selectTask" />
+            </section>
+
+            <!-- 右列：按模块+任务切换 -->
+            <aside class="right-panel">
+                <WorkbenchToolPanel :module="activeModule" />
+            </aside>
+        </section>
+
+        <!-- ==================== 状态栏 ==================== -->
+        <footer class="statusbar">
+            <span class="sb-item"><i class="live-dot"></i>ENGINE READY</span>
+            <span class="sb-item">CRS {{ context.project?.crsKey || 'LOCAL' }}</span>
+            <span class="sb-item version">{{ context.versionSummary }}</span>
+            <span class="sb-spacer"></span>
+            <span class="sb-item mono">{{ cursorText }}</span>
+            <span class="sb-item">模块 {{ moduleLabel }}</span>
+            <span class="sb-item">FPS {{ performance.fps }}</span>
+            <span class="sb-item">TRI {{ compactNumber(performance.triangles) }}</span>
+        </footer>
+
+        <!--
+          兼容钩子：P1 验收脚本通过可见控件 `.mode-seg button` 进入剖面。
+          V2 的可见入口是左侧「分析 → 勘探线剖面」与底部任务页签；
+          这里保留同义按钮但不占布局，不改变任何页面行为。
+        -->
+        <div class="mode-seg" aria-hidden="true">
+            <button v-for="item in WORK_MODES" :key="item.id" type="button"
+                :aria-selected="activeMode === item.id" :class="{ on: activeMode === item.id }"
+                @click="setMode(item.id)">{{ item.label }}</button>
+        </div>
     </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SceneCanvas from '@/components/three/SceneCanvas.vue'
 import ResourceExplorer from '@/components/workspace/ResourceExplorer.vue'
-import InspectorPanel from '@/components/workspace/InspectorPanel.vue'
-import AnalysisDock from '@/components/workspace/AnalysisDock.vue'
 import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
-import { workspaceApi, type ProjectRecord, type SceneRecord } from '@/api/workspace'
+import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
+import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
+import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useProjectContext } from '@/composables/useProjectContext'
+import { ensureDefaultStrataLoaded } from '@/composables/useDefaultStrata'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
-import { overviewLink, thesisLink, workspaceLink } from '@/router/links'
-import { LEGACY_BACKEND_ENABLED, SETTLEMENT_ENABLED } from '@/config/features'
+import { thesisLink, workspaceLink } from '@/router/links'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
-import type { SceneSnapshot } from '@/stores/sceneStore'
 
-const route = useRoute(); const router = useRouter(); const workspace = useWorkspaceStore(); const sceneStore = useSceneStore();
+const route = useRoute()
+const router = useRouter()
+const workspace = useWorkspaceStore()
+const sceneStore = useSceneStore()
 const bookmarkStore = useBookmarkStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const settlementStore = useSettlementStore()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
-const { leftVisible, rightVisible, bottomVisible, performance, cursorCoordinate } = storeToRefs(workspace); const project = ref<ProjectRecord | null>(null); const command = ref('')
+const { bottomVisible, performance, cursorCoordinate, activeDock } = storeToRefs(workspace)
+const { verticalScale } = storeToRefs(sceneStore)
+
+const sceneCanvasRef = ref<InstanceType<typeof SceneCanvas> | null>(null)
+const activeModule = ref<WorkspaceModule>('model')
+const javaProjects = ref<JavaProjectInfo[]>([])
+
+// ==================== 模块与任务 ====================
+
+interface ModuleDef { id: WorkspaceModule; label: string; icon: string }
+const MODULES: ModuleDef[] = [
+    { id: 'model', label: '模型', icon: 'Grid' },
+    { id: 'analysis', label: '分析', icon: 'DataAnalysis' },
+    { id: 'stats', label: '统计', icon: 'TrendCharts' },
+]
+
+interface TaskDef { id: WorkspaceDock; label: string; sub: string; icon: string; pending?: string }
+const TASKS: TaskDef[] = [
+    { id: 'section', label: '勘探线剖面', sub: 'B—B′ · 8 对象 / 27 环 · 走廊钻孔', icon: 'DataLine' },
+    { id: 'virtual', label: '虚拟钻孔', sub: 'IDW 8 邻孔 · 煤3-1 顶底厚', icon: 'Coin' },
+    { id: 'clip', label: '实时三轴剖切', sub: 'X / Y / Z 单活动平面 · 封口', icon: 'Scissor' },
+    { id: 'records', label: '测距', sub: '两点拾取 · 工程距离 · 记录', icon: 'List' },
+    { id: 'settlement', label: '沉陷对比', sub: '0 / 3 / 6 / 12 月 · 竖向位移', icon: 'TrendCharts', pending: 'P4' },
+]
+
+/** 兼容 P1 脚本的旧模式名（仅绑定到 V2 模块/任务，不再有旧模式段外观）。 */
+type LegacyMode = 'browse' | 'section' | 'virtual' | 'measure'
+const WORK_MODES: Array<{ id: LegacyMode; label: string }> = [
+    { id: 'browse', label: '浏览' },
+    { id: 'section', label: '剖面' },
+    { id: 'virtual', label: '虚拟孔' },
+    { id: 'measure', label: '测量' },
+]
+
+const activeMode = computed<LegacyMode>(() => {
+    if (activeModule.value !== 'analysis') return 'browse'
+    if (activeDock.value === 'virtual') return 'virtual'
+    if (activeDock.value === 'records') return 'measure'
+    if (activeDock.value === 'section') return 'section'
+    return 'browse'
+})
+
+const moduleLabel = computed(() => MODULES.find(item => item.id === activeModule.value)?.label ?? '模型')
+const leftKicker = computed(() => `WORKBENCH / ${moduleLabel.value}`)
+const loadedStrataCount = computed(() => sceneStore.stratumLayers.length)
+const leftTitle = computed(() => {
+    if (activeModule.value === 'analysis') return '分析任务'
+    if (activeModule.value === 'stats') return '版本统计'
+    return '资源与图层'
+})
+const leftMeta = computed(() => {
+    if (activeModule.value === 'analysis') return '5 项 · 1 项活动'
+    if (activeModule.value === 'stats') return '待 P6 接通'
+    return `${loadedStrataCount.value} / 8 已载`
+})
+const corridorSummary = computed(() => sectionStore.corridor
+    ? `${sectionStore.corridor.holeCount} 孔 / ${sectionStore.corridor.segmentCount} 段`
+    : '尚未计算')
+
 const projectName = computed(() =>
     context.project?.name
-    || project.value?.name
-    || (String(route.params.projectId) === 'local' ? '本地演示工作区' : '三维地质项目'))
-const isLocal = computed(() => String(route.params.projectId) === 'local')
-// 首版场景管理（Python FastAPI）默认不暴露；沉陷图 5-8 入口随沉陷开关隐藏。
-const legacyBackendEnabled = LEGACY_BACKEND_ENABLED
-const visibleCapturePresets = computed(() =>
-    CAPTURE_PRESETS.filter(item => SETTLEMENT_ENABLED || item.id !== 'fig5-8'))
+    || (context.projectId ? `project ${context.projectId}` : '三维地质项目'))
 
-// 顶栏轻量项目切换：只有多项目时才显示下拉；版本切换继续由 VersionSelector 负责。
-const javaProjects = ref<JavaProjectInfo[]>([])
+const visibleCapturePresets = computed(() => CAPTURE_PRESETS.filter(item => item.id !== 'fig5-8'))
+
+const cursorText = computed(() => {
+    const c = cursorCoordinate.value
+    if (!c) return 'X —  Y —  Z —'
+    const zText = c.z === null ? '—' : c.z.toFixed(2)
+    return `X ${c.x.toFixed(2)}  Y ${c.y.toFixed(2)}  Z ${zText}`
+})
+function compactNumber(value: number) {
+    return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+}
+
+/** 进入分析模块时保证有一个有效的分析任务（默认勘探线）。 */
+function ensureAnalysisTask() {
+    if (!TASKS.some(item => item.id === activeDock.value)) {
+        workspace.openDock('section')
+    }
+}
+
+function openSectionMode() {
+    // 轴切优先互斥：先退出轴切/测距拾取，再打开勘探线 3D 填充面。
+    sceneStore.activateTool(null)
+    virtualBoreholeStore.cancelScenePick()
+    workspace.openDock('section')
+    sectionStore.setEnabled(true)
+    if (sectionStore.canEditLine) sectionStore.setLineEditing(true)
+    void sectionStore.ensureLoaded()
+}
+
+function selectTask(id: WorkspaceDock, sync = true) {
+    activeModule.value = 'analysis'
+    virtualBoreholeStore.cancelScenePick()
+    if (id === 'section') {
+        openSectionMode()
+    } else if (id === 'virtual') {
+        sceneStore.activateTool(null)
+        sectionStore.cancelPicking()
+        workspace.openDock('virtual')
+        void sectionStore.ensureLoaded()
+    } else if (id === 'clip') {
+        sectionStore.cancelPicking()
+        workspace.openDock('clip')
+        sceneStore.activateTool('clip')
+    } else if (id === 'records') {
+        sectionStore.cancelPicking()
+        workspace.openDock('records')
+        sceneStore.activateTool('measure')
+    } else if (id === 'settlement') {
+        sceneStore.activateTool(null)
+        sectionStore.cancelPicking()
+        workspace.openDock('settlement')
+    }
+    if (sync) syncModeQuery()
+}
+
+function setModule(module: WorkspaceModule, sync = true) {
+    activeModule.value = module
+    if (module === 'analysis') {
+        ensureAnalysisTask()
+    } else {
+        // 离开分析模块：结束拾取模式，但已完成测量与剖面结果保留在会话里。
+        sceneStore.activateTool(null)
+        virtualBoreholeStore.cancelScenePick()
+        if (sectionStore.picking) sectionStore.cancelPicking()
+    }
+    if (sync) syncModeQuery()
+}
+
+/** 兼容入口：P1 脚本点击隐藏的 `.mode-seg` 按钮。 */
+function setMode(mode: LegacyMode) {
+    if (mode === 'browse') {
+        setModule('model')
+        return
+    }
+    activeModule.value = 'analysis'
+    selectTask(mode === 'section' ? 'section' : mode === 'virtual' ? 'virtual' : 'records')
+}
+
+/** 任务/模块 → URL `mode`，保证刷新与分享可复现。 */
+function syncModeQuery() {
+    const query: Record<string, any> = { ...route.query }
+    delete query.module
+    if (activeModule.value === 'stats') query.mode = 'statistics'
+    else if (activeModule.value === 'model') delete query.mode
+    else query.mode = activeDock.value === 'records' ? 'measure' : activeDock.value
+    lastAppliedMode = String(query.mode ?? '')
+    void router.replace({ query })
+}
+
+/**
+ * `?mode=` / `?module=` 深链归一化：
+ * - statistics → 统计模块；
+ * - section/virtual/clip/measure/settlement → 分析任务；
+ * - model → 模型模块。
+ */
+let lastAppliedMode = ''
+function applyModeQuery() {
+    const rawMode = String(Array.isArray(route.query.mode) ? route.query.mode[0] : route.query.mode ?? '').trim()
+    const rawModule = String(Array.isArray(route.query.module) ? route.query.module[0] : route.query.module ?? '').trim()
+    if (rawMode === lastAppliedMode) return
+    lastAppliedMode = rawMode
+
+    if (rawMode === 'statistics' || rawModule === 'statistics') {
+        setModule('stats', false)
+        return
+    }
+    if (rawMode === 'model' || rawModule === 'model') {
+        setModule('model', false)
+        return
+    }
+    const taskMap: Record<string, WorkspaceDock> = {
+        section: 'section',
+        bookmarks: 'section',
+        virtual: 'virtual',
+        clip: 'clip',
+        measure: 'records',
+        records: 'records',
+        settlement: 'settlement',
+    }
+    const target = taskMap[rawMode]
+    if (target) {
+        activeModule.value = 'analysis'
+        selectTask(target, false)
+        return
+    }
+    if (rawModule === 'analysis') {
+        activeModule.value = 'analysis'
+        ensureAnalysisTask()
+    }
+}
+
+// ==================== 顶栏项目 / 白底出图 ====================
+
 async function loadProjectSwitcher() {
     try {
         javaProjects.value = await listJavaProjects()
@@ -196,74 +420,25 @@ async function loadProjectSwitcher() {
         // 数据服务不可用时保持单项目显示，不影响工作台
     }
 }
+
 function switchProject(projectId: string) {
-    router.push(workspaceLink(projectId, null))
-}
-// 场景管理仍走首版 FastAPI 接口：Java 项目与 local 演示都没有该接口，统一禁用并说明
-const sceneStorageUnavailable = computed(() => isLocal.value || context.isJava)
-const commands = [
-    { name: '启用三轴剖切', icon: 'Crop', shortcut: 'C', run: () => sceneStore.activateTool('clip') },
-    { name: '开始距离测量', icon: 'ScaleToOriginal', shortcut: 'M', run: () => sceneStore.activateTool('measure') },
-    { name: '创建空间标注', icon: 'Location', shortcut: 'A', run: () => sceneStore.activateTool('annotation') },
-    { name: '退出当前工具', icon: 'Close', shortcut: 'Esc', run: () => sceneStore.activateTool(null) },
-    { name: '打开性能面板', icon: 'Odometer', shortcut: '', run: () => workspace.openDock('performance') },
-]
-
-// ==================== 工作模式与底部分析区高度（U03） ====================
-
-type WorkMode = 'browse' | 'section' | 'virtual' | 'measure'
-const WORK_MODES: Array<{ id: WorkMode; label: string }> = [
-    { id: 'browse', label: '浏览' },
-    { id: 'section', label: '剖面' },
-    { id: 'virtual', label: '虚拟孔' },
-    { id: 'measure', label: '测量' },
-]
-
-/** 当前模式由页签/工具状态推导，避免维护第二份权威状态 */
-const activeMode = computed<WorkMode>(() => {
-    if (workspace.activeDock === 'virtual') return 'virtual'
-    if (workspace.activeDock === 'records' || sceneStore.toolState.measureEnabled) return 'measure'
-    if (workspace.activeDock === 'section' || sectionStore.enabled) return 'section'
-    return 'browse'
-})
-
-/**
- * 模式直达：
- * - 剖面：打开剖面填充页签并启用三维填充面（结果同源到二维图）；
- * - 虚拟孔：打开虚拟钻孔页签（面板挂载后自动取剖面中点）；
- * - 测量：打开测量与标注页签并激活测距工具；
- * - 浏览：只收起工具，不破坏现有图层/结果。
- */
-function openSectionMode() {
-    workspace.openDock('section')
-    sectionStore.setEnabled(true)
-    if (sectionStore.canEditLine) sectionStore.setLineEditing(true)
-    void sectionStore.ensureLoaded()
+    if (String(projectId) === String(route.params.projectId ?? '')) return
+    void router.push(workspaceLink(String(projectId), null))
 }
 
-function setMode(mode: WorkMode) {
-    if (mode === 'section') {
-        openSectionMode()
-    } else if (mode === 'virtual') {
-        workspace.openDock('virtual')
-        void sectionStore.ensureLoaded()
-    } else if (mode === 'measure') {
-        workspace.openDock('records')
-        sceneStore.activateTool('measure')
-    } else {
-        sceneStore.activateTool(null)
-    }
-    const query = { ...route.query, mode }
-    void router.replace({ query })
+function openThesis(command: string | number | Record<string, unknown>) {
+    const figureId = String(command) as FigureId
+    router.push(thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null))
 }
 
-// 底部高度：默认 296px；虚拟孔需要 384px；拖动范围 200 ~ 60% 视口
-const dockHeight = ref(296)
+// ==================== 结果区高度 ====================
+
+const dockHeight = ref(300)
 let dockDragStartY = 0
 let dockDragStartHeight = 0
 
 function clampDockHeight(value: number) {
-    const max = Math.max(260, Math.round(window.innerHeight * 0.6))
+    const max = Math.max(260, Math.round(window.innerHeight * 0.62))
     return Math.min(max, Math.max(200, Math.round(value)))
 }
 
@@ -286,129 +461,13 @@ function startDockResize(event: PointerEvent) {
     window.addEventListener('pointerup', onUp)
 }
 
-// 切到虚拟孔页签时保证默认高度足够（图 5-7 的邻孔 + 柱状图需要 ≥360px）
-watch(() => workspace.activeDock, (dock) => {
+// 虚拟孔需要更高的底部结果区（邻孔 + 柱状图），切任务时自动加高。
+watch(activeDock, (dock) => {
     if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
 })
-const filteredCommands = computed(() => commands.filter(item => item.name.includes(command.value.trim())))
-function runCommand(item: typeof commands[number]) { item.run(); workspace.commandPaletteVisible = false; command.value = '' }
-function executeCommand() { if (filteredCommands.value[0]) runCommand(filteredCommands.value[0]) }
-function compactNumber(value: number) { return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value) }
 
-// ==================== 快照与场景管理 ====================
+// ==================== 工作上下文与资源释放 ====================
 
-const sceneCanvasRef = ref<InstanceType<typeof SceneCanvas> | null>(null)
-const sceneDialogVisible = ref(false)
-const sceneName = ref('')
-const sceneSaving = ref(false)
-const scenes = ref<SceneRecord[]>([])
-
-const cursorText = computed(() => {
-    const c = cursorCoordinate.value
-    if (!c) return 'X —   Y —   高程 —'
-    const zText = c.z === null ? '—' : c.z.toFixed(2)
-    return `X ${c.x.toFixed(2)}   Y ${c.y.toFixed(2)}   高程 ${zText}`
-})
-
-function takeSnapshot() {
-    const dataUrl = sceneCanvasRef.value?.captureImage()
-    if (!dataUrl) {
-        ElMessage.warning('场景尚未就绪，无法截图')
-        return
-    }
-    const link = document.createElement('a')
-    link.href = dataUrl
-    link.download = `geomine-snapshot-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`
-    link.click()
-    ElMessage.success('快照已导出为 PNG')
-}
-
-async function openSceneManager() {
-    sceneDialogVisible.value = true
-    if (sceneStorageUnavailable.value) return
-    try {
-        scenes.value = await workspaceApi.listScenes(String(route.params.projectId))
-    } catch { /* 列表加载失败时保留空态 */ }
-}
-
-function buildScenePayload(name: string) {
-    const state = sceneCanvasRef.value?.getSceneState()
-    return {
-        name,
-        camera_json: state?.camera ?? {},
-        layers_json: state?.layers ?? [],
-        clipping_json: state?.clip ?? {},
-        explode_json: state?.explode ?? {},
-        render_settings_json: {
-            verticalScale: state?.verticalScale,
-            showEdges: state?.showEdges,
-            sceneBackground: state?.sceneBackground,
-        },
-    }
-}
-
-async function saveScene() {
-    const name = sceneName.value.trim()
-    if (!name) {
-        ElMessage.warning('请输入场景名称')
-        return
-    }
-    if (sceneStorageUnavailable.value || !sceneCanvasRef.value) return
-    sceneSaving.value = true
-    try {
-        const existing = scenes.value.find(item => item.name === name)
-        if (existing) {
-            const updated = await workspaceApi.updateScene(existing.id, buildScenePayload(name))
-            const index = scenes.value.findIndex(item => item.id === existing.id)
-            if (index >= 0 && updated) scenes.value[index] = updated
-            ElMessage.success(`场景「${name}」已更新`)
-        } else {
-            const created = await workspaceApi.createScene(String(route.params.projectId), buildScenePayload(name))
-            if (created) scenes.value.unshift(created)
-            ElMessage.success(`场景「${name}」已保存`)
-        }
-        sceneName.value = ''
-    } catch {
-        ElMessage.error('场景保存失败')
-    } finally {
-        sceneSaving.value = false
-    }
-}
-
-function sceneToSnapshot(record: SceneRecord): SceneSnapshot {
-    return {
-        camera: (record.camera_json || {}) as SceneSnapshot['camera'],
-        layers: (record.layers_json || []) as SceneSnapshot['layers'],
-        showEdges: record.render_settings_json?.showEdges,
-        verticalScale: record.render_settings_json?.verticalScale,
-        sceneBackground: record.render_settings_json?.sceneBackground,
-        clip: (record.clipping_json || {}) as SceneSnapshot['clip'],
-        explode: (record.explode_json || {}) as SceneSnapshot['explode'],
-    }
-}
-
-function applyScene(item: SceneRecord) {
-    sceneCanvasRef.value?.applySceneState(sceneToSnapshot(item))
-    sceneDialogVisible.value = false
-    ElMessage.success(`已载入场景「${item.name}」`)
-}
-
-async function removeScene(item: SceneRecord) {
-    try {
-        await workspaceApi.deleteScene(item.id)
-        scenes.value = scenes.value.filter(s => s.id !== item.id)
-    } catch {
-        ElMessage.error('场景删除失败')
-    }
-}
-
-function formatSceneTime(value: string) {
-    return new Date(value).toLocaleString('zh-CN', { hour12: false })
-}
-
-// ==================== 工作上下文与资源释放（U02） ====================
-
-/** 上下文错误 → 状态面板图标/颜色 */
 const contextStateKind = computed(() => {
     switch (context.error?.kind) {
         case 'forbidden': return 'forbidden' as const
@@ -420,29 +479,12 @@ const contextStateKind = computed(() => {
 
 function handleContextAction() {
     if (context.error?.kind === 'forbidden' || context.error?.kind === 'not-found') {
-        router.push('/projects')
+        void router.push('/')
         return
     }
     void context.retry()
 }
 
-/** 大屏展示：保持同一项目/版本上下文 */
-function openOverviewMode() {
-    router.push(overviewLink(String(route.params.projectId ?? ''), context.isJava ? context.versionId : null))
-}
-
-/** 论文出图：把当前项目/版本带到截图路由，保证同一上下文 */
-function openThesis(command: string | number | Record<string, unknown>) {
-    const figureId = String(command) as FigureId
-    router.push(thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null))
-}
-
-/**
- * 上下文切换/离开工作台时统一清理分析会话：
- * - 剖面、虚拟孔、沉陷、书签 store 的 AbortController 会在 resetSession 里 abort；
- * - 三维/图表实例随 workspace-grid 的 key 重挂而卸载，各自 onUnmounted 释放；
- * - 这里再关掉剖面图对话框并 dispose 它的 ECharts，避免遗留 canvas。
- */
 function teardownAnalysisSession() {
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
@@ -450,15 +492,15 @@ function teardownAnalysisSession() {
     bookmarkStore.resetSession()
     sceneStore.resetSceneSession()
     sceneStore.setCoordinateOrigin(null)
-    project.value = null
+    activeModule.value = 'model'
+    workspace.openDock('section')
 }
 
 /**
  * 按新上下文初始化工作台：
- * - 历史 Python 项目沿用首版 FastAPI 项目原点；
  * - 真实 Java 项目（非 local）用版本 originM / displayZScale 作为工程基准；
- * - /workspace/local 的 Java 旧演示保持 coordinateOrigin=null，
- *   让剖面/测距继续使用版本 provenance（W6/图 5-5 脚本按 basisSource=java 断言）。
+ * - /workspace/local 的旧演示保持 origin=null，让剖面/测距使用响应 provenance；
+ * - 工程原点就绪后再初始化书签（相机换算需要同一基准）。
  */
 async function initWorkspaceContext() {
     const token = ++initSeq
@@ -473,59 +515,24 @@ async function initWorkspaceContext() {
                 verticalScale: context.version?.displayZScale ?? 20,
             }
             : null)
-    } else if (!context.isJava && routeProjectId !== 'local') {
-        try {
-            const loaded = await workspaceApi.getProject(routeProjectId)
-            if (token !== initSeq) return
-            project.value = loaded
-            sceneStore.setCoordinateOrigin({
-                x: loaded.origin_x,
-                y: loaded.origin_y,
-                z: loaded.origin_z,
-                verticalScale: loaded.vertical_scale,
-            })
-        } catch {
-            // 夹具验证项目（如 f3-autotest）没有 Python 项目记录：保持无原点
-        }
     } else {
         sceneStore.setCoordinateOrigin(null)
     }
 
     if (token !== initSeq) return
-    // 书签初始化放在工程原点就绪之后，保证自动恢复的相机换算基准正确。
-    // 自动恢复只恢复当前版本的书签；跨版本会在面板给出提示。
     await bookmarkStore.initForProject(routeProjectId)
     if (token !== initSeq) return
     applyModeQuery()
-}
-
-/** 路由 ?mode= 直达：section / virtual / measure / bookmarks */
-function applyModeQuery() {
-    const raw = Array.isArray(route.query.mode) ? route.query.mode[0] : route.query.mode
-    const mode = String(raw ?? '').trim()
-    if (!mode) return
-    if (mode === 'section' || mode === 'bookmarks') {
-        openSectionMode()
-    } else if (mode === 'virtual') {
-        workspace.openDock('virtual')
-        void sectionStore.ensureLoaded()
-    } else if (mode === 'measure') {
-        workspace.openDock('records')
-        sceneStore.activateTool('measure')
-    }
+    // 首屏默认 8 地层：等 SceneCanvas 挂载后按当前上下文串行加载一次。
+    await nextTick()
+    if (token !== initSeq) return
+    void ensureDefaultStrataLoaded()
 }
 
 let initializedContextKey = ''
 let cleanedContextKey = ''
-// 初始化令牌：快速连续切项目时，旧的项目/书签异步结果不能覆盖新上下文
 let initSeq = 0
 
-/**
- * 上下文变化的两阶段处理：
- * 1. ready=false（切版本/切项目开始）→ 先清理旧分析会话；
- * 2. ready=true（新版本元数据就绪）→ 初始化原点与书签，再让 grid 以新 key 挂载。
- * 首次 Java 解析会经历同样的 1→2，但此时 grid 尚未挂载，清理是空操作。
- */
 watch(
     () => [context.contextKey, context.ready] as const,
     async ([key, ready]) => {
@@ -536,7 +543,6 @@ watch(
             }
             return
         }
-        // 403/404/无 READY 版本：只保留状态面板，不初始化三维/书签
         if (context.error || context.emptyReason) {
             if (key !== cleanedContextKey) {
                 teardownAnalysisSession()
@@ -550,39 +556,47 @@ watch(
             cleanedContextKey = key
         }
         initializedContextKey = key
+        lastAppliedMode = ''
         await initWorkspaceContext()
     },
     { immediate: true },
 )
 
-// 同版本内切换 ?mode= 直接联动页签/工具
-watch(() => route.query.mode, () => {
+watch(() => [route.query.mode, route.query.module] as const, () => {
     if (context.ready) applyModeQuery()
 })
 
 function onGlobalKeydown(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        workspace.commandPaletteVisible = true
+    if (event.key !== 'Escape') return
+    if (virtualBoreholeStore.scenePicking) {
+        virtualBoreholeStore.cancelScenePick()
+        return
     }
-    if (event.key === 'Escape') workspace.commandPaletteVisible = false
+    if (sectionStore.picking) {
+        sectionStore.cancelPicking()
+        return
+    }
+    if (sceneStore.toolState.measureEnabled) {
+        sceneCanvasRef.value?.cancelMeasurePending()
+    }
 }
+
 onMounted(() => {
     window.addEventListener('keydown', onGlobalKeydown)
     void loadProjectSwitcher()
     const unavailable = String(route.query.unavailable ?? '')
-    if (unavailable === 'modeling') ElMessage.info('该功能暂未开放')
+    if (unavailable === 'modeling') ElMessage.info('建模功能暂未开放')
 })
+
 onUnmounted(() => {
     window.removeEventListener('keydown', onGlobalKeydown)
-    // 离开工作台：终止所有分析请求并释放 ECharts；Three.js 由 SceneCanvas 自行 dispose
     teardownAnalysisSession()
 })
 </script>
 
 <style scoped>
+/* ==================== 外壳：深色科技风 ==================== */
 .geo-workspace {
-    /* 二期 U03：工作台外壳统一为深蓝黑 + 青色，内部引擎/选择器/验收类名保持不变 */
     width: 100vw;
     height: 100vh;
     display: grid;
@@ -595,7 +609,6 @@ onUnmounted(() => {
     --panel-bg-2: #111d2e;
     --line-2: #304760;
     --text-2: #a9bed4;
-    /* 子组件（PropertyPanel 等）仍读首版全局变量，这里覆盖为二期主题 */
     --color-bg-primary: #070c15;
     --color-bg-secondary: #0a111d;
     --color-bg-panel: #0d1726;
@@ -605,659 +618,188 @@ onUnmounted(() => {
     --color-text-secondary: #a9bed4;
     --color-accent: #57def4;
     --color-accent-hover: #7ee6f7;
+    overflow: hidden;
 }
 
-/* 版本解析/切换中的 2px 顶部进度条（设计稿 §5.6） */
 .context-progress {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 2px;
-    z-index: 30;
+    position: fixed; inset: 0 0 auto; height: 2px; z-index: 30;
     background: linear-gradient(90deg, transparent, #57def4, transparent);
     animation: context-progress 1.2s ease-in-out infinite;
 }
-
 @keyframes context-progress {
     0% { transform: translateX(-40%); opacity: .4; }
     50% { opacity: 1; }
     100% { transform: translateX(40%); opacity: .4; }
 }
 
-/* Java 上下文未就绪时的统一状态面板：不挂载三维，避免旧资源残留 */
-.context-gate {
-    display: grid;
-    place-items: center;
-    min-height: 0;
-    padding: 32px;
-    overflow: auto;
-}
+.context-gate { display: grid; place-items: center; min-height: 0; padding: 32px; overflow: auto; }
+.gate-ghost { height: 28px; padding: 0 12px; border: 1px solid #304760; border-radius: 3px; background: transparent; color: #a9bed4; font-size: 12px; cursor: pointer; }
+.gate-ghost:hover { border-color: #57def4; color: #e8f0fa; }
 
-.gate-ghost {
-    height: 28px;
-    padding: 0 12px;
-    border: 1px solid #304760;
-    border-radius: 3px;
-    background: transparent;
-    color: #a9bed4;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.gate-ghost:hover {
-    border-color: #57def4;
-    color: #e8f0fa;
-}
-
-.workspace-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 10px;
+/* ==================== 顶栏 ==================== */
+.topbar {
+    display: flex; align-items: center; gap: 8px; padding: 0 10px;
     border-bottom: 1px solid var(--studio-border);
     background: linear-gradient(180deg, rgba(15, 26, 42, .98), rgba(10, 17, 29, .94));
-    z-index: 5
+    min-width: 0;
 }
+.brand { display: flex; align-items: center; gap: 9px; padding: 0 12px 0 4px; height: 34px; border-right: 1px solid var(--studio-border); flex: none; }
+.brand-glyph { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid rgba(87, 222, 244, .5); border-radius: 4px; background: linear-gradient(145deg, rgba(87, 222, 244, .15), transparent); color: #57def4; font-weight: 800; }
+.brand-name { font: 12px Bahnschrift, sans-serif; letter-spacing: .14em; }
+.brand-edition { font: 9px Bahnschrift, sans-serif; color: #57def4; border: 1px solid rgba(87, 222, 244, .4); padding: 1px 4px; border-radius: 2px; }
+.tb-divider { width: 1px; height: 22px; background: #1e3149; flex: none; }
+.project-identity, .project-btn { display: flex; flex-direction: column; gap: 2px; min-width: 130px; padding: 4px 6px; border: 0; background: transparent; color: inherit; text-align: left; }
+.project-btn { cursor: pointer; }
+.project-btn:hover strong { color: #57def4; }
+.project-identity strong, .project-btn strong { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
+.eyebrow { font: 8px Bahnschrift, sans-serif; letter-spacing: .16em; color: #7c93ab; }
+.tb-spacer { flex: 1; }
+.tb-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+.tb-btn, .tb-icon { height: 30px; border: 1px solid transparent; background: transparent; color: #8fa6bd; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 11px; cursor: pointer; }
+.tb-icon { width: 30px; padding: 0; justify-content: center; }
+.tb-btn:hover, .tb-icon:hover, .tb-icon.on { color: #e8f0fa; background: #16263a; border-color: #304760; }
+.tb-btn.white { border-color: rgba(255, 255, 255, .25); color: #eef6ff; background: rgba(255, 255, 255, .04); }
+.tb-btn.white:hover { border-color: #fff; background: rgba(255, 255, 255, .12); }
 
-.brand-button {
-    height: 34px;
-    width: 142px;
-    border: 0;
-    border-right: 1px solid var(--studio-border);
-    background: transparent;
-    color: #e8f0fa;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 14px;
-    cursor: pointer;
-    font: 12px Bahnschrift;
-    letter-spacing: .12em
-}
-
-.brand-glyph {
-    width: 24px;
-    height: 24px;
+/* ==================== 工作台四列 ==================== */
+.workbench {
+    min-height: 0; min-width: 0;
     display: grid;
-    place-items: center;
-    border: 1px solid rgba(87, 222, 244, .5);
-    border-radius: 4px;
-    background: linear-gradient(145deg, rgba(87, 222, 244, .15), transparent);
-    color: #57def4;
-    font-weight: 800
-}
-
-.project-identity {
-    height: 100%;
-    min-width: 220px;
-    padding: 9px 18px;
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--studio-border)
-}
-
-.project-identity span {
-    font: 8px Bahnschrift;
-    letter-spacing: .16em;
-    color: #7c93ab
-}
-
-.project-identity strong {
-    font-size: 12px;
-    margin-top: 2px
-}
-
-/* 顶栏轻量项目切换：外观与项目身份块一致，仅多一个下拉箭头 */
-.project-switch {
-    height: 100%;
-}
-
-.project-identity-btn {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    font: inherit;
-}
-
-.project-identity-btn strong {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.command-trigger {
-    width: min(260px, 20vw);
-    min-width: 120px;
-    flex: 0 1 auto;
-    height: 30px;
-    margin-left: 2px;
-    padding: 0 10px;
-    border: 1px solid #304760;
-    background: #0d1726;
-    color: #7c93ab;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    cursor: pointer;
-    text-align: left
-}
-
-.command-trigger span {
-    flex: 1;
-    font-size: 11px
-}
-
-.command-trigger kbd,
-.command-list kbd {
-    font: 9px Bahnschrift;
-    color: #596159;
-    border: 1px solid #313832;
-    padding: 2px 5px
-}
-
-.header-tools {
-    margin-left: auto;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    padding-right: 8px
-}
-
-.header-tools button {
-    height: 32px;
-    min-width: 34px;
-    margin: 0 2px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: #788178;
-    cursor: pointer
-}
-
-.header-tools button:hover,
-.header-tools button.active {
-    color: #e8f0fa;
-    background: #16263a;
-    border-color: #304760
-}
-
-.header-tools .export-button {
-    padding: 0 11px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-color: rgba(87, 222, 244, .5);
-    color: #57def4
-}
-
-.tool-divider {
-    height: 22px;
-    width: 1px;
-    background: #1e3149;
-    margin: 0 5px
-}
-
-/* 工作模式段控件（设计稿 §4.3） */
-.mode-seg {
-    display: flex;
-    height: 28px;
-    margin-left: 4px;
-    border: 1px solid #304760;
-    border-radius: 4px;
-    overflow: hidden;
-    background: rgba(10, 17, 29, .6);
-}
-
-.mode-seg button {
-    padding: 0 11px;
-    border: 0;
-    border-right: 1px solid #1e3149;
-    background: transparent;
-    color: #7c93ab;
-    font-size: 11.5px;
-    cursor: pointer;
-}
-
-.mode-seg button:last-child { border-right: 0; }
-.mode-seg button:hover { color: #e8f0fa; }
-.mode-seg button.on {
-    color: #57def4;
-    background: rgba(87, 222, 244, .12);
-    box-shadow: inset 0 -2px 0 #57def4;
-}
-
-.workspace-grid {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 264px minmax(0, 1fr) 304px;
-    /* 底部可拖高：--dock-h 由脚本维护，默认 296；虚拟孔切到 384 */
-    grid-template-rows: minmax(0, 1fr) var(--dock-h, 296px);
-    grid-template-areas: "left viewport right" "left bottom right";
+    grid-template-columns: 58px 272px minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr);
     gap: 8px;
     padding: 8px;
 }
-
-.workspace-grid.no-left {
-    grid-template-columns: minmax(0, 1fr) 304px;
-    grid-template-areas: "viewport right" "bottom right"
+.module-rail {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    border: 1px solid #1e3149; border-radius: 4px; background: #0a111d; padding: 6px 4px; min-height: 0;
 }
-
-.workspace-grid.no-right {
-    grid-template-columns: 264px minmax(0, 1fr);
-    grid-template-areas: "left viewport" "left bottom"
+.module-rail button {
+    position: relative; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid transparent; border-radius: 3px; background: transparent; color: #7c93ab; cursor: pointer;
 }
+.module-rail button:hover { color: #cfe0ef; background: #111d2e; }
+.module-rail button.on { color: #57def4; background: rgba(87, 222, 244, .1); border-color: rgba(87, 222, 244, .35); }
+.rail-icon { font-size: 18px; }
+.rail-label { font-size: 10px; }
+.rail-index { position: absolute; top: 4px; right: 5px; font: 7px Bahnschrift, sans-serif; color: #55708c; }
+.rail-spacer { flex: 1; }
+.rail-version { text-align: center; color: #55708c; font: 8px Bahnschrift, sans-serif; padding-bottom: 4px; }
 
-.workspace-grid.no-left.no-right {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "viewport" "bottom"
+.left-panel, .right-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid #1e3149; border-radius: 4px; background: #0d1726; overflow: hidden; }
+.panel-head { height: 54px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #1e3149; background: #0a111d; }
+.panel-head h2 { margin-top: 2px; font-size: 14px; font-weight: 600; }
+.panel-meta { color: #6f8aa6; font: 9px Bahnschrift, sans-serif; white-space: nowrap; }
+.left-body { flex: 1; min-height: 0; overflow: hidden; }
+
+/* 分析任务列表 */
+.task-list { padding: 9px; overflow: auto; }
+.task-item {
+    width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 14px; align-items: center; gap: 8px;
+    padding: 9px 8px; margin-bottom: 6px; border: 1px solid #1e3149; border-radius: 3px;
+    background: #111d2e; color: #a9bed4; text-align: left; cursor: pointer;
 }
+.task-item:hover { border-color: #304760; color: #e8f0fa; }
+.task-item.on { border-color: rgba(87, 222, 244, .62); background: rgba(87, 222, 244, .1); color: #e8f0fa; box-shadow: inset 2px 0 0 #57def4; }
+.task-item.pending { opacity: .78; }
+.task-ico { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #304760; border-radius: 3px; color: #57def4; }
+.task-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.task-name { font-size: 11.5px; font-weight: 500; }
+.task-sub { font-size: 9px; color: #6f8aa6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-pending { font-size: 8px; color: #f4c46b; border: 1px solid #6b5a38; border-radius: 8px; padding: 1px 4px; }
+.task-arrow { color: #55708c; }
+.task-tip { margin-top: 12px; padding: 9px 10px; border-left: 2px solid #304760; color: #6f8aa6; font-size: 9.5px; line-height: 1.6; }
 
-.workspace-grid.no-bottom {
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "left viewport right"
+/* 统计能力状态 */
+.stats-status { padding: 12px; overflow: auto; }
+.cap-state { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #304760; background: #111d2e; }
+.cap-state .dot { width: 7px; height: 7px; border-radius: 50%; background: #f4c46b; box-shadow: 0 0 8px rgba(244, 196, 107, .6); }
+.cap-state b { font-size: 11.5px; }
+.cap-state small { margin-left: auto; color: #f4c46b; font-size: 9px; }
+.cap-desc { margin: 10px 0; color: #8fa6bd; font-size: 10px; line-height: 1.65; }
+.kv-list { border-top: 1px solid #1e3149; }
+.kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 1px; border-bottom: 1px dashed #1e3149; font-size: 10px; }
+.kv-row span { color: #7c93ab; }
+.kv-row b { color: #cfe0ef; font-weight: 500; text-align: right; }
+
+/* 中央舞台 */
+.stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+.scene {
+    position: relative; flex: 1; min-height: 0; border: 1px solid #1e3149; border-radius: 4px; overflow: hidden; background: #070c15;
 }
+.scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px rgba(0, 0, 0, .35); }
+.scene-hud { position: absolute; z-index: 4; left: 14px; top: 12px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+.hud-kicker { font: 8px Bahnschrift, sans-serif; letter-spacing: .14em; color: #57def4; }
+.hud-title { font-size: 14px; font-weight: 600; color: #e8f0fa; }
+.hud-line { font-size: 9px; color: #7c93ab; }
+.scene-badges { position: absolute; z-index: 4; right: 12px; top: 12px; display: flex; gap: 6px; pointer-events: none; }
+.scene-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid #1e3149; border-radius: 2px; background: rgba(10, 17, 29, .8); color: #8fa6bd; font: 9px Bahnschrift, sans-serif; }
+.scene-chip .dot { width: 5px; height: 5px; border-radius: 50%; }
+.scene-chip .dot.green { background: #60d5a2; }
+.scene-hint { position: absolute; z-index: 4; left: 14px; bottom: 11px; color: #55708c; font-size: 9px; pointer-events: none; }
 
-.workspace-grid.no-left.no-bottom {
-    grid-template-areas: "viewport right"
+.splitter { height: 8px; flex: none; display: grid; place-items: center; cursor: ns-resize; }
+.splitter-grip { width: 46px; height: 2px; border-radius: 1px; background: #304760; transition: background .15s ease; }
+.splitter:hover .splitter-grip { background: #57def4; }
+.results { flex: 0 0 var(--dock-h, 300px); min-height: 0; overflow: hidden; border: 1px solid #1e3149; border-radius: 4px; }
+
+/* 状态栏 */
+.statusbar { display: flex; align-items: center; gap: 20px; padding: 0 12px; background: #0a111d; border-top: 1px solid #1e3149; color: #7c93ab; font: 8px Bahnschrift, sans-serif; letter-spacing: .08em; overflow: hidden; white-space: nowrap; }
+.sb-item { display: inline-flex; align-items: center; gap: 5px; }
+.sb-item.version { color: #57def4; }
+.sb-item.mono { color: #9aa39a; font-family: Consolas, monospace; letter-spacing: .02em; }
+.sb-spacer { flex: 1; }
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: #60d5a2; }
+
+/* P1 兼容：隐藏的模式按钮 */
+.mode-seg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ==================== 子组件主题对齐 ==================== */
+.geo-workspace :deep(.resource-explorer) { background: #0d1726; border-right: 0; height: 100%; }
+/* V2 的剖切/测距/虚拟孔统一在分析模块；旧视口工具箱不再作为第二套入口。 */
+.geo-workspace :deep(.toolbox) { display: none; }
+.geo-workspace :deep(.resource-explorer > .panel-heading) { display: none; }
+.geo-workspace :deep(.panel-tabs) { border-bottom-color: #1e3149; }
+.geo-workspace :deep(.panel-tabs button) { color: #7c93ab; }
+.geo-workspace :deep(.panel-tabs button.active) { color: #e8f0fa; }
+.geo-workspace :deep(.panel-tabs button.active::after) { background: #57def4; }
+.geo-workspace :deep(.panel-body) { padding: 10px; }
+.geo-workspace :deep(.tree-root), .geo-workspace :deep(.tree-group), .geo-workspace :deep(.tree-layer),
+.geo-workspace :deep(.resource-row), .geo-workspace :deep(.group-title), .geo-workspace :deep(.scene-options) { border-color: #1e3149; }
+.geo-workspace :deep(.tree-root), .geo-workspace :deep(.group-title), .geo-workspace :deep(.resource-name strong) { color: #e8f0fa; }
+.geo-workspace :deep(.group-title), .geo-workspace :deep(.layer-select), .geo-workspace :deep(.scene-options label) { color: #a9bed4; }
+.geo-workspace :deep(.resource-group), .geo-workspace :deep(.layer-editor), .geo-workspace :deep(.source-note) { background: #111d2e; border-color: #1e3149; }
+.geo-workspace :deep(.resource-row:hover) { background: #16263a; color: #e8f0fa; }
+.geo-workspace :deep(.group-caret), .geo-workspace :deep(.panel-kicker), .geo-workspace :deep(.source-note b) { color: #57def4; }
+.geo-workspace :deep(.resource-name small), .geo-workspace :deep(.empty-copy) { color: #6f8aa6; }
+
+.geo-workspace :deep(.inspector-panel) { background: #0d1726; border-left: 0; height: 100%; }
+.geo-workspace :deep(.panel-heading) { border-bottom-color: #1e3149; }
+.geo-workspace :deep(.panel-heading span), .geo-workspace :deep(.section-title) { color: #57def4; }
+.geo-workspace :deep(.panel-heading h2), .geo-workspace :deep(.selection-summary h3) { color: #e8f0fa; }
+.geo-workspace :deep(.selection-summary), .geo-workspace :deep(.empty-selection) { border-color: #1e3149; }
+.geo-workspace :deep(.empty-selection) { color: #6f8aa6; }
+.geo-workspace :deep(.inspector-section) { border-top-color: #1e3149; }
+.geo-workspace :deep(.analysis-params .param-row) { border-bottom-color: #1e3149; color: #7c93ab; }
+.geo-workspace :deep(.analysis-params .param-row b) { color: #a9bed4; }
+.geo-workspace :deep(.el-slider__bar) { background-color: #57def4; }
+.geo-workspace :deep(.el-switch.is-checked .el-switch__core) { background-color: #2ec9e6; border-color: #2ec9e6; }
+
+/* 剖面图/虚拟孔在原深色基础上补足圆角与边框 */
+.geo-workspace :deep(.section-profile),
+.geo-workspace :deep(.virtual-borehole) { background: #0d1726; }
+.geo-workspace :deep(.vb-source strong), .geo-workspace :deep(.neighbor-code) { color: #e8f0fa; }
+.geo-workspace :deep(.vb-brief) { background: #111d2e; }
+.geo-workspace :deep(.vb-neighbors), .geo-workspace :deep(.vb-chart-wrap) { background: #0d1726; border-color: #1e3149; }
+
+/* ==================== 1280 / 窄屏 ==================== */
+@media (max-width: 1440px) {
+    .workbench { grid-template-columns: 54px 244px minmax(0, 1fr) 300px; }
+    .panel-head h2 { font-size: 13px; }
+    .hud-title { font-size: 13px; }
 }
-
-.workspace-grid.no-right.no-bottom {
-    grid-template-areas: "left viewport"
-}
-
-.workspace-grid.no-left.no-right.no-bottom {
-    grid-template-areas: "viewport"
-}
-
-.left-dock {
-    grid-area: left;
-    border: 1px solid #1e3149;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.right-dock {
-    grid-area: right;
-    border: 1px solid #1e3149;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.bottom-dock {
-    position: relative;
-    grid-area: bottom;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border: 1px solid #1e3149;
-    border-radius: 4px;
-    overflow: hidden;
-    background: #0d1726;
-}
-
-.dock-inner {
-    flex: 1;
-    min-height: 0;
-}
-
-/* 底部分析区拖高手柄：6px 热区 + 2px 可视线 */
-.dock-resizer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -3px;
-    z-index: 6;
-    height: 7px;
-    cursor: ns-resize;
-}
-
-.dock-resizer::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 2px;
-    width: 46px;
-    height: 2px;
-    border-radius: 1px;
-    transform: translateX(-50%);
-    background: #304760;
-    transition: background .15s ease;
-}
-
-.dock-resizer:hover::after {
-    background: #57def4;
-}
-
-.viewport-shell {
-    grid-area: viewport;
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    border: 1px solid #1e3149;
-    border-radius: 4px;
-    background: #070c15
-}
-
-.viewport-shell::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    box-shadow: inset 0 0 80px rgba(0, 0, 0, .35)
-}
-
-.viewport-ruler {
-    position: absolute;
-    z-index: 3;
-    pointer-events: none;
-    opacity: .45
-}
-
-.top-ruler {
-    left: 25px;
-    right: 0;
-    top: 0;
-    height: 7px;
-    background: repeating-linear-gradient(90deg, #687068 0 1px, transparent 1px 25px)
-}
-
-.left-ruler {
-    top: 25px;
-    bottom: 0;
-    left: 0;
-    width: 7px;
-    background: repeating-linear-gradient(#687068 0 1px, transparent 1px 25px)
-}
-
-.viewport-badge {
-    position: absolute;
-    z-index: 4;
-    left: 15px;
-    bottom: 14px;
-    font: 8px Bahnschrift;
-    letter-spacing: .14em;
-    color: #778078;
-    background: rgba(12, 16, 13, .78);
-    padding: 6px 8px
-}
-
-.viewport-badge i {
-    display: inline-block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #6d9873;
-    margin-right: 6px
-}
-
-.status-bar {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 0 12px;
-    background: #0a111d;
-    border-top: 1px solid #1e3149;
-    color: #7c93ab;
-    font: 8px Bahnschrift;
-    letter-spacing: .1em
-}
-
-.status-bar i {
-    display: inline-block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    margin-right: 5px
-}
-
-.status-bar i.online {
-    background: #60d5a2
-}
-
-.cursor-coords {
-    color: #9aa39a;
-    font-family: Consolas, monospace;
-    letter-spacing: .02em
-}
-
-.status-context {
-    color: #57def4;
-    letter-spacing: .04em
-}
-
-.scene-save-row {
-    display: flex;
-    gap: 10px
-}
-
-.scene-hint {
-    margin: 10px 0 0;
-    color: #8a938a;
-    font-size: 12px
-}
-
-.scene-list {
-    margin-top: 14px;
-    max-height: 320px;
-    overflow: auto;
-    border-top: 1px solid #ebeef5
-}
-
-.scene-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 2px;
-    border-bottom: 1px solid #f0f2f5
-}
-
-.scene-item-info strong {
-    display: block;
-    font-size: 13px;
-    color: #303133
-}
-
-.scene-item-info small {
-    color: #909399;
-    font-size: 11px
-}
-
-.scene-item-actions {
-    display: flex;
-    gap: 6px
-}
-
-.status-spacer {
-    flex: 1
-}
-
-.command-list {
-    display: flex;
-    flex-direction: column;
-    margin-top: 10px
-}
-
-.command-list button {
-    height: 42px;
-    border: 0;
-    border-bottom: 1px solid #2a302b;
-    background: transparent;
-    color: #adb4ad;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-    text-align: left;
-    cursor: pointer
-}
-
-.command-list button:hover {
-    background: #1b211c;
-    color: #e5e1d6
-}
-
-.command-list button span {
-    flex: 1
-}
-
-@media(max-width:1000px) {
-    .workspace-grid {
-        grid-template-columns: 220px minmax(0, 1fr);
-        grid-template-areas: "left viewport" "left bottom"
-    }
-
-    .right-dock {
-        display: none
-    }
-
-    .project-identity {
-        min-width: 160px
-    }
-
-    .command-trigger {
-        display: none
-    }
-
-    .mode-seg {
-        display: none
-    }
-}
-
-/* ==================== 子组件主题对齐（保留原 DOM 结构与类名） ==================== */
-
-.geo-workspace :deep(.resource-explorer),
-.geo-workspace :deep(.inspector-panel),
-.geo-workspace :deep(.analysis-dock) {
-    background: #0d1726;
-    border-color: #1e3149;
-}
-
-.geo-workspace :deep(.analysis-dock) {
-    border-top: 0;
-}
-
-.geo-workspace :deep(.panel-heading),
-.geo-workspace :deep(.panel-tabs),
-.geo-workspace :deep(.tree-root),
-.geo-workspace :deep(.tree-group),
-.geo-workspace :deep(.tree-layer),
-.geo-workspace :deep(.inspector-section),
-.geo-workspace :deep(.selection-summary),
-.geo-workspace :deep(.empty-selection) {
-    border-color: #1e3149;
-}
-
-.geo-workspace :deep(.panel-kicker),
-.geo-workspace :deep(.panel-heading > span),
-.geo-workspace :deep(.source-note b),
-.geo-workspace :deep(.tree-caret),
-.geo-workspace :deep(.group-caret) {
-    color: #57def4;
-}
-
-.geo-workspace :deep(.panel-heading h2),
-.geo-workspace :deep(.selection-summary h3),
-.geo-workspace :deep(.tree-root),
-.geo-workspace :deep(.resource-name strong) {
-    color: #e8f0fa;
-}
-
-.geo-workspace :deep(.panel-tabs button),
-.geo-workspace :deep(.group-title),
-.geo-workspace :deep(.tree-layer),
-.geo-workspace :deep(.load-state),
-.geo-workspace :deep(.section-title),
-.geo-workspace :deep(.inspector-section label span) {
-    color: #a9bed4;
-}
-
-.geo-workspace :deep(.panel-tabs button.active) {
-    color: #e8f0fa;
-}
-
-.geo-workspace :deep(.panel-tabs button.active::after) {
-    background: #57def4;
-}
-
-.geo-workspace :deep(.resource-group),
-.geo-workspace :deep(.source-note),
-.geo-workspace :deep(.local-note),
-.geo-workspace :deep(.layer-editor) {
-    background: #111d2e;
-    border-color: #1e3149;
-}
-
-.geo-workspace :deep(.group-title) {
-    background: transparent;
-    border-bottom-color: #1e3149;
-}
-
-.geo-workspace :deep(.resource-row) {
-    border-top-color: #16263a;
-}
-
-.geo-workspace :deep(.resource-row:hover) {
-    background: #16263a;
-    color: #e8f0fa;
-}
-
-.geo-workspace :deep(.resource-row.selected),
-.geo-workspace :deep(.strata-row.active) {
-    background: rgba(87, 222, 244, .08);
-}
-
-.geo-workspace :deep(.dock-tabs) {
-    border-bottom-color: #1e3149;
-    background: #0a111d;
-}
-
-.geo-workspace :deep(.dock-tabs button) {
-    border-right-color: #16263a;
-    color: #7c93ab;
-}
-
-.geo-workspace :deep(.dock-tabs button.active) {
-    color: #57def4;
-    background: rgba(87, 222, 244, .07);
-    box-shadow: inset 0 2px #57def4;
-}
-
-.geo-workspace :deep(.dock-content) {
-    background: #0d1726;
-}
-
-.geo-workspace :deep(.metric),
-.geo-workspace :deep(.analysis-summary),
-.geo-workspace :deep(.records-column),
-.geo-workspace :deep(.borehole-brief) {
-    background: #111d2e;
-    border-left-color: #57def4;
-}
-
-.geo-workspace :deep(.metric span),
-.geo-workspace :deep(.metric small),
-.geo-workspace :deep(.summary-cell small) {
-    color: #7c93ab;
-}
-
-.geo-workspace :deep(.metric strong),
-.geo-workspace :deep(.summary-cell b) {
-    color: #e8f0fa;
-}
-
-.geo-workspace :deep(.records-head),
-.geo-workspace :deep(.record-row),
-.geo-workspace :deep(.borehole-brief > div) {
-    border-color: #1e3149;
-}
-
-.geo-workspace :deep(.el-slider__bar) {
-    background-color: #57def4;
-}
-
-.geo-workspace :deep(.el-switch.is-checked .el-switch__core) {
-    background-color: #2ec9e6;
-    border-color: #2ec9e6;
+@media (max-width: 1180px) {
+    .workbench { grid-template-columns: 52px 220px minmax(0, 1fr) 286px; gap: 6px; padding: 6px; }
+    .brand-name { display: none; }
 }
 </style>

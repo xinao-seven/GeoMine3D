@@ -19,7 +19,7 @@
             <PropertyPanel />
         </div>
         <!-- 分析参数（U03）：工程坐标与走廊可编辑，计算结果只来自 Java。 -->
-        <div class="inspector-section analysis-params">
+        <div v-if="showSectionParams" class="inspector-section analysis-params">
             <div class="section-title">分析参数 · 勘探线 B—B′</div>
             <el-form label-position="top" size="small" :model="draft" @submit.prevent="applyDraft">
                 <el-form-item v-for="endpoint in (['a', 'b'] as const)" :key="endpoint"
@@ -84,6 +84,8 @@ import { useSceneStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { sectionSourceLabel } from '@/api/section'
+const props = withDefaults(defineProps<{ sectionParams?: boolean }>(), { sectionParams: true })
+const showSectionParams = computed(() => props.sectionParams)
 const sceneStore = useSceneStore()
 const workspaceStore = useWorkspaceStore()
 const sectionStore = useSectionStore()
