@@ -1,0 +1,25 @@
+[PASS] 工程原点与显示倍率就绪  37428072.49, 4300144.08, 1149.66 · 20×
+[PASS] 剖切右栏挂载
+[PASS] 可见开关状态与剖切引擎一致  enabled=1 checked=true
+[PASS] 工程 X 轴映射场景 X 轴  clipAxis=x
+[PASS] X 轴封口非零并覆盖 8 层  layers=8 loops=31 tris=4811
+[PASS] X 轴工程坐标输入生效  display=37428192.485 world=120.000
+[PASS] X 轴位置往返后平面相同  Δconstant=0.00e+0
+[PASS] X 轴翻保留侧裁另一半  normal·normal=-1.000000
+[PASS] 工程 Y 轴映射场景 Z 轴  clipAxis=z
+[PASS] Y 轴封口非零并覆盖 8 层  layers=8 loops=25 tris=5845
+[PASS] Y 轴工程坐标输入生效  display=4300064.085 world=80.000
+[PASS] Y 轴位置往返后平面相同  Δconstant=0.00e+0
+[PASS] Y 轴翻保留侧裁另一半  normal·normal=-1.000000
+[PASS] 工程 Z 轴映射场景 Y 轴  clipAxis=y
+[PASS] Z 轴封口非零并覆盖 8 层  layers=8 loops=42 tris=6005
+[PASS] Z 轴工程坐标输入生效  display=1150.91 world=25.030
+[PASS] Z 轴位置往返后平面相同  Δconstant=0.00e+0
+[PASS] Z 轴翻保留侧裁另一半  normal·normal=-1.000000
+[PASS] 网格对齐位置（200 m 整数倍）封口不退化  loops=25 tris=3448
+[PASS] 重置释放剖切与封口  {"enabled":false,"built":false}
+[PASS] 先轴切后剖面：轴切关闭且封口释放  {"clip":false,"section":true,"cap":false}
+[PASS] 填充面开启时开轴切：填充面关闭且只剩一个裁切面  {"clip":true,"section":false,"built":null}
+[PASS] 互斥后轴切封口仍可生成  {"built":true,"buildId":26,"layerCount":8,"loopCount":42,"triangleCount":5998,"buildMs":34.70000000298023,"droppedBuilds":2}
+
+结果：23/23 通过
