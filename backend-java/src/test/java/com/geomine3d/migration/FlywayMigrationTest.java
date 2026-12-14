@@ -35,19 +35,19 @@ class FlywayMigrationTest {
                 .locations("classpath:db/migration")
                 .load();
         MigrateResult first = flyway.migrate();
-        assertThat(first.migrationsExecuted).isEqualTo(6);
+        assertThat(first.migrationsExecuted).isEqualTo(7);
     }
 
     @Test
     void emptyDatabaseMigratesAndRestartDoesNotReapply() {
-        assertThat(flyway.info().applied()).hasSize(6);
+        assertThat(flyway.info().applied()).hasSize(7);
         assertThat(flyway.info().pending()).isEmpty();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
 
         MigrateResult second = flyway.migrate();
 
         assertThat(second.migrationsExecuted).isZero();
-        assertThat(flyway.info().applied()).hasSize(6);
+        assertThat(flyway.info().applied()).hasSize(7);
         flyway.validate();
     }
 

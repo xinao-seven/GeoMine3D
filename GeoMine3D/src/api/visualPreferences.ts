@@ -10,13 +10,45 @@ import { getWorkContext } from '@/api/workContext'
 
 export type HoverLabelContent = 'name' | 'nameType' | 'nameTypeElevation'
 
-/** 第一版设置项 + P5-2 预留分组（按 JSON 对象原样保存）。 */
+export const kindLabels = { stratum: '地层', borehole: '钻孔', roadway: '巷道', workingFace: '工作面' }
+export type Kind = keyof typeof kindLabels
+export type QuickKind = Kind | 'combined'
+export const modes = ['Surface', 'Surface With Edges', 'Wireframe', 'Points', 'Feature Edges', 'Outline'] as const
+export interface VisualStyle {
+    mode: typeof modes[number]
+    visible: boolean
+    opacity: number
+    color?: string
+    wireframe: boolean
+    edges: boolean
+    clip: boolean
+    edgeColor: string
+    lineWidth: number
+    pointSize: number
+    featureAngle: number
+}
+export const defaultStyle: VisualStyle = {
+    mode: 'Surface', visible: true, opacity: 1, wireframe: false, edges: false, clip: true,
+    edgeColor: '#71e5ff', lineWidth: 1, pointSize: 3, featureAngle: 30,
+}
+export interface Representation {
+    categories?: Partial<Record<Kind, Partial<VisualStyle>>>
+    objects?: Record<string, Partial<VisualStyle>>
+    quickLoad?: QuickKind[]
+}
+export function resolveStyle(config: Representation, kind: Kind, key?: string): VisualStyle {
+    const group = { ...defaultStyle, ...config.categories?.[kind] }
+    const own = key ? config.objects?.[key] : undefined
+    return { ...group, ...own, visible: group.visible && own?.visible !== false,
+        opacity: group.opacity * (own?.opacity ?? 1) }
+}
+
 export interface VisualPreferences {
     displayZScale: number
     hoverLabel: { enabled: boolean; content: HoverLabelContent }
     background: { enabled: boolean; color: string }
     grid: { enabled: boolean }
-    representation?: Record<string, unknown>
+    representation: Representation
     scalarColoring?: Record<string, unknown>
     opacityMapping?: Record<string, unknown>
     featureAngle?: Record<string, unknown>
@@ -92,7 +124,7 @@ export function normalizeVisualPreferences(input?: Partial<VisualPreferences> | 
                 : DEFAULT_VISUAL_PREFERENCES.background.color,
         },
         grid: { enabled: value.grid?.enabled ?? true },
-        representation: value.representation ?? {},
+        representation: JSON.parse(JSON.stringify(value.representation ?? {})),
         scalarColoring: value.scalarColoring ?? {},
         opacityMapping: value.opacityMapping ?? {},
         featureAngle: value.featureAngle ?? {},

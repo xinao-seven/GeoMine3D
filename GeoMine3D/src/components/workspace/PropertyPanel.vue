@@ -51,29 +51,22 @@
         </template>
       </div>
 
-      <div v-if="selectedObject.type === 'borehole'" class="borehole-action">
-        <el-button size="small" type="primary" @click="loadBoreholeChart">
-          查看柱状图
-        </el-button>
-      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
+import { useSceneStore } from '@/stores'
 import { storeToRefs } from 'pinia'
 import { boreholeLayerColor } from '@/constants/strataColors'
 import type { BoreholeDetail } from '@/types'
 
 const sceneStore = useSceneStore()
-const boreholeStore = useBoreholeStore()
-const workspaceStore = useWorkspaceStore()
 const { selectedObject } = storeToRefs(sceneStore)
 
 const typeLabel = computed(() => {
-  const map: Record<string, string> = { stratum: '地层', borehole: '钻孔', workingface: '工作面' }
+  const map: Record<string, string> = { stratum: '地层', borehole: '钻孔', workingface: '工作面', roadway: '巷道' }
   return map[selectedObject.value?.type ?? ''] ?? '未知'
 })
 
@@ -94,16 +87,9 @@ const filteredData = computed(() => {
   const data = selectedObject.value?.data
   if (!data) return {}
   const skip = ['id', 'name', 'type', 'modelData', 'boreholeData', 'layers', 'location']
-  return Object.fromEntries(Object.entries(data).filter(([k]) => !skip.includes(k)))
+  return Object.fromEntries(Object.entries(data).filter(([k,v]) => !skip.includes(k) && typeof v !== 'object' && k !== 'fileUrl'))
 })
 
-async function loadBoreholeChart() {
-  const obj = selectedObject.value
-  if (obj?.type === 'borehole') {
-    await boreholeStore.fetchDetail(obj.id)
-    workspaceStore.openDock('borehole')
-  }
-}
 </script>
 
 <style scoped>

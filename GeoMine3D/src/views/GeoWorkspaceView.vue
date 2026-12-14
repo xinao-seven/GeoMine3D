@@ -221,7 +221,7 @@ import { useSettlementStore } from '@/stores/settlementStore'
 import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import { useProjectContext } from '@/composables/useProjectContext'
-import { ensureDefaultStrataLoaded } from '@/composables/useDefaultStrata'
+import { useResourceStore } from '@/stores/resourceStore'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
 import { thesisLink, workspaceLink } from '@/router/links'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
@@ -236,6 +236,7 @@ const virtualBoreholeStore = useVirtualBoreholeStore()
 const settlementStore = useSettlementStore()
 const analysisTools = useAnalysisToolStore()
 const visualPreferences = useVisualPreferencesStore()
+const resources = useResourceStore()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
 const { bottomVisible, performance, cursorCoordinate, activeDock, activeModule } = storeToRefs(workspace)
 const { verticalScale } = storeToRefs(sceneStore)
@@ -538,6 +539,8 @@ function handleContextAction() {
 
 function teardownAnalysisSession() {
     analysisTools.resetSession()
+    settingsOpen.value = false
+    resources.reset()
     visualPreferences.resetSession()
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
@@ -584,7 +587,7 @@ async function initWorkspaceContext() {
     // 首屏默认 8 地层：等 SceneCanvas 挂载后按当前上下文串行加载一次。
     await nextTick()
     if (token !== initSeq) return
-    void ensureDefaultStrataLoaded()
+    if (context.isJava && !context.isLocal) void resources.group('stratum')
 }
 
 let initializedContextKey = ''

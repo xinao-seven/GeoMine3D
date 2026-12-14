@@ -38,6 +38,7 @@ export class HighlightManager {
     // 递归替换网格材质为高亮/选中色。
     private _applyColor(object: THREE.Object3D, color: number, isSelected: boolean) {
         object.traverse((child) => {
+            if (child.userData.managedStyle || child.userData.representationHelper) return
             if ((child as any).isMesh) {
                 const mesh = child as THREE.Mesh
                 if (!this.originalMaterials.has(mesh)) {
@@ -73,6 +74,7 @@ export class HighlightManager {
     // 恢复对象原始材质。
     private _restoreMaterials(object: THREE.Object3D) {
         object.traverse((child) => {
+            if (child.userData.managedStyle || child.userData.representationHelper) return
             if ((child as any).isMesh) {
                 const mesh = child as THREE.Mesh
                 const original = this.originalMaterials.get(mesh)

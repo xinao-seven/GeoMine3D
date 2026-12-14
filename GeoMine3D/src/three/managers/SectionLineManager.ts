@@ -150,6 +150,7 @@ export class SectionLineManager {
     /** 新模型加载后重新套用保留侧裁剪 */
     refreshModels() {
         if (!this.active) return
+        this.restoreClipping()
         this.clippingApplied = false
         this.applyClipping()
     }

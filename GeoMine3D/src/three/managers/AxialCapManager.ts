@@ -205,7 +205,7 @@ function collectModelSegments(
     model.updateMatrixWorld(true)
     model.traverse((child) => {
         const mesh = child as THREE.Mesh
-        if (!mesh.isMesh || !isVisibleInHierarchy(mesh)) return
+        if (!mesh.isMesh || mesh.userData.representationHelper || !isVisibleInHierarchy(mesh)) return
         const geometry = mesh.geometry as THREE.BufferGeometry | undefined
         const position = geometry?.getAttribute('position')
         if (!geometry || !position) return

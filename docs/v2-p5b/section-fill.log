@@ -1,0 +1,35 @@
+[PASS] 远程控制桥就绪
+[PASS] B—B′ 8 对象全部构建  objectCount=8
+[PASS] 27 环全部重建（环数据口径）  ringCount=27
+[PASS] 27 环全部重建（场景网格口径）  built.ringCount=27
+[PASS] 三角化产出非空  triangles=5084
+[PASS] 净面积 = 2,262,880.18 m²  netAreaM2=2262880.18
+[PASS] 标高范围 1041.00 ~ 1293.34 m  zRangeM=1041~1293.34
+[PASS] 剖面长度 12800.00 m  lengthM=12800
+[PASS] 按对象状态与夹具对象一致  8/8
+[PASS] 洞环保留（U04F3 泥岩透镜孔在列）  HOLE 环: U04F3:0
+[PASS] local 演示定位基准 = 夹具 provenance  originSource=fixture
+[PASS] local 演示原点数值 = 夹具 origin_restore  {"x":37428072.48500001,"y":4300144.084999999,"z":1149.6585127075148,"displayZScale":20}
+[PASS] 逐对象三角化面积 = 夹具净面积（洞真实扣除）  L01:6.16 L02:-16.13 U04F1:110.42 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36
+[PASS] 三角化总面积 = 净面积 2,262,880.18 m²  2263028.31 m²（差 148.13）
+[PASS] 启用后 GPU 几何数增加（填充面已建）  4 → 20
+[PASS] 截图 section-fill-3d-bbprime  C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java\target\p5b\docs\section-fill-captures/section-fill-3d-bbprime.png
+[PASS] 高亮同步 U04F3  highlighted=U04F3
+[PASS] L01 隐藏 / L02 半透明  L01.visible=false L02.opacity=0.3
+[PASS] 截图 section-fill-3d-highlight-visibility  C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java\target\p5b\docs\section-fill-captures/section-fill-3d-highlight-visibility.png
+[PASS] 打开「勘探线剖面」二维页签
+[PASS] 二维剖面图 ECharts 实例可读
+[PASS] 二维图 8 个对象序列与夹具一致  L01,L02,U04F1,U04F2,U04F3,C22,L06,L07
+[PASS] 二维图对象名称与夹具一致
+[PASS] 二维图取点 = 夹具环首顶点（与三维同源）
+[PASS] 二维图逐对象环数一致（合计 27 path 子路径）  M 数 1,2,8,7,5,2,1,1 合计 27
+[PASS] 整页截图 section-2d-profile-page  C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java\target\p5b\docs\section-fill-captures/section-2d-profile-page.png
+[PASS] 关闭后 GPU 几何数回落到基线  20 → 4（基线 4）
+[PASS] 重开再次构建 8 对象
+[PASS] 重开几何数与首次一致（无泄漏增长）  20 → 20
+[PASS] 连续 3 轮开关后几何数稳定  20 → 20
+[PASS] 真实项目优先使用 project coordinateOrigin  originSource=project
+[PASS] 项目原点数值进入填充面定位  {"x":37428000,"y":4300100,"z":1100.5,"displayZScale":20}
+[PASS] 原点用例结束后几何数回到基线  4（基线 4）
+
+全部验证通过。

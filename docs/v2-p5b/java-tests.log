@@ -1,0 +1,108 @@
+[INFO] Running com.geomine3d.analysis.AnalysisCacheApiTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.86 s -- in com.geomine3d.analysis.AnalysisCacheApiTest
+[INFO] Running com.geomine3d.analysis.AnalysisCacheDegradationIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.327 s -- in com.geomine3d.analysis.AnalysisCacheDegradationIT
+[INFO] Running com.geomine3d.analysis.AnalysisCacheKeyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.geomine3d.analysis.AnalysisCacheKeyTest
+[INFO] Running com.geomine3d.analysis.AnalysisCachePerformanceIT
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.geomine3d.analysis.AnalysisCachePerformanceIT
+[INFO] Running com.geomine3d.analysis.AnalysisCacheServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.geomine3d.analysis.AnalysisCacheServiceTest
+[INFO] Running com.geomine3d.analysis.AnalysisGoldenApiIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.113 s -- in com.geomine3d.analysis.AnalysisGoldenApiIT
+[INFO] Running com.geomine3d.analysis.RedisAnalysisCacheTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.248 s -- in com.geomine3d.analysis.RedisAnalysisCacheTest
+[INFO] Running com.geomine3d.api.OpenApiDocumentationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.759 s -- in com.geomine3d.api.OpenApiDocumentationTest
+[INFO] Running com.geomine3d.asset.AssetApiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.130 s -- in com.geomine3d.asset.AssetApiTest
+[INFO] Running com.geomine3d.audit.AuditApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.253 s -- in com.geomine3d.audit.AuditApiTest
+[INFO] Running com.geomine3d.auth.AuthApiTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.798 s -- in com.geomine3d.auth.AuthApiTest
+[INFO] Running com.geomine3d.auth.JwtServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.geomine3d.auth.JwtServiceTest
+[INFO] Running com.geomine3d.auth.RolePermissionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.auth.RolePermissionTest
+[INFO] Running com.geomine3d.bookmark.BookmarkApiTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.800 s -- in com.geomine3d.bookmark.BookmarkApiTest
+[INFO] Running com.geomine3d.borehole.BoreholeSnapshotApiTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.756 s -- in com.geomine3d.borehole.BoreholeSnapshotApiTest
+[INFO] Running com.geomine3d.domain.model.AuxiliaryModelApiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.254 s -- in com.geomine3d.domain.model.AuxiliaryModelApiTest
+[INFO] Running com.geomine3d.domain.model.QaEngineeringSourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.model.QaEngineeringSourceTest
+[INFO] Running com.geomine3d.domain.model.SettlementFieldApiTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.253 s -- in com.geomine3d.domain.model.SettlementFieldApiTest
+[INFO] Running com.geomine3d.domain.modeling.engine.EngineExitCodesTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.modeling.engine.EngineExitCodesTest
+[INFO] Running com.geomine3d.domain.modeling.EngineInputFilesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.geomine3d.domain.modeling.EngineInputFilesTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputHashTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.modeling.ModelingInputHashTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.geomine3d.domain.modeling.ModelingInputServiceTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputValidatorTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.geomine3d.domain.modeling.ModelingInputValidatorTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingParametersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.modeling.ModelingParametersTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingXlsxTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.geomine3d.domain.modeling.ModelingXlsxTest
+[INFO] Running com.geomine3d.e2e.MainChainE2EIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.739 s -- in com.geomine3d.e2e.MainChainE2EIT
+[INFO] Running com.geomine3d.geometry.GlbReaderTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.geomine3d.geometry.GlbReaderTest
+[INFO] Running com.geomine3d.geometry.section.SectionChainLiteralPortTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.geomine3d.geometry.section.SectionChainLiteralPortTest
+[INFO] Running com.geomine3d.geometry.section.SectionGeometryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.geomine3d.geometry.section.SectionGeometryTest
+[INFO] Running com.geomine3d.geometry.section.SectionGoldenTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.021 s -- in com.geomine3d.geometry.section.SectionGoldenTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuReaderTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.geomine3d.geometry.vtu.VtuReaderTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuSliceAreaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.geomine3d.geometry.vtu.VtuSliceAreaTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuSliceGoldenTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.geomine3d.geometry.vtu.VtuSliceGoldenTest
+[INFO] Running com.geomine3d.health.HealthApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in com.geomine3d.health.HealthApiTest
+[INFO] Running com.geomine3d.health.SchemaHealthIndicatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in com.geomine3d.health.SchemaHealthIndicatorTest
+[INFO] Running com.geomine3d.infra.modeling.DockerCommandBuilderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.geomine3d.infra.modeling.DockerCommandBuilderTest
+[INFO] Running com.geomine3d.infra.modeling.DockerModelingEngineRunnerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in com.geomine3d.infra.modeling.DockerModelingEngineRunnerTest
+[INFO] Running com.geomine3d.infra.modeling.EngineProgressParserTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.geomine3d.infra.modeling.EngineProgressParserTest
+[INFO] Running com.geomine3d.migration.FlywayMigrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.752 s -- in com.geomine3d.migration.FlywayMigrationTest
+[INFO] Running com.geomine3d.migration.SchemaConstraintTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.836 s -- in com.geomine3d.migration.SchemaConstraintTest
+[INFO] Running com.geomine3d.packageimport.PackageImportApiTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.106 s -- in com.geomine3d.packageimport.PackageImportApiTest
+[INFO] Running com.geomine3d.packageimport.PackageImportConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.921 s -- in com.geomine3d.packageimport.PackageImportConcurrencyTest
+[INFO] Running com.geomine3d.packageimport.PackageLimitApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.101 s -- in com.geomine3d.packageimport.PackageLimitApiTest
+[INFO] Running com.geomine3d.packageimport.RealPackageImportIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.594 s -- in com.geomine3d.packageimport.RealPackageImportIT
+[INFO] Running com.geomine3d.preference.VisualPreferenceApiTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.154 s -- in com.geomine3d.preference.VisualPreferenceApiTest
+[INFO] Running com.geomine3d.project.ProjectApiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.629 s -- in com.geomine3d.project.ProjectApiTest
+[INFO] Running com.geomine3d.project.PublicationApiTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.955 s -- in com.geomine3d.project.PublicationApiTest
+[INFO] Running com.geomine3d.task.ImportJobApiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.368 s -- in com.geomine3d.task.ImportJobApiTest
+[INFO] Running com.geomine3d.task.ImportJobCasTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.914 s -- in com.geomine3d.task.ImportJobCasTest
+[INFO] Running com.geomine3d.task.ModelingTaskApiTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.249 s -- in com.geomine3d.task.ModelingTaskApiTest
+[INFO] Running com.geomine3d.task.ModelingTaskStateTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.250 s -- in com.geomine3d.task.ModelingTaskStateTest
+[INFO] Running com.geomine3d.trace.TraceIdHeaderApiTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.629 s -- in com.geomine3d.trace.TraceIdHeaderApiTest
+[WARNING] Tests run: 247, Failures: 0, Errors: 0, Skipped: 3
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:15 min
+[INFO] Finished at: 2026-12-14T15:43:17+08:00

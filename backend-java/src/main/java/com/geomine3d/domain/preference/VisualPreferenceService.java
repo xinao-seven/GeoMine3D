@@ -54,11 +54,13 @@ public class VisualPreferenceService {
     private final ProjectService projectService;
     private final VersionRepository versionRepository;
     private final Clock clock;
+    private final RepresentationValidator representationValidator;
 
     public VisualPreferenceService(VisualPreferenceRepository repository,
                                    ProjectService projectService,
                                    VersionRepository versionRepository,
-                                   Clock clock) {
+                                   Clock clock, RepresentationValidator representationValidator) {
+        this.representationValidator = representationValidator;
         this.repository = repository;
         this.projectService = projectService;
         this.versionRepository = versionRepository;
@@ -82,6 +84,7 @@ public class VisualPreferenceService {
                                           long expectedRevision, VisualPreferences incoming) {
         ModelVersion version = requireVersion(projectId, versionId);
         VisualPreferences validated = validate(incoming, version);
+        representationValidator.validate(projectId, versionId, validated.reservedGroups().get(VisualPreferences.GROUP_REPRESENTATION));
         Instant now = Instant.now(clock);
         Optional<StoredVisualPreferences> existing =
                 repository.findByVersionIdAndUserId(projectId, versionId, userId);
@@ -193,7 +196,7 @@ public class VisualPreferenceService {
     private static int estimateJsonBytes(VisualPreferences preferences) {
         int size = 220;
         for (JsonNode node : preferences.reservedGroups().values()) {
-            size += node == null ? 0 : node.toString().length();
+            size += node == null ? 0 : node.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
         }
         return size;
     }

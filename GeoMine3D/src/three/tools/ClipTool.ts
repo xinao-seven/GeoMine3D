@@ -10,6 +10,7 @@ interface ClipEnableOptions {
 }
 
 interface ClipToolCallbacks {
+    onPlane?: (plane?: THREE.Plane) => void
     onPositionChange?: (position: number) => void
     onRangeChange?: (min: number, max: number) => void
 }
@@ -82,7 +83,7 @@ export class ClipTool {
         this.updateHelperPlane()
         this.setHelperVisible(this.showHelper)
 
-        this.renderer.clippingPlanes = [this.clipPlane]
+        this.publishPlane()
         this.renderer.localClippingEnabled = true
         this.enabled = true
 
@@ -90,8 +91,15 @@ export class ClipTool {
         this.callbacks.onRangeChange?.(this.minPosition, this.maxPosition)
     }
 
+    // 工作台使用材质级平面，保留未参与剖切的对象。平移时共用同一 Plane。
+    private publishPlane() {
+        if (this.callbacks.onPlane) this.callbacks.onPlane(this.clipPlane)
+        else this.renderer.clippingPlanes = [this.clipPlane]
+    }
+
     // 关闭剖切并移除渲染器裁剪配置。
     disable() {
+        if (this.enabled) this.callbacks.onPlane?.()
         this.renderer.clippingPlanes = []
         this.renderer.localClippingEnabled = false
         this.enabled = false
@@ -108,14 +116,14 @@ export class ClipTool {
         this.updateHelperPlane()
         this.callbacks.onPositionChange?.(this.position)
         this.callbacks.onRangeChange?.(this.minPosition, this.maxPosition)
-        if (this.enabled) this.renderer.clippingPlanes = [this.clipPlane]
+        if (this.enabled) this.publishPlane()
     }
 
     // 设置保留剖切面低侧或高侧。
     setKeepLower(keepLower: boolean) {
         this.keepLower = keepLower
         this.updateClipPlane()
-        if (this.enabled) this.renderer.clippingPlanes = [this.clipPlane]
+        if (this.enabled) this.publishPlane()
     }
 
     // 控制辅助剖切面的显示开关。
@@ -134,7 +142,7 @@ export class ClipTool {
         this.position = this.clamp(value)
         this.updateClipPlane()
         this.updateHelperPlane()
-        if (this.enabled) this.renderer.clippingPlanes = [this.clipPlane]
+        if (this.enabled) this.publishPlane()
         this.callbacks.onPositionChange?.(this.position)
     }
 
@@ -184,7 +192,7 @@ export class ClipTool {
     setCustomPlane(normal: THREE.Vector3, constant: number) {
         const normalized = normal.clone().normalize()
         this.clipPlane.set(normalized, constant)
-        this.renderer.clippingPlanes = [this.clipPlane]
+        this.publishPlane()
         this.renderer.localClippingEnabled = true
         this.enabled = true
         this.customActive = true
@@ -217,7 +225,7 @@ export class ClipTool {
         this.scene.traverse((obj) => {
             const mesh = obj as THREE.Mesh
             if (!mesh.isMesh) return
-            if (mesh.userData.clipHelper || !mesh.visible) return
+            if (mesh.userData.clipHelper || mesh.userData.representationHelper || !mesh.visible) return
             box.expandByObject(mesh)
         })
 

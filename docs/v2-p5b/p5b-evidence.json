@@ -1,0 +1,1243 @@
+{
+  "capturedAt": "2026-12-14T07:44:25.265Z",
+  "page": "http://localhost:5185/workspace/7?version=7&remote=1",
+  "java": {
+    "base": "http://127.0.0.1:18080/api/v1",
+    "projectId": "7",
+    "versionId": "7"
+  },
+  "expected": {
+    "assetCount": 8,
+    "codes": [
+      "L01",
+      "L02",
+      "U04F1",
+      "U04F2",
+      "U04F3",
+      "C22",
+      "L06",
+      "L07"
+    ],
+    "layerIndexes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "objectCount": 8,
+    "ringCount": 27,
+    "displayZScale": 20,
+    "origin": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148
+    },
+    "localHalfExtent": 6400,
+    "assets": [
+      {
+        "id": "35",
+        "code": "L01",
+        "name": "风积砂层",
+        "layerIndex": 1,
+        "colorHex": "#ead4aa"
+      },
+      {
+        "id": "36",
+        "code": "L02",
+        "name": "土层",
+        "layerIndex": 2,
+        "colorHex": "#ad7954"
+      },
+      {
+        "id": "37",
+        "code": "U04F1",
+        "name": "砂岩",
+        "layerIndex": 3,
+        "colorHex": "#e5b65a"
+      },
+      {
+        "id": "38",
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "layerIndex": 4,
+        "colorHex": "#59a8a0"
+      },
+      {
+        "id": "39",
+        "code": "U04F3",
+        "name": "泥岩",
+        "layerIndex": 5,
+        "colorHex": "#4a6f9c"
+      },
+      {
+        "id": "40",
+        "code": "C22",
+        "name": "局部煤2-2",
+        "layerIndex": 6,
+        "colorHex": "#68516e"
+      },
+      {
+        "id": "41",
+        "code": "L06",
+        "name": "煤3-1",
+        "layerIndex": 7,
+        "colorHex": "#30343b"
+      },
+      {
+        "id": "42",
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "layerIndex": 8,
+        "colorHex": "#8492a1"
+      }
+    ]
+  },
+  "resources": {
+    "sample": {
+      "position": [
+        5926.344999991357,
+        -149.5949999988079,
+        2536.0297458497053
+      ],
+      "origin": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148,
+        "verticalScale": 20
+      },
+      "segments": [
+        [
+          0,
+          157.60000610351562,
+          "#ead4aa"
+        ],
+        [
+          -157.60000610351562,
+          1184.800048828125,
+          "#ad7954"
+        ],
+        [
+          -1342.4000244140625,
+          232,
+          "#e5b65a"
+        ],
+        [
+          -1574.4000244140625,
+          100,
+          "#e5b65a"
+        ],
+        [
+          -1674.4000244140625,
+          380,
+          "#59a8a0"
+        ],
+        [
+          -2054.39990234375,
+          4,
+          "#4a6f9c"
+        ],
+        [
+          -2058.39990234375,
+          66,
+          "#30343b"
+        ],
+        [
+          -2124.39990234375,
+          10,
+          "#4a6f9c"
+        ],
+        [
+          -2134.39990234375,
+          261.6000061035156,
+          "#e5b65a"
+        ],
+        [
+          -2396,
+          388,
+          "#e5b65a"
+        ],
+        [
+          -2784,
+          56,
+          "#e5b65a"
+        ],
+        [
+          -2840,
+          90.4000015258789,
+          "#e5b65a"
+        ],
+        [
+          -2930.39990234375,
+          4,
+          "#4a6f9c"
+        ],
+        [
+          -2934.39990234375,
+          60,
+          "#30343b"
+        ],
+        [
+          -2994.39990234375,
+          12,
+          "#4a6f9c"
+        ],
+        [
+          -3006.39990234375,
+          24.799999237060547,
+          "#e5b65a"
+        ],
+        [
+          -3031.199951171875,
+          20.799999237060547,
+          "#59a8a0"
+        ],
+        [
+          -3052,
+          24,
+          "#4a6f9c"
+        ],
+        [
+          -3076,
+          44,
+          "#e5b65a"
+        ],
+        [
+          -3120,
+          366,
+          "#e5b65a"
+        ],
+        [
+          -3486,
+          24,
+          "#30343b"
+        ],
+        [
+          -3510,
+          10,
+          "#4a6f9c"
+        ],
+        [
+          -3520,
+          237,
+          "#59a8a0"
+        ],
+        [
+          -3757,
+          30,
+          "#30343b"
+        ],
+        [
+          -3787,
+          10,
+          "#4a6f9c"
+        ],
+        [
+          -3797,
+          243,
+          "#59a8a0"
+        ],
+        [
+          -4040,
+          191.8000030517578,
+          "#e5b65a"
+        ],
+        [
+          -4231.7998046875,
+          20,
+          "#4a6f9c"
+        ],
+        [
+          -4251.7998046875,
+          70,
+          "#30343b"
+        ],
+        [
+          -4321.7998046875,
+          28,
+          "#e5b65a"
+        ],
+        [
+          -4349.7998046875,
+          232,
+          "#e5b65a"
+        ],
+        [
+          -4581.7998046875,
+          45.79999923706055,
+          "#e5b65a"
+        ],
+        [
+          -4627.60009765625,
+          27,
+          "#30343b"
+        ],
+        [
+          -4654.60009765625,
+          5.400000095367432,
+          "#4a6f9c"
+        ],
+        [
+          -4660,
+          30,
+          "#e5b65a"
+        ],
+        [
+          -4690,
+          166,
+          "#59a8a0"
+        ]
+      ]
+    },
+    "auxiliary": [
+      {
+        "k": "roadway",
+        "scale": 20,
+        "offset": 0,
+        "shift": 0.32150643901923104
+      },
+      {
+        "k": "workingFace",
+        "scale": 20,
+        "offset": 0,
+        "shift": 0.32150643901923104
+      }
+    ],
+    "parts": [
+      "L01",
+      "L02",
+      "U04F1",
+      "U04F2",
+      "U04F3",
+      "C22",
+      "L06",
+      "L07"
+    ],
+    "fps": {
+      "Surface": 59.97,
+      "Surface With Edges": 58.11,
+      "Wireframe": 58.27,
+      "Points": 60.04,
+      "Feature Edges": 59.42,
+      "Outline": 59.99
+    }
+  },
+  "panelRows": [
+    {
+      "key": "stratum:L01",
+      "color": "rgb(234, 212, 170)",
+      "name": "风积砂层"
+    },
+    {
+      "key": "stratum:L02",
+      "color": "rgb(173, 121, 84)",
+      "name": "土层"
+    },
+    {
+      "key": "stratum:U04F1",
+      "color": "rgb(229, 182, 90)",
+      "name": "砂岩"
+    },
+    {
+      "key": "stratum:U04F2",
+      "color": "rgb(89, 168, 160)",
+      "name": "粉砂岩"
+    },
+    {
+      "key": "stratum:U04F3",
+      "color": "rgb(74, 111, 156)",
+      "name": "泥岩"
+    },
+    {
+      "key": "stratum:C22",
+      "color": "rgb(104, 81, 110)",
+      "name": "局部煤2-2"
+    },
+    {
+      "key": "stratum:L06",
+      "color": "rgb(48, 52, 59)",
+      "name": "煤3-1"
+    },
+    {
+      "key": "stratum:L07",
+      "color": "rgb(132, 146, 161)",
+      "name": "下伏岩层（理论层）"
+    }
+  ],
+  "modelStats": [
+    {
+      "id": "35",
+      "name": "风积砂层",
+      "meshes": 1,
+      "triangles": 16828,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -792.185211181642,
+          -6400
+        ],
+        "max": [
+          6400,
+          3285.486450195314,
+          6400.000000000001
+        ]
+      }
+    },
+    {
+      "id": "36",
+      "name": "土层",
+      "meshes": 1,
+      "triangles": 16272,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -778.8048553466809,
+          -6400
+        ],
+        "max": [
+          6400,
+          3049.2849731445326,
+          6400.000000000001
+        ]
+      }
+    },
+    {
+      "id": "37",
+      "name": "砂岩",
+      "meshes": 1,
+      "triangles": 244636,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -1871.0635375976549,
+          -6400
+        ],
+        "max": [
+          6400,
+          1452.6943969726572,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "38",
+      "name": "粉砂岩",
+      "meshes": 1,
+      "triangles": 212524,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2011.1781311035143,
+          -6400
+        ],
+        "max": [
+          6400,
+          1459.1966247558603,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "39",
+      "name": "泥岩",
+      "meshes": 1,
+      "triangles": 160538,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -1944.5678710937486,
+          -6400
+        ],
+        "max": [
+          6400,
+          1411.817626953126,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "40",
+      "name": "局部煤2-2",
+      "meshes": 1,
+      "triangles": 8782,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -803.9542388916011,
+          -6400
+        ],
+        "max": [
+          5600,
+          263.2863998413098,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "41",
+      "name": "煤3-1",
+      "meshes": 1,
+      "triangles": 15886,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2043.892669677733,
+          -6400
+        ],
+        "max": [
+          6400,
+          536.6077041625967,
+          6400
+        ]
+      }
+    },
+    {
+      "id": "42",
+      "name": "下伏岩层（理论层）",
+      "meshes": 1,
+      "triangles": 16896,
+      "scaleZ": 20,
+      "box": {
+        "min": [
+          -6400,
+          -2173.170318603517,
+          -6400.000000000001
+        ],
+        "max": [
+          6400,
+          522.2819137573229,
+          6400
+        ]
+      }
+    }
+  ],
+  "sceneBox": {
+    "min": [
+      -6400,
+      -2173.170318603517,
+      -6400.000000000001
+    ],
+    "max": [
+      6400,
+      3285.486450195314,
+      6400.000000000001
+    ],
+    "center": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "size": [
+      12800,
+      5458.656768798831,
+      12800.000000000002
+    ]
+  },
+  "fill": {
+    "objectCount": 8,
+    "ringCount": 27,
+    "built": {
+      "objectCount": 8,
+      "ringCount": 27,
+      "triangleCount": 5084,
+      "rootVisible": true,
+      "originSource": "project",
+      "origin": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148,
+        "displayZScale": 20
+      },
+      "highlighted": null
+    }
+  },
+  "chart": {
+    "series": [
+      "L01",
+      "L02",
+      "U04F1",
+      "U04F2",
+      "U04F3",
+      "C22",
+      "L06",
+      "L07"
+    ],
+    "subpaths": [
+      1,
+      2,
+      8,
+      7,
+      5,
+      2,
+      1,
+      1
+    ]
+  },
+  "network": {
+    "assetList": [
+      {
+        "url": "http://localhost:5185/java-api/v1/projects/7/versions/7/assets",
+        "status": 200,
+        "type": "application/json"
+      },
+      {
+        "url": "http://localhost:5185/java-api/v1/projects/7/versions/7/assets",
+        "status": 200,
+        "type": "application/json"
+      }
+    ],
+    "assetFileCount": 66,
+    "assetFiles": [
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render"
+    ]
+  },
+  "geometries": {
+    "before": 4,
+    "loaded": 12,
+    "fillOff": 12,
+    "unloaded": 4
+  },
+  "checks": [
+    {
+      "name": "Java 接口返回 8 个资产",
+      "ok": true,
+      "detail": "count=8"
+    },
+    {
+      "name": "资产编码与层序 = 12-04 包 8 对象",
+      "ok": true,
+      "detail": "L01#1 L02#2 U04F1#3 U04F2#4 U04F3#5 C22#6 L06#7 L07#8"
+    },
+    {
+      "name": "远程控制桥就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "首屏八个地层自动加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "层序、编码、名称和原色与 Java 版本清单一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "初始不取孔或辅助组",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "清单只请求一次，文件请求全部带 Bearer",
+      "ok": true,
+      "detail": "[{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render\",\"bearer\":true},{\"url\":\"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render\",\"bearer\":true}]"
+    },
+    {
+      "name": "双击一键只新增八次下载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "场景中 8 个模型均已注册",
+      "ok": true,
+      "detail": "models=8"
+    },
+    {
+      "name": "模型名称 = Java 资产名称",
+      "ok": true,
+      "detail": "风积砂层,土层,砂岩,粉砂岩,泥岩,局部煤2-2,煤3-1,下伏岩层（理论层）"
+    },
+    {
+      "name": "每个资产都有可见网格且三角化非空",
+      "ok": true,
+      "detail": "风积砂层:1mesh/16828tri 土层:1mesh/16272tri 砂岩:1mesh/244636tri 粉砂岩:1mesh/212524tri 泥岩:1mesh/160538tri 局部煤2-2:1mesh/8782tri 煤3-1:1mesh/15886tri 下伏岩层（理论层）:1mesh/16896tri"
+    },
+    {
+      "name": "8 个模型均乘 20× 竖向显示倍率",
+      "ok": true,
+      "detail": "20"
+    },
+    {
+      "name": "模型平面范围 = 局部 ±6400 m（同一工程原点）",
+      "ok": true,
+      "detail": "x[-6400.0, 6400.0] z[-6400.0, 6400.0]"
+    },
+    {
+      "name": "模型竖向范围 = 真实高程 × 20（Z-up 朝向）",
+      "ok": true,
+      "detail": "y[-2173.2, 3285.5]"
+    },
+    {
+      "name": "两轮各 8 个 render GLB（HTTP 200 / model/gltf-binary）",
+      "ok": true,
+      "detail": "count=16 status=200 type=model/gltf-binary"
+    },
+    {
+      "name": "下载地址覆盖全部 8 个资产 ID",
+      "ok": true,
+      "detail": "35,36,37,38,39,40,41,42,35,36,37,38,39,40,41,42"
+    },
+    {
+      "name": "加载后 GPU 几何数增加",
+      "ok": true,
+      "detail": "4 → 12"
+    },
+    {
+      "name": "截图 w6-assets-models-3d",
+      "ok": true,
+      "detail": "docs/v2-p5b/w6-assets-models-3d.png"
+    },
+    {
+      "name": "整页截图 w6-assets-panel-java",
+      "ok": true,
+      "detail": "docs/v2-p5b/w6-assets-panel-java.png"
+    },
+    {
+      "name": "B—B′ 填充面 8 对象构建完成",
+      "ok": true,
+      "detail": "objectCount=8"
+    },
+    {
+      "name": "填充面 27 环 / 三角形非空",
+      "ok": true,
+      "detail": "rings=27 triangles=5084"
+    },
+    {
+      "name": "工作台定位基准 = Java 版本 originM",
+      "ok": true,
+      "detail": "originSource=project {\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20}"
+    },
+    {
+      "name": "填充面落在 8 层模型的同一世界坐标范围内（同原点/同 20×）",
+      "ok": true,
+      "detail": "fill x[-6400.0,6400.0] y[-2173.2,2873.7]"
+    },
+    {
+      "name": "填充面逐对象面积 = Java 净面积（<0.3%）",
+      "ok": true,
+      "detail": "L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36"
+    },
+    {
+      "name": "截图 w6-assets-fill-embedded",
+      "ok": true,
+      "detail": "docs/v2-p5b/w6-assets-fill-embedded.png"
+    },
+    {
+      "name": "截图 w6-assets-fill-plane",
+      "ok": true,
+      "detail": "docs/v2-p5b/w6-assets-fill-plane.png"
+    },
+    {
+      "name": "剖面开启后同屏渲染二维图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维剖面图 ECharts 实例可读",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "二维图 8 个对象序列 = Java 资产对象",
+      "ok": true,
+      "detail": "L01,L02,U04F1,U04F2,U04F3,C22,L06,L07"
+    },
+    {
+      "name": "二维图逐对象环数合计 27（纵向剖面完整）",
+      "ok": true,
+      "detail": "M 数 1,2,8,7,5,2,1,1"
+    },
+    {
+      "name": "整页截图 w6-assets-2d-profile",
+      "ok": true,
+      "detail": "docs/v2-p5b/w6-assets-2d-profile.png"
+    },
+    {
+      "name": "关闭填充面后 GPU 几何数回到“仅模型”基线",
+      "ok": true,
+      "detail": "12 → 12"
+    },
+    {
+      "name": "8 个模型全部卸载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "卸载后 GPU 几何数回到页面基线（无泄漏）",
+      "ok": true,
+      "detail": "12 → 4（基线 4）"
+    },
+    {
+      "name": "整页截图 01-strata-1920",
+      "ok": true,
+      "detail": "docs/v2-p5b/01-strata-1920.png"
+    },
+    {
+      "name": "整页截图 02-strata-1280",
+      "ok": true,
+      "detail": "docs/v2-p5b/02-strata-1280.png"
+    },
+    {
+      "name": "1280×800 资源与检查器无横向滚动",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "目录与 Java 12 孔顺序和稳定键一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "单孔选中与属性一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "孔口 X Y Z 使用工程原点和 20×",
+      "ok": true,
+      "detail": "J107"
+    },
+    {
+      "name": "负深度、厚度和各段颜色",
+      "ok": true,
+      "detail": "36 段"
+    },
+    {
+      "name": "三维拾取孔口反选资源树",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全孔一键补齐到 12 个",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "钻孔覆盖不污染相邻孔",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "钻孔重置恢复分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "巷道与工作面一键加载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "两组节点原位配准，无额外偏移",
+      "ok": true,
+      "detail": "[{\"k\":\"roadway\",\"scale\":20,\"offset\":0,\"shift\":0.32150643901923104},{\"k\":\"workingFace\",\"scale\":20,\"offset\":0,\"shift\":0.32150643901923104}]"
+    },
+    {
+      "name": "整页截图 03-auxiliary-holes",
+      "ok": true,
+      "detail": "docs/v2-p5b/03-auxiliary-holes.png"
+    },
+    {
+      "name": "borehole 组隐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "borehole 组显保留单项隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "borehole 单项卸载重载和去重",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "borehole 组重载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "borehole 组卸载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roadway 组隐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roadway 组显保留单项隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roadway 单项卸载重载和去重",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roadway 组重载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "roadway 组卸载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workingFace 组隐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workingFace 组显保留单项隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workingFace 单项卸载重载和去重",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workingFace 组重载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workingFace 组卸载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "合并浏览只保留同版八对象表面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "合并模型编码与正式层序一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 04-combined",
+      "ok": true,
+      "detail": "docs/v2-p5b/04-combined.png"
+    },
+    {
+      "name": "地层组隐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "地层组显保留单项隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "地层组重载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "对象颜色、线框和边缘独立，透明度乘积",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "剖切仅绑定参与材质，共用同一平面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "闭合壳保留参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "渲染轨重载保留参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4 开启临时恢复曲面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4 退出恢复线框与边缘",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "初始无辅助几何",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Surface",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Surface",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Surface.png"
+    },
+    {
+      "name": "Surface With Edges",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Surface-With-Edges",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Surface-With-Edges.png"
+    },
+    {
+      "name": "Wireframe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Wireframe",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Wireframe.png"
+    },
+    {
+      "name": "Points",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Points",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Points.png"
+    },
+    {
+      "name": "Feature Edges",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "复用边缘缓存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Feature-Edges",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Feature-Edges.png"
+    },
+    {
+      "name": "Outline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 mode-Outline",
+      "ok": true,
+      "detail": "docs/v2-p5b/mode-Outline.png"
+    },
+    {
+      "name": "复用点缓存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "增大特征角减少边数",
+      "ok": true,
+      "detail": "1257 → 554"
+    },
+    {
+      "name": "卸载释放缓存几何",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "远景减面及高模恢复保留颜色和透明度",
+      "ok": true,
+      "detail": "25236"
+    },
+    {
+      "name": "单项失败保留七个模型",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重试仅下载目标",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "按需文件均鉴权，没有静态模型回退",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /boreholes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /auxiliary-models",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /auxiliary-models/1/file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /assets/35/file?variant=render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "匿名请求被拒 /visual-preferences/me",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未知对象键拒绝且不推进版本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "整页截图 05-settings-1280",
+      "ok": true,
+      "detail": "docs/v2-p5b/05-settings-1280.png"
+    },
+    {
+      "name": "整页截图 06-settings-1920",
+      "ok": true,
+      "detail": "docs/v2-p5b/06-settings-1920.png"
+    },
+    {
+      "name": "个人配置显式保存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "过期 revision 409",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "同版本 Java 存储对象与一键组合",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "刷新恢复样式，首屏不按保存组合自动请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "同账号另一独立浏览器上下文读取样式",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切版本取消下载并清空旧场景",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "备用版本不继承正式版参数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "恢复测试前配置",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failures": []
+}

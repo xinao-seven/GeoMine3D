@@ -7,15 +7,8 @@
                 <Operation />
             </el-icon>
         </div>
-        <div class="selection-summary" v-if="selectedObject">
-            <span class="selection-type">{{ typeLabel }}</span>
-            <h3>{{ selectedObject.name }}</h3>
-            <code>{{ selectedObject.id }}</code>
-        </div>
-        <div class="empty-selection" v-else>
-            <div class="crosshair">＋</div><strong>没有选中对象</strong><span>在场景或图层树中选择对象以检查属性</span>
-        </div>
-        <div class="property-wrap">
+        <StyleEditor v-if="!showSectionParams" />
+        <div class="property-wrap" v-if="selectedObject">
             <PropertyPanel />
         </div>
         <!-- 分析参数（U03）：工程坐标与走廊可编辑，计算结果只来自 Java。 -->
@@ -68,17 +61,13 @@
                 <el-button @click="sampleVirtual">取样虚拟孔</el-button>
             </div>
         </div>
-        <div class="inspector-section">
-            <div class="section-title">显示参数</div>
-            <label><span>边缘线</span><el-switch :model-value="showEdges" size="small"
-                    @change="sceneStore.setShowEdges($event as boolean)" /></label>
-        </div>
     </aside>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import StyleEditor from './StyleEditor.vue'
 import PropertyPanel from '@/components/workspace/PropertyPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
@@ -90,10 +79,7 @@ const sceneStore = useSceneStore()
 const workspaceStore = useWorkspaceStore()
 const sectionStore = useSectionStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
-const { selectedObject, showEdges, verticalScale } = storeToRefs(sceneStore)
-const typeLabels: Record<string, string> = { stratum: '地层单元', borehole: '钻孔', workingface: '工作面' }
-const typeLabel = computed(() => typeLabels[selectedObject.value?.type || ''] || '空间对象')
-
+const { selectedObject, verticalScale } = storeToRefs(sceneStore)
 const sourceLabel = computed(() => sectionSourceLabel(sectionStore.sourceInfo.source))
 const sectionCounts = computed(() => {
     const result = sectionStore.result

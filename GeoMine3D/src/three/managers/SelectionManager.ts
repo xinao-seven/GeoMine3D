@@ -50,6 +50,9 @@ export class SelectionManager {
     // 从命中结果中回溯到业务对象节点（带 type）。
     private _findBusinessObject(intersects: THREE.Intersection[]): THREE.Object3D | null {
         const hit = intersects.find(i => {
+            for (let node: THREE.Object3D | null = i.object; node; node = node.parent) {
+                if (!node.visible) return false
+            }
             let obj: THREE.Object3D | null = i.object
             while (obj) {
                 if (obj.userData.type) return true

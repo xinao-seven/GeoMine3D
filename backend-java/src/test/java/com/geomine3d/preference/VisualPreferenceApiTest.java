@@ -263,6 +263,73 @@ class VisualPreferenceApiTest extends AbstractApiTest {
     // helpers
     // ------------------------------------------------------------------
 
+    @Test
+    void representationAndQuickLoadAreScopedByPrincipalAndVersion() throws Exception {
+        String admin = adminToken();
+        String project = createProject(admin, "vp-scope", "Gauss-Kruger").path("id").asText();
+        String v1 = createVersion(admin, Long.parseLong(project), "v1").path("id").asText();
+        String v2 = createVersion(admin, Long.parseLong(project), "v2").path("id").asText();
+        createUser(admin, "vp-style-editor", "Editor@12345", "EDITOR");
+        String editor = login("vp-style-editor", "Editor@12345");
+
+        record Case(String token, String version, String mode, String kind) {}
+        var cases = List.of(new Case(admin, v1, "Outline", "roadway"),
+                new Case(editor, v1, "Points", "borehole"), new Case(admin, v2, "Wireframe", "workingFace"));
+        for (var c : cases) {
+            var body = payload(20, true, "name", true, "#112233", true);
+            body.put("representation", Map.of("categories", Map.of("stratum", Map.of("mode", c.mode())),
+                    "quickLoad", List.of(c.kind())));
+            putPreferences(c.token(), project, c.version(), "\"0\"", body).andExpect(status().isOk());
+        }
+        for (var c : cases) {
+            var result = mockMvc.perform(get(PREF, project, c.version())
+                            .header(HttpHeaders.AUTHORIZATION, bearer(c.token())))
+                    .andExpect(status().isOk()).andReturn();
+            var config = json(result).at("/data/preferences/representation");
+            assertThat(config.at("/categories/stratum/mode").asText()).isEqualTo(c.mode());
+            assertThat(config.at("/quickLoad/0").asText()).isEqualTo(c.kind());
+            assertThat(result.getResponse().getHeader(HttpHeaders.ETAG)).isEqualTo("\"1\"");
+        }
+    }
+
+    @Test
+    void savesCategoryAndCombinationTogether() throws Exception {
+        String token = adminToken();
+        String project = createProject(token, "vp-style", "Gauss-Kruger").path("id").asText();
+        String version = createVersion(token, Long.parseLong(project), "v-style").path("id").asText();
+        var body = payload(20, true, "name", true, "#112233", true);
+        var config = Map.of("categories", Map.of("workingFace", Map.of("mode", "Feature Edges",
+                "lineWidth", 2, "featureAngle", 30, "edgeColor", "#ff00AC", "clip", false)),
+                "quickLoad", List.of("roadway", "workingFace"));
+        body.put("representation", config);
+        putPreferences(token, project, version, "\"0\"", body).andExpect(status().isOk());
+        var result = mockMvc.perform(get(PREF, project, version).header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(json(result).at("/data/preferences/representation")).isEqualTo(objectMapper.valueToTree(config));
+        assertThat(count("SELECT COUNT(*) FROM visual_preferences WHERE model_version_id = ? AND format_version = 2",
+                Long.parseLong(version))).isOne();
+    }
+
+    @Test
+    void rejectsUnknownKindsForeignObjectsAndMalformedStylesWithoutWrite() throws Exception {
+        String token = adminToken();
+        String project = createProject(token, "vp-invalid-keys", "Gauss-Kruger").path("id").asText();
+        String version = createVersion(token, Long.parseLong(project), "v-keys").path("id").asText();
+        var body = payload(20, true, "name", true, "#112233", true);
+        for (var bad : List.of(Map.of("categories", Map.of("unknown", Map.of())),
+                Map.of("objects", Map.of("stratum:L01", Map.of("visible", true))),
+                Map.of("objects", Map.of("borehole:other", Map.of())),
+                Map.of("quickLoad", List.of("stratum", "combined")),
+                Map.of("quickLoad", List.of("unknown")),
+                Map.of("categories", Map.of("roadway", Map.of("featureAngle", 181))),
+                Map.of("categories", Map.of("stratum", Map.of("opacity", -1))),
+                Map.of("categories", Map.of("stratum", Map.of("mode", "Volume"))))) {
+            body.put("representation", bad);
+            putPreferences(token, project, version, "\"0\"", body).andExpect(status().isBadRequest());
+        }
+        assertThat(getRevision(token, project, version)).isZero();
+    }
+
     private Map<String, Object> payload(double zScale, boolean hoverEnabled, String hoverContent,
                                         boolean backgroundEnabled, String color, boolean gridEnabled) {
         Map<String, Object> body = new LinkedHashMap<>();

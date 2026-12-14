@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { BoreholeItem, BoreholeDetail } from '@/types'
-import { toBoreholeDetail, workspaceApi } from '@/api/workspace'
+import { listJavaBoreholes } from '@/api/overview'
+import { BOREHOLE_LAYER_FALLBACK_COLOR } from '@/constants/strataColors'
 
 export const useBoreholeStore = defineStore('borehole', () => {
     // 钻孔列表数据（管理页和场景导入使用）
@@ -18,11 +19,24 @@ export const useBoreholeStore = defineStore('borehole', () => {
                 currentDetail.value = cached
                 return
             }
-            currentDetail.value = toBoreholeDetail(await workspaceApi.getBorehole(id))
+            currentDetail.value = null
         } finally {
             loading.value = false
         }
     }
 
-    return { list, currentDetail, loading, fetchDetail }
+    async function snapshot(versionId: string, signal: AbortSignal) {
+        const holes = await listJavaBoreholes(versionId, signal)
+        signal.throwIfAborted()
+        const rows = holes.map(hole => ({
+            id: 'borehole:' + hole.code, code: hole.code, name: hole.name || hole.code,
+            location: { x: hole.xM, y: hole.yM, z: hole.collarZM },
+            totalDepth: hole.totalDepthM, layerCount: hole.segments.length,
+            layers: hole.segments.map(s => ({ layerName: s.layerName, topDepth: s.topDepthM,
+                bottomDepth: s.bottomDepthM, thickness: s.thicknessM, color: s.colorHex || BOREHOLE_LAYER_FALLBACK_COLOR })),
+        }))
+        list.value = rows
+        return rows
+    }
+    return { list, currentDetail, loading, fetchDetail, snapshot }
 })

@@ -135,7 +135,7 @@ import { useRoute } from 'vue-router'
 import * as THREE from 'three'
 import { storeToRefs } from 'pinia'
 import { DropLoader } from '@/three/loaders/DropLoader'
-import { fetchJavaAssetFile } from '@/api/javaAssets'
+import { fetchAuxiliary, fetchJavaAssetFile } from '@/api/javaAssets'
 import { SceneManager } from '@/three/core/SceneManager'
 import { CameraManager } from '@/three/core/CameraManager'
 import { RendererManager } from '@/three/core/RendererManager'
@@ -170,7 +170,11 @@ import SceneToolbox from '@/components/three/SceneToolbox.vue'
 import type { ToolGroup } from '@/components/three/SceneToolbox.vue'
 import { StratumModelLoader } from '@/three/loaders/StratumModelLoader'
 import { BoreholeModelLoader } from '@/three/loaders/BoreholeModelLoader'
-import { WorkingFaceModelLoader } from '@/three/loaders/WorkingFaceModelLoader'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { ResourceTracker } from '@/three/core/ResourceTracker'
+import { useResourceStore } from '@/stores/resourceStore'
+import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
+import { resolveStyle, type Kind } from '@/api/visualPreferences'
 import { ClipTool } from '@/three/tools/ClipTool'
 import { MeasureTool, type EngineeringBasis } from '@/three/tools/MeasureTool'
 import { AnnotationTool } from '@/three/tools/AnnotationTool'
@@ -212,8 +216,7 @@ const isProjectMode = computed(() => String(route.params.projectId) !== 'local')
 
 const {
     layerVisible,
-    loadRequest,
-    unloadRequest,
+
     showEdges,
     groupOpacity,
     stratumLayers,
@@ -303,7 +306,7 @@ const contourLayerIndex = ref(0)
 const contourData = ref<ContoursResponse | null>(null)
 let contourOverlay: ContourOverlay | null = null
 // 地层 LOD 动态切换
-const lodEnabled = ref(false)
+const lodEnabled = computed({ get: () => sceneStore.lodEnabled, set: value => { sceneStore.lodEnabled = value } })
 let lodController: StratumLodController | null = null
 // GeoTIFF 预处理底图
 const basemapEnabled = ref(false)
@@ -394,38 +397,84 @@ function stopAnimate() {
 
 // ==================== Model Loading ====================
 
-async function loadStratumModel(model: ModelItem) {
-    const stratumLoader = new StratumModelLoader()
-    try {
-        // java 模式：资产 GLB 走 Java 资产接口（需要 Bearer），先 fetch 成
-        // ArrayBuffer 再 parse；fixture/Python 路径仍用 GLTFLoader.load(url)。
-        const object = model.javaAsset
-            ? await stratumLoader.loadFromArrayBuffer(
-                await fetchJavaAssetFile(
-                    model.javaAsset.assetId,
-                    model.javaAsset.versionId,
-                    model.javaAsset.variant,
-                ),
-                model,
-            )
-            : await stratumLoader.load(model)
-        // 下载/解析期间切换了项目或版本：旧 GLB 不能再进新场景
-        if (!isContextCurrent()) return
-        // 12-04 包 GLB 已是相对 originM 的局部坐标，alignProjectedModel 不会平移；
-        // 若后续资产改为绝对投影坐标，则用 Java 版本 originM 作为回退基准。
-        alignProjectedModel(object, javaAssetOrigin(model))
-        modelManager.addModel({ id: model.id, name: model.name, type: 'stratum', object })
-        registerStratumLayersFromObject(object, model.id, model.name)
-        lodController?.register(model, object)
-    } catch (err) {
-        // Java 资产失败时不能用占位盒冒充真实地层，否则资产面板会显示“已加载”却看不到模型。
-        if (model.javaAsset) throw err
-        addPlaceholderStratum(model)
+const resources = useResourceStore()
+const styles = useVisualPreferencesStore()
+let disconnect: (() => void) | undefined
+let axialPlane: THREE.Plane | undefined
+
+/** 只读取受当前版本授权的 GLB。合并浏览使用八个原始表面，不引入额外坐标变换。 */
+async function downloadModel(model: ModelItem, signal: AbortSignal): Promise<THREE.Group> {
+    signal.throwIfAborted()
+    const meta = model.metadata!
+    if (meta.combined) {
+        const group = new THREE.Group()
+        group.userData = { id: model.id, type: model.type, name: model.name, modelData: model }
+        try {
+            for (const part of meta.parts as ModelItem[]) {
+                const child = await downloadModel(part, signal)
+                child.traverse(obj => {
+                    if (obj instanceof THREE.Mesh) obj.name = part.metadata!.code
+                    obj.userData.modelId = model.id
+                })
+                group.add(child)
+            }
+            return group
+        } catch (error) {
+            new ResourceTracker().releaseObject(group)
+            throw error
+        }
     }
-    // 新层加载后同步沉陷绑定(增量式:已绑定的层不会被重置基线)
-    syncSettlementBinding()
-    layerManager.setLayerEdgesVisible('stratum', showEdges.value)
+    if (model.javaAsset) {
+        const { assetId, versionId, variant } = model.javaAsset
+        const bytes = await fetchJavaAssetFile(assetId, versionId, variant, signal)
+        return new StratumModelLoader().loadFromArrayBuffer(bytes, model)
+    }
+    if (!meta.auxiliaryId) throw new Error('当前版本缺少资产引用')
+    const bytes = await fetchAuxiliary(model.version, meta.auxiliaryId, signal)
+    const { scene } = await new GLTFLoader().parseAsync(bytes, '')
+    // P3 配准已在 mesh 节点矩阵，父节点只施加显示倍率。
+    scene.scale.z = coordinateOrigin.value?.verticalScale ?? 20
+    scene.userData = { id: model.id, type: model.type, name: model.name, modelData: model }
+    return scene
 }
+
+function applyStyles() {
+    if (!modelManager) return
+    for (const { object, type, id } of modelManager.getAllModels()) {
+        const key = object.userData.resourceKey
+        if (!key) continue
+        const kind = (type === 'workingface' ? 'workingFace' : type) as Kind
+        const value = resolveStyle(styles.preferences.representation, kind, key)
+        const layer = type as ModelItem['type']
+        // 书签原有图层透明度/边缘仍作用于当前表现，不修改保存的个人参数。
+        value.opacity *= sceneStore.groupOpacity[layer]
+        if (type === 'stratum' && sceneStore.showEdges) value.edges = true
+        if (settlementStore.enabled && type === 'stratum') {
+            // GPU 位移仅作用于原三角面；退出分析后按原草稿恢复表现方式。
+            value.mode = 'Surface'
+            value.edges = value.wireframe = false
+        }
+        const visible = value.visible && sceneStore.layerVisible[layer] && sceneStore.isModelVisible(id)
+        object.visible = visible
+        layerManager.style(object, value, axialPlane)
+        if (type === 'stratum') {
+            for (const item of sceneStore.stratumLayers) {
+                if (item.modelId !== id) continue
+                item.visible = visible
+                item.opacity = value.opacity
+                item.color = value.color ?? object.userData.baseColors?.[item.key] ?? item.color
+            }
+        }
+    }
+    sectionLineManager?.refreshModels()
+    scheduleAxialCap()
+}
+
+watch(() => styles.preferences.representation, applyStyles, { deep: true })
+watch(() => sceneStore.selectedObject, selected => {
+    const object = selected && modelManager?.getModel(selected.id)?.object
+    rendererManager?.setOutlineSelectedObjects(object ? [object] : [])
+})
 
 function alignProjectedModel(
     object: THREE.Object3D,
@@ -462,110 +511,35 @@ function alignProjectedModel(
     object.userData.coordinateOrigin = { ...origin }
 }
 
-/** Java 资产元数据里的版本原点（仅绝对坐标模型需要，局部坐标模型为无操作回退） */
-function javaAssetOrigin(model: ModelItem) {
-    const meta = model.metadata ?? {}
-    const origin = meta.origin_m
-    if (!origin || typeof origin.x !== 'number' || typeof origin.y !== 'number' || typeof origin.z !== 'number') {
-        return undefined
+async function loadResource(req: ModelLoadRequest) {
+    if (req.type === 'borehole') {
+        const hole = req.hole
+        const origin = coordinateOrigin.value
+        if (!origin || !hole.location || !hole.layers?.some(l => l.thickness > 0)) throw new Error('缺少孔口、工程原点或分层')
+        const object = new BoreholeModelLoader().createBoreholeObject(hole, {
+            x: hole.location.x - origin.x, y: hole.location.y - origin.y,
+            z: (hole.location.z - origin.z) * origin.verticalScale,
+        }, origin.verticalScale)
+        object.userData.resourceKey = req.id
+        return object
     }
-    return {
-        x: origin.x,
-        y: origin.y,
-        z: origin.z,
-        verticalScale: Number(meta.vertical_scale) || BOREHOLE_VERTICAL_SCALE,
-    }
-}
-
-async function loadWorkingFaceModel(model: ModelItem, renderType: 'workingface' | 'roadway' = 'workingface') {
-    const workingFaceLoader = new WorkingFaceModelLoader()
-    try {
-        const object = await workingFaceLoader.load(model)
-        if (!isContextCurrent()) return
-        modelManager.addModel({ id: model.id, name: model.name, type: renderType, object })
-    } catch {
-        if (!isContextCurrent()) return
-        addPlaceholderWorkingFace(model)
-    }
-}
-
-async function loadBoreholeModel(
-    borehole: BoreholeItem,
-    index: number,
-    origin?: { x: number; y: number; z: number; verticalScale: number },
-) {
-    const boreholeLoader = new BoreholeModelLoader()
-    let position: { x: number; y: number; z: number }
-    if (borehole.location) {
-        position = {
-            x: borehole.location.x - (origin?.x ?? 0),
-            y: borehole.location.y - (origin?.y ?? 0),
-            z: (borehole.location.z - (origin?.z ?? 0)) * (origin?.verticalScale ?? BOREHOLE_VERTICAL_SCALE),
-        }
-    } else {
-        const spacing = 500
-        const cols = 10
-        position = {
-            x: (index % cols) * spacing - (cols * spacing) / 2,
-            y: Math.floor(index / cols) * spacing - (cols * spacing) / 2,
-            z: 0,
-        }
-    }
-    const object = boreholeLoader.createBoreholeObject(
-        borehole,
-        position,
-        origin?.verticalScale ?? BOREHOLE_VERTICAL_SCALE,
-    )
-    modelManager.addModel({ id: borehole.id, name: borehole.name, type: 'borehole', object })
-}
-
-async function loadAllBoreholeModels(boreholes: BoreholeItem[]) {
-    const located = boreholes.filter((item) => item.location).map((item) => item.location!)
-    const projectOrigin = coordinateOrigin.value
-    const origin = projectOrigin ?? (located.length
-        ? {
-            x: located.reduce((sum, item) => sum + item.x, 0) / located.length,
-            y: located.reduce((sum, item) => sum + item.y, 0) / located.length,
-            z: located.reduce((sum, item) => sum + item.z, 0) / located.length,
-            verticalScale: BOREHOLE_VERTICAL_SCALE,
-        }
-        : undefined)
-    for (let i = 0; i < boreholes.length; i += 1) {
-        // 批量加载可能跨越上下文切换：每一孔都确认仍属于本画布上下文
-        if (!isContextCurrent()) return
-        const borehole = boreholes[i]
-        if (modelManager.getModel(borehole.id)) {
-            sceneStore.setModelLoadStatus('borehole', borehole.id, { loaded: true, loading: false })
-            continue
-        }
-        await loadBoreholeModel(borehole, i, origin)
-        if (!isContextCurrent()) return
-        sceneStore.setModelLoadStatus('borehole', borehole.id, { loaded: true, loading: false })
-    }
+    const object = await downloadModel(req.model, req.signal)
+    const meta = req.model.metadata!
+    object.userData.resourceKey = req.type === 'stratum' ? 'stratum:' + (meta.combined ? '@combined' : meta.code) : req.id
+    return object
 }
 
 // 从场景中移除模型并同步清理状态、图层树与拾取目标。
 function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface' | 'roadway'; id: string }) {
-    if (req.type === 'borehole') {
-        // '__all__' 移除整组；否则只移除指定钻孔
-        const targets = req.id === '__all__'
-            ? modelManager.getModelsByType('borehole')
-            : [modelManager.getModel(req.id)].filter((item): item is NonNullable<typeof item> => Boolean(item))
-        for (const model of targets) {
-            modelManager.removeModel(model.id)
-            sceneStore.clearLoadStatus('borehole', model.id)
-        }
-        if (req.id === '__all__') sceneStore.clearLoadStatus('borehole', '__all__')
-    } else {
-        modelManager.removeModel(req.id)
-        sceneStore.clearLoadStatus(req.type, req.id)
-        if (req.type === 'stratum') {
-            lodController?.unregister(req.id)
-            sceneStore.removeStratumLayersByModel(req.id)
-            // 地层被移除后绑定会自动收缩；GPU 路径不改写 position，无需恢复基线。
-        }
-    }
-    sceneStore.selectObject(null)
+    const model = modelManager.getModel(req.id)
+    if (!model) return
+    if (sceneStore.selectedObject?.id === req.id) sceneStore.selectObject(null)
+    highlightManager.select(null)
+    lodController?.unregister(req.id)
+    layerManager.release(model.object)
+    modelManager.removeModel(req.id)
+    if (req.type === 'stratum') sceneStore.removeStratumLayersByModel(req.id)
+    sectionLineManager?.refreshModels()
     refreshSelectionPickTargets()
     boundingBoxTool?.refresh()
     if (toolState.value.clipEnabled) {
@@ -577,104 +551,34 @@ function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface
 }
 
 async function loadModelByRequest(req: ModelLoadRequest) {
-    isLoading.value = true
-    const typeLabel: Record<string, string> = {
-        stratum: '地层',
-        borehole: '钻孔',
-        workingface: '工作面',
-        roadway: '巷道',
-    }
-    loadingText.value = `正在加载${typeLabel[req.type] || req.type}模型...`
+    const { type, id, name, signal } = req
     try {
-        let preferImmediateFocus = false
-        let focusType: 'stratum' | 'borehole' | 'workingface' | 'roadway' | null = null
-
+        const object = await loadResource(req)
+        if (!isContextCurrent() || signal.aborted) {
+            new ResourceTracker().releaseObject(object)
+            return
+        }
+        modelManager.addModel({ id, name, type, object })
         if (req.type === 'stratum') {
-            await loadStratumModel(req.model)
-            focusType = 'stratum'
+            registerStratumLayersFromObject(object, id, name)
+            lodController?.register(req.model, object)
         }
-
-        if (req.type === 'workingface') {
-            await loadWorkingFaceModel(req.model)
-            focusType = 'workingface'
-        }
-
-        if (req.type === 'roadway') {
-            await loadWorkingFaceModel(req.model, 'roadway')
-            focusType = 'roadway'
-        }
-
-        if (req.type === 'borehole') {
-            boreholeStore.list = req.boreholeList
-            await loadAllBoreholeModels(req.boreholeList)
-            focusType = 'borehole'
-            preferImmediateFocus = true
-        }
-
-        if (!isContextCurrent()) return
-        // 地面网格不再随模型加载永久移除：显隐统一由「设置 → 背景与网格」控制。
         sceneManager.setGridVisible(sceneStore.gridVisible)
+        applyStyles()
+        syncSettlementBinding()
         refreshSelectionPickTargets()
-        sceneStore.setModelLoadStatus(req.type, req.id, { loaded: true, loading: false })
-        // 新加载的模型同步套用所属图层的整体透明度与模型级显隐
-        applyGroupOpacityToModels()
-        applyModelVisibility()
-        // 剖切开启时，新加载/隐藏的地层要补进封口面
-        scheduleAxialCap()
-
-        if (focusType) {
-            fitCameraToType(focusType, preferImmediateFocus)
-        } else {
-            fitCameraToType(null, preferImmediateFocus)
-        }
-
-        // 钻孔加载后孔口平均高程更准确，重建贴地覆盖层
-        if (focusType === 'borehole') rebuildBoundaryOverlay()
-
-        if (toolState.value.clipEnabled) {
-            syncToolRuntimeState()
-        }
+        if (toolState.value.clipEnabled) syncToolRuntimeState()
+        // 批量下载期间避免逐层相机动画抢占用户拖拽或书签恢复。
+        if ((type === 'stratum' || modelManager.getAllModels().length === 1) &&
+            !sectionStore.picking && !sectionStore.lineEditing) fitCameraToType(type, true)
+        sceneStore.setModelLoadStatus(type, id, { loaded: true, loading: false })
+        if (resources.active?.id === id) resources.select(resources.active)
     } catch (err) {
-        // 上下文已切换：失败属于旧请求，状态由新上下文的 store 重新初始化
-        if (!isContextCurrent()) return
-        sceneStore.setModelLoadStatus(req.type, req.id, { loading: false })
-        console.error(`[SceneCanvas] ${req.type} 模型加载失败`, err)
-    } finally {
-        isLoading.value = false
-        loadingText.value = ''
+        if (!isContextCurrent() || signal.aborted) return
+        unloadModelByRequest(req)
+        const error = err instanceof Error ? err.message : String(err)
+        sceneStore.setModelLoadStatus(type, id, { loaded: false, loading: false, error })
     }
-}
-
-function addPlaceholderStratum(model: ModelItem) {
-    const colors: Record<string, number> = { 'strata-001': 0x4a7a8a, 'strata-002': 0x6d9e73 }
-    const color = colors[model.id] ?? 0x5a8a9a
-    const geometry = new THREE.BoxGeometry(400, 20, 300)
-    const material = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: 0.7, clipShadows: true })
-    material.clippingPlanes = []
-    const mesh = new THREE.Mesh(geometry, material)
-    mesh.position.z = Object.keys(colors).indexOf(model.id) * -25
-    mesh.name = `stratum_${model.id}`
-    mesh.userData = {
-        id: `${model.id}::0`,
-        name: `${model.name}_layer_1`,
-        type: 'stratum',
-        modelData: model,
-        modelId: model.id,
-        layerName: `${model.name}_layer_1`,
-    }
-    modelManager.addModel({ id: model.id, name: model.name, type: 'stratum', object: mesh })
-    registerStratumLayersFromObject(mesh, model.id, model.name)
-}
-
-function addPlaceholderWorkingFace(model: ModelItem) {
-    const geometry = new THREE.BoxGeometry(200, 15, 120)
-    const material = new THREE.MeshLambertMaterial({ color: 0xf5a623, transparent: true, opacity: 0.8, clipShadows: true })
-    material.clippingPlanes = []
-    const mesh = new THREE.Mesh(geometry, material)
-    mesh.position.set(Math.random() * 100 - 50, Math.random() * 100 - 50, -80)
-    mesh.name = `workingface_${model.id}`
-    mesh.userData = { id: model.id, name: model.name, type: 'workingface', modelData: model }
-    modelManager.addModel({ id: model.id, name: model.name, type: 'workingface', object: mesh })
 }
 
 // ==================== Drag-and-Drop ====================
@@ -770,6 +674,7 @@ function fitCameraToType(type: 'stratum' | 'borehole' | 'workingface' | 'roadway
         cameraManager.camera.position.copy(fitResult.position)
         controlsManager.controls.target.copy(fitResult.center)
         controlsManager.controls.update()
+        syncCameraInfo()
         return
     }
 
@@ -1046,6 +951,7 @@ function rebuildAxialCapNow() {
     }
     if (!axialCapManager) axialCapManager = new AxialCapManager(sceneManager)
     const models = modelManager.getModelsByType('stratum').map(item => item.object)
+        .filter(obj => obj.userData.clipParticipant !== false && obj.userData.solidSurface !== false)
     const stats = axialCapManager.build(models, clipTool.getPlane())
     // V2 分析右栏直接显示封口层数/三角形数；也为脚本提供同一口径。
     sceneStore.setClipCapStats({
@@ -1102,7 +1008,7 @@ function syncSectionLineManager() {
             domElement: canvasRef.value,
             controls: controlsManager.controls,
             getOrigin: () => resolveSectionOrigin()?.origin ?? null,
-            getModelRoots: () => modelManager.getAllModels().map(item => item.object),
+            getModelRoots: () => modelManager.getAllModels().map(item => item.object).filter(obj => obj.userData.clipParticipant !== false),
         }, {
             onLineChange: (a, b, phase) => {
                 // 拖动中走节流，松手发最后一帧；store 内部会取消过期请求
@@ -1913,6 +1819,7 @@ function registerStratumLayersFromObject(object: THREE.Object3D, modelId: string
         controls.push({ key, modelId, modelName, layerName, visible: mesh.visible, opacity, color })
     })
     if (controls.length) {
+        object.userData.baseColors = Object.fromEntries(controls.map(c => [c.key, c.color]))
         sceneStore.registerStratumLayers(controls)
     }
 }
@@ -1929,7 +1836,7 @@ function onExplodeGapChange(value: number | undefined) {
 
 function applyStratumLayerControl(control: StratumLayerControl) {
     const model = modelManager.getModel(control.modelId)
-    if (!model) return
+    if (!model || model.object.userData.resourceKey) return
     model.object.traverse((child) => {
         if (!(child as THREE.Mesh).isMesh) return
         const mesh = child as THREE.Mesh
@@ -2560,6 +2467,11 @@ async function initScene() {
         rendererManager.renderer,
         sceneManager.scene,
         {
+            onPlane: plane => {
+                if (axialPlane === plane) return
+                axialPlane = plane
+                applyStyles()
+            },
             onPositionChange: (position) => { sceneStore.setClipHeight(position) },
             onRangeChange: (min, max) => {
                 clipRange.value = { min, max }
@@ -2582,6 +2494,10 @@ async function initScene() {
     sceneManager.scene.add(contourOverlay.group)
 
     lodController = new StratumLodController(cameraManager.camera)
+    lodController.onChange = root => {
+        layerManager.geometryChanged(root)
+        applyStyles()
+    }
 
     basemapOverlay = new BasemapOverlay()
     sceneManager.scene.add(basemapOverlay.group)
@@ -2597,8 +2513,11 @@ async function initScene() {
         highlightManager,
         (obj) => {
             if (obj) {
+                const id = obj.userData.modelId ?? obj.userData.id
+                const root = modelManager.getModel(id)?.object
+                if (root?.userData.resourceKey) resources.target = root.userData.resourceKey
                 sceneStore.selectObject({
-                    id: obj.userData.id,
+                    id,
                     name: obj.userData.name,
                     type: obj.userData.type,
                     data: obj.userData.boreholeData || obj.userData.modelData || obj.userData.sectionData || {},
@@ -2611,6 +2530,7 @@ async function initScene() {
                     sectionStore.setHighlighted(null)
                 }
             } else {
+                resources.target = resources.kind
                 sceneStore.selectObject(null)
                 rendererManager?.setOutlineSelectedObjects([])
                 if (sectionHighlighted.value) sectionStore.setHighlighted(null)
@@ -2722,13 +2642,13 @@ watch(layerVisible, (val) => {
     layerManager.setLayerVisible('roadway', val.roadway)
     // 模型级显隐要再叠一次，避免图层整体开/关覆盖掉「辅助模型」三开关
     applyModelVisibility()
-    scheduleAxialCap()
+    applyStyles()
 }, { deep: true })
 
 // 单模型显隐：资源面板「合并地层 / 巷道 / 工作面」三个独立开关
 watch(() => sceneStore.modelVisibility, () => {
     applyModelVisibility()
-    scheduleAxialCap()
+    applyStyles()
 }, { deep: true })
 
 // 剖切语义互斥：轴向三轴剖切（封口面）与剖面填充面（任意剖面线）
@@ -2741,6 +2661,7 @@ watch(() => toolState.value.clipEnabled, (enabled) => {
 
 watch(showEdges, (visible) => {
     layerManager.setLayerEdgesVisible('stratum', visible)
+    applyStyles()
 })
 
 // 统一设置：背景色 + 背景开关 + 网格开关 + 悬停标签即时生效
@@ -2766,6 +2687,7 @@ watch(stratumLayers, (layers) => {
 // 一级图层整体透明度:钻孔/工作面/巷道直接刷材质,地层复用单元控制逻辑
 watch(groupOpacity, () => {
     applyGroupOpacityToModels()
+    applyStyles()
     for (const layer of stratumLayers.value) {
         applyStratumLayerControl(layer)
     }
@@ -2790,6 +2712,7 @@ watch(coordinateOrigin, (origin) => {
 
 // 沉陷对比：启用 → 从 Java 读 manifest/float32 并上 GPU；关闭 → 释放纹理、恢复材质。
 watch(() => settlementStore.enabled, async (enabled) => {
+    applyStyles()
     if (!enabled) {
         settlementManager?.detach()
         settlementStore.clearBind()
@@ -2921,18 +2844,6 @@ watch(() => sceneStore.clipCapEnabled, () => {
     scheduleAxialCap(0)
 })
 
-watch(loadRequest, (req) => {
-    if (req) {
-        loadModelByRequest(req)
-    }
-})
-
-watch(unloadRequest, (req) => {
-    if (req) {
-        unloadModelByRequest(req)
-    }
-})
-
 // 面板（柱状图等）请求聚焦某个地层
 watch(() => sceneStore.focusRequest, (req) => {
     if (req) {
@@ -2978,6 +2889,7 @@ watch(() => sceneStore.annotationRemoveRequest, (req) => {
 
 onMounted(() => {
     initScene()
+    disconnect = sceneStore.connectLoader(loadModelByRequest, unloadModelByRequest)
     canvasRef.value?.addEventListener('click', onSectionClick)
 })
 
@@ -2999,6 +2911,7 @@ onDeactivated(() => {
 })
 
 onUnmounted(() => {
+    disconnect?.()
     disposeRemoteBridge?.()
     disposeRemoteBridge = null
     canvasRef.value?.removeEventListener('pointermove', onCanvasPointerMove)
@@ -3052,6 +2965,7 @@ onUnmounted(() => {
     axisGizmoTool = null
     boundingBoxTool?.dispose()
     boundingBoxTool = null
+    layerManager?.dispose()
     modelManager?.clear()
     sceneManager?.dispose()
     hideHoverLabel()

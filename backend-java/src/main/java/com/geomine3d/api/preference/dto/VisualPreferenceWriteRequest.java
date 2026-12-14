@@ -7,10 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * PUT /visual-preferences/me 请求体（P5-1）。
- *
- * <p>顶层字段固定为第一版设置项；{@code representation/scalarColoring/
- * opacityMapping/featureAngle} 是 P5-2 预留分组，本期按 JSON 对象原样保存。</p>
+ * PUT /visual-preferences/me。representation 在领域层按资源目录校验，
+ * 其他预留分组保持 JSON 对象往返。
  */
 public record VisualPreferenceWriteRequest(
         Double displayZScale,

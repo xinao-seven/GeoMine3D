@@ -5,11 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 
 /**
- * 个人视觉参数（P5-1）。
- *
- * <p>前四项对应设置模态框第一版暴露的控件；{@code reservedGroups} 是 P5-2
- * 预留的扩展分组（representation、标量着色、透明度映射、特征角），
- * 本期只做结构保存与对象类型校验，不参与渲染。</p>
+ * 个人视觉参数。representation 保存按版本校验的类别、对象覆盖和一键组合。
  *
  * @param displayZScale       Z 轴显示缩放倍数（1..200）
  * @param hoverLabelEnabled   是否显示悬停标签
@@ -17,7 +13,7 @@ import java.util.Map;
  * @param backgroundEnabled   是否绘制场景背景
  * @param backgroundColor     背景色 #rrggbb（关闭时仍保留，便于再次开启）
  * @param gridEnabled         是否显示地面网格
- * @param reservedGroups      预留分组，key 固定为四类
+ * @param reservedGroups      扩展分组，兼容 V6 文档
  */
 public record VisualPreferences(
         double displayZScale,

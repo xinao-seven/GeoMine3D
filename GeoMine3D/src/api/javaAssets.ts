@@ -117,3 +117,20 @@ export function hasJavaAssets() {
 export function javaAssetContextSignal() {
     return getContextSignal()
 }
+
+export interface Auxiliary {
+    id: string
+    modelVersionId: string
+    code: string
+    kind: 'roadway' | 'workingFace'
+    shiftApplied: boolean
+    shiftM: number
+}
+
+export function listAuxiliary(versionId: string, signal: AbortSignal) {
+    return javaRequest<Auxiliary[]>(`/projects/${requireJavaProjectId()}/versions/${versionId}/auxiliary-models`, { signal })
+}
+
+export function fetchAuxiliary(versionId: string, id: string, signal: AbortSignal) {
+    return javaFetchBinary(`/projects/${requireJavaProjectId()}/versions/${versionId}/auxiliary-models/${id}/file`, { signal })
+}

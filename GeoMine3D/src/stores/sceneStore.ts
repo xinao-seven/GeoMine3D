@@ -11,6 +11,8 @@ import type {
     AnnotationRecord,
 } from '@/types'
 
+interface LoadStatus { loaded: boolean; loading: boolean; queued?: boolean; error?: string }
+
 type ModelType = 'stratum' | 'borehole' | 'workingface' | 'roadway'
 
 /** 可按类型整体调整透明度的图层 */
@@ -23,15 +25,14 @@ export type ModelLoadPayload = {
     model: ModelItem
 } | {
     type: 'borehole'
-    // '__all__' 表示整组加载/移除,其余值为单个钻孔 id
     id: string
     name: string
-    boreholeList: BoreholeItem[]
+    hole: BoreholeItem
 }
 
-export type ModelLoadRequest = ModelLoadPayload & { requestId: number }
+export type ModelLoadRequest = ModelLoadPayload & { signal: AbortSignal }
 
-export type ModelUnloadRequest = { type: 'stratum' | 'borehole' | 'workingface' | 'roadway'; id: string; requestId: number }
+export type ModelUnloadRequest = { type: ModelType; id: string }
 
 /** 可序列化的场景快照（视角/图层/剖切/炸开/竖向比例），用于场景保存与恢复 */
 export interface SceneSnapshot {
@@ -79,6 +80,7 @@ export const useSceneStore = defineStore('scene', () => {
     })
 
     // 地层边缘线显示开关
+    const lodEnabled = ref(false)
     const showEdges = ref(false)
     // 各一级图层的整体不透明度系数(0.05~1);1 表示保持模型自身材质不透明度
     const groupOpacity = reactive<Record<LayerType, number>>({
@@ -111,11 +113,6 @@ export const useSceneStore = defineStore('scene', () => {
     const clipCapEnabled = ref(true)
     /** 最近一次封口面统计（周期/三角形数，供面板显示与验收读取） */
     const clipCapStats = ref<{ built: boolean; layerCount: number; loopCount: number; triangleCount: number } | null>(null)
-    /**
-     * 默认 8 地层自动加载标记：值为已尝试加载的上下文键。
-     * 同一项目/版本在模块切换、面板重挂时不重复发起 GLB 请求。
-     */
-    const autoLoadContextKey = ref<string | null>(null)
     // 测量结果列表（历史记录）
     const measurements = ref<MeasurementRecord[]>([])
     // 最近一次测量距离（用于快捷展示）
@@ -129,11 +126,13 @@ export const useSceneStore = defineStore('scene', () => {
     const annotationRemoveRequest = ref<{ id: string; requestId: number } | null>(null)
 
     // 模型加载状态表，key 为 type:id
-    const modelLoadStatus = reactive<Record<string, { loaded: boolean; loading: boolean }>>({})
-    // 待处理模型加载请求（由 SceneCanvas 监听并消费）
-    const loadRequest = ref<ModelLoadRequest | null>(null)
-    // 待处理模型移除请求（由 SceneCanvas 监听并消费）
-    const unloadRequest = ref<ModelUnloadRequest | null>(null)
+    const modelLoadStatus = reactive<Record<string, LoadStatus>>({})
+    // 画布消费串行队列。取消会中断下载，parse 迟到时仍须检查 signal 并释放几何。
+    const queue = new Map<string, ModelLoadPayload>()
+    let active: { key: string; controller: AbortController } | null = null
+    let consume: ((item: ModelLoadRequest) => Promise<void>) | undefined
+    let remove: ((item: ModelUnloadRequest) => void) | undefined
+
     // 面板请求聚焦某个地层（由 SceneCanvas 监听并消费）
     const focusRequest = ref<FocusRequest | null>(null)
     // 剖面工具状态（SceneCanvas 拾取两点写入；剖面图对话框读取）
@@ -304,24 +303,57 @@ export const useSceneStore = defineStore('scene', () => {
         return modelLoadStatus[key] || { loaded: false, loading: false }
     }
 
-    function setModelLoadStatus(type: ModelType, id: string, status: Partial<{ loaded: boolean; loading: boolean }>) {
+    function setModelLoadStatus(type: ModelType, id: string, status: Partial<LoadStatus>) {
         const key = getModelKey(type, id)
         const current = modelLoadStatus[key] || { loaded: false, loading: false }
         modelLoadStatus[key] = { ...current, ...status }
     }
 
-    function requestLoadModel(payload: ModelLoadPayload) {
-        const status = getModelLoadStatus(payload.type, payload.id)
-        if (status.loaded || status.loading) return
-        setModelLoadStatus(payload.type, payload.id, { loading: true })
-        loadRequest.value = {
-            ...payload,
-            requestId: Date.now(),
+    async function drain() {
+        if (active || !consume) return
+        for (const [key, payload] of queue) {
+            queue.delete(key)
+            const controller = new AbortController()
+            active = { key, controller }
+            modelLoadStatus[key] = { loading: true, loaded: false }
+            try {
+                await consume({ ...payload, signal: controller.signal })
+            } finally {
+                if (active?.controller === controller) active = null
+                void drain()
+            }
+            break
         }
     }
 
-    function requestUnloadModel(payload: { type: 'stratum' | 'borehole' | 'workingface' | 'roadway'; id: string }) {
-        unloadRequest.value = { ...payload, requestId: Date.now() }
+    function connectLoader(load: typeof consume, unload: typeof remove) {
+        consume = load
+        remove = unload
+        void drain()
+        return () => {
+            if (consume !== load) return
+            consume = remove = undefined
+            queue.clear()
+            active?.controller.abort()
+            active = null
+        }
+    }
+
+    function requestLoadModel(payload: ModelLoadPayload) {
+        const key = getModelKey(payload.type, payload.id)
+        const status = modelLoadStatus[key]
+        if (status?.loaded || status?.loading || queue.has(key)) return
+        modelLoadStatus[key] = { loaded: false, loading: false, queued: true }
+        queue.set(key, payload)
+        void drain()
+    }
+
+    function requestUnloadModel(payload: { type: ModelType; id: string }) {
+        const key = getModelKey(payload.type, payload.id)
+        queue.delete(key)
+        if (active?.key === key) active.controller.abort()
+        remove?.(payload)
+        delete modelLoadStatus[key]
     }
 
     /** 单模型显隐：默认可见；SceneCanvas 加载模型时读取一次，之后监听变化同步 */
@@ -362,8 +394,9 @@ export const useSceneStore = defineStore('scene', () => {
         measureCancelRequest.value = 0
         annotationRemoveRequest.value = null
         cameraInfo.value = null
-        loadRequest.value = null
-        unloadRequest.value = null
+        queue.clear()
+        active?.controller.abort()
+        for (const key of Object.keys(layerVisible) as ModelType[]) layerVisible[key] = true
         resetGroupOpacity()
         // 工具/剖切状态属于旧会话：切项目或版本后不得带进新场景。
         toolState.clipEnabled = false
@@ -377,7 +410,8 @@ export const useSceneStore = defineStore('scene', () => {
         clipRange.axis = 'y'
         clipCapEnabled.value = true
         clipCapStats.value = null
-        autoLoadContextKey.value = null
+        lodEnabled.value = false
+        showEdges.value = false
     }
 
     /** 回填当前剖切轴的可滑动范围（由 SceneCanvas 的 ClipTool 回调触发） */
@@ -457,13 +491,13 @@ export const useSceneStore = defineStore('scene', () => {
     return {
         selectedObject,
         layerVisible,
+        lodEnabled,
         showEdges,
         groupOpacity,
         toolState,
         clipRange,
         clipCapEnabled,
         clipCapStats,
-        autoLoadContextKey,
         measurements,
         lastMeasurementDistance,
         annotations,
@@ -472,8 +506,7 @@ export const useSceneStore = defineStore('scene', () => {
         annotationRemoveRequest,
         modelLoadStatus,
         modelVisibility,
-        loadRequest,
-        unloadRequest,
+        connectLoader,
         focusRequest,
         sectionState,
         stratumVolumes,

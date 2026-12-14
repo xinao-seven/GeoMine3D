@@ -7,20 +7,19 @@ import {
     getMyVisualPreferences,
     normalizeVisualPreferences,
     saveMyVisualPreferences,
-    type VisualPreferences,
+    type VisualPreferences, type Kind, type VisualStyle, type Representation,
 } from '@/api/visualPreferences'
 import { useSceneStore } from '@/stores/sceneStore'
 
 /**
- * 统一设置模态框的数据源（P5-1）。
+ * 统一设置模态框、模型检查器与一键组合共用的个人配置。
  *
  * - 打开工作台时按“当前项目 + 版本 + 认证账号”读取 Java 个人配置并应用到场景；
  * - 模态框内的修改立即预览（Z 缩放、悬停标签、背景、网格）；
  * - 显式保存时带 revision 提交，409 冲突进入 `conflict` 状态，提示重新加载；
  * - 切项目/版本时清空本地草稿并重新读取新版本配置。
  *
- * 预留分组（representation/scalarColoring/opacityMapping/featureAngle）
- * 随同一份文档保存，P5-2 只扩展界面，不改接口。
+ * representation 只保存类别默认、显式的对象差异与一键组合。
  */
 export const useVisualPreferencesStore = defineStore('visualPreferences', () => {
     const sceneStore = useSceneStore()
@@ -85,6 +84,7 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         const current = new AbortController()
         controller = current
         loading.value = true
+        saving.value = false
         error.value = null
         conflict.value = false
         try {
@@ -125,6 +125,21 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         applyToScene()
     }
 
+    // 对象只记录修改过的字段，未改字段随类别默认值变化。
+    function changeStyle(kind: Kind, key: string | undefined, patch?: Partial<VisualStyle>) {
+        const config = preferences.value.representation
+        const bucket = key ? 'objects' : 'categories'
+        const id = key ?? kind
+        const map: Record<string, Partial<VisualStyle>> = { ...config[bucket] }
+        if (patch) map[id] = { ...map[id], ...patch }
+        else delete map[id]
+        setRepresentation({ ...config, [bucket]: map })
+    }
+
+    function setRepresentation(config: Representation) {
+        preferences.value.representation = JSON.parse(JSON.stringify(config))
+    }
+
     /** 放弃未保存修改，恢复上一次成功读取/保存的值。 */
     function revertToSaved() {
         preferences.value = normalizeVisualPreferences(savedPreferences.value)
@@ -142,11 +157,15 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
             error.value = '当前不是 Java 项目/版本上下文，个人设置无法保存'
             return false
         }
+        if (saving.value || loading.value) return false
+        const seq = loadSeq
+        const draft = JSON.stringify(preferences.value)
         saving.value = true
         error.value = null
         try {
-            const envelope = await saveMyVisualPreferences(preferences.value, revision.value)
-            preferences.value = normalizeVisualPreferences(envelope.preferences)
+            const envelope = await saveMyVisualPreferences(preferences.value, revision.value, controller?.signal)
+            if (seq !== loadSeq) return false
+            if (draft === JSON.stringify(preferences.value)) preferences.value = normalizeVisualPreferences(envelope.preferences)
             savedPreferences.value = normalizeVisualPreferences(envelope.preferences)
             revision.value = Number(envelope.revision) || revision.value
             updatedAt.value = envelope.updatedAt
@@ -155,6 +174,7 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
             applyToScene()
             return true
         } catch (err) {
+            if (seq !== loadSeq) return false
             const isConflict = err instanceof ApiError && (err.status === 409 || err.code === 'REVISION_CONFLICT')
             conflict.value = isConflict
             error.value = isConflict
@@ -162,7 +182,7 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
                 : (err instanceof Error ? err.message : String(err))
             return false
         } finally {
-            saving.value = false
+            if (seq === loadSeq) saving.value = false
         }
     }
 
@@ -180,7 +200,7 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
     }
 
     return {
-        preferences,
+        preferences, changeStyle, setRepresentation,
         savedPreferences,
         revision,
         updatedAt,

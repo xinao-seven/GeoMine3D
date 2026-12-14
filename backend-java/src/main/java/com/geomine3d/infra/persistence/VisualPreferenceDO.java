@@ -17,6 +17,7 @@ public class VisualPreferenceDO {
     private Long modelVersionId;
     private Long userId;
     private Long revision;
+    private Integer formatVersion;
     private String preferencesJson;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

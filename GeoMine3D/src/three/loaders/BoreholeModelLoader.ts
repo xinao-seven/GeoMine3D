@@ -10,7 +10,7 @@ import type { BoreholeItem, BoreholeLayer } from '@/types'
  * 性能：单根钻孔的多个分层合并到 **一个 InstancedMesh**（共用一份单位高圆柱几何，
  * 逐实例写变换矩阵 + instanceColor），2548 段 → 182 次绘制，同时保留
  * “每孔一个 Object3D”的结构，拾取/移除/显隐/整体透明度都不受影响。
- * 几何与材质在全部钻孔间共享，由 ResourceTracker 按引用计数管理。
+ * 几何在全部钻孔间共享，材质逐孔独立，由 ResourceTracker 按引用计数管理。
  */
 
 const BOREHOLE_RADIUS = 30
@@ -89,7 +89,7 @@ export class BoreholeModelLoader {
     group.add(layers.length ? this.createLayerColumn(layers, scale) : this.createUniformColumn(borehole, scale))
 
     // 顶部标记球（地表位置）
-    const marker = new THREE.Mesh(getCollarGeometry(), getCollarMaterial())
+    const marker = new THREE.Mesh(getCollarGeometry(), getCollarMaterial().clone())
     marker.name = 'borehole_collar'
     group.add(marker)
 
@@ -102,7 +102,7 @@ export class BoreholeModelLoader {
 
   /** 分层柱体：一个 InstancedMesh 承载该孔全部非零厚度分层 */
   private createLayerColumn(layers: BoreholeLayer[], scale: number) {
-    const column = new THREE.InstancedMesh(getSegmentGeometry(), getSegmentMaterial(), layers.length)
+    const column = new THREE.InstancedMesh(getSegmentGeometry(), getSegmentMaterial().clone(), layers.length)
     column.name = 'borehole_layers'
 
     const matrix = new THREE.Matrix4()
@@ -135,7 +135,7 @@ export class BoreholeModelLoader {
   /** 兜底柱体：没有分层数据时按总孔深画一根单色柱子 */
   private createUniformColumn(borehole: BoreholeItem, scale: number) {
     const depth = Math.max(borehole.totalDepth, 100) * scale
-    const mesh = new THREE.Mesh(getSegmentGeometry(), getUniformMaterial())
+    const mesh = new THREE.Mesh(getSegmentGeometry(), getUniformMaterial().clone())
     mesh.name = 'borehole_column'
     // 单位高几何：Z 缩放即孔深，顶面仍在孔口
     mesh.scale.set(1, 1, depth)

@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { RepresentationManager } from './RepresentationManager'
+import type { VisualStyle } from '@/api/visualPreferences'
 import type { ModelManager } from './ModelManager'
 
 export class LayerManager {
@@ -9,6 +11,27 @@ export class LayerManager {
 
     constructor(modelManager: ModelManager) {
         this.modelManager = modelManager
+    }
+
+    private styles = new Map<THREE.Object3D, RepresentationManager>()
+
+    style(root: THREE.Object3D, value: VisualStyle, plane?: THREE.Plane) {
+        if (!this.styles.has(root)) this.styles.set(root, new RepresentationManager(root))
+        this.styles.get(root)!.apply(value, plane)
+    }
+
+    geometryChanged(root: THREE.Object3D) { this.styles.get(root)?.geometryChanged() }
+
+    release(root: THREE.Object3D) {
+        this.styles.get(root)?.dispose()
+        this.styles.delete(root)
+        root.traverse(child => {
+            if (child instanceof THREE.InstancedMesh) child.dispose()
+        })
+    }
+
+    dispose() {
+        for (const root of this.styles.keys()) this.release(root)
     }
 
     // 统一切换指定类型图层可见性。
@@ -23,6 +46,7 @@ export class LayerManager {
     setLayerOpacity(type: string, factor: number) {
         const opacity = Math.min(1, Math.max(0.05, Number.isFinite(factor) ? factor : 1))
         for (const model of this.modelManager.getModelsByType(type)) {
+            if (model.object.userData.resourceKey) continue
             model.object.traverse((child) => {
                 if (!(child as THREE.Mesh).isMesh) return
                 const mesh = child as THREE.Mesh

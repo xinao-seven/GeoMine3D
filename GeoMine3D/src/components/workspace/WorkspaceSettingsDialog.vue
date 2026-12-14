@@ -22,7 +22,7 @@
                     @click="activeGroup = item.id">
                     <el-icon><component :is="item.icon" /></el-icon>
                     <span>{{ item.label }}</span>
-                    <small v-if="item.reserved">P5-2</small>
+                    <small v-if="item.reserved">预留</small>
                 </button>
                 <div class="ws-nav-note">
                     设置按「用户 + 版本」保存；切换账号或模型版本后各自恢复。
@@ -118,11 +118,23 @@
                     </div>
                 </template>
 
-                <!-- ============ 预留分组：结构先留好，P5-2 接入 ============ -->
+                <template v-else-if="activeGroup === 'representation' || activeGroup === 'featureAngle'">
+                    <p v-if="activeGroup === 'featureAngle'" class="ws-hint">
+                        特征角默认 30°。选择 Feature Edges 或 Surface With Edges，可按相邻面夹角筛选边线。
+                    </p>
+                    <div class="ws-section-head"><b>显示 / Representation</b><span>类别默认与对象覆盖</span></div>
+                    <StyleEditor dialog />
+                    <div class="ws-section">
+                        <div class="ws-section-head"><b>一键加载</b>
+                            <el-button link size="small" @click="store.setRepresentation({})">重置全部显示及组合</el-button>
+                        </div>
+                        <QuickLoadOptions />
+                    </div>
+                </template>
                 <div v-else class="ws-section ws-reserved">
                     <div class="ws-section-head">
                         <b>{{ activeGroupDef?.label }}</b>
-                        <span>分组结构已保存，P5-2 接入界面与渲染</span>
+                        <span>此功能尚未开放</span>
                     </div>
                     <p class="ws-hint">{{ activeGroupDef?.description }}</p>
                     <div class="ws-placeholder">
@@ -149,13 +161,11 @@
 
 <script setup lang="ts">
 /**
- * 统一设置模态框（P5-1）。
- *
- * 布局参考 Orca 设置：左侧分组、右侧表单。第一版只开放显示/场景两组；
- * representation、标量着色、透明度映射、特征角先保留分组结构并由 Java
- * 个人配置原样保存，P5-2 再补控件和渲染。
+ * 统一设置与检查器共享个人草稿。关闭只撤销本次对话框内的预览。
  */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import StyleEditor from './StyleEditor.vue'
+import QuickLoadOptions from './QuickLoadOptions.vue'
 import { ElMessage } from 'element-plus'
 import { useSceneStore } from '@/stores'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
@@ -184,7 +194,7 @@ const GROUPS: SettingsGroup[] = [
     { id: 'display', label: '显示与标签', icon: 'View' },
     { id: 'scene', label: '背景与网格', icon: 'Monitor' },
     {
-        id: 'representation', label: '表示方式', icon: 'Box', reserved: true,
+        id: 'representation', label: '显示 / 表示方式', icon: 'Box',
         description: '点/线/面、阴影与线框等对象表示方式；结构位于 preferences.representation。',
     },
     {
@@ -196,7 +206,7 @@ const GROUPS: SettingsGroup[] = [
         description: '按数值区间映射对象透明度；结构位于 preferences.opacityMapping。',
     },
     {
-        id: 'featureAngle', label: '特征角', icon: 'Aim', reserved: true,
+        id: 'featureAngle', label: '特征角', icon: 'Aim',
         description: '控制锐边/平滑法线的特征角阈值；结构位于 preferences.featureAngle。',
     },
 ]
@@ -205,14 +215,21 @@ const activeGroup = ref<SettingsGroup['id']>('display')
 const activeGroupDef = computed(() => GROUPS.find(item => item.id === activeGroup.value))
 const PRESET_COLORS = ['#070c15', '#0d1726', '#101512', '#1b2430', '#f4f7fb']
 
+let before = ''
+// 版本或项目切换时，旧对话框的预览不得回写到新上下文。
+watch(() => store.loading, loading => {
+    if (loading) before = ''
+    else if (visible.value) before = JSON.stringify(store.preferences)
+})
 function onOpen() {
+    before = JSON.stringify(store.preferences)
     // 已按当前上下文加载过则不会重复请求；失败时也允许查看默认值。
     if (!store.loading) void store.loadForContext()
 }
 
 function onClose() {
     // 关闭时放弃未保存的预览，避免界面与已保存值悄悄不一致。
-    if (store.hasUnsavedChanges) store.revertToSaved()
+    if (store.hasUnsavedChanges && before) store.update(JSON.parse(before))
 }
 
 function onZScale(value: number | undefined) {
@@ -244,17 +261,17 @@ function onGridEnabled(value: string | number | boolean) {
 
 async function save() {
     const ok = await store.save()
-    if (ok) ElMessage.success('设置已保存到当前版本')
+    if (ok) { before = JSON.stringify(store.preferences); ElMessage.success('设置已保存到当前版本') }
     else if (!store.conflict && store.error) ElMessage.error(store.error)
 }
 
 async function reload() {
     await store.reload()
+    before = JSON.stringify(store.preferences)
     if (!store.error) ElMessage.success('已重新加载当前版本的设置')
 }
 
 function cancel() {
-    store.revertToSaved()
     visible.value = false
 }
 
@@ -264,6 +281,20 @@ function formatTime(value: string) {
 }
 </script>
 
+<style>
+/* 对话框传送到 body，独立声明暗色变量。 */
+.el-dialog.workspace-settings {
+    --el-dialog-bg-color:#0d1726;
+    --el-fill-color-blank:#14253a;
+    --el-text-color-regular:#b7cbe2;
+    --el-border-color:#304963;
+    --el-color-primary:#26bfd8;
+    background:#0d1726;
+    border:1px solid #23405c;
+}
+.workspace-settings .ws-footer .el-button--primary,
+.inspector-panel .style-editor footer .el-button--primary { background:#126781; border-color:#3388a5; color:#effaff }
+</style>
 <style scoped>
 .workspace-settings {
     --ws-border: #1e3149;

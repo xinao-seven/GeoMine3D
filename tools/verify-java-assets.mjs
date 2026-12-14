@@ -1,22 +1,8 @@
 /**
- * java 模式资产面板与三维模型加载取证。
- *
- * 断言链路：
- *   1) 左侧「资源」面板从 Java 资产接口读取 8 个对象（code/名称/层序/颜色）；
- *   2) 逐个点击加载，8 个 GLB 全部经 `/assets/{id}/file?variant=render` 下载并解析；
- *   3) 模型局部坐标（±6400 m、Z-up、真实竖向）× 版本 displayZScale=20 显示；
- *   4) B—B′ 填充面仍为 8 对象 / 27 环，且与地层模型共用同一 Java 原点；
- *   5) 二维剖面 8 序列 / 27 子路径与三维同源；
- *   6) 填充面关闭与模型卸载后 GPU 几何数回到基线（无泄漏）。
- *
- * 运行前置：
- *   - Java 后端 18080（project 7 / version 7，12-04 包已导入发布）；
- *   - GeoMine3D 以 java 模式启动：npm run dev:java -- --port 5178 --strictPort
- *     （.env.java.local 指向 project/version 与开发凭据）。
- *
- * 运行：node tools/verify-java-assets.mjs
- * 产物：docs/java-backend/captures/w6-assets-*.png 与本目录 evidence JSON。
+ * Java 交付线资产与 P5-2 浏览器回归。前置 5185/18080，项目 7，正式版本 7 和备用版本 8。
+ * 使用真实 Java 快照对照浏览器场景。令牌只用于请求，不写入证据。
  */
+import { verifyResources } from './verify-v2-resources.mjs'
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -24,16 +10,17 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const PORT = 9343
-const BASE = process.env.W6_BASE || 'http://localhost:5178'
-const PAGE = `${BASE}/workspace/local`
+const PORT = 9375
+const BASE = process.env.W6_BASE || 'http://localhost:5185'
+
 const JAVA_BASE = process.env.W6_JAVA_BASE || 'http://127.0.0.1:18080/api/v1'
 const PROJECT_ID = process.env.W6_PROJECT_ID || '7'
 const VERSION_ID = process.env.W6_VERSION_ID || '7'
 const ADMIN_USER = process.env.W6_ADMIN_USER || 'admin'
 const ADMIN_PASSWORD = process.env.W6_ADMIN_PASSWORD || 'Admin@12345'
+const PAGE = `${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = path.join(ROOT, 'docs', 'java-backend', 'captures')
+const OUT_DIR = path.join(ROOT, 'docs', 'v2-p5b')
 
 const EXPECTED = {
     assetCount: 8,
@@ -52,18 +39,7 @@ function check(name, ok, detail = '') {
     checks.push({ name, ok, detail })
 }
 
-/** 面板对深色地层配色做亮度抬升，脚本按同一规则计算期望值 */
-function readableOnDark(hex) {
-    const match = /^#?([0-9a-f]{6})$/i.exec(hex || '')
-    if (!match) return null
-    const value = parseInt(match[1], 16)
-    const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-    const luminance = (0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]) / 255
-    if (luminance >= 0.35) return `#${match[1].toLowerCase()}`
-    const lift = channel => Math.round(channel + (255 - channel) * 0.45)
-    return `#${channels.map(c => lift(c).toString(16).padStart(2, '0')).join('')}`
-}
-
+let auth
 /** 直接读 Java 接口得到期望资产清单（与浏览器面板逐项比对） */
 async function fetchExpectedAssets() {
     const login = await fetch(`${JAVA_BASE}/auth/login`, {
@@ -73,6 +49,7 @@ async function fetchExpectedAssets() {
     }).then(r => r.json())
     const token = login?.data?.accessToken
     if (!token) throw new Error('Java 登录失败，无法读取期望资产清单')
+    auth = { Authorization: `Bearer ${token}` }
     const response = await fetch(`${JAVA_BASE}/projects/${PROJECT_ID}/versions/${VERSION_ID}/assets`, {
         headers: { Authorization: `Bearer ${token}` },
     })
@@ -82,13 +59,13 @@ async function fetchExpectedAssets() {
 }
 
 const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--enable-unsafe-swiftshader',
-    '--no-sandbox', `--remote-debugging-port=${PORT}`, '--window-size=1680,1050', 'about:blank'],
+    '--no-sandbox', `--remote-debugging-port=${PORT}`, '--window-size=1920,1080', 'about:blank'],
     { stdio: 'ignore' })
 
 let ws
 let msgId = 0
 const pending = new Map()
-const network = { assetList: [], assetFiles: [] }
+const network = { assetList: [], assetFiles: [], traffic: [] }
 
 function send(method, params = {}) {
     const id = ++msgId
@@ -98,7 +75,8 @@ function send(method, params = {}) {
 
 async function evaluate(expression) {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
-    if (result.exceptionDetails) throw new Error(`eval failed: ${result.exceptionDetails.text} :: ${expression.slice(0, 120)}`)
+    if (!result) throw new Error('CDP 求值失败')
+    if (result.exceptionDetails) throw new Error(`eval failed: ${result.exceptionDetails.exception?.description || result.exceptionDetails.text} :: ${expression.slice(0, 120)}`)
     return result.result?.value
 }
 
@@ -121,13 +99,13 @@ async function saveCanvasCapture(name) {
         return
     }
     writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'))
-    check(`截图 ${name}`, true, `docs/java-backend/captures/${name}.png`)
+    check(`截图 ${name}`, true, `docs/v2-p5b/${name}.png`)
 }
 
 async function savePageShot(name) {
     const shot = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(shot.data, 'base64'))
-    check(`整页截图 ${name}`, true, `docs/java-backend/captures/${name}.png`)
+    check(`整页截图 ${name}`, true, `docs/v2-p5b/${name}.png`)
 }
 
 try {
@@ -152,6 +130,13 @@ try {
             pending.delete(message.id)
             return
         }
+        if (message.method === 'Network.requestWillBeSent') {
+            const { url, headers } = message.params.request
+            if (/versions\/\d+\/(assets|boreholes|auxiliary-models)|\/static\/models/.test(url)) {
+                network.traffic.push({ url, bearer: /^Bearer /.test(headers.Authorization || headers.authorization || '') })
+            }
+        }
+        if (message.method === 'Runtime.exceptionThrown') console.warn(message.params.exceptionDetails.exception?.description)
         if (message.method === 'Network.responseReceived') {
             const { response } = message.params
             if (new RegExp(`/projects/${PROJECT_ID}/versions/${VERSION_ID}/assets$`).test(response.url)) {
@@ -165,76 +150,33 @@ try {
     await send('Page.enable')
     await send('Runtime.enable')
     await send('Network.enable')
-    await send('Page.navigate', { url: PAGE })
+    await send('Emulation.setDeviceMetricsOverride', { width:1920, height:1080, deviceScaleFactor:1, mobile:false })
+    await send('Page.navigate' , { url: PAGE })
     const bridgeReady = await poll(`typeof window.__geomine === 'object' ? 1 : 0`)
     check('远程控制桥就绪', bridgeReady === 1)
 
     // ---------- 1. 资产面板：8 个 Java 资产 ----------
-    const assetTabClicked = await evaluate(`(() => {
-        const buttons = [...document.querySelectorAll('.panel-tabs button')]
-        const assets = buttons.find(b => (b.textContent || '').includes('资源'))
-        if (!assets) return false
-        assets.click()
-        return true
-    })()`)
-    check('切到「资源」页签', assetTabClicked === true)
-    const rowsReady = await poll(`document.querySelectorAll('.resource-row').length === ${EXPECTED.assetCount} ? 1 : 0`)
-    check('资产面板显示 8 个对象', rowsReady === 1,
-        `rows=${await evaluate(`document.querySelectorAll('.resource-row').length`)}`)
-
-    const panelRows = await evaluateJson(`[...document.querySelectorAll('.resource-row')].map(row => {
-        const symbol = row.querySelector('.resource-symbol')
-        return {
-            name: row.querySelector('.resource-name strong')?.textContent?.trim() || '',
-            subtitle: row.querySelector('.resource-name small')?.textContent?.trim() || '',
-            state: row.querySelector('.load-state')?.textContent?.trim() || '',
-            color: symbol ? getComputedStyle(symbol).borderTopColor : '',
-            symbolText: symbol?.textContent?.trim() || '',
-        }
-    })`)
-    const hexOf = rgb => {
-        const match = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb || '')
-        return match ? `#${[1, 2, 3].map(i => Number(match[i]).toString(16).padStart(2, '0')).join('')}` : null
-    }
-    check('面板顺序与 Java 资产层序一致（code 出现在副标题）',
-        panelRows.every((row, index) => row.subtitle.startsWith(`${expectedAssets[index].code} · 层序 ${expectedAssets[index].layerIndex}`)),
-        panelRows.map(r => r.subtitle).join(' | '))
-    check('面板名称 = Java 资产名称',
-        panelRows.every((row, index) => row.name === expectedAssets[index].name),
-        panelRows.map(r => r.name).join(','))
-    check('面板颜色 = Java colorHex（深色做同规则亮度抬升）',
-        panelRows.every((row, index) => hexOf(row.color) === readableOnDark(expectedAssets[index].colorHex)),
-        panelRows.map((r, i) => `${hexOf(r.color)}/${expectedAssets[i].colorHex}`).join(' '))
-    check('8 个对象初始均为「加载」态',
-        panelRows.every(row => row.state === '加载'), panelRows.map(r => r.state).join(','))
-
-    const assetListNet = network.assetList[0]
-    check('浏览器实际请求 Java 资产清单（HTTP 200）',
-        network.assetList.length === 1 && assetListNet.status === 200,
-        assetListNet ? `${assetListNet.status} ${assetListNet.url}` : '未捕获')
-
+    const ready = await poll(`document.querySelectorAll('.resource-row.is-loaded').length === 8`)
+    check('首屏八个地层自动加载', ready)
+    const panelRows = await evaluate(`[...document.querySelectorAll('.resource-row')].map(row => ({
+        key: row.dataset.key, color: row.querySelector('.name i').style.backgroundColor,
+        name: row.querySelector('.name small')?.textContent
+    }))`)
+    check('层序、编码、名称和原色与 Java 版本清单一致', panelRows.length === 8 && panelRows.every((r,i) => {
+        const asset = expectedAssets[i]
+        const hex = '#' + r.color.match(/\d+/g).map(v => Number(v).toString(16).padStart(2,'0')).join('')
+        return r.key === 'stratum:' + asset.code && r.name === asset.name && hex === asset.colorHex.toLowerCase()
+    }))
+    check('初始不取孔或辅助组', !network.traffic.some(t => /boreholes|auxiliary-models/.test(t.url)))
+    check('清单只请求一次，文件请求全部带 Bearer', network.assetList.length === 1 &&
+        network.traffic.length === 9 && network.traffic.every(t => t.bearer), JSON.stringify(network.traffic))
+    await evaluate(`document.querySelector('[data-kind=stratum] header [data-unload]').click()`)
+    await sleep(300)
     const geometriesBefore = await evaluate('__geomine.handles.rendererManager.renderer.info.memory.geometries')
-
-    // ---------- 2. 逐个加载 8 个 GLB（DOM 真实点击） ----------
-    for (let i = 0; i < EXPECTED.assetCount; i += 1) {
-        const clicked = await evaluate(`(() => {
-            const row = [...document.querySelectorAll('.resource-row')]
-                .find(r => (r.querySelector('.load-state')?.textContent || '').trim() === '加载')
-            if (!row) return false
-            row.querySelector('.resource-main')?.click()
-            return true
-        })()`)
-        if (!clicked) { check(`点击第 ${i + 1} 个资产加载`, false, '未找到可加载行'); break }
-        const loaded = await poll(`(() => {
-            const loaded = [...document.querySelectorAll('.resource-row')]
-                .filter(r => (r.querySelector('.load-state')?.textContent || '').trim() === '已加载').length
-            const models = __geomine.info().models.length
-            return loaded === ${i + 1} && models === ${i + 1} ? 1 : 0
-        })()`, { timeout: 60000 })
-        check(`第 ${i + 1} 个资产加载完成（${expectedAssets[i].code}）`, loaded === 1,
-            loaded ? '' : `面板/场景计数未到 ${i + 1}`)
-    }
-
+    await evaluate(`document.querySelector('[data-quick]').click();document.querySelector('[data-quick]').click()`)
+    await poll('__geomine.info().models.length === 8')
+    await sleep(400)
+    check('双击一键只新增八次下载', network.assetFiles.length === 16)
     const sceneInfo = await evaluateJson('__geomine.info()')
     check('场景中 8 个模型均已注册', sceneInfo.models.length === EXPECTED.assetCount,
         `models=${sceneInfo.models.length}`)
@@ -254,7 +196,7 @@ try {
                 if (!node.isMesh) return
                 meshes++
                 const pos = node.geometry.getAttribute('position')
-                triangles += pos.count / 3
+                triangles += (node.geometry.index?.count ?? pos.count) / 3
                 for (let i = 0; i < pos.count; i += 1) {
                     v.fromBufferAttribute(pos, i)
                     node.localToWorld(v)
@@ -287,8 +229,8 @@ try {
         union.min[1] < 0 && union.max[1] > 2000 && union.max[1] < 5000,
         `y[${union.min[1].toFixed(1)}, ${union.max[1].toFixed(1)}]`)
 
-    check('浏览器下载 8 个 render GLB（HTTP 200 / model/gltf-binary）',
-        network.assetFiles.length === EXPECTED.assetCount &&
+    check('两轮各 8 个 render GLB（HTTP 200 / model/gltf-binary）',
+        network.assetFiles.length === 2 * EXPECTED.assetCount &&
         network.assetFiles.every(item => item.status === 200 && /gltf-binary/.test(item.type || '')),
         `count=${network.assetFiles.length} status=${[...new Set(network.assetFiles.map(i => i.status))].join(',')} type=${[...new Set(network.assetFiles.map(i => i.type))].join(',')}`)
     check('下载地址覆盖全部 8 个资产 ID',
@@ -317,8 +259,8 @@ try {
         check('填充面 27 环 / 三角形非空',
             fill.built.ringCount === EXPECTED.ringCount && fill.built.triangleCount > 0,
             `rings=${fill.built.ringCount} triangles=${fill.built.triangleCount}`)
-        check('local 演示定位基准 = Java 版本 originM',
-            fill.built.originSource === 'java' &&
+        check('工作台定位基准 = Java 版本 originM',
+            fill.built.originSource === 'project' &&
             ['x', 'y', 'z'].every(key => Math.abs(fill.built.origin[key] - EXPECTED.origin[key]) < 1e-6),
             `originSource=${fill.built.originSource} ${JSON.stringify(fill.built.origin)}`)
 
@@ -405,14 +347,8 @@ try {
     }
 
     // ---------- 5. 二维纵向剖面与三维同源 ----------
-    const dockOpened = await evaluate(`(() => {
-        const btn = [...document.querySelectorAll('.dock-tabs button')]
-            .find(b => (b.textContent || '').includes('剖面填充'))
-        if (!btn) return false
-        btn.click()
-        return true
-    })()`)
-    check('打开「剖面填充」二维页签', dockOpened === true)
+    const dockOpened = await poll(`Boolean(document.querySelector('.profile-chart'))`, {timeout:4000})
+    check('剖面开启后同屏渲染二维图', dockOpened === true)
     await sleep(1800)
     const chartJson = await evaluate(`(async () => {
         const url = performance.getEntriesByType('resource').map(e => e.name)
@@ -426,7 +362,7 @@ try {
         const paths = inst.getZr().storage.getDisplayList()
             .filter(e => e.type === 'path' && typeof e.shape?.pathData === 'string')
         return JSON.stringify({
-            series: option.series.map(s => ({ id: s.id, name: s.name, first: s.data?.[0] })),
+            series: option.series.filter(s => !['__corridor_holes__','__borehole_labels__'].includes(s.id)).map(s => ({ id: s.id, name: s.name, first: s.data?.[0] })),
             subpaths: paths.map(e => (e.shape.pathData.match(/M/g) || []).length),
         })
     })()`)
@@ -469,6 +405,8 @@ try {
     check('卸载后 GPU 几何数回到页面基线（无泄漏）',
         geometriesUnloaded === geometriesBefore, `${geometriesLoaded} → ${geometriesUnloaded}（基线 ${geometriesBefore}）`)
 
+    const resources = await verifyResources({ evaluate, poll, check, send, savePageShot, network,
+        auth, api: `${JAVA_BASE}/projects/${PROJECT_ID}/versions/${VERSION_ID}`, page: PAGE })
     const failures = checks.filter(item => !item.ok)
     const evidence = {
         capturedAt: new Date().toISOString(),
@@ -480,7 +418,7 @@ try {
                 id: a.id, code: a.code, name: a.name, layerIndex: a.layerIndex, colorHex: a.colorHex,
             })),
         },
-        panelRows,
+        resources, panelRows,
         modelStats,
         sceneBox: union,
         fill: fill ? { objectCount: fill.objectCount, ringCount: fill.ringCount, built: fill.built } : null,
@@ -494,7 +432,7 @@ try {
         checks,
         failures: failures.map(item => item.name),
     }
-    writeFileSync(path.join(OUT_DIR, 'w6-assets-browser-evidence.json'), JSON.stringify(evidence, null, 2))
+    writeFileSync(path.join(OUT_DIR, 'p5b-evidence.json'), JSON.stringify(evidence, null, 2))
     console.log(`\n结果：${checks.length - failures.length}/${checks.length} 通过`)
     if (failures.length) {
         console.error('失败项：', failures.map(item => item.name).join(' | '))

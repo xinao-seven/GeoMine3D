@@ -55,6 +55,7 @@ public class MybatisVisualPreferenceRepository implements VisualPreferenceReposi
         int updated = mapper.update(null, Wrappers.<VisualPreferenceDO>lambdaUpdate()
                 .eq(VisualPreferenceDO::getId, id)
                 .eq(VisualPreferenceDO::getRevision, expectedRevision)
+                .set(VisualPreferenceDO::getFormatVersion, 2)
                 .set(VisualPreferenceDO::getPreferencesJson, writeJson(preferences.preferences()))
                 .set(VisualPreferenceDO::getRevision, expectedRevision + 1)
                 .set(VisualPreferenceDO::getUpdatedAt, UtcTime.toDb(preferences.updatedAt())));
@@ -76,6 +77,7 @@ public class MybatisVisualPreferenceRepository implements VisualPreferenceReposi
         row.setModelVersionId(preferences.versionId());
         row.setUserId(preferences.userId());
         row.setRevision(preferences.revision());
+        row.setFormatVersion(2);
         row.setPreferencesJson(writeJson(preferences.preferences()));
         row.setCreatedAt(UtcTime.toDb(preferences.createdAt()));
         row.setUpdatedAt(UtcTime.toDb(preferences.updatedAt()));

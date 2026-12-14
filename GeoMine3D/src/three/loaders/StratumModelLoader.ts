@@ -11,7 +11,6 @@ function createLoader(): GLTFLoader {
     const loader = new GLTFLoader()
     const dracoLoader = new DRACOLoader()
     dracoLoader.setDecoderPath(DRACO_DECODER_PATH)
-    dracoLoader.preload()
     loader.setDRACOLoader(dracoLoader)
     return loader
 }
@@ -125,15 +124,8 @@ export class StratumModelLoader {
 
             mesh.material = lambertMaterial
 
-            const edges = new THREE.EdgesGeometry(mesh.geometry)
-            const edgesMaterial = new THREE.LineBasicMaterial({
-                color: 0x000000,
-                transparent: true,
-                opacity: 0.8,
-            })
-            const edgeLines = new THREE.LineSegments(edges, edgesMaterial)
-            edgeLines.visible = false
-            mesh.add(edgeLines)
+            // 表示方式由 RepresentationManager 按需建边；首屏不扫描三角形。
+            originalMaterial?.dispose()
 
             const baseLayerName = layerNames[meshCode]
                 || (meshes.length === 1
@@ -151,7 +143,6 @@ export class StratumModelLoader {
                 modelId: model.id,
                 layerIndex: meshIndex,
                 layerName,
-                edgeLines,
             }
             meshIndex += 1
         })
