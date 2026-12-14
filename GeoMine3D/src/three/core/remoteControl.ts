@@ -426,7 +426,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
         },
 
-        /** 沉陷位移场对比控制 */
+        /** 沉陷位移场对比控制（P4：0/3/6/12 月阶段 + 基线开关） */
         settlement: {
             enable(on: boolean) {
                 const s = options.getSettlementStore?.()
@@ -434,28 +434,37 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 s.enabled = Boolean(on)
                 return { enabled: s.enabled }
             },
-            /** time: 0=沉陷前, 1=沉陷后; exaggeration: 纯显示端夸大; colorMode: original|dz|magnitude; renderMode: cpu|gpu */
+            /**
+             * stage/stageIndex: 阶段序号；time 为旧脚本兼容（0→首期，1→末期）；
+             * exaggeration: 纯显示端夸大；colorMode: original|dz|magnitude；baseline: 基线开关。
+             */
             set(opts: {
-                time?: number; exaggeration?: number
-                colorMode?: 'original' | 'dz' | 'magnitude'
-                renderMode?: 'cpu' | 'gpu'
+                stage?: number; stageIndex?: number; time?: number; exaggeration?: number
+                colorMode?: 'original' | 'dz' | 'magnitude'; baseline?: boolean
             } = {}) {
                 const s = options.getSettlementStore?.()
                 if (!s) return { error: 'settlement store not ready' }
-                if (opts.time !== undefined) s.time = Math.min(1, Math.max(0, opts.time))
-                if (opts.exaggeration !== undefined) s.exaggeration = opts.exaggeration
-                if (opts.colorMode) s.colorMode = opts.colorMode
-                if (opts.renderMode) s.renderMode = opts.renderMode
+                const stage = opts.stage ?? opts.stageIndex
+                if (stage !== undefined) s.setStage(stage)
+                else if (opts.time !== undefined) {
+                    s.setStage(opts.time <= 0 ? 0 : Math.max(0, s.stages.length - 1))
+                }
+                if (opts.exaggeration !== undefined) s.setExaggeration(opts.exaggeration)
+                if (opts.colorMode) s.setColorMode(opts.colorMode)
+                if (opts.baseline !== undefined) s.setBaselineCompare(Boolean(opts.baseline))
                 return api.settlement.info()
             },
             info() {
                 const s = options.getSettlementStore?.()
                 if (!s) return { error: 'settlement store not ready' }
                 return {
-                    enabled: s.enabled, time: s.time, exaggeration: s.exaggeration, colorMode: s.colorMode,
-                    renderMode: s.renderMode,
-                    maxSubsidenceM: s.maxSubsidenceM, maxHorizontalM: s.maxHorizontalM,
-                    displayZScale: s.displayZScale, workingsFollow: s.workingsFollow,
+                    enabled: s.enabled, stageIndex: s.stageIndex, stageLabel: s.stageLabel,
+                    stageCount: s.stages.length,
+                    stageMaxSubsidenceM: s.stageMaxSubsidenceM, exaggeration: s.exaggeration,
+                    colorMode: s.colorMode, baselineCompare: s.baselineCompare,
+                    dataKind: s.dataKind, declaration: s.declaration,
+                    fieldName: s.fieldName, capability: s.capability,
+                    maxSubsidenceM: s.maxSubsidenceM,
                     boundLayers: s.boundLayers, boundVertices: s.boundVertices,
                     appliedMaxDz: s.appliedMaxDz, loadError: s.loadError,
                     bindIssues: s.bindIssues,

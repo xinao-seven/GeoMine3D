@@ -38,6 +38,8 @@ public enum ErrorCode {
     MODELING_INPUT_INVALID,
     /** GLB 容器或 accessor 组合超出最小解析器支持范围（W2-01、W3-02）。 */
     GLB_UNSUPPORTED,
+    /** 沉陷场 manifest/数组/剖面参数不合法（P4）。 */
+    SETTLEMENT_FIELD_INVALID,
     /** 传输格式不支持。 */
     UNSUPPORTED_MEDIA_TYPE,
     /** HTTP 方法不支持。 */

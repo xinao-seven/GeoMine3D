@@ -100,14 +100,14 @@
 
                 <div v-else-if="activeModule === 'analysis'" class="left-body task-list" role="list">
                     <button v-for="task in TASKS" :key="task.id" type="button" role="listitem"
-                        class="task-item" :class="{ on: activeDock === task.id, pending: task.pending }"
+                        class="task-item" :class="{ on: activeDock === task.id, pending: task.pending || taskBadge(task) }"
                         @click="selectTask(task.id)">
                         <span class="task-ico"><el-icon><component :is="task.icon" /></el-icon></span>
                         <span class="task-main">
                             <span class="task-name">{{ task.label }}</span>
                             <span class="task-sub">{{ task.sub }}</span>
                         </span>
-                        <span v-if="task.pending" class="task-pending">{{ task.pending }}</span>
+                        <span v-if="taskBadge(task)" class="task-pending">{{ taskBadge(task) }}</span>
                         <el-icon class="task-arrow"><ArrowRight /></el-icon>
                     </button>
                     <p class="task-tip">右侧显示当前工具参数，底部结果区与左列任务同步。</p>
@@ -239,7 +239,7 @@ const TASKS: TaskDef[] = [
     { id: 'virtual', label: '虚拟钻孔', sub: 'IDW 8 邻孔 · 煤3-1 顶底厚', icon: 'Coin' },
     { id: 'clip', label: '实时三轴剖切', sub: 'X / Y / Z 单活动平面 · 封口', icon: 'Scissor' },
     { id: 'records', label: '测距', sub: '两点拾取 · 工程距离 · 记录', icon: 'List' },
-    { id: 'settlement', label: '沉陷对比', sub: '0 / 3 / 6 / 12 月 · 竖向位移', icon: 'TrendCharts', pending: 'P4' },
+    { id: 'settlement', label: '沉陷对比', sub: '0 / 3 / 6 / 12 月 · 竖向位移', icon: 'TrendCharts' },
 ]
 
 /** 兼容 P1 脚本的旧模式名（仅绑定到 V2 模块/任务，不再有旧模式段外观）。 */
@@ -292,6 +292,23 @@ function compactNumber(value: number) {
     return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 }
 
+/**
+ * 分析任务的能力徽标：沉陷入口由 Java 场清单与设备 GPU 能力决定。
+ * - 未登记 → “未登记”（仍可打开面板看说明）；
+ * - 读取失败/设备不支持 → “不可用”；
+ * - 就绪 → 不显示徽标。
+ */
+function taskBadge(task: TaskDef): string {
+    if (task.pending) return task.pending
+    if (task.id !== 'settlement') return ''
+    switch (settlementStore.capability) {
+        case 'loading': return '检测中'
+        case 'missing': return '未登记'
+        case 'error': return '不可用'
+        default: return settlementStore.gpuState === 'unsupported' ? 'GPU 不足' : ''
+    }
+}
+
 /** 进入分析模块时保证有一个有效的分析任务（默认勘探线）。 */
 function ensureAnalysisTask() {
     if (!TASKS.some(item => item.id === activeDock.value)) {
@@ -331,6 +348,8 @@ function selectTask(id: WorkspaceDock, sync = true) {
         sceneStore.activateTool(null)
         sectionStore.cancelPicking()
         workspace.openDock('settlement')
+        // 入口按真实能力状态启用：首次进入时读取当前版本的 Java 场清单。
+        if (settlementStore.capability === 'unknown') void settlementStore.refreshCapability()
     }
     if (sync) syncModeQuery()
 }
@@ -522,6 +541,8 @@ async function initWorkspaceContext() {
     if (token !== initSeq) return
     await bookmarkStore.initForProject(routeProjectId)
     if (token !== initSeq) return
+    // 沉陷入口能力：Java 场清单（缺场时不显示模拟数值，也不回退静态目录）。
+    void settlementStore.refreshCapability()
     applyModeQuery()
     // 首屏默认 8 地层：等 SceneCanvas 挂载后按当前上下文串行加载一次。
     await nextTick()

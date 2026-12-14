@@ -42,3 +42,12 @@ archive/
 
 # 交付包替换前的本地备份（体积大，仅留本机回滚用）
 server/static/models/_backup_web_package_*/
+
+# P4：沉陷场生成物（15 MB bin / 6 MB npz）只在本机生成并登记到 Java，不入库
+tools/settlement/out/
+
+# P4 运行期日志（证据摘要另存 docs/v2-p4/*.txt）
+docs/v2-p4/backend.log
+docs/v2-p4/backend.err.log
+docs/v2-p4/vite-*.log
+.w405/

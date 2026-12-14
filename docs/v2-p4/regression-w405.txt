@@ -1,0 +1,40 @@
+[PASS] 远程控制桥就绪
+[PASS] B—B′ 8 对象全部构建  objectCount=8
+[PASS] 数据源为 Java W4 分析接口  {"source":"java","label":"版本分析接口","projectId":"7","versionId":"7","routeProjectId":"local","local":true,"endpoint":"POST /java-api/v1/projects/7/analysis/section"}
+[PASS] 响应 modelVersionId = 7  modelVersionId=7
+[PASS] 响应端点 A = 请求端点 A  37421672.485, 4300144.085
+[PASS] 响应端点 B = 请求端点 B  37434472.485, 4300144.085
+[PASS] 剖面长度 = 12800.00 m  lengthM=12800
+[PASS] 8 对象 / 27 环  8 对象 / 27 环
+[PASS] 净面积 = Java/Golden 全精度值  netAreaM2=2262880.1877499926
+[PASS] 标高范围 1041.00 ~ 1293.34 m  1041 ~ 1293.34
+[PASS] 27 环全部重建（场景网格口径）  built.ringCount=27
+[PASS] 三角化产出非空  triangles=5084
+[PASS] 逐对象三角化面积 = Java 净面积（洞真实扣除）  L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36
+[PASS] 浏览器 vertices = 论文 Golden 全精度（逐位一致）  maxDiff=1.8189894035458565e-12
+[PASS] 浏览器 verticesRounded = Golden 两位小数（逐点一致）  maxDiff=0 missing=0
+[PASS] 全精度与两位小数确为两套值（L01 261/261 不同）  L01 261/261，全部 5474/5474
+[PASS] 全精度≠两位小数最大偏差 ≈ 0.005 m  max=0.004996798956426574
+[PASS] local 演示定位基准 = Java 版本原点  originSource=java
+[PASS] 原点数值 = 版本 originM / displayZScale=20  {"x":37428072.48500001,"y":4300144.084999999,"z":1149.6585127075148,"displayZScale":20}
+[PASS] 捕获浏览器发往 Java 的 POST /analysis/section  200 http://localhost:5178/java-api/v1/projects/7/analysis/section
+[PASS] 请求 modelVersionId = 目标版本  modelVersionId=7
+[PASS] 请求端点 A/B 为 B—B′ 精确值  {"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085}}
+[PASS] 请求走廊半宽 = 300 m  corridorHalfWidthM=300
+[PASS] 响应 HTTP 200 且带 X-Trace-Id  HTTP 200 traceId=b29c57d9c16240f5a69f53ce6cb03b05
+[PASS] 浏览器收到的响应 = 8 对象 / 27 环  8 / 27
+[PASS] 浏览器收到的响应无跳过层  skipped=[]
+[PASS] 启用后 GPU 几何数增加  4 → 20
+[PASS] 截图 w405-3d-section-fill-java  docs/java-backend/captures/w405-3d-section-fill-java.png
+[PASS] 截图 w405-3d-highlight-u04f3  docs/java-backend/captures/w405-3d-highlight-u04f3.png
+[PASS] 打开「勘探线剖面」二维页签
+[PASS] 二维剖面图 ECharts 实例可读
+[PASS] 二维图 8 个对象序列 = Java 响应对象  L01,L02,U04F1,U04F2,U04F3,C22,L06,L07
+[PASS] 二维图对象名称 = Java 响应名称
+[PASS] 二维图逐对象环数 = Java 响应（合计 27 子路径）  M 数 1,2,8,7,5,2,1,1 合计 27
+[PASS] 二维图取点 = Java 响应环首顶点（二维/三维同源）
+[PASS] 整页截图 w405-2d-profile-java  docs/java-backend/captures/w405-2d-profile-java.png
+[PASS] 整页截图 w405-3d-and-2d-java  docs/java-backend/captures/w405-3d-and-2d-java.png
+[PASS] 关闭后 GPU 几何数回落到基线  20 → 4（基线 4）
+
+结果：38/38 通过

@@ -1,0 +1,55 @@
+[PASS] 远程控制桥就绪
+[PASS] 远程控制桥就绪
+[PASS] B—B′ 8 对象构建  objectCount=8
+[PASS] 打开「勘探线剖面」二维页签
+[PASS] 注入任意线 provider 后允许端点编辑  {"canEditLine":true,"hasProvider":true}
+[PASS] 剖面线管理器和 A/B 手柄就绪  handleCount=2
+[PASS] 初始端点 = B—B′ 精确值  37421672.485,37434472.485
+[PASS] 端点 B 屏幕坐标可投影  849, 286
+[PASS] 拖动后最终响应已应用（结果长度 = 当前线长度）
+[PASS] 端点 B 已随拖动改变  位移 16612.49 m
+[PASS] 三维手柄与 store 端点一致
+[PASS] 请求记录：至少 3 次发起、至少 1 次取消、0 次过期丢弃  {"issued":8,"applied":2,"aborted":6,"dropped":0,"lastReason":"drag-end","lastRequestedAt":1797229078066,"lastAppliedAt":1797229078333,"lastLatencyMs":266.19999999552965}
+[PASS] provider 侧确认旧请求被 abort  calls=7 aborted=6
+[PASS] 最终响应端点 = 松手端点  respB=37431223.19, lineB=37431223.19
+[PASS] 保留侧裁剪平面随线更新  normal=(0.863, 0.000, -0.506) constant=5521.20
+[PASS] 三维填充面按新线重建（8 对象）  objectCount=8 ringCount=27
+[PASS] 二维剖面横轴 = 拖动后线长度  xAxisMax=18884.731056597044 line=18884.731056597044
+[PASS] 截图 f3-drag-line-3d  docs/f3-captures/f3-drag-line-3d.png
+[PASS] 找到可点击的三维填充对象  U04F3 @ 750,297
+[PASS] 点击三维对象 → 二维同步高亮（来源 3d）  U04F3
+[PASS] 二维图出现高亮环叠层（对象环数 + 总环数）  series=L01,L02,U04F1,U04F2,U04F3,C22,L06,L07,__section_highlight__ M=32
+[PASS] 整页截图 f3-3d-to-2d-highlight  docs/f3-captures/f3-3d-to-2d-highlight.png
+[PASS] 二维目标环屏幕坐标可计算  698,724
+[PASS] 点击二维环 → 高亮来源为 2d  U04F3 / 2d
+[PASS] 三维填充面高亮状态 = 二维点击对象  3d=U04F3 2d=U04F3
+[PASS] 二维高亮叠层 = 被点击对象的环数  object=U04F3 rings=5 M=32
+[PASS] 保存书签成功  bm-mxmvsimv-8q1do
+[PASS] 书签端点 = B—B′
+[PASS] 书签保留侧 = RIGHT  RIGHT
+[PASS] 书签竖向倍率 = 40  40
+[PASS] 书签相机为工程坐标（非局部小坐标）  {"x":37441022.4787969,"y":4275788.688940116,"z":1474.2043261007084}
+[PASS] 书签图层状态：L01 隐藏 / L02 0.4  states=8
+[PASS] 书签已落本机存储（契约字段完整）  count=1
+[PASS] viewState 旁路已保存（场景图层/倍率之外的状态）  {"layerVisible":{"stratum":true,"borehole":false,"workingface":true,"roadway":true},"groupOpacity":{"stratum":1,"borehole":1,"workingface":1,"roadway":1},"showEdges":true,"sectionEnabled":true}
+[PASS] 记录“最后视图”指针（重开项目恢复用）  bm-mxmvsimv-8q1do
+[PASS] 恢复书签调用成功  true
+[PASS] 恢复后剖面会话可读
+[PASS] 恢复端点 = B—B′
+[PASS] 恢复保留侧 = RIGHT  RIGHT
+[PASS] 恢复竖向倍率 = 40  40
+[PASS] 恢复图层状态：L01 隐藏 / L02 0.4
+[PASS] 恢复场景图层：钻孔隐藏、边缘线开启  borehole=false edges=true
+[PASS] 恢复相机位姿 = 保存时位姿  maxDiff=1.54e-9
+[PASS] 整页截图 f3-bookmark-restored  docs/f3-captures/f3-bookmark-restored.png
+[PASS] 远程控制桥就绪
+[PASS] 重开项目自动恢复上次书签
+[PASS] 自动恢复：8 对象填充面已重建  objectCount=8
+[PASS] 自动恢复：保留侧 RIGHT / 倍率 40  RIGHT / 40
+[PASS] 自动恢复：图层状态 L01 隐藏 / L02 0.4
+[PASS] 自动恢复：钻孔隐藏、边缘线开启  borehole=false edges=true
+[PASS] 自动恢复：相机位姿 = 保存时位姿  maxDiff=1.54e-9
+[PASS] 截图 f3-bookmark-auto-restore-3d  docs/f3-captures/f3-bookmark-auto-restore-3d.png
+[PASS] 整页截图 f3-bookmark-auto-restore-page  docs/f3-captures/f3-bookmark-auto-restore-page.png
+
+全部验证通过。

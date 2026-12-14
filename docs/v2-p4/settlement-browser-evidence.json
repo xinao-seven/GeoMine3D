@@ -1,0 +1,369 @@
+{
+  "generatedUtc": "2026-12-14T06:22:33.881Z",
+  "base": "http://localhost:5185",
+  "projectId": "7",
+  "versionId": "7",
+  "fieldId": "1",
+  "checks": [
+    {
+      "name": "V2 工作台与远程桥就绪",
+      "ok": true,
+      "detail": "/workspace/7?version=7&remote=1"
+    },
+    {
+      "name": "8 个正式地层对象已加载",
+      "ok": true,
+      "detail": "models=8"
+    },
+    {
+      "name": "Java 场清单驱动入口为可用",
+      "ok": true,
+      "detail": "{\"enabled\":false,\"stageIndex\":3,\"stageLabel\":\"12 个月\",\"stageCount\":4,\"stageMaxSubsidenceM\":3.9059722423553467,\"exaggeration\":8,\"colorMode\":\"dz\",\"baselineCompare\":false,\"dataKind\":\"simulated\",\"declaration\":\"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。\",\"fieldName\":\"formal_8obj_pim_v1\",\"capability\":\"ready\",\"maxSubsidenceM\":3.9059722423553467,\"boundLayers\":0,\"boundVertices\":0,\"appliedMaxDz\":0,\"loadError\":null,\"bindIssues\":[],\"gpu\":null}"
+    },
+    {
+      "name": "场名 / 阶段 / 对象 / 顶点与登记一致",
+      "ok": true,
+      "detail": "{\"field\":\"formal_8obj_pim_v1\",\"stages\":4,\"dataKind\":\"simulated\"}"
+    },
+    {
+      "name": "入口能力与 GPU 浮点纹理可用",
+      "ok": true,
+      "detail": "{\"fieldName\":\"formal_8obj_pim_v1\",\"stageCount\":4,\"max\":3.9059722423553467,\"capability\":\"ready\",\"gpu\":\"supported\"}"
+    },
+    {
+      "name": "左侧模块导航含「分析」",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "左侧「分析 → 沉陷对比」入口可点击",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "右侧沉陷面板出现且标注模拟数据·非实测",
+      "ok": true,
+      "detail": "ANALYSIS / SETTLEMENT\n沉陷对比\n可用\n模拟数据 · 非实测\n数据源：Java 版本 7 · 1 份场\n启用沉陷对比\n启用后按阶段切换位移场"
+    },
+    {
+      "name": "入口不再显示 P4 占位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "启用后绑定 8 个对象",
+      "ok": true,
+      "detail": "{\"boundLayers\":8,\"boundVertices\":344047}"
+    },
+    {
+      "name": "绑定 344047 个顶点",
+      "ok": true,
+      "detail": "344047"
+    },
+    {
+      "name": "GPU 位移纹理 8 份 / 约 22.5 MB",
+      "ok": true,
+      "detail": "{\"meshes\":8,\"texels\":1409024,\"bytes\":22544384,\"patchedPrograms\":8}"
+    },
+    {
+      "name": "启用后纹理数增加（位移常驻显存）",
+      "ok": true,
+      "detail": "5 → 13"
+    },
+    {
+      "name": "GPU 路径不改写基线 position",
+      "ok": true,
+      "detail": "3615211.976299 / 3615211.976299"
+    },
+    {
+      "name": "0/3/6/12 月四张画面哈希不同",
+      "ok": true,
+      "detail": "d2180828 / 45528689 / eafdc9dd / 4588a205"
+    },
+    {
+      "name": "阶段切换保持同机位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "12 月阶段最大 |dz| 约 3.906 m（真实米）",
+      "ok": true,
+      "detail": "3.9059722423553467"
+    },
+    {
+      "name": "阶段切换不改写 position",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "基线开关关闭位移与着色",
+      "ok": true,
+      "detail": "{\"baseline\":true,\"applied\":0}"
+    },
+    {
+      "name": "基线与当前阶段画面不同",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关闭基线后回到当前阶段画面",
+      "ok": true,
+      "detail": "4588a205 / 4588a205"
+    },
+    {
+      "name": "面板提供「沿当前勘探线采样」按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B—B′ 曲线按当前勘探线采样",
+      "ok": true,
+      "detail": "{\"lengthM\":12800,\"points\":201}"
+    },
+    {
+      "name": "曲线含方向/阶段/里程/来源",
+      "ok": true,
+      "detail": "{\"direction\":\"downward\",\"stage\":\"12 个月\",\"source\":\"Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。\"}"
+    },
+    {
+      "name": "12 月沿线出现下沉（dz<0）",
+      "ok": true,
+      "detail": "-3.4307775497436523 / 3.4307775497436523"
+    },
+    {
+      "name": "底部结果区绘制 ECharts 下沉曲线",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "0 月曲线全零且方向为 none",
+      "ok": true,
+      "detail": "{\"stageIndex\":0,\"minDzM\":0,\"maxAbsDzM\":0,\"direction\":\"none\"}"
+    },
+    {
+      "name": "曲线随勘探线变化（短线 2,000 m）",
+      "ok": true,
+      "detail": "{\"lengthM\":2000,\"stageIndex\":3,\"points\":201}"
+    },
+    {
+      "name": "退出后移除 aSettleUv 采样属性",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "退出后释放 8 份位移纹理",
+      "ok": true,
+      "detail": "13 → 5（启用前 5）"
+    },
+    {
+      "name": "退出后恢复原材质画面",
+      "ok": true,
+      "detail": "0e543136 / 0e543136"
+    },
+    {
+      "name": "退出后 position 校验和不变",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浏览器零静态沉陷目录请求",
+      "ok": true,
+      "detail": "0 条"
+    },
+    {
+      "name": "manifest/data/profile 均走 Java 接口",
+      "ok": true,
+      "detail": "5 条 settlement-fields 请求"
+    },
+    {
+      "name": "未发出旧 Python 沉陷业务请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×800 无横向溢出",
+      "ok": true,
+      "detail": "scrollWidth=1280"
+    },
+    {
+      "name": "1280×800 右侧沉陷面板可见",
+      "ok": true,
+      "detail": "{\"width\":298,\"height\":704,\"visible\":\"visible\"}"
+    }
+  ],
+  "passed": true,
+  "info": {
+    "before": {
+      "enabled": false,
+      "stageIndex": 3,
+      "stageLabel": "12 个月",
+      "stageCount": 4,
+      "stageMaxSubsidenceM": 3.9059722423553467,
+      "exaggeration": 8,
+      "colorMode": "dz",
+      "baselineCompare": false,
+      "dataKind": "simulated",
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "fieldName": "formal_8obj_pim_v1",
+      "capability": "ready",
+      "maxSubsidenceM": 3.9059722423553467,
+      "boundLayers": 0,
+      "boundVertices": 0,
+      "appliedMaxDz": 0,
+      "loadError": null,
+      "bindIssues": [],
+      "gpu": null
+    },
+    "bound": {
+      "enabled": true,
+      "stageIndex": 3,
+      "stageLabel": "12 个月",
+      "stageCount": 4,
+      "stageMaxSubsidenceM": 3.9059722423553467,
+      "exaggeration": 8,
+      "colorMode": "dz",
+      "baselineCompare": false,
+      "dataKind": "simulated",
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "fieldName": "formal_8obj_pim_v1",
+      "capability": "ready",
+      "maxSubsidenceM": 3.9059722423553467,
+      "boundLayers": 8,
+      "boundVertices": 344047,
+      "appliedMaxDz": 31.247777938842773,
+      "loadError": null,
+      "bindIssues": [],
+      "gpu": {
+        "meshes": 8,
+        "texels": 1409024,
+        "bytes": 22544384,
+        "patchedPrograms": 8
+      }
+    },
+    "stage3": {
+      "enabled": true,
+      "stageIndex": 3,
+      "stageLabel": "12 个月",
+      "stageCount": 4,
+      "stageMaxSubsidenceM": 3.9059722423553467,
+      "exaggeration": 8,
+      "colorMode": "dz",
+      "baselineCompare": false,
+      "dataKind": "simulated",
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "fieldName": "formal_8obj_pim_v1",
+      "capability": "ready",
+      "maxSubsidenceM": 3.9059722423553467,
+      "boundLayers": 8,
+      "boundVertices": 344047,
+      "appliedMaxDz": 31.247777938842773,
+      "loadError": null,
+      "bindIssues": [],
+      "gpu": {
+        "meshes": 8,
+        "texels": 1409024,
+        "bytes": 22544384,
+        "patchedPrograms": 8
+      }
+    },
+    "baseline": {
+      "enabled": true,
+      "stageIndex": 3,
+      "stageLabel": "12 个月",
+      "stageCount": 4,
+      "stageMaxSubsidenceM": 3.9059722423553467,
+      "exaggeration": 8,
+      "colorMode": "dz",
+      "baselineCompare": true,
+      "dataKind": "simulated",
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "fieldName": "formal_8obj_pim_v1",
+      "capability": "ready",
+      "maxSubsidenceM": 3.9059722423553467,
+      "boundLayers": 8,
+      "boundVertices": 344047,
+      "appliedMaxDz": 0,
+      "loadError": null,
+      "bindIssues": [],
+      "gpu": {
+        "meshes": 8,
+        "texels": 1409024,
+        "bytes": 22544384,
+        "patchedPrograms": 8
+      }
+    }
+  },
+  "profile": {
+    "bBPrime": {
+      "fieldName": "formal_8obj_pim_v1",
+      "stageLabel": "12 个月",
+      "lengthM": 12800,
+      "direction": "downward",
+      "directionLabel": "竖向向下（负值为下沉）",
+      "source": "Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "points": 201,
+      "minDzM": -3.4307775497436523,
+      "maxAbsDzM": 3.4307775497436523,
+      "firstS": 0,
+      "lastS": 12800,
+      "dataKind": "simulated"
+    },
+    "stage0": {
+      "stageIndex": 0,
+      "minDzM": 0,
+      "maxAbsDzM": 0,
+      "direction": "none"
+    },
+    "shortLine": {
+      "lengthM": 2000,
+      "stageIndex": 3,
+      "points": 201
+    }
+  },
+  "screenshots": [
+    {
+      "name": "01-before-settlement-canvas-1920",
+      "sha256": "0e54313689103fca1cd47e4b8c737ca6605193050fcebfe0129c30df00e3fd59",
+      "bytes": 102657
+    },
+    {
+      "name": "02-stage0-canvas-1920",
+      "sha256": "d218082818a25d143b24dc594ed73bbe025d56c597e6d06299e6bd83b00ca60f",
+      "bytes": 103555
+    },
+    {
+      "name": "03-stage3-canvas-1920",
+      "sha256": "45528689d06f6d5c6733d0943bafec539ba0d6d341eca7bfbb47d2bea6a6521c",
+      "bytes": 155795
+    },
+    {
+      "name": "04-stage6-canvas-1920",
+      "sha256": "eafdc9ddf5e0f1aeaa49a856c97c783246db8920e8eeaf49e66319bfc9d620b3",
+      "bytes": 157714
+    },
+    {
+      "name": "05-stage12-canvas-1920",
+      "sha256": "4588a205cc991e872b75f382d82bc2b8090bfc7cfcfee8e23d091633798cc800",
+      "bytes": 158242
+    },
+    {
+      "name": "06-baseline-canvas-1920",
+      "sha256": "5ae1f0bddaece42975a87ce259e0054157dbbef10787c7df7fcfda96a15c7934",
+      "bytes": 107875
+    },
+    {
+      "name": "07-stage12-again-canvas-1920",
+      "sha256": "4588a205cc991e872b75f382d82bc2b8090bfc7cfcfee8e23d091633798cc800",
+      "bytes": 158242
+    },
+    {
+      "name": "10-after-settlement-canvas-1920",
+      "sha256": "0e54313689103fca1cd47e4b8c737ca6605193050fcebfe0129c30df00e3fd59",
+      "bytes": 102657
+    }
+  ],
+  "network": {
+    "settlement": 7,
+    "staticSettlement": 0
+  }
+}

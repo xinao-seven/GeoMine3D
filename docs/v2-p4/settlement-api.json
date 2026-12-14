@@ -1,0 +1,236 @@
+{
+  "list": [
+    {
+      "id": "1",
+      "projectId": "7",
+      "modelVersionId": "7",
+      "fieldName": "formal_8obj_pim_v1",
+      "dataKind": "simulated",
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "generatedUtc": "2026-12-14T05:50:37.455796Z",
+      "maxSubsidenceM": 3.9059722423553467,
+      "stageCount": 4,
+      "layerCount": 8,
+      "vertexCount": 344047,
+      "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+      "manifestSha256": "9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+      "npzSha256": "beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+      "stages": [
+        {
+          "index": 0,
+          "months": 0.0,
+          "label": "0 个月（采前）",
+          "progress": 0.0,
+          "radiusScale": 0.7,
+          "influenceRadiusM": 294.0,
+          "maxSubsidenceM": 0.0,
+          "meanSubsidenceM": 0.0,
+          "p95SubsidenceM": 0.0,
+          "affectedVertices": 0
+        },
+        {
+          "index": 1,
+          "months": 3.0,
+          "label": "3 个月",
+          "progress": 0.45,
+          "radiusScale": 0.85,
+          "influenceRadiusM": 357.0,
+          "maxSubsidenceM": 1.822503685951233,
+          "meanSubsidenceM": 0.5895823836326599,
+          "p95SubsidenceM": 1.5359597206115723,
+          "affectedVertices": 195512
+        },
+        {
+          "index": 2,
+          "months": 6.0,
+          "label": "6 个月",
+          "progress": 0.78,
+          "radiusScale": 0.95,
+          "influenceRadiusM": 399.0,
+          "maxSubsidenceM": 3.0840868949890137,
+          "meanSubsidenceM": 1.009261965751648,
+          "p95SubsidenceM": 2.5805253982543945,
+          "affectedVertices": 206014
+        },
+        {
+          "index": 3,
+          "months": 12.0,
+          "label": "12 个月",
+          "progress": 1.0,
+          "radiusScale": 1.0,
+          "influenceRadiusM": 420.0,
+          "maxSubsidenceM": 3.9059722423553467,
+          "meanSubsidenceM": 1.2872792482376099,
+          "p95SubsidenceM": 3.2587838172912598,
+          "affectedVertices": 209513
+        }
+      ],
+      "createdBy": "1",
+      "createdAt": "2026-12-14T06:00:17.813106Z"
+    }
+  ],
+  "profiles": {
+    "0": {
+      "lengthM": 12800.0,
+      "stageLabel": "0 个月（采前）",
+      "direction": "none",
+      "minDzM": -0.0,
+      "maxAbsDzM": 0.0,
+      "directionLabel": "该阶段沿线无竖向位移",
+      "source": "Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "sampleCount": 201,
+      "first": [
+        {
+          "s": 0.0,
+          "dz": -0.0
+        },
+        {
+          "s": 64.0,
+          "dz": -0.0
+        },
+        {
+          "s": 128.0,
+          "dz": -0.0
+        }
+      ],
+      "last": [
+        {
+          "s": 12672.0,
+          "dz": -0.0
+        },
+        {
+          "s": 12736.0,
+          "dz": -0.0
+        },
+        {
+          "s": 12800.0,
+          "dz": -0.0
+        }
+      ]
+    },
+    "1": {
+      "lengthM": 12800.0,
+      "stageLabel": "3 个月",
+      "direction": "downward",
+      "minDzM": -1.612548589706421,
+      "maxAbsDzM": 1.612548589706421,
+      "directionLabel": "竖向向下（负值为下沉）",
+      "source": "Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "sampleCount": 201,
+      "first": [
+        {
+          "s": 0.0,
+          "dz": -0.0
+        },
+        {
+          "s": 64.0,
+          "dz": -0.0
+        },
+        {
+          "s": 128.0,
+          "dz": -0.0
+        }
+      ],
+      "last": [
+        {
+          "s": 12672.0,
+          "dz": -0.459731787443161
+        },
+        {
+          "s": 12736.0,
+          "dz": -0.033502668142318726
+        },
+        {
+          "s": 12800.0,
+          "dz": -0.033502668142318726
+        }
+      ]
+    },
+    "2": {
+      "lengthM": 12800.0,
+      "stageLabel": "6 个月",
+      "direction": "downward",
+      "minDzM": -2.7142882347106934,
+      "maxAbsDzM": 2.7142882347106934,
+      "directionLabel": "竖向向下（负值为下沉）",
+      "source": "Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "sampleCount": 201,
+      "first": [
+        {
+          "s": 0.0,
+          "dz": -0.0
+        },
+        {
+          "s": 64.0,
+          "dz": -0.0
+        },
+        {
+          "s": 128.0,
+          "dz": -0.0
+        }
+      ],
+      "last": [
+        {
+          "s": 12672.0,
+          "dz": -0.8749067783355713
+        },
+        {
+          "s": 12736.0,
+          "dz": -0.09820245206356049
+        },
+        {
+          "s": 12800.0,
+          "dz": -0.09820245206356049
+        }
+      ]
+    },
+    "3": {
+      "lengthM": 12800.0,
+      "stageLabel": "12 个月",
+      "direction": "downward",
+      "minDzM": -3.4307775497436523,
+      "maxAbsDzM": 3.4307775497436523,
+      "directionLabel": "竖向向下（负值为下沉）",
+      "source": "Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "sampleCount": 201,
+      "first": [
+        {
+          "s": 0.0,
+          "dz": -0.0
+        },
+        {
+          "s": 64.0,
+          "dz": -0.0
+        },
+        {
+          "s": 128.0,
+          "dz": -0.0
+        }
+      ],
+      "last": [
+        {
+          "s": 12672.0,
+          "dz": -1.165655493736267
+        },
+        {
+          "s": 12736.0,
+          "dz": -0.15534548461437225
+        },
+        {
+          "s": 12800.0,
+          "dz": -0.15534548461437225
+        }
+      ]
+    }
+  },
+  "audit": [
+    {
+      "action": "SETTLEMENT_FIELD_REGISTER",
+      "result": "SUCCESS",
+      "traceId": "5a6c5f8ad1c04d5e8e76d1929271be46",
+      "modelVersionId": "7",
+      "fieldId": "1",
+      "reused": false
+    }
+  ]
+}

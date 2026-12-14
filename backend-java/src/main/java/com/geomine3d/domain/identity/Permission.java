@@ -17,6 +17,8 @@ public enum Permission {
     ASSET_WRITE,
     /** 封存版本的附属资产补录，仅 ADMIN。 */
     AUXILIARY_REGISTER,
+    /** 版本绑定的模拟沉陷场登记，仅 ADMIN；读取沿用 PROJECT_READ。 */
+    SETTLEMENT_REGISTER,
     PUBLISH,
     ROLLBACK,
     BOOKMARK_WRITE,

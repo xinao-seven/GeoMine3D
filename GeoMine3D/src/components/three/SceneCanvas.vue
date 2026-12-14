@@ -34,26 +34,27 @@
             </div>
         </div>
 
-        <!-- 沉陷对比状态与位移色标(启用对比时显示) -->
+        <!-- 沉陷对比状态与真实米色标（启用对比时显示） -->
         <div v-if="settlementStore.enabled" class="settlement-legend">
             <div class="sl-head">
-                <span>SETTLEMENT OVERLAY</span>
-                <b>沉陷对比（模拟数据） · t={{ Math.round(settlementStore.timePercent) }}%</b>
+                <span>SETTLEMENT OVERLAY · 模拟数据 · 非实测</span>
+                <b>{{ settlementStore.stageLabel }} · {{ settlementStore.fieldName }}</b>
             </div>
-            <template v-if="settlementStore.colorMode !== 'original'">
+            <template v-if="settlementStore.colorMode !== 'original' && !settlementStore.baselineCompare">
                 <div class="sl-bar"></div>
                 <div class="sl-scale">
                     <span>0</span>
-                    <span>{{ settlementStore.colorMode === 'dz'
-                        ? `竖向位移 ≤ ${settlementStore.maxSubsidenceM.toFixed(2)} m`
-                        : `水平位移幅值 ≤ ${settlementStore.maxHorizontalM.toFixed(2)} m` }}</span>
+                    <span>{{ settlementStore.colorMode === 'dz' ? '|dz|' : '合位移' }} ≤
+                        {{ settlementStore.stageMaxSubsidenceM.toFixed(3) }} m</span>
                 </div>
             </template>
-            <div class="sl-note">沉陷夸大 {{ settlementStore.exaggeration }}× · 叠加Z向 {{ verticalScale }}×</div>
+            <div class="sl-note">
+                真实米色带 · 夸大 {{ settlementStore.exaggeration }}× · 显示竖向 {{ verticalScale }}×
+            </div>
             <div class="sl-note sl-path">
-                {{ settlementStore.renderMode === 'gpu'
-                    ? 'GPU 路径：DataTexture 采样位移 + 片元色带'
-                    : 'CPU 路径：逐顶点改写 position / color' }}
+                {{ settlementStore.baselineCompare
+                    ? '基线画面：位移与着色已关闭，机位保持不变'
+                    : 'GPU 位移常驻显存；基础网格仍用于拾取/剖切' }}
             </div>
         </div>
 
@@ -145,12 +146,16 @@ import { ModelManager } from '@/three/managers/ModelManager'
 import { LayerManager } from '@/three/managers/LayerManager'
 import { HighlightManager } from '@/three/managers/HighlightManager'
 import { SelectionManager } from '@/three/managers/SelectionManager'
-import { SettlementManager } from '@/three/managers/SettlementManager'
+import { SettlementFieldManager } from '@/three/managers/SettlementFieldManager'
+import {
+    fetchSettlementFieldData,
+    fetchSettlementManifest,
+    resolveSettlementContext,
+} from '@/api/settlement'
 import { BoundaryOverlay } from '@/three/managers/BoundaryOverlay'
 import { ContourOverlay, contourColor } from '@/three/managers/ContourOverlay'
 import { StratumLodController } from '@/three/managers/StratumLodController'
 import { BasemapOverlay } from '@/three/managers/BasemapOverlay'
-import type { SettlementIndex } from '@/three/managers/SettlementManager'
 import { SectionFillManager, type SectionFillOrigin, type SectionOriginSource } from '@/three/managers/SectionFillManager'
 import { SectionLineManager } from '@/three/managers/SectionLineManager'
 import { AxialCapManager } from '@/three/managers/AxialCapManager'
@@ -180,7 +185,6 @@ import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useWorkContextStore } from '@/stores/workContextStore'
 import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
-import { SETTLEMENT_ENABLED } from '@/config/features'
 import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
 import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -321,7 +325,7 @@ let modelManager: ModelManager
 let layerManager: LayerManager
 let highlightManager: HighlightManager
 let selectionManager: SelectionManager
-let settlementManager: SettlementManager | null = null
+let settlementManager: SettlementFieldManager | null = null
 let sectionFillManager: SectionFillManager | null = null
 let sectionLineManager: SectionLineManager | null = null
 let axialCapManager: AxialCapManager | null = null
@@ -553,9 +557,7 @@ function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface
         if (req.type === 'stratum') {
             lodController?.unregister(req.id)
             sceneStore.removeStratumLayersByModel(req.id)
-            // 地层被移除后,沉陷位移场的绑定也要同步收缩(失效 mesh 会被自动修剪),
-            // 但在那之前必须把基线位置写回去,否则再加载会以变形位置为基线。
-            settlementManager?.restoreBase()
+            // 地层被移除后绑定会自动收缩；GPU 路径不改写 position，无需恢复基线。
         }
     }
     sceneStore.selectObject(null)
@@ -795,82 +797,87 @@ function onRotateXAxisToggle(value: boolean | string | number) {
 
 // ==================== Selection & Hover ====================
 
-// ==================== Settlement (沉陷对比) ====================
+// ==================== Settlement (沉陷对比, P4) ====================
 
 /**
- * 把位移场挂到当前已加载的地层几何上。
+ * 把 Java 沉陷场挂到当前已加载的地层几何上。
  *
- * 采用**几何变形**而不是双模型叠加 / shader 注入:
- * - 本数据 67~70% 顶点沉陷前后严格共面,双模型同屏必现 z-fighting;
- * - 本工程 HighlightManager/透明度面板会整块替换材质,shader 注入会丢;
- * 改几何则与剖切/炸开/拾取/高亮/透明度全部兼容。
+ * GPU 路径只注入顶点位移与片元色带：基线 `position` 永不改写，所以拾取、BVH
+ * 与剖切始终以基础网格为几何基准（界面同步标注）。材质被高亮临时替换后，
+ * `syncGpuMaterials()` 会把注入补到新材质上。
  */
 function syncSettlementBinding() {
     if (!settlementManager || !modelManager) return
-    if (!settlementStore.enabled) {
-        if (settlementManager.attachedCount) {
-            settlementManager.restoreBase()
-            settlementManager.detach()
-            settlementStore.boundLayers = 0
-            settlementStore.boundVertices = 0
-            settlementStore.bindIssues = []
-        }
+    if (!settlementStore.enabled || !settlementManager.loaded) {
+        settlementStore.clearBind()
         return
     }
     const count = settlementManager.attach(modelManager)
-    settlementStore.boundLayers = count
-    settlementStore.bindIssues = settlementManager.lastIssues.slice(0, 4).map(it => ({
-        label: it.layerCode === '-' ? it.mesh : it.layerCode,
-        detail: it.expected !== undefined && it.actual !== undefined
-            ? `${it.reason}（位移 ${it.expected} / 顶点 ${it.actual}）`
-            : it.reason,
-    }))
-    let verts = 0
-    for (const model of modelManager.getModelsByType('stratum')) {
-        model.object.traverse(child => {
-            if ((child as THREE.Mesh).isMesh) {
-                verts += (child as THREE.Mesh).geometry.getAttribute('position')?.count ?? 0
-            }
-        })
-    }
-    settlementStore.boundVertices = verts
+    settlementStore.setBindStats(count, settlementManager.boundVertices,
+        settlementManager.lastIssues.slice(0, 4).map(issue => ({
+            label: issue.layerCode === '-' ? issue.mesh : issue.layerCode,
+            detail: issue.expected !== undefined && issue.actual !== undefined
+                ? `${issue.reason}（位移 ${issue.expected} / 顶点 ${issue.actual}）`
+                : issue.reason,
+        })))
+    settlementStore.setGpuInfo(settlementManager.gpuStats, settlementManager.appliedMaxDz)
 }
 
-/** 首次启用时才拉取位移场数据(约 4 MB);索引很早就会先拉一次,用于面板展示元信息 */
+/** WebGL2 + 顶点纹理单元是 RGBA32F 位移采样的硬前提；不足时明确禁用入口。 */
+function detectSettlementGpuSupport(): boolean {
+    const renderer = rendererManager?.renderer
+    if (!renderer) {
+        settlementStore.setGpuSupport(false, '三维渲染器尚未就绪')
+        return false
+    }
+    const capabilities = renderer.capabilities as unknown as {
+        isWebGL2?: boolean
+        maxVertexTextures?: number
+    }
+    if (!capabilities.isWebGL2) {
+        settlementStore.setGpuSupport(false, '需要 WebGL2 才能对 float32 位移纹理做顶点采样。')
+        return false
+    }
+    if ((capabilities.maxVertexTextures ?? 0) <= 0) {
+        settlementStore.setGpuSupport(false, '当前 GPU 没有可用的顶点纹理单元。')
+        return false
+    }
+    settlementStore.setGpuSupport(true)
+    return true
+}
+
+/** 首次启用时从 Java 读取 manifest 与 float32 数组；不回退任何静态目录。 */
 async function ensureSettlementField(): Promise<boolean> {
-    if (!settlementManager) settlementManager = new SettlementManager()
+    if (!settlementManager) settlementManager = new SettlementFieldManager()
     if (settlementManager.loaded) return true
-    settlementStore.loading = true
+    if (!detectSettlementGpuSupport()) return false
+    const fieldId = settlementStore.activeFieldId
+    if (!fieldId) {
+        settlementStore.loadError = '当前版本没有可用的模拟沉陷场'
+        settlementStore.enabled = false
+        return false
+    }
+    settlementStore.fieldLoading = true
     settlementStore.loadError = null
     try {
-        const meta = await settlementManager.load()
-        applySettlementMeta(meta)
+        const context = settlementStore.context ?? await resolveSettlementContext()
+        const manifest = await fetchSettlementManifest(context, fieldId)
+        const data = await fetchSettlementFieldData(context, fieldId)
+        if (!isContextCurrent()) return false
+        settlementManager.load(manifest, data)
+        settlementStore.applyManifest(manifest)
         settlementStore.fieldLoaded = true
+        settlementManager.setStage(settlementStore.stageIndex)
+        settlementManager.setExaggeration(settlementStore.exaggeration)
+        settlementManager.setColorMode(settlementStore.colorMode)
+        settlementManager.setBaselineCompare(settlementStore.baselineCompare)
         return true
-    } catch (err) {
-        settlementStore.loadError = err instanceof Error ? err.message : String(err)
+    } catch (error) {
+        settlementStore.loadError = error instanceof Error ? error.message : String(error)
         settlementStore.enabled = false
         return false
     } finally {
-        settlementStore.loading = false
-    }
-}
-
-function applySettlementMeta(meta: SettlementIndex) {
-    settlementStore.maxSubsidenceM = meta.maxSubsidenceM
-    settlementStore.maxHorizontalM = meta.maxHorizontalM
-    settlementStore.displayZScale = meta.displayZScale
-    settlementStore.workingsFollow = meta.workingsFollowSettlement
-    settlementStore.generatedUtc = meta.generatedUtc
-}
-
-/** 只拉 4 KB 的索引,让面板在未启用时就能显示“最大沉降”等真实值 */
-async function prefetchSettlementMeta() {
-    if (!settlementManager) settlementManager = new SettlementManager()
-    try {
-        applySettlementMeta(await settlementManager.loadIndex())
-    } catch {
-        // 预取失败不提示,用户启用时会得到完整错误
+        settlementStore.fieldLoading = false
     }
 }
 
@@ -2029,12 +2036,11 @@ function onClipHeightChange(value: number | undefined) {
 
 /** 默认展开的工具分组;默认收起(减少对三维视野的占用)。
  * 二期.5：剖面/测距/分析已分别收敛到底部分析区、测量模式与分析页签，
- * 旧工具箱分组与沉陷入口不再从 URL 直接打开（代码保留，开关打开时可用）。 */
+ * 旧工具箱分组不再从 URL 直接打开。 */
 const LEGACY_TOOL_GROUPS = new Set(['section', 'measure', 'analysis'])
 const initialToolGroup = (() => {
     const requested = new URLSearchParams(location.search).get('toolbox') || ''
     if (!requested || LEGACY_TOOL_GROUPS.has(requested)) return ''
-    if (requested === 'settlement' && !SETTLEMENT_ENABLED) return ''
     return requested
 })()
 
@@ -2324,90 +2330,6 @@ const allToolGroups = computed<ToolGroup[]>(() => [
                 : []),
         ],
     },
-    {
-        key: 'settlement', label: '沉陷', icon: 'Odometer', toggleable: true, engaged: settlementStore.enabled,
-        controls: [
-            {
-                kind: 'note',
-                text: '当前为<b>模拟数据</b>：旧 14 层基线包位移场；正式 8 对象模拟位移场接入后按同一面板替换。',
-            },
-            {
-                kind: 'switch', label: '启用沉陷对比', value: settlementStore.enabled, event: 'settlement-toggle',
-                disabled: settlementStore.loading
-            },
-            {
-                kind: 'slider', label: '变形进程（0=沉陷前）', value: settlementStore.timePercent,
-                display: `${settlementStore.timePercent}%`, min: 0, max: 100, step: 1,
-                event: 'settlement-time', disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'slider', label: '沉陷夸大（纯显示）', value: settlementStore.exaggeration,
-                display: `${settlementStore.exaggeration}×`, min: 1, max: 50, step: 1,
-                event: 'settlement-exaggeration', disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'segment', label: '着色', value: settlementStore.colorMode,
-                options: [{ value: 'original', label: '地层' }, { value: 'dz', label: '沉降' },
-                { value: 'magnitude', label: '位移' }],
-                event: 'settlement-color', disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'segment', label: '渲染路径', value: settlementStore.renderMode,
-                options: [{ value: 'cpu', label: 'CPU 顶点' }, { value: 'gpu', label: 'GPU 着色' }],
-                event: 'settlement-render-mode', disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'action', label: '沉陷前（t=0）', event: 'settlement-before',
-                disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'action', label: '沉陷后（t=1）', event: 'settlement-after',
-                disabled: !settlementStore.enabled
-            },
-            {
-                kind: 'stats', items: [
-                    { label: '最大沉降', value: `${settlementStore.maxSubsidenceM.toFixed(2)} m` },
-                    { label: '最大水平', value: `${settlementStore.maxHorizontalM.toFixed(2)} m` },
-                    { label: '绑定层数', value: String(settlementStore.boundLayers) },
-                ]
-            },
-            {
-                kind: 'note',
-                text: '数据为真实米制。场景竖向 <b>' + verticalScale.value + '×</b>' +
-                    '，再叠加沉陷夸大 <b>' + settlementStore.exaggeration + '×</b>' +
-                    '，竖向上共放大约 <b>' + (verticalScale.value * settlementStore.exaggeration) + '×</b>。' +
-                    (settlementStore.workingsFollow ? '' : ' 巷道与工作面<b>不随沉陷移动</b>。')
-            },
-            {
-                kind: 'note',
-                text: '位移场为<b>模拟数据</b>（旧 14 层基线包）。正式 8 对象模拟位移场接入后替换。' +
-                    (settlementStore.renderMode === 'gpu'
-                        ? ' GPU 路径不回写几何，拾取/剖切仍按基线表面。'
-                        : '')
-            },
-            ...(settlementStore.enabled && !settlementStore.boundLayers
-                ? [{
-                    kind: 'note' as const,
-                    text: settlementStore.bindIssues.length
-                        ? '未绑定到地层：' + settlementStore.bindIssues
-                            .map(i => `<b>${i.label}</b> ${i.detail}`).join('；')
-                        : '尚未绑定到地层：请先加载地层模型。',
-                    warn: true
-                }]
-                : []),
-            ...(settlementStore.enabled && settlementStore.boundLayers && settlementStore.bindIssues.length
-                ? [{
-                    kind: 'note' as const,
-                    text: '部分层未绑定：' + settlementStore.bindIssues
-                        .map(i => `<b>${i.label}</b> ${i.detail}`).join('；'),
-                    warn: true
-                }]
-                : []),
-            ...(settlementStore.loadError
-                ? [{ kind: 'note' as const, text: settlementStore.loadError, warn: true }]
-                : []),
-        ],
-    },
 ])
 
 /**
@@ -2419,17 +2341,11 @@ const allToolGroups = computed<ToolGroup[]>(() => [
  * 旧工具箱分组保留在 allToolGroups 中（代码不删），默认不渲染。
  */
 const toolGroups = computed(() => allToolGroups.value.filter(group =>
-    !LEGACY_TOOL_GROUPS.has(group.key)
-    && (group.key !== 'settlement' || SETTLEMENT_ENABLED)))
+    !LEGACY_TOOL_GROUPS.has(group.key)))
 
 function onToolEvent(event: string, payload?: any) {
     switch (event) {
         case 'rail-toggle':
-            if (payload === 'settlement') {
-                settlementStore.enabled = !settlementStore.enabled
-                // 关闭时要清掉“未绑定”的旧原因,否则再次开启会闪现上一次的提示
-                if (!settlementStore.enabled) settlementStore.bindIssues = []
-            }
             if (payload === 'section') {
                 // 导轨一键开关：开启时构建填充面，关闭时全链路释放
                 sectionStore.setEnabled(!sectionEnabled.value)
@@ -2469,19 +2385,6 @@ function onToolEvent(event: string, payload?: any) {
         case 'contour-cycle': cycleContourLayer(); break
         case 'basemap': basemapEnabled.value = Boolean(payload); break
         case 'basemap-opacity': basemapOpacity.value = Number(payload) || 0.8; break
-        case 'settlement-toggle':
-            settlementStore.enabled = Boolean(payload)
-            // 关闭时要清掉“未绑定”的旧原因,否则再次开启会闪现上一次的提示
-            if (!settlementStore.enabled) settlementStore.bindIssues = []
-            break
-        case 'settlement-time': settlementStore.timePercent = Number(payload); break
-        case 'settlement-exaggeration': settlementStore.exaggeration = Number(payload); break
-        case 'settlement-color': settlementStore.colorMode = payload; break
-        case 'settlement-render-mode':
-            settlementStore.renderMode = payload === 'gpu' ? 'gpu' : 'cpu'
-            break
-        case 'settlement-before': settlementStore.time = 0; break
-        case 'settlement-after': settlementStore.time = 1; break
         case 'vertical-scale': sceneStore.setVerticalScale(Number(payload)); break
         case 'vertical-scale-preset': sceneStore.setVerticalScale(Number(payload)); break
         case 'scene-background': sceneStore.setSceneBackground(String(payload || SCENE_BACKGROUND_DEFAULT)); break
@@ -2732,8 +2635,8 @@ async function initScene() {
     startAnimate()
     // 恢复项目持久化标注（项目模式）
     void loadPersistedAnnotations()
-    // 预取沉陷元信息(仅 4 KB),使工具箱里未启用时也能显示真实的最大沉降等读数
-    void prefetchSettlementMeta()
+    // 沉陷 GPU 能力：面板据此启用/禁用入口；未启用时不发任何沉陷场请求。
+    detectSettlementGpuSupport()
 
     // 远程控制桥:开发环境或 URL 带 ?remote=1 时,把场景引擎暴露给
     // 控制台/自动化脚本(相机球坐标定位、地层颜色、剖切/炸开、PNG 截图导出等),
@@ -2831,37 +2734,31 @@ watch(coordinateOrigin, (origin) => {
     scheduleAxialCap()
 })
 
-// 沉陷对比:启用 → 拉位移场并绑定;参数变化 → 同步到几何
+// 沉陷对比：启用 → 从 Java 读 manifest/float32 并上 GPU；关闭 → 释放纹理、恢复材质。
 watch(() => settlementStore.enabled, async (enabled) => {
     if (!enabled) {
-        syncSettlementBinding()
+        settlementManager?.detach()
+        settlementStore.clearBind()
+        settlementStore.clearProfile()
         return
     }
     const ok = await ensureSettlementField()
-    if (ok) {
-        // 先确定渲染路径再 attach:GPU 路径的 attach 不会改写基线 position,
-        // 若反过来先 attach 再切 GPU,会先做一遍 CPU 位移再恢复,白跑一次全量遍历。
-        settlementManager?.setRenderMode(settlementStore.renderMode)
+    if (ok && isContextCurrent()) {
         syncSettlementBinding()
     }
 })
 
-// 渲染路径切换:CPU 逐顶点改写 ↔ GPU 位移着色。切换本身只改 uniform/注入,
-// 基线 position 在两条路径间保持一致(见 SettlementManager.setRenderMode)。
-watch(() => settlementStore.renderMode, (mode) => {
-    if (!settlementManager || !settlementStore.enabled) return
-    settlementManager.setRenderMode(mode)
-    settlementStore.appliedMaxDz = settlementManager.appliedMaxDz
-})
-
+// 阶段/夸大/着色/基线：只改 uniform，不碰基线 position，也不移动相机。
 watch(
-    () => [settlementStore.time, settlementStore.exaggeration, settlementStore.colorMode] as const,
-    ([t, ex, mode]) => {
+    () => [settlementStore.stageIndex, settlementStore.exaggeration,
+        settlementStore.colorMode, settlementStore.baselineCompare] as const,
+    ([stage, ex, mode, baseline]) => {
         if (!settlementManager || !settlementStore.enabled) return
+        settlementManager.setStage(stage)
         settlementManager.setExaggeration(ex)
         settlementManager.setColorMode(mode)
-        settlementManager.setTime(t)
-        settlementStore.appliedMaxDz = settlementManager.appliedMaxDz
+        settlementManager.setBaselineCompare(baseline)
+        settlementStore.setGpuInfo(settlementManager.gpuStats, settlementManager.appliedMaxDz)
         if (toolState.value.clipEnabled) syncToolRuntimeState()
     },
 )
@@ -3075,7 +2972,7 @@ onUnmounted(() => {
     axialCapManager = null
     sectionStore.resetSession()
     virtualBoreholeStore.resetSession()
-    settlementManager?.restoreBase()
+    // GPU 路径不改写 position；detach 负责摘除着色器注入、释放纹理与采样属性。
     settlementManager?.detach()
     settlementManager = null
     settlementStore.resetSession()

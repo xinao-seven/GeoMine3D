@@ -1,0 +1,569 @@
+{
+  "outDir": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\tools\\settlement\\out\\formal_8obj",
+  "packageDir": "E:\\thesis\\experiments\\models\\deliveries\\hybrid_five_unit_gpr_engineering_20261204\\hybrid",
+  "generatedUtc": "2026-12-14T05:50:37.455796+00:00",
+  "dataKind": "simulated",
+  "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+  "maxSubsidenceM": 3.9059722423553467,
+  "stageMaxSubsidenceM": [
+    0.0,
+    1.822503685951233,
+    3.0840868949890137,
+    3.9059722423553467
+  ],
+  "influenceRadiusM": 420.0,
+  "stageCount": 4,
+  "layerCount": 8,
+  "totalVertices": 344047,
+  "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+  "byteLength": 16514256,
+  "checks": [
+    {
+      "name": "dataKind=simulated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "包含模拟数据声明",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "schemaVersion=settlement-field/*",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "单位=m",
+      "ok": true,
+      "detail": "m"
+    },
+    {
+      "name": "阶段索引连续",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "至少 2 个阶段",
+      "ok": true,
+      "detail": "4 期"
+    },
+    {
+      "name": "第 0 阶段严格为 0",
+      "ok": true,
+      "detail": "[0.0, 1.822503685951233, 3.0840868949890137, 3.9059722423553467]"
+    },
+    {
+      "name": "阶段最大下沉单调不减",
+      "ok": true,
+      "detail": "[0.0, 1.823, 3.084, 3.906]"
+    },
+    {
+      "name": "阶段月份递增且首期为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "最终最大下沉 ∈ [2.0, 6.0] m",
+      "ok": true,
+      "detail": "3.906 m"
+    },
+    {
+      "name": "maxSubsidenceM 与最终阶段一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "影响半径 ∈ [200.0, 800.0] m",
+      "ok": true,
+      "detail": "420.0 m"
+    },
+    {
+      "name": "数组 dtype=float32",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "数组分量=3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "数组布局 stage-major/xyz",
+      "ok": true,
+      "detail": "layer-major,stage-major,vertex-major,xyz"
+    },
+    {
+      "name": "数组字节长度与 manifest 一致",
+      "ok": true,
+      "detail": "16514256 B"
+    },
+    {
+      "name": "数组 sha256 与 manifest 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "float32 数量 = 顶点数 × 阶段数 × 3",
+      "ok": true,
+      "detail": "4128564 / 4128564"
+    },
+    {
+      "name": "layers 与 data.layers 编码一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "modelPackage.totalVertices = 逐对象之和",
+      "ok": true,
+      "detail": "344,047 / 344,047"
+    },
+    {
+      "name": "L01 byteOffset 连续",
+      "ok": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "L01 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "100836 / 100836"
+    },
+    {
+      "name": "L01 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "403344 / 403344"
+    },
+    {
+      "name": "L01 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L01 bin/npz 完全一致",
+      "ok": true,
+      "detail": "8,403 顶点 × 4 阶段"
+    },
+    {
+      "name": "L01 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L01 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L01 顶点数一致",
+      "ok": true,
+      "detail": "8403 / 8403"
+    },
+    {
+      "name": "L01 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L01 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L01 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 byteOffset 连续",
+      "ok": true,
+      "detail": "403344 / 403344"
+    },
+    {
+      "name": "L02 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "97260 / 97260"
+    },
+    {
+      "name": "L02 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "389040 / 389040"
+    },
+    {
+      "name": "L02 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 bin/npz 完全一致",
+      "ok": true,
+      "detail": "8,105 顶点 × 4 阶段"
+    },
+    {
+      "name": "L02 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 顶点数一致",
+      "ok": true,
+      "detail": "8105 / 8105"
+    },
+    {
+      "name": "L02 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L02 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 byteOffset 连续",
+      "ok": true,
+      "detail": "792384 / 792384"
+    },
+    {
+      "name": "U04F1 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "1457820 / 1457820"
+    },
+    {
+      "name": "U04F1 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "5831280 / 5831280"
+    },
+    {
+      "name": "U04F1 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 bin/npz 完全一致",
+      "ok": true,
+      "detail": "121,485 顶点 × 4 阶段"
+    },
+    {
+      "name": "U04F1 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 顶点数一致",
+      "ok": true,
+      "detail": "121485 / 121485"
+    },
+    {
+      "name": "U04F1 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F1 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 byteOffset 连续",
+      "ok": true,
+      "detail": "6623664 / 6623664"
+    },
+    {
+      "name": "U04F2 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "1270392 / 1270392"
+    },
+    {
+      "name": "U04F2 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "5081568 / 5081568"
+    },
+    {
+      "name": "U04F2 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 bin/npz 完全一致",
+      "ok": true,
+      "detail": "105,866 顶点 × 4 阶段"
+    },
+    {
+      "name": "U04F2 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 顶点数一致",
+      "ok": true,
+      "detail": "105866 / 105866"
+    },
+    {
+      "name": "U04F2 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F2 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 byteOffset 连续",
+      "ok": true,
+      "detail": "11705232 / 11705232"
+    },
+    {
+      "name": "U04F3 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "952824 / 952824"
+    },
+    {
+      "name": "U04F3 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "3811296 / 3811296"
+    },
+    {
+      "name": "U04F3 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 bin/npz 完全一致",
+      "ok": true,
+      "detail": "79,402 顶点 × 4 阶段"
+    },
+    {
+      "name": "U04F3 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 顶点数一致",
+      "ok": true,
+      "detail": "79402 / 79402"
+    },
+    {
+      "name": "U04F3 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U04F3 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 byteOffset 连续",
+      "ok": true,
+      "detail": "15516528 / 15516528"
+    },
+    {
+      "name": "C22 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "52692 / 52692"
+    },
+    {
+      "name": "C22 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "210768 / 210768"
+    },
+    {
+      "name": "C22 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 bin/npz 完全一致",
+      "ok": true,
+      "detail": "4,391 顶点 × 4 阶段"
+    },
+    {
+      "name": "C22 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 顶点数一致",
+      "ok": true,
+      "detail": "4391 / 4391"
+    },
+    {
+      "name": "C22 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C22 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 byteOffset 连续",
+      "ok": true,
+      "detail": "15727296 / 15727296"
+    },
+    {
+      "name": "L06 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "95340 / 95340"
+    },
+    {
+      "name": "L06 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "381360 / 381360"
+    },
+    {
+      "name": "L06 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 bin/npz 完全一致",
+      "ok": true,
+      "detail": "7,945 顶点 × 4 阶段"
+    },
+    {
+      "name": "L06 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 顶点数一致",
+      "ok": true,
+      "detail": "7945 / 7945"
+    },
+    {
+      "name": "L06 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L06 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 byteOffset 连续",
+      "ok": true,
+      "detail": "16108656 / 16108656"
+    },
+    {
+      "name": "L07 stageStride=顶点数×12",
+      "ok": true,
+      "detail": "101400 / 101400"
+    },
+    {
+      "name": "L07 byteLength=strides×阶段数",
+      "ok": true,
+      "detail": "405600 / 405600"
+    },
+    {
+      "name": "L07 data.layers 与 layers 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 bin/npz 完全一致",
+      "ok": true,
+      "detail": "8,450 顶点 × 4 阶段"
+    },
+    {
+      "name": "L07 第 0 阶段为 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 阶段 maxDz 与 manifest 摘要一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 顶点数一致",
+      "ok": true,
+      "detail": "8450 / 8450"
+    },
+    {
+      "name": "L07 POSITION 哈希一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 GLB sha256 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L07 npz 顶点与 GLB 一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "逐对象字节区间覆盖整份数组",
+      "ok": true,
+      "detail": "16514256 / 16514256"
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

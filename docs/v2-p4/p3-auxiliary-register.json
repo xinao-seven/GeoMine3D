@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "1",
+      "projectId": "7",
+      "modelVersionId": "7",
+      "kind": "roadway",
+      "code": "roadways",
+      "source": "chapter05_geomine3d_20261204",
+      "crsKey": "Gauss-Kruger",
+      "originM": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148
+      },
+      "upAxis": "Z",
+      "metersPerUnit": 1.0,
+      "shiftM": 0.321506,
+      "shiftApplied": true,
+      "fileSha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+      "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce",
+      "createdBy": "1",
+      "createdAt": "2026-12-14T06:00:12.964624Z"
+    },
+    {
+      "id": "2",
+      "projectId": "7",
+      "modelVersionId": "7",
+      "kind": "workingFace",
+      "code": "working_faces",
+      "source": "chapter05_geomine3d_20261204",
+      "crsKey": "Gauss-Kruger",
+      "originM": {
+        "x": 37428072.48500001,
+        "y": 4300144.084999999,
+        "z": 1149.6585127075148
+      },
+      "upAxis": "Z",
+      "metersPerUnit": 1.0,
+      "shiftM": 0.321506,
+      "shiftApplied": true,
+      "fileSha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+      "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce",
+      "createdBy": "1",
+      "createdAt": "2026-12-14T06:00:12.964624Z"
+    }
+  ]
+}

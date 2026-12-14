@@ -1,0 +1,19 @@
+{
+  "projectId": "7",
+  "versionId": "7",
+  "fieldId": "1",
+  "fieldName": "formal_8obj_pim_v1",
+  "dataKind": "simulated",
+  "reused": false,
+  "stageCount": 4,
+  "layerCount": 8,
+  "vertexCount": 344047,
+  "maxSubsidenceM": 3.9059722423553467,
+  "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+  "manifestSha256": "9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+  "npzSha256": "beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+  "manifestEtag": "\"9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f\"",
+  "dataEtag": "\"413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418\"",
+  "manifest304": 304,
+  "data304": 304
+}

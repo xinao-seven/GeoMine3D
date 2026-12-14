@@ -7,6 +7,8 @@ public final class AuditAction {
 
     public static final String PACKAGE_IMPORT = "PACKAGE_IMPORT";
     public static final String AUXILIARY_REGISTER = "AUXILIARY_REGISTER";
+    /** P4：模拟沉陷场登记（含重放与失败）；detail 带场名、版本、哈希和阶段数。 */
+    public static final String SETTLEMENT_FIELD_REGISTER = "SETTLEMENT_FIELD_REGISTER";
     public static final String VERSION_PUBLISH = "VERSION_PUBLISH";
     public static final String VERSION_ROLLBACK = "VERSION_ROLLBACK";
     /** M03：建模任务提交（双表已校验并登记 PENDING）。 */

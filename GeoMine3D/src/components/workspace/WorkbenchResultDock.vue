@@ -77,7 +77,7 @@
                         </div>
                     </div>
                 </div>
-                <CapabilityPanel v-else-if="task === 'settlement'" kind="settlement" />
+                <SettlementProfilePanel v-else-if="task === 'settlement'" class="result-fill" />
             </template>
 
             <!-- 统计模块：P6 前只显示能力状态 -->
@@ -99,6 +99,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import SectionProfileChart from '@/components/workspace/SectionProfileChart.vue'
 import VirtualBoreholePanel from '@/components/workspace/VirtualBoreholePanel.vue'
+import SettlementProfilePanel from '@/components/workspace/SettlementProfilePanel.vue'
 import CapabilityPanel from '@/components/workspace/CapabilityPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
@@ -119,7 +120,7 @@ const TASK_TABS: Array<{ id: WorkspaceDock; label: string; icon: string; pending
     { id: 'virtual', label: '虚拟钻孔', icon: 'Coin' },
     { id: 'clip', label: '实时三轴剖切', icon: 'Scissor' },
     { id: 'records', label: '测距记录', icon: 'List' },
-    { id: 'settlement', label: '沉陷对比', icon: 'TrendCharts', pending: 'P4' },
+    { id: 'settlement', label: '沉陷对比', icon: 'TrendCharts' },
 ]
 
 const loadedStrata = computed(() =>
