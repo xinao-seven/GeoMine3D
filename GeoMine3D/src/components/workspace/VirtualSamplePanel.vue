@@ -13,7 +13,7 @@
                 <div class="tp-label">取样方式</div>
                 <div class="mode-grid">
                     <el-button :type="store.autoFollowLine ? 'primary' : 'default'" size="small"
-                        @click="sampleMidpoint">当前线中点</el-button>
+                        data-testid="virtual-midpoint-btn" @click="sampleMidpoint">当前线中点</el-button>
                     <el-button :type="store.scenePicking ? 'warning' : 'default'" size="small"
                         @click="toggleScenePick">{{ store.scenePicking ? '取消点选' : '场景点选' }}</el-button>
                 </div>
@@ -26,12 +26,14 @@
                         <el-input v-model.number="inputY" size="small" type="number" aria-label="虚拟孔工程 Y" />
                     </div>
                 </div>
-                <el-button class="wide" size="small" :loading="store.loading" @click="sampleInput">
+                <el-button class="wide" size="small" :loading="store.loading" data-testid="virtual-xy-confirm"
+                    @click="sampleInput">
                     按工程 XY 取样
                 </el-button>
                 <p class="tp-hint">
                     来源：{{ sourceText }} · 版本 {{ store.result?.modelVersionId || store.sourceInfo.versionId || '—' }}
                 </p>
+                <p class="tp-hint subtle">仅确认点时发请求（工程 XY 确认 / 场景点选 / 当前线中点）；拖动剖面线不会自动取样。</p>
             </div>
 
             <div class="tp-section">
@@ -44,16 +46,16 @@
                 <p v-if="store.error" class="tp-error">{{ store.error }}</p>
             </div>
 
-            <div v-if="keyLayer" class="tp-section">
-                <div class="tp-label">煤3-1 估计值</div>
+            <div v-if="store.keyLayerForDisplay" class="tp-section">
+                <div class="tp-label">{{ store.keyLayerForDisplay.layerName }} 估计值（随响应/选段切换）</div>
                 <div class="key-grid">
-                    <div><span>顶深</span><b>{{ keyLayer.topDepthM.toFixed(2) }}</b><i>m</i></div>
-                    <div><span>底深</span><b>{{ keyLayer.bottomDepthM.toFixed(2) }}</b><i>m</i></div>
-                    <div><span>厚度</span><b>{{ keyLayer.thicknessM.toFixed(2) }}</b><i>m</i></div>
+                    <div><span>顶深</span><b>{{ store.keyLayerForDisplay.topDepthM.toFixed(2) }}</b><i>m</i></div>
+                    <div><span>底深</span><b>{{ store.keyLayerForDisplay.bottomDepthM.toFixed(2) }}</b><i>m</i></div>
+                    <div><span>厚度</span><b>{{ store.keyLayerForDisplay.thicknessM.toFixed(2) }}</b><i>m</i></div>
                 </div>
                 <p class="tp-hint">
-                    样本 {{ keyLayer.sampleCount }} · 贡献邻孔 {{ keyLayer.contributingNeighborCount }} ·
-                    来源 {{ keyLayer.sources.length }} 段
+                    样本 {{ store.keyLayerForDisplay.sampleCount }} · 贡献邻孔 {{ store.keyLayerForDisplay.contributingNeighborCount }} ·
+                    来源 {{ store.keyLayerForDisplay.sources.length }} 段 · 不混入统计孔数
                 </p>
             </div>
 
@@ -66,7 +68,16 @@
             </div>
 
             <div v-if="store.result" class="tp-section">
-                <div class="tp-label">请求状态</div>
+                <div class="tp-label">邻孔同源实孔</div>
+                <p v-if="store.neighborsEmpty" class="tp-warn">邻孔为空：该点附近无可用实孔（不混入统计孔数）。</p>
+                <p v-else-if="store.selectedNeighborCode" class="tp-hint" data-testid="neighbor-mark-text">
+                    邻孔 {{ store.selectedNeighborCode }} · {{ store.neighborMark.status }} · {{ store.neighborMark.detail }}
+                </p>
+                <p v-else class="tp-hint">在底栏邻孔条形图上点邻孔，标亮同源实孔；未加载实孔只标位置。</p>
+            </div>
+
+            <div v-if="store.result" class="tp-section">
+                <div class="tp-label">请求状态（仅确认点）</div>
                 <p class="tp-hint">
                     发起 {{ store.requestInfo.issued }} · 应用 {{ store.requestInfo.applied }} ·
                     取消 {{ store.requestInfo.aborted }} · 丢弃 {{ store.requestInfo.dropped }}
@@ -84,18 +95,10 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
-import type { VirtualBoreholeLayer } from '@/types'
 
 const store = useVirtualBoreholeStore()
 const inputX = ref(store.point.x)
 const inputY = ref(store.point.y)
-
-const keyLayer = computed<VirtualBoreholeLayer | null>(() => {
-    const layers = store.result?.layers ?? []
-    return layers.find(layer => layer.layerName === '煤3-1')
-        ?? layers.find(layer => layer.layerName.includes('煤3-1'))
-        ?? null
-})
 
 /** 空层段：样本为 0 或厚度为 0，面板必须明确说明，而不是静默省略。 */
 const emptyLayers = computed(() =>
@@ -165,6 +168,7 @@ function formatPoint(value: number) {
 .coord-cell :deep(.el-input__inner) { padding: 0 5px; font-size: 10px; }
 .wide { width: 100%; }
 .tp-hint { margin-top: 8px; color: #6f8aa6; font-size: 9.5px; line-height: 1.55; }
+.tp-hint.subtle { margin-top: 4px; color: #55708c; font-size: 8.5px; }
 .point-card { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; background: #111d2e; border-left: 2px solid #57def4; }
 .point-card > div { display: flex; justify-content: space-between; gap: 8px; }
 .point-card span { color: #7c93ab; font-size: 10px; }

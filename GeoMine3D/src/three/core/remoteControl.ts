@@ -5,6 +5,7 @@ import { PickRaycaster } from './bvh'
 import { startRemoteBridgeClient } from './remoteBridgeClient'
 import { getContextKey, getWorkContext } from '@/api/workContext'
 import { DEBUG_UI_ENABLED } from '@/config/features'
+import { clipEngineeringToWorld, clipWorldToEngineering } from '@/stores/sceneStore'
 
 /**
  * 远程控制桥：把场景引擎的关键能力暴露到 `window.__geomine`，
@@ -618,6 +619,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get explodeTool() { return options.getExplodeTool() },
             get gizmoTool() { return options.getGizmoTool() },
             get settlementStore() { return options.getSettlementStore?.() },
+            get visualPreferencesStore() { return options.getVisualPreferencesStore?.() },
+            get resourceStore() { return options.getResourceStore?.() },
             get settlementManager() { return options.getSettlementManager?.() },
             get scalarManager() { return options.getScalarManager?.() },
             get sectionStore() { return options.getSectionStore?.() },
@@ -690,7 +693,86 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     appliedMaxDz: s.appliedMaxDz, loadError: s.loadError,
                     bindIssues: s.bindIssues,
                     gpu: options.getSettlementManager?.()?.gpuStats ?? null,
+                    // P6e：当前层/可采样层/共享 s/四期缓存与预取状态
+                    layerCode: s.layerCode,
+                    availableLayers: [...(s.availableLayers ?? [])],
+                    hoverS: s.hoverS,
+                    hoverOrigin: s.hoverOrigin,
+                    profileLineKey: s.profileLineKey,
+                    profileMatchKey: s.profileMatchKey,
+                    profileSummary: s.profile ? {
+                        layer: s.profile.layer, stageIndex: s.profile.stageIndex,
+                        stageLabel: s.profile.stageLabel, lengthM: s.profile.lengthM,
+                        direction: s.profile.direction, directionLabel: s.profile.directionLabel,
+                        source: s.profile.source, dataKind: s.profile.dataKind,
+                        minDzM: s.profile.minDzM, maxAbsDzM: s.profile.maxAbsDzM,
+                        sampleCount: s.profile.sampleCount,
+                        firstS: s.profile.points?.[0]?.s ?? null,
+                        lastS: s.profile.points?.[s.profile.points.length - 1]?.s ?? null,
+                    } : null,
+                    profileCache: { ...s.profileCacheInfo, keys: [...(s.profileCacheInfo?.keys ?? [])] },
+                    prefetch: { ...s.prefetchState, stages: [...(s.prefetchState?.stages ?? [])] },
+                    profileLoading: s.profileLoading,
+                    profileError: s.profileError,
                 }
+            },
+            /** P6e：切换沉陷当前层（manifest 登记层，如 L01/L06） */
+            setLayer(layer: string) {
+                const s = options.getSettlementStore?.()
+                if (!s) return { error: 'settlement store not ready' }
+                s.setLayer(String(layer))
+                return api.settlement.info()
+            },
+            /** P6e：按当前/指定线同步当前期曲线（走缓存，当前优先） */
+            async syncProfile(line?: { a: { x: number; y: number }; b: { x: number; y: number } }) {
+                const s = options.getSettlementStore?.()
+                if (!s) return { error: 'settlement store not ready' }
+                const sec = options.getSectionStore?.()
+                const target = line ?? {
+                    a: { x: sec.line.a.x, y: sec.line.a.y }, b: { x: sec.line.b.x, y: sec.line.b.y },
+                }
+                const profile = await s.syncProfileFor(target, { prefetch: true })
+                return { profile: profile ? { layer: profile.layer, stageIndex: profile.stageIndex, lengthM: profile.lengthM, points: profile.points.length } : null, ...api.settlement.info() }
+            },
+            /** P6e：等待空闲预取结束（四期缓存核对） */
+            async waitPrefetch(timeoutMs = 8000) {
+                const s = options.getSettlementStore?.()
+                const ok = s?.waitForPrefetchIdle ? await s.waitForPrefetchIdle(timeoutMs) : false
+                return { ok, ...api.settlement.info() }
+            },
+            /** P6e：查询缓存中某一期的曲线（当前线/层，或最近匹配） */
+            cachedProfile(stage?: number, layer?: string, line?: { a: { x: number; y: number }; b: { x: number; y: number } }) {
+                const s = options.getSettlementStore?.()
+                if (!s) return { error: 'settlement store not ready' }
+                const sec = options.getSectionStore?.()
+                const target = line ?? {
+                    a: { x: sec.line.a.x, y: sec.line.a.y }, b: { x: sec.line.b.x, y: sec.line.b.y },
+                }
+                const found = s.nearestCachedProfile(target, layer ?? s.layerCode, stage ?? s.stageIndex)
+                if (!found) return null
+                const p = found.profile
+                const mid = p.points[Math.floor(p.points.length / 2)] ?? null
+                return {
+                    exact: found.exact, layer: p.layer, stageIndex: p.stageIndex,
+                    lengthM: p.lengthM, points: p.points.length, minDzM: p.minDzM,
+                    maxAbsDzM: p.maxAbsDzM,
+                    firstS: p.points[0]?.s ?? null, lastS: p.points[p.points.length - 1]?.s ?? null,
+                    midS: mid?.s ?? null, midDz: mid?.dz ?? null,
+                    direction: p.direction, dataKind: p.dataKind,
+                }
+            },
+            /** P6e：沉陷曲线/三维共享里程 s（null 清除） */
+            setHoverS(s: number | null, origin = 'remote') {
+                const store = options.getSettlementStore?.()
+                if (!store) return { error: 'settlement store not ready' }
+                store.setHoverS(s === null ? null : Number(s), origin)
+                return { hoverS: store.hoverS, hoverOrigin: store.hoverOrigin }
+            },
+            /** P6e：清除曲线缓存（测试缓存失效/重取） */
+            clearCache() {
+                const store = options.getSettlementStore?.()
+                store?.clearProfileCache?.()
+                return api.settlement.info()
             },
             /** P5-3b：阶段动画播放/暂停（仅沉陷对比开启时允许）。 */
             play(playing = true) {
@@ -726,12 +808,24 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             },
             info() {
                 const list = store().measurements || []
+                const tool = options.getMeasureTool?.()
                 return {
                     enabled: store().toolState.measureEnabled,
                     count: list.length,
                     lastDistance: store().lastMeasurementDistance,
                     last: list.length ? { ...list[list.length - 1] } : null,
+                    records: list.map((item: any) => ({ ...item })),
+                    highlightedId: store().measurementHighlightedId ?? null,
+                    toolHighlightedId: tool?.getHighlightedId ? tool.getHighlightedId() : null,
+                    toolResultCount: tool?.getResults ? tool.getResults().length : null,
+                    highlight: tool?.getHighlightInfo ? tool.getHighlightInfo() : null,
+                    pending: tool?.getPendingInfo ? tool.getPendingInfo() : null,
                 }
+            },
+            /** P6e：点记录高亮三维线段（null 清除） */
+            highlight(id: string | null) {
+                store().setMeasurementHighlighted(id ? String(id) : null)
+                return api.measure.info()
             },
         },
 
@@ -748,7 +842,31 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     source: s.sourceInfo,
                     requestInfo: { ...s.requestInfo },
                     result: s.result,
+                    // P6e：选段/邻孔标记/确认记录（仅确认点发请求、不混入统计孔数）
+                    layers: s.layers ? s.layers.map((layer: any) => ({ ...layer })) : [],
+                    keyLayer: s.keyLayerForDisplay ? { ...s.keyLayerForDisplay } : null,
+                    selectedLayerName: s.selectedLayerName,
+                    selectedLayer: s.selectedLayer ? { ...s.selectedLayer } : null,
+                    selectedNeighborCode: s.selectedNeighborCode,
+                    neighborMark: s.neighborMark ? { ...s.neighborMark } : null,
+                    neighborsEmpty: s.neighborsEmpty,
+                    totalDepthM: s.totalDepthM,
+                    lastConfirmed: { ...s.lastConfirmed },
                 }
+            },
+            /** P6e：选段（标亮虚拟柱对应深度） */
+            selectLayer(name: string | null) {
+                const s = options.getVirtualBoreholeStore?.()
+                if (!s) return { error: 'virtual borehole store not ready' }
+                s.selectLayer(name ? String(name) : null)
+                return api.virtualBorehole.info()
+            },
+            /** P6e：点邻孔（标记同源实孔 / 未加载只标位置） */
+            selectNeighbor(code: string | null) {
+                const s = options.getVirtualBoreholeStore?.()
+                if (!s) return { error: 'virtual borehole store not ready' }
+                s.selectNeighbor(code ? String(code) : null)
+                return api.virtualBorehole.info()
             },
             async sample(point?: number[]) {
                 const s = options.getVirtualBoreholeStore?.()
@@ -1159,6 +1277,61 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             info() {
                 const manager = options.getAxialCapManager?.()
                 return manager ? manager.getStats() : null
+            },
+        },
+
+        /** P6e：三轴剖切目标/已算/阶梯采样点与封口状态 */
+        clip: {
+            info() {
+                const s = store()
+                const tool = options.getClipTool?.()
+                const axis = s.toolState.clipAxis as 'x' | 'y' | 'z'
+                const keepLower = Boolean(s.toolState.clipKeepLower)
+                const origin = s.coordinateOrigin
+                const scale = Number(s.verticalScale) || 1
+                const world = Number(s.toolState.clipHeight) || 0
+                const engPosition = clipWorldToEngineering(axis, world, origin, scale)
+                return {
+                    enabled: Boolean(s.toolState.clipEnabled),
+                    axis,
+                    keepLower,
+                    origin: origin ? { ...origin } : null,
+                    verticalScale: scale,
+                    target: { axis, keepLower, worldPosition: world, engPosition },
+                    applied: s.clipApplied ? { ...s.clipApplied } : null,
+                    pending: s.clipPending ? { ...s.clipPending } : null,
+                    building: Boolean(s.clipPending),
+                    samples: (s.clipSamples ?? []).map((item: any) => ({ ...item })),
+                    capEnabled: Boolean(s.clipCapEnabled),
+                    capStats: s.clipCapStats ? { ...s.clipCapStats } : null,
+                    capInfo: options.getAxialCapManager?.()?.getStats?.() ?? null,
+                    clipToolEnabled: Boolean(tool?.isEnabled?.()),
+                    clipPlane: tool?.getPlane ? (() => {
+                        const plane = tool.getPlane()
+                        return { normal: plane.normal.toArray(), constant: plane.constant }
+                    })() : null,
+                }
+            },
+            /** 以工程坐标定位剖切面（与滑块同一目标线；同步扫掠当前值） */
+            seekEngineering(value: number) {
+                const s = store()
+                const axis = s.toolState.clipAxis as 'x' | 'y' | 'z'
+                const origin = s.coordinateOrigin
+                const scale = Number(s.verticalScale) || 1
+                const world = clipEngineeringToWorld(axis, Number(value), origin, scale)
+                s.setClipHeight(world)
+                const animation = options.getAnimationStore?.()
+                if (animation?.sweep?.target === 'clip') animation.setCurrent(world)
+                return api.clip.info()
+            },
+            /** 在当前工程轴上定位（供测试把采样点落到可预期位置） */
+            setAxis(axis: 'x' | 'y' | 'z') {
+                store().setClipAxis(axis)
+                return api.clip.info()
+            },
+            clearSamples() {
+                store().clearClipSamples()
+                return api.clip.info()
             },
         },
 

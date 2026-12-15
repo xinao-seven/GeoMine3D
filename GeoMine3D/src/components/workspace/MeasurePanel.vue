@@ -41,13 +41,17 @@
             <div class="tp-section">
                 <div class="tp-label">记录（{{ measurements.length }}）</div>
                 <div class="record-list">
-                    <div v-for="(item, index) in measurements" :key="item.id" class="record-row">
+                    <div v-for="(item, index) in measurements" :key="item.id" class="record-row"
+                        :class="{ selected: measurementHighlightedId === item.id }"
+                        :data-record-id="item.id" data-testid="measure-panel-record"
+                        @click="toggleHighlight(item.id)">
                         <span class="record-no">{{ String(index + 1).padStart(2, '0') }}</span>
                         <span class="record-distance">{{ distanceText(item) }}</span>
-                        <button type="button" title="删除该记录" @click="remove(item.id)">×</button>
+                        <button type="button" title="删除该记录" @click.stop="remove(item.id)">×</button>
                     </div>
                     <div v-if="!measurements.length" class="record-empty">记录已清空</div>
                 </div>
+                <p class="tp-hint">点记录高亮三维线段，删除时列表与三维线段同步移除；未完成拾取仅预览，Esc 取消。</p>
                 <div class="tp-actions">
                     <el-button :disabled="!measurements.length" @click="clearAll">清空记录</el-button>
                 </div>
@@ -68,7 +72,7 @@ import { useSceneStore } from '@/stores'
 import type { MeasurementRecord } from '@/types'
 
 const sceneStore = useSceneStore()
-const { toolState, measurements, verticalScale } = storeToRefs(sceneStore)
+const { toolState, measurements, verticalScale, measurementHighlightedId } = storeToRefs(sceneStore)
 
 const last = computed<MeasurementRecord | null>(() => measurements.value[measurements.value.length - 1] ?? null)
 
@@ -80,7 +84,12 @@ function remove(id: string) {
     sceneStore.requestRemoveMeasurement(id)
 }
 
+function toggleHighlight(id: string) {
+    sceneStore.setMeasurementHighlighted(measurementHighlightedId.value === id ? null : id)
+}
+
 function clearAll() {
+    sceneStore.setMeasurementHighlighted(null)
     sceneStore.requestClearMeasurements()
 }
 
@@ -127,7 +136,9 @@ function formatPoint(point: { x: number; y: number; z?: number }) {
 .meta-row { display: flex; justify-content: space-between; margin-top: 5px; color: #6f8aa6; font-size: 9px; }
 .empty-card { padding: 12px; border: 1px dashed #304760; color: #6f8aa6; font-size: 10.5px; text-align: center; }
 .record-list { display: flex; flex-direction: column; }
-.record-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #16263a; }
+.record-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #16263a; cursor: pointer; }
+.record-row:hover { background: #16263a; }
+.record-row.selected { background: rgba(87, 222, 244, .12); box-shadow: inset 2px 0 0 #57def4; }
 .record-no { color: #6f8aa6; font: 9px Bahnschrift, sans-serif; }
 .record-distance { flex: 1; color: #e8f0fa; font-size: 11px; font-variant-numeric: tabular-nums; }
 .record-row button { width: 20px; height: 20px; border: 1px solid #304760; background: transparent; color: #8fa6bd; cursor: pointer; }

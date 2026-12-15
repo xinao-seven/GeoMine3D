@@ -63,14 +63,17 @@
             <div class="tp-section cap-stats">
                 <div class="tp-label">封口状态</div>
                 <div class="stat-grid">
-                    <div><span>层数</span><b>{{ capStats?.layerCount ?? 0 }}</b></div>
-                    <div><span>环数</span><b>{{ capStats?.loopCount ?? 0 }}</b></div>
-                    <div><span>三角形</span><b>{{ capStats?.triangleCount ?? 0 }}</b></div>
+                    <div><span>层数</span><b>{{ statText('layerCount') }}</b></div>
+                    <div><span>环数</span><b>{{ statText('loopCount') }}</b></div>
+                    <div><span>三角形</span><b>{{ statText('triangleCount') }}</b></div>
                 </div>
-                <p class="tp-hint" :class="{ warn: !sceneStore.clipCapEnabled }">
-                    {{ sceneStore.clipCapEnabled
-                        ? (capStats?.triangleCount ? `封口已生成（${capStats.triangleCount} 三角）` : '等待剖切平面与地层相交')
-                        : '封口已关闭，裁切平面仍生效' }}
+                <p class="tp-hint" :class="{ warn: !sceneStore.clipCapEnabled || building }">
+                    {{ capHint }}
+                </p>
+                <p class="tp-hint" data-testid="clip-target-applied">
+                    目标 {{ formatValue(sweepCurrentOrTarget) }} · 已算
+                    {{ sceneStore.clipApplied ? formatValue(sceneStore.clipApplied.engPosition) : '—' }}
+                    <template v-if="building"> · 构建中…</template>
                 </p>
             </div>
 
@@ -155,8 +158,37 @@ async function exportSweepFrames() {
     }
 }
 const sweep = computed(() => animationStore.sweep)
-const { toolState, clipRange, verticalScale, coordinateOrigin } = storeToRefs(sceneStore)
+const { toolState, clipRange, verticalScale, coordinateOrigin, clipCapEnabled, clipPending, clipApplied } = storeToRefs(sceneStore)
 const capStats = computed(() => sceneStore.clipCapStats)
+const building = computed(() => Boolean(clipPending.value))
+
+function statText(field: 'layerCount' | 'loopCount' | 'triangleCount') {
+    if (!clipCapEnabled.value) return '—'
+    if (building.value && clipApplied.value == null) return '…'
+    const value = clipApplied.value?.[field]
+    if (value == null) return '—'
+    return String(value)
+}
+
+const capHint = computed(() => {
+    if (!clipCapEnabled.value) return '封口已关闭：仅报剖切位置，不写层数/三角数 0'
+    if (building.value) return clipApplied.value ? '本次构建中，暂保留上次完成值' : '构建中，完成后写入读数'
+    if (clipApplied.value?.triangleCount === 0) return '封口已完成：当前平面与地层无相交'
+    return clipStatsText.value === '未生成' ? '当前平面与地层无相交' : '封口已生成'
+})
+const clipStatsText = computed(() => capStats.value
+    ? `${capStats.value.layerCount} 层 / ${capStats.value.loopCount} 环 / ${capStats.value.triangleCount} 三角`
+    : '未生成')
+const sweepCurrentOrTarget = computed(() => scanTargetEng())
+function scanTargetEng() {
+    const origin = coordinateOrigin.value
+    const axis = engAxis.value
+    const world = toolState.value.clipHeight
+    if (!origin) return world
+    if (axis === 'x') return origin.x + world
+    if (axis === 'y') return origin.y - world
+    return origin.z + world / (verticalScale.value || 1)
+}
 
 const engAxis = ref<EngAxis>('x')
 const positionInput = ref(0)
@@ -287,12 +319,18 @@ function applyPositionInput(value: number | undefined) {
     // 轴切换瞬间 el-input-number 可能把旧轴数值回传一次；越界值直接忽略，
     // 避免把另一个轴的工程坐标误钳到当前轴边界。
     if (value < range.value.min - 1e-6 || value > range.value.max + 1e-6) return
-    sceneStore.setClipHeight(engineeringToWorld(value))
+    commitClipTarget(engineeringToWorld(value))
 }
 
 function onSlider(value: number | number[]) {
     if (typeof value !== 'number' || !Number.isFinite(value)) return
-    sceneStore.setClipHeight(engineeringToWorld(value))
+    commitClipTarget(engineeringToWorld(value))
+}
+
+/** P6e：滑块与播放共用同一条目标线（toolState.clipHeight），并同步扫掠当前值 */
+function commitClipTarget(world: number) {
+    sceneStore.setClipHeight(world)
+    if (animationStore.sweep.target === 'clip') animationStore.setCurrent(world)
 }
 
 function selectAxis(axis: EngAxis) {

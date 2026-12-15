@@ -66,6 +66,17 @@ export class MeasureTool {
   private results: MeasureResult[] = []
   // 每条测量结果对应的场景对象（测线/端点/标签），支持按 id 单条删除
   private resultVisuals = new Map<string, THREE.Object3D[]>()
+  /** P6e：当前高亮的三维测线记录（底栏/右栏点记录触发） */
+  private highlightedId: string | null = null
+  /** P6e：未完成第一点后的预览线（仅预览不入记录，Esc 取消） */
+  private previewLine: THREE.Line | null = null
+  private previewLinear = new THREE.BufferGeometry()
+  private previewMaterial = new THREE.LineBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0.9,
+    depthTest: false,
+  })
   private onMeasure?: (result: MeasureResult) => void
   private engineeringBasis?: () => EngineeringBasis | null
   private resources: Array<THREE.Material | THREE.BufferGeometry | THREE.Texture> = []
@@ -78,6 +89,8 @@ export class MeasureTool {
     this.group.name = 'measurements'
     this.group.userData.measureHelper = true
     this.scene.add(this.group)
+    this.previewLinear.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3))
+    this.previewLinear.setDrawRange(0, 0)
   }
 
   /** 透视/正交切换后更新射线与标签换算相机。 */
@@ -92,20 +105,24 @@ export class MeasureTool {
     this.onMeasure = onMeasure
     this.pendingPoint = null
     this.domElement.addEventListener('click', this.onClick)
+    this.domElement.addEventListener('mousemove', this.onMouseMove)
   }
 
   // 关闭测量模式并解绑点击事件。
   disable() {
     if (!this.enabled) return
     this.enabled = false
-    this.pendingPoint = null
+    this.cancelPending()
     this.domElement.removeEventListener('click', this.onClick)
+    this.domElement.removeEventListener('mousemove', this.onMouseMove)
   }
 
   // 清空所有测量结果与辅助图元。
   clear() {
     this.pendingPoint = null
     this.pendingMarker = null
+    this.destroyPreview()
+    this.highlightedId = null
     this.results = []
     this.labels = []
     this.resultVisuals.clear()
@@ -116,11 +133,15 @@ export class MeasureTool {
 
   /**
    * 取消尚未完成的拾取（V2：Esc / 切换任务）。
-   * 只移除第一点标记，已完成的历史测线保持不变。
+   * 只移除第一点标记与预览线，已完成的历史测线保持不变。
    */
   cancelPending() {
-    if (!this.pendingPoint) return false
+    if (!this.pendingPoint) {
+      this.hidePreview()
+      return false
+    }
     this.pendingPoint = null
+    this.hidePreview()
     const marker = this.pendingMarker
     this.pendingMarker = null
     if (marker) {
@@ -144,6 +165,101 @@ export class MeasureTool {
     return true
   }
 
+  /** P6e：高亮某条已完成的测线（底栏/右栏点记录 ↔ 三维线段） */
+  setHighlighted(id: string | null) {
+    const next = id ? String(id) : null
+    this.highlightedId = next
+    for (const [resultId, visuals] of this.resultVisuals) {
+      const on = resultId === next
+      for (const object of visuals) {
+        object.traverse((child) => {
+          const mesh = child as THREE.Mesh
+          if (!mesh.isMesh) return
+          const material = (mesh as any).material as THREE.MeshBasicMaterial | undefined
+          if (!material?.color) return
+          if (mesh.userData.measureLine) {
+            material.color.set(on ? 0x57def4 : LINE_COLOR)
+            material.opacity = on ? 1 : 0.95
+          } else if (mesh.userData.measureMarker) {
+            material.color.set(on ? 0x57def4 : MARKER_COLOR)
+          }
+        })
+      }
+    }
+  }
+
+  getHighlightedId() {
+    return this.highlightedId
+  }
+
+  /** P6e：三维高亮实际着色（验收核对线段颜色从工程橙变为高亮青） */
+  getHighlightInfo() {
+    const id = this.highlightedId
+    if (!id) return { id: null, lineColor: null, markerColor: null }
+    const visuals = this.resultVisuals.get(id) ?? []
+    let lineColor: string | null = null
+    let markerColor: string | null = null
+    for (const object of visuals) {
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        if (!mesh.isMesh) return
+        const material = (mesh as any).material as THREE.MeshBasicMaterial | undefined
+        if (!material?.color) return
+        if (mesh.userData.measureLine && !lineColor) lineColor = `#${material.color.getHexString()}`
+        if (mesh.userData.measureMarker && !markerColor) markerColor = `#${material.color.getHexString()}`
+      })
+    }
+    return { id, lineColor, markerColor }
+  }
+
+  /** 当前拾取阶段（自动化断言“未完成仅预览、Esc 取消”用） */
+  getPendingInfo() {
+    return {
+      active: Boolean(this.pendingPoint),
+      point: this.pendingPoint ? this.pendingPoint.toArray() : null,
+      previewVisible: Boolean(this.previewLine?.visible),
+    }
+  }
+
+  private hidePreview() {
+    if (this.previewLine) this.previewLine.visible = false
+    this.previewLinear.setDrawRange(0, 0)
+  }
+
+  private destroyPreview() {
+    if (this.previewLine && this.previewLine.parent) this.previewLine.parent.remove(this.previewLine)
+    this.previewLine = null
+    this.hidePreview()
+  }
+
+  private updatePreview(end: THREE.Vector3 | null) {
+    if (!this.pendingPoint || !end) {
+      this.hidePreview()
+      return
+    }
+    if (!this.previewLine) {
+      this.previewLine = new THREE.Line(this.previewLinear, this.previewMaterial)
+      this.previewLine.name = 'measure_preview'
+      this.previewLine.renderOrder = 997
+      this.previewLine.userData.measureHelper = true
+      this.previewLine.frustumCulled = false
+      this.group.add(this.previewLine)
+    }
+    const pos = this.previewLinear.getAttribute('position') as THREE.BufferAttribute
+    pos.setXYZ(0, this.pendingPoint.x, this.pendingPoint.y, this.pendingPoint.z)
+    pos.setXYZ(1, end.x, end.y, end.z)
+    pos.needsUpdate = true
+    this.previewLinear.setDrawRange(0, 2)
+    this.previewLinear.computeBoundingSphere()
+    this.previewLine.visible = true
+  }
+
+  private onMouseMove = (event: MouseEvent) => {
+    if (!this.pendingPoint) return
+    const point = this.pickPoint(event)
+    this.updatePreview(point)
+  }
+
   // 删除单条测量结果（含测线、端点与标签）。
   remove(id: string) {
     const visuals = this.resultVisuals.get(id)
@@ -161,6 +277,7 @@ export class MeasureTool {
     }
     this.resultVisuals.delete(id)
     this.results = this.results.filter((item) => item.id !== id)
+    if (this.highlightedId === id) this.highlightedId = null
     return true
   }
 
@@ -223,8 +340,10 @@ export class MeasureTool {
     if (this.pendingMarker) created.unshift(this.pendingMarker)
     this.resultVisuals.set(result.id, [...created])
     this.pendingMarker = null
-    this.results.push(result)
     this.pendingPoint = null
+    this.hidePreview()
+    this.results.push(result)
+    if (this.highlightedId) this.setHighlighted(this.highlightedId)
     this.onMeasure?.(result)
   }
 
@@ -282,6 +401,7 @@ export class MeasureTool {
     line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction)
     line.renderOrder = renderOrder
     line.userData.measureHelper = true
+    line.userData.measureLine = true
     this.group.add(line)
     this.resources.push(unitCylinder, lineMaterial)
 
@@ -336,6 +456,7 @@ export class MeasureTool {
     marker.position.copy(position)
     marker.renderOrder = 999
     marker.userData.measureHelper = true
+    marker.userData.measureMarker = true
     this.group.add(marker)
     this.resources.push(geometry, material)
   }

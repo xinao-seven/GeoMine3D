@@ -30,7 +30,9 @@
             <span class="list-head">SECTION OBJECTS</span>
             <template v-if="objects.length">
                 <button v-for="obj in objects" :key="obj.objectCode" class="object-item"
-                    :class="{ highlighted: highlightedObjectCode === obj.objectCode, hidden: !objectStates[obj.objectCode]?.visible }"
+                    :data-code="obj.objectCode" :data-effective-hidden="effectiveStates[obj.objectCode]?.visible === false ? '1' : '0'"
+                    :data-model-hidden="linkStore.isModelLayerVisible(obj.objectCode) ? '0' : '1'"
+                    :class="{ highlighted: highlightedObjectCode === obj.objectCode, hidden: effectiveStates[obj.objectCode]?.visible === false }"
                     @click="toggleHighlight(obj.objectCode)"
                     @mouseenter="linkStore.hover(obj.objectCode, 'ui')"
                     @mouseleave="linkStore.hover(null, 'ui')">
@@ -50,7 +52,7 @@
                             :step="0.05" size="small" :show-tooltip="false"
                             @update:model-value="(v: number | number[]) => setOpacity(selectedCode, Number(v))" />
                     </div>
-                    <p class="ctl-note">悬停预览、点击锁定；隐藏后自动切到下一可见相交层。</p>
+                    <p class="ctl-note">悬停预览、点击锁定；隐藏后自动切到下一可见相交层。模型总开关与剖面局部开关取交集，局部开关不反写总开关。</p>
                 </div>
             </template>
             <div v-else class="list-empty">
@@ -76,6 +78,17 @@
                         <span class="th-status" :class="{ warn: thicknessStatusWarn }">{{ thicknessStatusText }}</span>
                     </div>
                     <div ref="thicknessRef" class="thickness-chart" data-testid="thickness-chart"></div>
+                    <!-- P6e：沉陷已开且该层可采样时，叠加单独标轴的当前期 s–dz 细条（替换次要图例，保留厚度与扫掠趋势） -->
+                    <div v-if="settlementStripActive" class="settlement-strip" data-testid="section-settlement-strip"
+                        :data-state="stripState" :data-layer="stripLayer" :data-stage="store.stageIndex"
+                        :data-profile-stage="stripProfile?.stageIndex ?? ''" :data-exact="stripExact ? '1' : '0'">
+                        <div class="ss-head">
+                            <span>沉陷 s–dz · 当前期</span>
+                            <b>{{ store.stageLabel || '—' }} · {{ stripLayer }}</b>
+                            <i>{{ stripState === 'pending' ? '待采样' : stripState === 'sampling' ? '本期采样中' : stripState === 'cached' ? '最近缓存' : '独立轴 m · 模拟' }}</i>
+                        </div>
+                        <div ref="stripChartRef" class="ss-chart" data-testid="section-settlement-strip-chart"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -91,6 +104,7 @@
             <span>已算 <b data-testid="profile-readout-applied-d">{{ formatOffset(readout.appliedD) }}</b></span>
             <span>目标 <b data-testid="profile-readout-target-d">{{ formatOffset(readout.targetD) }}</b></span>
             <span v-if="readout.holeCount != null">走廊 <b>{{ readout.holeCount }} 孔 / {{ readout.segmentCount }} 段</b></span>
+            <span class="ro-full-note" title="全剖面净面积由 Java 按全部对象计算，不随显隐变化">全剖面净面积：全部对象</span>
             <span v-if="notice" class="ro-notice" data-testid="profile-readout-notice">{{ notice }}</span>
         </div>
     </div>
@@ -116,6 +130,7 @@ import * as echarts from 'echarts'
 import { storeToRefs } from 'pinia'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useAnalysisLinkStore } from '@/stores/analysisLinkStore'
+import { useSettlementStore } from '@/stores/settlementStore'
 import {
     sampleLayerThicknessSeries,
     stationCountForWidth,
@@ -127,7 +142,10 @@ import SectionBookmarkPanel from './SectionBookmarkPanel.vue'
 
 const sectionStore = useSectionStore()
 const linkStore = useAnalysisLinkStore()
+const store = useSettlementStore()
 const { result, objects, loading, loadError, objectStates, highlightedObjectCode } = storeToRefs(sectionStore)
+/** P6e：有效显隐 = 剖面局部开关 × 模型总开关（交集）；局部开关仍只写 sectionStore.objectStates */
+const effectiveStates = computed(() => linkStore.objectStatesEffective)
 const panelRef = ref<HTMLDivElement>()
 const chartRef = ref<HTMLDivElement>()
 const thicknessRef = ref<HTMLDivElement>()
@@ -259,8 +277,9 @@ const geometryHints = computed<Record<string, GeometryHint>>(() => {
 const hasInternalLens = computed(() => Object.values(geometryHints.value).some(hint => hint.holes > 0))
 
 const selectedCode = computed(() =>
-    highlightedObjectCode.value
-    ?? objects.value.find(obj => objectStates.value[obj.objectCode]?.visible)?.objectCode
+    linkStore.displayLayerCode
+    ?? highlightedObjectCode.value
+    ?? objects.value.find(obj => effectiveStates.value[obj.objectCode]?.visible !== false)?.objectCode
     ?? objects.value[0]?.objectCode
     ?? '')
 
@@ -337,6 +356,7 @@ function buildOption(): echarts.EChartsOption {
     // 底栏方案 A 主图较矮：高度 <140 px 使用紧凑网格（全屏读图恢复完整轴名/边距）
     const compact = (chartRef.value?.clientHeight ?? 200) < 140
     lastCompactLayout = compact
+    // 保留对象序列顺序（ECharts 显示列表顺序与夹具口径稳定）；有效隐藏对象 pathData 置空、opacity=0
     const ringObjects = showRings ? objects.value : []
     const baseZ = showRings && data ? data.zRangeM : null
     const corridorBars = corridorData?.holes.flatMap((hole, holeIndex) => hole.segments.map((segment, layerIndex) => ({
@@ -354,18 +374,19 @@ function buildOption(): echarts.EChartsOption {
     const firstSeriesId = mainCursorSeriesId()
 
     const series: any[] = ringObjects.map((object, index) => {
-        const state = objectStates.value[object.objectCode]
-        const highlighted = highlightedObjectCode.value === object.objectCode
+        const state = effectiveStates.value[object.objectCode] ?? objectStates.value[object.objectCode]
+        const effectiveVisible = effectiveStates.value[object.objectCode]?.visible !== false
+        const highlighted = effectiveVisible && highlightedObjectCode.value === object.objectCode
         return {
             id: object.objectCode,
             name: object.name,
             type: 'custom',
             renderItem: (_params: any, api: any) => ({
                 type: 'path',
-                shape: { pathData: buildPathData(object, api) },
+                shape: { pathData: effectiveVisible ? buildPathData(object, api) : '' },
                 style: {
-                    fill: object.colorHex,
-                    opacity: (state?.visible ?? true) ? (state?.opacity ?? 1) * 0.92 : 0,
+                    fill: effectiveVisible ? object.colorHex : 'transparent',
+                    opacity: effectiveVisible ? (state?.opacity ?? 1) * 0.92 : 0,
                     stroke: highlighted ? '#57def4' : 'rgba(111, 138, 166, 0.45)',
                     lineWidth: highlighted ? 1.6 : 0.6,
                 },
@@ -382,7 +403,8 @@ function buildOption(): echarts.EChartsOption {
 
     // 高亮环叠层（F3）：仅存在高亮对象时出现，避免 fixture 序列口径变化
     const highlightedObject = showRings
-        ? objects.value.find(obj => obj.objectCode === highlightedObjectCode.value)
+        ? objects.value.find(obj => obj.objectCode === highlightedObjectCode.value
+            && effectiveStates.value[obj.objectCode]?.visible !== false)
         : undefined
     if (highlightedObject) series.push(buildHighlightSeries(highlightedObject, zMinBase))
 
@@ -551,7 +573,7 @@ function layerAtPoint(s: number, z: number): string | null {
     if (!result.value || corridorOnly.value) return null
     for (let i = objects.value.length - 1; i >= 0; i -= 1) {
         const object = objects.value[i]
-        if (objectStates.value[object.objectCode]?.visible === false) continue
+        if (effectiveStates.value[object.objectCode]?.visible === false) continue
         const sample = linkStore.sampleAt(s, object.objectCode)
         if (sample.intervals.some(interval => z >= interval.bottom - 1e-6 && z <= interval.top + 1e-6)) {
             return object.objectCode
@@ -762,6 +784,7 @@ function updateThicknessCursor() {
     thicknessChart.setOption({
         series: [{
             id: '__thickness_curve__',
+            type: 'line',
             markLine: { silent: true, symbol: ['none', 'none'], animation: false, data: cursorMarkLineData() as any },
         }],
     })
@@ -787,6 +810,173 @@ function thicknessPixelToS(offsetX: number, offsetY: number): number | null {
     }
 }
 
+// ==================== P6e 沉陷当前期 s–dz 细条（勘探线结果区叠加，单独标轴） ====================
+// 规则：沉陷已开且有场、当前选层在场 manifest 可采样时才显示；保留选层厚度与扫掠趋势；
+// 拖动中只显示最近匹配缓存或「待采样」，停稳后只取当前期新线（不每步扫掠再打四期请求）；
+// 地质环与厚度仍标 Java 原始剖面（本细条只是模拟显示的 s–dz）。
+const stripChartRef = ref<HTMLDivElement>()
+let stripChart: echarts.ECharts | null = null
+let stripObserver: ResizeObserver | null = null
+let stripSyncTimer: ReturnType<typeof setTimeout> | null = null
+
+const stripLayer = computed(() => linkStore.selectedLayerCode ?? '')
+const settlementStripActive = computed(() => store.enabled
+    && store.capability === 'ready'
+    && Boolean(store.activeFieldId)
+    && Boolean(stripLayer.value)
+    && store.isLayerSampleable(stripLayer.value))
+
+function stripLineNow() {
+    return {
+        a: { x: sectionStore.line.a.x, y: sectionStore.line.a.y },
+        b: { x: sectionStore.line.b.x, y: sectionStore.line.b.y },
+    }
+}
+
+const exactStripProfile = computed(() => {
+    if (!settlementStripActive.value) return null
+    // 依赖响应式状态：profile / 缓存条数 / 最后键变化都会重新求值
+    void store.profile
+    void store.profileCacheInfo.entries
+    void store.profileCacheInfo.lastKey
+    const line = stripLineNow()
+    const p = store.profile
+    if (p && p.layer === stripLayer.value && p.stageIndex === store.stageIndex
+        && Math.abs(p.a.x - line.a.x) < 1e-6 && Math.abs(p.a.y - line.a.y) < 1e-6
+        && Math.abs(p.b.x - line.b.x) < 1e-6 && Math.abs(p.b.y - line.b.y) < 1e-6) {
+        return p
+    }
+    return store.cachedProfile(line, stripLayer.value, store.stageIndex)
+})
+
+const nearestStrip = computed(() => {
+    if (!settlementStripActive.value) return null
+    void store.profile
+    void store.profileCacheInfo.entries
+    void store.profileCacheInfo.lastKey
+    return store.nearestCachedProfile(stripLineNow(), stripLayer.value, store.stageIndex)
+})
+
+const stripProfile = computed(() => exactStripProfile.value ?? nearestStrip.value?.profile ?? null)
+const stripExact = computed(() => Boolean(exactStripProfile.value))
+const stripState = computed<'ready' | 'cached' | 'pending' | 'sampling'>(() => {
+    if (!settlementStripActive.value) return 'pending'
+    if (stripExact.value) return 'ready'
+    if (linkStore.dragLock) return nearestStrip.value ? 'cached' : 'pending'
+    if (store.profileLoading) return 'sampling'
+    if (nearestStrip.value) return 'cached'
+    return 'pending'
+})
+
+function scheduleStripSync(delay = 260) {
+    if (stripSyncTimer !== null) { clearTimeout(stripSyncTimer); stripSyncTimer = null }
+    if (!settlementStripActive.value || linkStore.dragLock) return
+    stripSyncTimer = setTimeout(() => {
+        stripSyncTimer = null
+        if (!settlementStripActive.value || linkStore.dragLock) return
+        // 仅取当前期新线（prefetch:false），不每步扫掠/拖动打四期请求
+        void store.syncProfileFor(stripLineNow(), {
+            layer: stripLayer.value, stage: store.stageIndex, prefetch: false,
+        })
+    }, delay)
+}
+
+watch(
+    () => [settlementStripActive.value, stripLayer.value, store.stageIndex, linkStore.dragLock,
+        sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y] as const,
+    (now, prev) => {
+        const active = now[0]
+        if (!active) {
+            if (stripSyncTimer !== null) { clearTimeout(stripSyncTimer); stripSyncTimer = null }
+            return
+        }
+        if (now[3]) {
+            // 正在拖动勘探线：不请求新线，界面显示最近匹配缓存或「待采样」
+            if (stripSyncTimer !== null) { clearTimeout(stripSyncTimer); stripSyncTimer = null }
+            return
+        }
+        const lineChanged = !prev || prev[4] !== now[4] || prev[5] !== now[5] || prev[6] !== now[6] || prev[7] !== now[7]
+        const contextChanged = !prev || prev[0] !== now[0] || prev[1] !== now[1] || prev[2] !== now[2]
+        const dragEnded = Boolean(prev?.[3]) && !now[3]
+        if (lineChanged || contextChanged || dragEnded) scheduleStripSync(lineChanged || dragEnded ? 260 : 60)
+    },
+)
+
+function buildStripOption(): echarts.EChartsOption {
+    const p = stripProfile.value
+    const points = (p?.points ?? []).map((point: { s: number; dz: number }) => [point.s, normalizeStripDz(point.dz)])
+    const values = points.map(point => point[1])
+    const min = Math.min(0, ...values)
+    const max = Math.max(0, ...values)
+    const dim = !stripExact.value
+    return {
+        animation: false,
+        backgroundColor: 'transparent',
+        grid: { left: 32, right: 8, top: 4, bottom: 12 },
+        tooltip: { show: false },
+        xAxis: {
+            type: 'value',
+            min: 0,
+            max: Math.max(p?.lengthM ?? sectionStore.lineLengthM, 1),
+            axisLabel: { show: false },
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: '#304760' } },
+            splitLine: { show: false },
+        },
+        yAxis: {
+            type: 'value',
+            min: Math.min(min * 1.1, -0.05),
+            max: Math.max(max * 1.1, 0.05),
+            axisLabel: {
+                color: dim ? '#6f8aa6' : '#a9bed4', fontSize: 7,
+                formatter: (value: number) => value.toFixed(1),
+            },
+            axisLine: { show: true, lineStyle: { color: '#304760' } },
+            splitLine: { lineStyle: { color: '#16263a' } },
+        },
+        series: [{
+            id: '__section_settlement_strip__',
+            name: '沉陷 s–dz (m)',
+            type: 'line',
+            data: points,
+            connectNulls: false,
+            showSymbol: false,
+            smooth: true,
+            lineStyle: { color: dim ? '#8a7a5c' : '#f2c46d', width: 1.3, opacity: dim ? 0.7 : 1 },
+            itemStyle: { color: '#f2c46d' },
+            areaStyle: { color: dim ? 'rgba(242,196,109,0.08)' : 'rgba(242,196,109,0.2)' },
+        }],
+    }
+}
+
+function normalizeStripDz(value: number) {
+    return Object.is(value, -0) || Math.abs(value) < 1e-12 ? 0 : value
+}
+
+function renderStripChart() {
+    if (!settlementStripActive.value) {
+        if (stripChart) { stripChart.dispose(); stripChart = null }
+        stripObserver?.disconnect(); stripObserver = null
+        return
+    }
+    if (!stripChartRef.value) return
+    if (!stripChart) {
+        stripChart = echarts.init(stripChartRef.value)
+        stripObserver = new ResizeObserver(() => stripChart?.resize())
+        stripObserver.observe(stripChartRef.value)
+    }
+    stripChart.setOption(buildStripOption(), true)
+}
+
+watch(
+    () => [settlementStripActive.value, stripProfile.value, stripExact.value, stripState.value,
+        store.stageIndex, stripLayer.value, sectionStore.lineLengthM] as const,
+    async () => {
+        await nextTick()
+        renderStripChart()
+    },
+)
+
 // ==================== 生命周期 ====================
 
 watch(fullscreen, async () => {
@@ -810,6 +1000,7 @@ watch(
 )
 
 watch(objectStates, () => { scheduleMainRender() }, { deep: true })
+watch(effectiveStates, () => { scheduleMainRender() }, { deep: true })
 watch(highlightedObjectCode, () => { scheduleMainRender() })
 watch(() => linkStore.selectedLayerCode, () => { scheduleThicknessRebuild() })
 watch(() => sectionStore.result?.lengthM, () => { scheduleThicknessRebuild() })
@@ -916,6 +1107,9 @@ onMounted(async () => {
 
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeydown, true)
+    if (stripSyncTimer !== null) { clearTimeout(stripSyncTimer); stripSyncTimer = null }
+    stripObserver?.disconnect(); stripObserver = null
+    stripChart?.dispose(); stripChart = null
     if (mainCursorFrame) cancelAnimationFrame(mainCursorFrame)
     if (hoverFrame) cancelAnimationFrame(hoverFrame)
     if (thicknessFrame) cancelAnimationFrame(thicknessFrame)
@@ -1046,6 +1240,7 @@ onUnmounted(() => {
     border: 1px solid #1e3149;
 }
 .thickness-panel {
+    position: relative;
     min-width: 0;
     min-height: 0;
     display: flex;
@@ -1069,6 +1264,22 @@ onUnmounted(() => {
 .th-status.warn { color: #f4c46b; }
 .thickness-chart { flex: 1; min-height: 0; min-width: 0; width: 100%; }
 
+/* P6e 沉陷当前期 s–dz 细条：叠加在厚度面板右侧，保留厚度曲线与扫掠趋势 */
+.settlement-strip {
+    position: absolute; right: 5px; top: 11px; width: min(360px, 38%);
+    height: calc(100% - 14px); z-index: 6; display: flex; flex-direction: column;
+    background: rgba(10, 17, 29, 0.88); border: 1px solid #304760; border-radius: 2px;
+    pointer-events: none; overflow: hidden;
+}
+.ss-head {
+    flex: none; display: flex; align-items: baseline; gap: 5px; padding: 1px 5px 0;
+    white-space: nowrap; overflow: hidden;
+}
+.ss-head span { font: 7.5px Bahnschrift, sans-serif; letter-spacing: .1em; color: #f2c46d; }
+.ss-head b { font-size: 8.5px; color: #cfe0ef; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.ss-head i { margin-left: auto; font-style: normal; font-size: 7.5px; color: #7c93ab; }
+.ss-chart { flex: 1; min-height: 0; min-width: 0; width: 100%; }
+
 .profile-readout {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -1090,6 +1301,7 @@ onUnmounted(() => {
 .profile-readout .ro-strong { color: #f4c46b; }
 .profile-readout .ro-notice { color: #f4c46b; overflow: hidden; text-overflow: ellipsis; }
 .ro-segments { color: #a9bed4; overflow: hidden; text-overflow: ellipsis; }
+.ro-full-note { color: #7c93ab; }
 
 .profile-toolbar :deep(.el-tag) { background: rgba(87, 222, 244, .1); border-color: rgba(87, 222, 244, .4); color: #57def4; }
 .profile-toolbar :deep(.el-button) { height: 22px; padding: 0 8px; background: #111d2e; border-color: #304760; color: #a9bed4; }
@@ -1110,6 +1322,9 @@ onUnmounted(() => {
     .profile-toolbar { gap: 5px; }
     .profile-toolbar :deep(.el-button) { height: 20px; padding: 0 6px; }
     .thickness-head { padding: 0 5px; }
+    .settlement-strip { width: 34%; right: 4px; top: 9px; height: calc(100% - 11px); }
+    .ss-head i { display: none; }
+    .ro-full-note { display: none; }
 }
 @media (max-width: 1499px) and (max-height: 900px) {
     .profile-head { gap: 2px; }

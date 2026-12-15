@@ -26,7 +26,7 @@
                     <el-select :model-value="store.trendMetric" size="small" class="st-metric"
                         data-testid="trend-metric-select" @change="onMetric" @pointerdown.stop>
                         <el-option label="选层净面积 m²" value="layer" />
-                        <el-option label="全剖面净面积 m²" value="full" />
+                        <el-option label="全剖面净面积·全部对象" value="full" />
                         <el-option label="走廊孔数 孔" value="holes" />
                     </el-select>
                     <el-button size="small" class="st-icon-btn" :class="{ active: store.trendCardPinned }"
@@ -516,7 +516,7 @@ onUnmounted(() => {
 .st-kicker { font: 7px Bahnschrift, sans-serif; letter-spacing: .14em; color: #57def4; }
 .st-title b { font-size: 11px; color: #e8f0fa; font-weight: 600; white-space: nowrap; }
 .st-actions { flex: none; display: flex; align-items: center; gap: 2px; min-width: 0; }
-.st-metric { width: 96px; flex: none; }
+.st-metric { width: 122px; flex: none; }
 .st-metric :deep(.el-select__wrapper) { min-height: 20px; padding: 0 5px; background: #111d2e; box-shadow: 0 0 0 1px #304760 inset; border-radius: 3px; }
 .st-metric :deep(.el-select__selected-item) { font-size: 9px; color: #cfe0ef; }
 .st-metric :deep(.el-select__caret) { font-size: 10px; }

@@ -15,6 +15,9 @@ import { defineStore } from 'pinia'
 import { useSectionStore, type SectionGroupInfo, type SectionLineMutationInfo, type SectionResultHookInfo, type SectionTargetInfo } from '@/stores/sectionStore'
 import { useAnimationStore } from '@/stores/animationStore'
 import { useWorkspaceStore } from '@/stores/workspaceStore'
+import { useSceneStore } from '@/stores/sceneStore'
+import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
+import { resolveStyle } from '@/api/visualPreferences'
 import {
     classifyLineChange,
     compileLayerSampler,
@@ -126,6 +129,8 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
     const sectionStore = useSectionStore()
     const animationStore = useAnimationStore()
     const workspaceStore = useWorkspaceStore()
+    const sceneStore = useSceneStore()
+    const styles = useVisualPreferencesStore()
 
     // ==================== 状态 ====================
 
@@ -237,11 +242,46 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         return sampler
     }
 
+    /**
+     * P6e：模型总开关（表示可见性/一级图层/模型级开关）与剖面局部开关取交集。
+     * 局部开关只写 sectionStore.objectStates，绝不反写这里读取的任何总开关。
+     */
+    function isModelLayerVisible(code: string | null) {
+        if (!code) return false
+        const style = resolveStyle(styles.preferences.representation, 'stratum', `stratum:${code}`)
+        if (!style.visible) return false
+        const modelIds = sceneStore.stratumObjectModels[code] ?? []
+        if (modelIds.length && !modelIds.some(id => sceneStore.isModelVisible(id))) return false
+        return true
+    }
+
     function isLayerVisible(code: string | null) {
         if (!code) return false
+        if (!isModelLayerVisible(code)) return false
         const state = sectionStore.objectStates[code]
         return state ? state.visible : true
     }
+
+    /** 仅依赖对象编码集合签名（新剖面响应同 8 层时不触发重复重渲染） */
+    const resultLayerSignature = computed(() => (sectionStore.result?.objects ?? [])
+        .map(object => object.objectCode).join('|'))
+    const resultLayerCodes = computed<string[]>(() => (
+        resultLayerSignature.value ? resultLayerSignature.value.split('|') : []
+    ))
+
+    /** 场景/剖面共用的有效对象状态（交集）：用于三维填充、拾取与选层曲线 */
+    const objectStatesEffective = computed<Record<string, { visible: boolean; opacity: number }>>(() => {
+        const codes = new Set<string>([
+            ...resultLayerCodes.value,
+            ...Object.keys(sectionStore.objectStates),
+        ])
+        const out: Record<string, { visible: boolean; opacity: number }> = {}
+        for (const code of codes) {
+            const state = sectionStore.objectStates[code]
+            out[code] = { visible: isLayerVisible(code), opacity: state?.opacity ?? 1 }
+        }
+        return out
+    })
 
     function resultObject(code: string | null) {
         if (!code) return undefined
@@ -279,10 +319,17 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         return visible[0].objectCode
     }
 
+    const resultObjectCodes = computed(() => new Set(
+        (sectionStore.result?.objects ?? []).map(object => object.objectCode),
+    ))
+
     const selectedLayerCode = computed<string | null>(() => {
         const result = sectionStore.result
         const pinned = pinnedCode.value
-        if (pinned && visibleResultCodes.value.has(pinned)) return pinned
+        // 选层暂未相交（该对象在本剖面没有环）：保留锁定并断线，不自动换层
+        if (pinned && result?.objects.some(object => object.objectCode === pinned) && isLayerVisible(pinned)) {
+            return pinned
+        }
         return pickFallbackLayer(null)
     })
 
@@ -738,7 +785,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
 
     function restorePinnedHighlight() {
         const pinned = pinnedCode.value
-        if (pinned && visibleResultCodes.value.has(pinned)) {
+        if (pinned && resultObjectCodes.value.has(pinned) && isLayerVisible(pinned)) {
             sectionStore.setHighlightedExact(pinned, '2d')
         } else {
             sectionStore.setHighlightedExact(null)
@@ -1028,11 +1075,25 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         }
     })
 
-    // 仅监听图层编码/显隐签名（避免对 result 环顶点做深度遍历）
+    // 仅监听图层编码/显隐签名（避免对 result 环顶点做深度遍历）：
+    // 剖面局部开关 × 模型表示可见性 × 一级图层 × 模型级开关 × objectCode 模型映射
     const layerCodesSignature = computed(() => (sectionStore.result?.objects ?? [])
         .map(object => `${object.objectCode}:${object.rings.length}`).join('|'))
-    const visibilitySignature = computed(() => Object.entries(sectionStore.objectStates)
-        .map(([code, state]) => `${code}:${state.visible ? 1 : 0}`).join('|'))
+    const visibilitySignature = computed(() => {
+        const codes = new Set<string>([
+            ...resultLayerCodes.value,
+            ...Object.keys(sectionStore.objectStates),
+        ])
+        return [...codes].sort().map(code => {
+            const local = sectionStore.objectStates[code]?.visible !== false ? 1 : 0
+            const styleVis = resolveStyle(styles.preferences.representation, 'stratum', `stratum:${code}`).visible ? 1 : 0
+            const modelIds = sceneStore.stratumObjectModels[code] ?? []
+            const modelVis = modelIds.length
+                ? modelIds.map(id => (sceneStore.isModelVisible(id) ? 1 : 0)).join('')
+                : '-'
+            return `${code}:${local}:${styleVis}:${modelVis}`
+        }).join('|')
+    })
     watch([layerCodesSignature, visibilitySignature], () => { ensurePinnedValidity() })
 
     // 拖动中锁定 s；改线长超界截到新端点并提示
@@ -1044,7 +1105,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
 
     const metricUnit = computed(() => (trendMetric.value === 'holes' ? '孔' : 'm²'))
     const metricLabel = computed(() => {
-        if (trendMetric.value === 'full') return '全剖面净面积'
+        if (trendMetric.value === 'full') return '全剖面净面积（全部对象）'
         if (trendMetric.value === 'holes') return '走廊孔数'
         return '选层净面积'
     })
@@ -1180,6 +1241,12 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         pinnedCode: pinnedCode.value,
         selectedLayerCode: selectedLayerCode.value,
         displayLayerCode: displayLayerCode.value,
+        effectiveVisibility: Object.fromEntries(
+            Object.entries(objectStatesEffective.value).map(([code, state]) => [code, state.visible]),
+        ),
+        modelLayerVisibility: Object.fromEntries(
+            Object.keys(objectStatesEffective.value).map(code => [code, isModelLayerVisible(code)]),
+        ),
         trendMetric: trendMetric.value,
         trendPointCount: trendPoints.value.length,
         trendCard: {
@@ -1220,6 +1287,9 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         pinnedCode,
         selectedLayerCode,
         displayLayerCode,
+        objectStatesEffective,
+        isLayerVisible,
+        isModelLayerVisible,
         trendMetric,
         metricUnit,
         metricLabel,

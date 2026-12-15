@@ -73,43 +73,33 @@
             <template v-else>
                 <SectionProfileChart v-if="task === 'section'" class="result-fill" />
                 <VirtualBoreholePanel v-else-if="task === 'virtual'" class="result-fill" />
-                <div v-else-if="task === 'clip'" class="clip-result">
-                    <div class="clip-kv">
-                        <div class="res-card"><span>活动轴</span><b>{{ clipAxisLabel }}</b></div>
-                        <div class="res-card"><span>剖切位置</span><b>{{ clipPositionLabel }}</b></div>
-                        <div class="res-card"><span>保留侧</span><b>{{ clipKeepLabel }}</b></div>
-                        <div class="res-card"><span>封口</span><b>{{ capText }}</b></div>
-                    </div>
-                    <div class="axis-map">
-                        <div class="am-head">工程轴</div><div class="am-head">场景轴</div><div class="am-head">说明</div>
-                        <div class="am-key">X</div><div class="am-val">X</div><div>东西向 · 里程增大</div>
-                        <div class="am-key">Y</div><div class="am-val">−Z</div><div>南北向 · 右手系转换</div>
-                        <div class="am-key">Z</div><div class="am-val">Y</div><div>真实高程 · 竖向 {{ verticalScale }}×</div>
-                    </div>
-                    <div class="res-card clip-note">
-                        <div class="kv-row"><span>提示</span><b>{{ clipHint }}</b></div>
-                        <div class="kv-row"><span>封口统计</span><b>{{ capStatsText }}</b></div>
-                    </div>
-                </div>
-                <div v-else-if="task === 'records'" class="measure-result">
+                <ClipResultPanel v-else-if="task === 'clip'" class="result-fill" />
+                <div v-else-if="task === 'records'" class="measure-result" data-testid="measure-result-dock">
                     <div class="res-card measure-table-card">
-                        <div class="res-card-head"><b>测量记录</b><span>{{ measurements.length }} 条 · 工程距离</span></div>
+                        <div class="res-card-head">
+                            <b>测量记录</b>
+                            <span>{{ measurements.length }} 条 · 工程 XYZ / 距离 m · 点击记录高亮三维线段</span>
+                        </div>
                         <table v-if="measurements.length" class="measure-table">
                             <thead><tr><th>编号</th><th>P1（X / Y / Z）</th><th>P2（X / Y / Z）</th><th>距离</th><th></th></tr></thead>
                             <tbody>
-                                <tr v-for="(item, index) in measurements" :key="item.id">
+                                <tr v-for="(item, index) in measurements" :key="item.id"
+                                    :class="{ selected: measurementHighlightedId === item.id }"
+                                    :data-record-id="item.id"
+                                    data-testid="measure-record-row"
+                                    @click="toggleHighlight(item.id)">
                                     <td><b>{{ String(index + 1).padStart(2, '0') }}</b></td>
                                     <td>{{ formatEngineering(item.startEngineering ?? item.start) }}</td>
                                     <td>{{ formatEngineering(item.endEngineering ?? item.end) }}</td>
                                     <td><b>{{ distanceText(item) }}</b></td>
-                                    <td><button type="button" title="删除" @click="removeMeasurement(item.id)">×</button></td>
+                                    <td><button type="button" title="删除" @click.stop="removeMeasurement(item.id)">×</button></td>
                                 </tr>
                             </tbody>
                         </table>
-                        <div v-else class="measure-empty">记录已清空；在右侧开始两点拾取。</div>
+                        <div v-else class="measure-empty">尚无已完成记录；在场景中依次点 P1、P2（未完成仅预览，Esc 取消）。</div>
                         <div class="measure-actions">
                             <el-button size="small" :disabled="!measurements.length" @click="clearMeasurements">清空记录</el-button>
-                            <span>关闭工具后记录保留到切项目/版本；显示倍率 {{ verticalScale }}× 不参与距离计算</span>
+                            <span>关闭工具保留已完成记录、切版本清空；显示倍率 {{ verticalScale }}× 不参与距离计算</span>
                         </div>
                     </div>
                 </div>
@@ -135,6 +125,7 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import SectionProfileChart from '@/components/workspace/SectionProfileChart.vue'
+import ClipResultPanel from '@/components/workspace/ClipResultPanel.vue'
 import VirtualBoreholePanel from '@/components/workspace/VirtualBoreholePanel.vue'
 import SettlementProfilePanel from '@/components/workspace/SettlementProfilePanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
@@ -150,7 +141,7 @@ const sectionStore = useSectionStore()
 const tools = useAnalysisToolStore()
 const { activeDock, cursorCoordinate } = storeToRefs(workspace)
 const {
-    measurements, stratumLayers, verticalScale, toolState, clipRange, clipCapStats, clipCapEnabled,
+    measurements, measurementHighlightedId, stratumLayers, verticalScale, toolState, clipRange, clipCapStats, clipCapEnabled,
     selectedObject, cameraInfo, coordinateOrigin,
 } = storeToRefs(sceneStore)
 const { backgroundEnabled, gridVisible } = storeToRefs(sceneStore)
@@ -248,7 +239,11 @@ async function enableCurrent() {
 function removeMeasurement(id: string) {
     sceneStore.requestRemoveMeasurement(id)
 }
+function toggleHighlight(id: string) {
+    sceneStore.setMeasurementHighlighted(measurementHighlightedId.value === id ? null : id)
+}
 function clearMeasurements() {
+    sceneStore.setMeasurementHighlighted(null)
     sceneStore.requestClearMeasurements()
 }
 function distanceText(record: MeasurementRecord) {
@@ -317,6 +312,9 @@ function formatEngineering(point: { x: number; y: number; z?: number }) {
 .measure-table { width: 100%; border-collapse: collapse; font-size: 10px; }
 .measure-table th { text-align: left; padding: 5px 6px; color: #6f8aa6; font-weight: 500; border-bottom: 1px solid #1e3149; }
 .measure-table td { padding: 5px 6px; color: #a9bed4; border-bottom: 1px solid #16263a; font-family: Consolas, monospace; }
+.measure-table tbody tr { cursor: pointer; }
+.measure-table tbody tr:hover td { background: #16263a; }
+.measure-table tbody tr.selected td { background: rgba(87, 222, 244, .12); color: #e8f0fa; box-shadow: inset 2px 0 0 #57def4; }
 .measure-table td b { color: #ffc85e; font-weight: 500; }
 .measure-table td button { width: 18px; height: 18px; border: 1px solid #304760; background: transparent; color: #8fa6bd; cursor: pointer; }
 .measure-empty { flex: 1; display: grid; place-items: center; color: #6f8aa6; font-size: 11px; border: 1px dashed #304760; }

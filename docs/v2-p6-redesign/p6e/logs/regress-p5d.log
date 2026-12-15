@@ -1,0 +1,64 @@
+[PASS] 初始：工作台与远程桥就绪
+[PASS] 初始：默认加载 8 个地层对象
+[PASS] 默认透视投影与三叠加参照开启  {"projection":"perspective","scaleBar":true,"compass":true,"axes":true}
+[PASS] 比例尺/指北针/工程坐标轴 DOM 可见
+[PASS] 设置模态框新增视图与投影 / 动画分组（共 10 组）  显示与标签 | 背景与网格 | 显示 / 表示方式 | 标量着色 | 透明度映射 | 色带图例 | 三维标签 | 视图与投影 | 动画 | 特征角
+[PASS] 视图与投影组包含投影方式/比例尺/指北针/工程坐标轴/地面网格控件  视图与投影 投影模式、比例尺/指北针/工程坐标轴与地面网格 投影方式 透视 正交 显示比例尺 显示指北针 显示工程坐标轴 / 刻度 显示地面网格 重置视图偏好  工程坐标映射：工程 X（东）→ Three X，工程 Y（北）→ Three −Z，工程 Z（高程）→ Three Y
+[PASS] 设置模态框点“正交”即时写入草稿并切换投影  {"draft":"orthographic","applied":"orthographic"}
+[PASS] 重置视图偏好恢复默认（透视 + 三项叠加开启）  {"projection":"perspective","scaleBar":true,"compass":true,"axes":true}
+[PASS] 设置模态框保存成功后自动关闭并持久化视图分组  revision=232 projection=orthographic
+[PASS] 保存失败（revision 冲突）保持弹窗并显示提示  {"open":true,"conflict":true,"alert":"设置已在其他窗口更新\n\n当前草稿基于旧 revision，保存会被拒绝。请重新加载后再次修改。 \n重新加载"}
+[PASS] 恢复默认后：工作台与远程桥就绪
+[PASS] 恢复默认后：默认加载 8 个地层对象
+[PASS] 六个预设视图方向/up 正确且保留目标点与距离  {"top":{"dirDot":0.9999999999995,"upDot":1,"targetDrift":0,"distanceDrift":0},"bottom":{"dirDot":0.9999999999995,"upDot":1,"targetDrift":0,"distanceDrift":0},"front":{"dirDot":1,"upDot":1,"targetDrift":0,"distanceDrift":0},"back":{"dirDot":1,"upDot":1,"targetDrift":0,"distanceDrift":0},"left":{"dirDot":1,"upDot":1,"targetDrift":0,"distanceDrift":0},"right":{"dirDot":1,"upDot":1,"targetDrift":0,"distanceDrift":0}}
+[PASS] 重置/适应模型后包围盒 8 角均在视口内且目标指向场景中心  {"inside":8,"total":8,"target":[0,556.1580657958984,0],"center":[0,556.1580657958984,0]}
+[PASS] 预设视图平滑过渡：中间帧移动、终态到达左视  {"midDelta":7724.479305170342,"endDir":[-1,6.212465983712592e-17,6.123233995736766e-17]}
+[PASS] 透视→正交：相机位置/目标不变，目标平面投影连续（<0.5px）  {"posSame":true,"targetSame":true,"projDiffs":[0,0,1.0246480997011531e-8,8.197253010350427e-9]}
+[PASS] 正交→透视：目标保持且目标平面投影还原（<0.5px）  {"projBack":[5.115907697472721e-13,5.115907697472721e-13,5.115907697472721e-13,5.115907697472721e-13]}
+[PASS] 透视模式下悬停可命中地层并返回世界坐标  {"name":"风积砂层","world":{"x":0,"y":1344.6107311248943,"z":-34.53348512387755}}
+[PASS] 正交与透视悬停结果一致（名称/工程坐标/厚度）  {"name":"风积砂层","hoverDiff":0,"coordDiff":0,"thickP":203.88358306884766,"thickO":203.88358306884766}
+[PASS] 透视模式下可完成两点测距  {"distance":291.01784758414317,"basis":"project"}
+[PASS] 正交与透视测距工程距离一致（抽验两点）  {"persp":291.01784758414317,"ortho":288.9002642426763,"distanceDiff":2.1175833414668546}
+[PASS] 正交投影下剖面填充面正常构建  {"objectCount":8,"ringCount":27,"triangleCount":5084,"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085}}
+[PASS] 正交投影下三轴剖切封口正常生成  {"built":true,"buildId":1,"layerCount":8,"loopCount":24,"triangleCount":2976,"buildMs":35.099999994039536,"droppedBuilds":0}
+[PASS] 正交投影下三维标签正常投影  count=5
+[PASS] 正交比例尺 m/px 精确等于视锥高度/像素高  {"mppErr":0.0000012499999997583886,"barConsistency":0.04992968758789118,"scale":{"visible":true,"barPx":56.2,"barMeters":200,"label":"200 m","metersPerPixel":3.55556,"projection":"orthographic","viewportHeight":720}}
+[PASS] 比例尺取 1/2/5×10^n 工程米标注  200 m
+[PASS] 比例尺与两点工程距离一致（正交，误差 < 1px）  {"pixelDelta":56.25,"barPx":56.2,"barMeters":200}
+[PASS] 比例尺随相机缩放实时更新（正交 zoom×2 → m/px 减半）  {"zoomRatio":0.5,"before":3.55556,"after":1.77778}
+[PASS] 指北针与工程 Y（北向）屏幕投影一致且标注 N  {"compass":{"visible":true,"angleDeg":0},"expected":0,"dom":true,"label":"N · 工程 Y"}
+[PASS] 旋转视角后指北针仍随工程北向更新  {"compass":{"visible":true,"angleDeg":0},"expected":0}
+[PASS] 工程坐标轴标签/读数与 Three X/−Z/Y 映射一致  {"coords":{"x":37428072.48500001,"y":4300144.084999999,"z":1177.4664159973097},"expected":{"x":37428072.48500001,"y":4300144.084999999,"z":1177.4664159973097}}
+[PASS] 工程轴屏幕方向：顶视 X 右/Y 上，前视 Z 上/Y 沿视线  {"top":{"xItem":{"key":"X","color":"#ff6b6b","x":1,"y":0,"z":0},"yItem":{"key":"Y","color":"#6de08a","x":0,"y":1,"z":-0.0000010000444490287919}},"front":{"zFront":{"key":"Z","color":"#66a3ff","x":0,"y":1,"z":6.212465983712592e-17},"yFront":{"key":"Y","color":"#6de08a","x":0,"y":0,"z":-1}}}
+[PASS] 比例尺/指北针/坐标轴开关即时生效  {"overlayOff":{"scale":false,"compass":false,"axes":false},"overlayOn":{"scale":true,"compass":true,"axes":true}}
+[PASS] 正交投影下沉陷场成功绑定 8 层  {"bound":8,"stages":[0,3,6,12]}
+[PASS] 沉陷阶段动画按 0/3/6/12 月顺序播放  [0,3,6,12]
+[PASS] 画面显示当前阶段与“模拟数据 · 非实测”  SETTLEMENT OVERLAY · 模拟数据 · 非实测 12 个月 · formal_8obj_pim_v1 暂停 当前阶段 12 个月 模拟数据 · 非实测 1.00× 0 |dz| ≤ 3.906 m 真实米色带 · 夸大 8× · 显示竖向 20× GPU 位移常驻显存；基础网格仍用于
+[PASS] 阶段动画可暂停（1.25s 内阶段不变）  3 → 3
+[PASS] 阶段动画速度生效（4× 已推进 / 0.5× 保持）  {"fast":{"stage":2,"speed":4},"slow":{"stage":0,"speed":0.5}}
+[PASS] 关闭沉陷后阶段动画停止、图例移除且不再推进  {"offInfo":1,"legendGone":1,"stageOff":0,"stageOffAfter":0}
+[PASS] 开启三轴剖切后自动初始化扫掠参数（目标/起止/步长）  {"target":"clip","playing":false,"start":-6400,"end":6400,"step":213.333,"current":0,"resetValue":0,"originalA":null,"originalB":null,"resetSeq":0,"lastStepAt":0,"steps":0}
+[PASS] 剖切面板包含扫掠动画控件
+[PASS] 三轴剖切扫掠连续推进且裁剪位置跟随（节流）  steps=2 current=426.666
+[PASS] 帧导出接口：单帧钩子可用，P6 批量导出能力就绪  {"frameLen":89942,"exportInfo":{"supported":true,"modes":["settlement","sweep"],"reservedFor":null,"note":"P6 帧序列导出：阶段动画（0/3/6/12 月）或剖面/剖切扫掠；dryRun 不截图"}}
+[PASS] 扫掠可暂停（暂停后位置不变）  639.999 → 639.999
+[PASS] 三轴剖切扫掠可复位到起始位置  {"current":0,"reset":0,"height":0}
+[PASS] 关闭轴切工具后扫掠状态清空且不残留
+[PASS] 开启剖面工具后自动初始化垂直扫掠范围并保留原始剖面线  {"target":"section","playing":false,"start":-6600,"end":6500,"step":218.33,"current":0,"resetValue":0,"originalA":{"x":37421672.485,"y":4300144.085},"originalB":{"x":37434472.485,"y":4300144.085},"resetSeq":1,"lastStepAt":0,"steps":0}
+[PASS] 剖面扫掠连续平移剖面线并节流刷新请求  {"steps":2,"issuedBefore":2,"issuedAfter":4,"applied":3}
+[PASS] 剖面扫掠可暂停（线端点不再移动）
+[PASS] 剖面扫掠可复位到原始 A—B 剖面线
+[PASS] 关闭剖面工具后扫掠停止并恢复原始剖面线（无残留）
+[PASS] 设置模态框地面网格开关即时生效  {"grid":false,"visible":false}
+[PASS] 动画组包含动画速度与预设视图动画控件  动画 沉陷阶段播放与剖面/剖切扫掠共用速度 动画速度 1.00× 预设视图动画 重置动画偏好  沉陷阶段动画仅在沉陷对比开启时可用（0/3/6/12 月循环）；关闭工具或切换版本立即停止。 扫掠动画通过 requestAnimationFr
+[PASS] 设置模态框动画速度步进更新草稿（2.50×）  {"speed":2.5,"viewTransition":false}
+[PASS] 视图/动画偏好保存到 Java（revision/ETag 推进且分组完整）  {"revision":235,"viewport":{"axes":true,"compass":true,"scaleBar":true,"projection":"orthographic"},"animation":{"speed":2.5,"viewTransition":false}}
+[PASS] 非法投影/动画速度由 Java 400 拒绝且 revision 不变  {"invalidProjection":400,"invalidSpeed":400}
+[PASS] 刷新后：工作台与远程桥就绪
+[PASS] 刷新后：默认加载 8 个地层对象
+[PASS] 刷新后按账号+版本恢复投影/叠加/动画设置  {"projection":"orthographic","grid":false,"speed":2.5}
+[PASS] 切换版本后各自恢复对应偏好（v8 透视 / v7 正交 + 2.5×）  {"switchedOther":1,"switchedBack":1}
+[PASS] 1280×800 无横向溢出且比例尺/指北针/工程轴都在视口内  {"overflowX":false,"canvas":{"left":279,"right":997,"top":61,"bottom":501},"scale":{"left":561.9765625,"right":714.0234375,"top":446,"bottom":489},"compass":{"left":891,"right":949,"top":75,"bottom":149},"axes":{"left":777,"right":949,"top":149,"bottom":297.5},"scaleDom":true,"compassDom":true,"axesDom":true}
+[PASS] 验收结束恢复默认个人配置（v7/v8）
+
+P5-3b: 62/62 checks passed

@@ -1,0 +1,49 @@
+[PASS] V2 工作台与远程桥就绪  /workspace/7?version=7&remote=1
+[PASS] 8 个正式地层对象已加载  models=8
+[PASS] Java 场清单驱动入口为可用  {"enabled":false,"playing":false,"stageIndex":3,"stageLabel":"12 个月","stageMonths":12,"stageCount":4,"stages":[{"index":0,"months":0,"label":"0 个月（采前）"},{"index":1,"months":3,"label":"3 个月"},{"index":2,"months":6,"label":"6 个月"},{"index":3,"months":12,"label":"12 个月"}],"speed":1,"stageMaxSubsidenceM":3.9059722423553467,"exaggeration":8,"colorMode":"dz","baselineCompare":false,"dataKind":"simulated","declaration":"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。","fieldName":"formal_8obj_pim_v1","capability":"ready","maxSubsidenceM":3.9059722423553467,"boundLayers":0,"boundVertices":0,"appliedMaxDz":0,"loadError":null,"bindIssues":[],"gpu":null,"layerCode":"L01","availableLayers":[],"hoverS":null,"hoverOrigin":"","profileLineKey":"","profileMatchKey":"","profileSummary":null,"profileCache":{"entries":0,"hits":0,"misses":0,"totalRequests":0,"currentRequests":0,"prefetchRequests":0,"aborted":0,"inFlight":0,"prefetchCompleted":0,"prefetchGeneration":3,"lastKey":"","lastLineKey":"","lastLayer":"L01","lastStage":3,"lastError":"","keys":[]},"prefetch":{"scheduled":false,"running":false,"completed":0,"generation":0,"stages":[],"lastCompletedStage":-1},"profileLoading":false,"profileError":null}
+[PASS] 场名 / 阶段 / 对象 / 顶点与登记一致  {"field":"formal_8obj_pim_v1","stages":4,"dataKind":"simulated"}
+[PASS] 入口能力与 GPU 浮点纹理可用  {"fieldName":"formal_8obj_pim_v1","stageCount":4,"max":3.9059722423553467,"capability":"ready","gpu":"supported"}
+[PASS] 左侧模块导航含「分析」
+[PASS] 左侧「分析 → 沉陷对比」入口可点击
+[PASS] 右侧沉陷面板出现且标注模拟数据·非实测  ANALYSIS / SETTLEMENT
+沉陷对比
+可用
+模拟数据 · 非实测
+数据源：Java 版本 7 · 1 份场
+启用沉陷对比
+启用后按阶段切换位移场
+[PASS] 入口不再显示 P4 占位
+[PASS] 启用后绑定 8 个对象  {"boundLayers":8,"boundVertices":344047}
+[PASS] 绑定 344047 个顶点  344047
+[PASS] GPU 位移纹理 8 份 / 约 22.5 MB  {"meshes":8,"texels":1409024,"bytes":22544384,"patchedPrograms":8}
+[PASS] 启用后纹理数增加（位移常驻显存）  5 → 13
+[PASS] GPU 路径不改写基线 position  3615211.976299 / 3615211.976299
+[PASS] 0/3/6/12 月四张画面哈希不同  b4ed4c9c / 7eda49c9 / cabcd349 / b9b5169e
+[PASS] 阶段切换保持同机位
+[PASS] 12 月阶段最大 |dz| 约 3.906 m（真实米）  3.9059722423553467
+[PASS] 阶段切换不改写 position
+[PASS] 基线开关关闭位移与着色  {"baseline":true,"applied":0}
+[PASS] 基线与当前阶段画面不同
+[PASS] 关闭基线后回到当前阶段画面  b9b5169e / b9b5169e
+[PASS] 面板提供「沿当前勘探线采样」按钮
+[PASS] B—B′ 曲线按当前勘探线采样  {"lengthM":12800,"points":201}
+[PASS] 曲线含方向/阶段/里程/来源  {"direction":"downward","stage":"12 个月","source":"Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"}
+[PASS] 12 月沿线出现下沉（dz<0）  -3.4307775497436523 / 3.4307775497436523
+[PASS] 底部结果区绘制 ECharts 下沉曲线
+[PASS] 0 月曲线全零且方向为 none  {"stageIndex":0,"minDzM":0,"maxAbsDzM":0,"direction":"none"}
+[PASS] 曲线随勘探线变化（短线 2,000 m）  {"lengthM":2000,"stageIndex":3,"points":201}
+[PASS] 退出后移除 aSettleUv 采样属性  0
+[PASS] 退出后释放 8 份位移纹理  13 → 5（启用前 5）
+[PASS] 退出后恢复原材质画面  9a6d7968 / 9a6d7968
+[PASS] 退出后 position 校验和不变
+[PASS] 浏览器零静态沉陷目录请求  0 条
+[PASS] manifest/data/profile 均走 Java 接口  8 条 settlement-fields 请求
+[PASS] 未发出旧 Python 沉陷业务请求
+[PASS] 1280×800 无横向溢出  scrollWidth=1280
+[PASS] 1280×800 右侧沉陷面板可见  {"width":266,"height":704,"visible":"visible"}
+[PASS] 切到无场版本后沉陷会话重置  {"version":"8","capability":"missing","enabled":false,"bound":0}
+[PASS] 切版本不残留沉陷采样属性/纹理  aSettleUv=0, textures 13→5
+[PASS] 回到正式版后入口恢复可用且默认关闭  {"enabled":false,"playing":false,"stageIndex":3,"stageLabel":"12 个月","stageMonths":12,"stageCount":4,"stages":[{"index":0,"months":0,"label":"0 个月（采前）"},{"index":1,"months":3,"label":"3 个月"},{"index":2,"months":6,"label":"6 个月"},{"index":3,"months":12,"label":"12 个月"}],"speed":1,"stageMaxSubsidenceM":3.9059722423553467,"exaggeration":8,"colorMode":"dz","baselineCompare":false,"dataKind":"simulated","declaration":"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。","fieldName":"formal_8obj_pim_v1","capability":"ready","maxSubsidenceM":3.9059722423553467,"boundLayers":0,"boundVertices":0,"appliedMaxDz":0,"loadError":null,"bindIssues":[],"gpu":null,"layerCode":"L01","availableLayers":[],"hoverS":null,"hoverOrigin":"","profileLineKey":"","profileMatchKey":"","profileSummary":null,"profileCache":{"entries":0,"hits":0,"misses":0,"totalRequests":0,"currentRequests":0,"prefetchRequests":0,"aborted":0,"inFlight":0,"prefetchCompleted":0,"prefetchGeneration":15,"lastKey":"","lastLineKey":"","lastLayer":"L01","lastStage":3,"lastError":"","keys":[]},"prefetch":{"scheduled":false,"running":false,"completed":0,"generation":7,"stages":[],"lastCompletedStage":-1},"profileLoading":false,"profileError":null}
+
+证据: docs/v2-p4/settlement-browser-evidence.json
+合计 40 项，通过 40，失败 0

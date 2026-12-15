@@ -261,7 +261,7 @@ import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useBookmarkStore, type BookmarkCapture } from '@/stores/bookmarkStore'
 import { useWorkContextStore } from '@/stores/workContextStore'
-import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
+import { SCENE_BACKGROUND_DEFAULT, clipWorldToEngineering, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useAnalysisToolStore } from '@/stores/analysisToolStore'
 import { useAnalysisLinkStore } from '@/stores/analysisLinkStore'
@@ -492,11 +492,45 @@ let viewportHudAt = 0
 let applyingSectionSweep = false
 let viewportHudSignature = ''
 let lastSweepAppliedLine = ''
-/** 三维悬停当前锁定的剖面图层/里程（P6d 双向悬停） */
+/** 三维悬停当前锁定的剖面图层/里程（P6d/P6e 双向悬停） */
 let sceneSectionHoverCode: string | null = null
 let sceneSectionHoverS = false
 
-function updateSceneSectionHover(obj: any, point: THREE.Vector3 | null | undefined) {
+/** P6e：从命中的三维对象反查版本内 objectCode（= A.code），对齐剖面对象 */
+function sceneObjectCodeFromPick(obj: any, pick?: HoverPick): string | null {
+    if (!obj) return null
+    if (obj.userData?.type === 'section-fill') {
+        const code = String(obj.userData.objectCode || '').trim().toUpperCase()
+        return code || null
+    }
+    const candidates: any[] = [pick?.object, obj]
+    if (obj.traverse) {
+        obj.traverse((child: any) => {
+            if (!candidates.includes(child)) candidates.push(child)
+        })
+    }
+    for (const candidate of candidates) {
+        const code = candidate?.userData?.objectCode
+        if (code) return String(code).trim().toUpperCase()
+    }
+    return null
+}
+
+/** 场景对象 → 剖面对象编码（先 objectCode，再退层名/对象名匹配） */
+function matchSectionObjectByScene(obj: any, pick?: HoverPick): string | null {
+    const result = sectionStore.result
+    if (!result || !obj) return null
+    const code = sceneObjectCodeFromPick(obj, pick)
+    if (code && result.objects.some(object => object.objectCode === code)) return code
+    const layerName = String(obj.userData?.layerName || obj.userData?.name || '').trim()
+    if (!layerName) return null
+    const matched = result.objects.find(object =>
+        object.objectCode === layerName || object.name === layerName
+        || layerName.includes(object.name) || layerName.includes(object.objectCode))
+    return matched ? matched.objectCode : null
+}
+
+function updateSceneSectionHover(obj: any, point: THREE.Vector3 | null | undefined, pick?: HoverPick) {
     if (linkStore.tool !== 'section' || !sectionStore.result) {
         if (sceneSectionHoverCode) {
             linkStore.hover(null, 'scene3d')
@@ -508,7 +542,7 @@ function updateSceneSectionHover(obj: any, point: THREE.Vector3 | null | undefin
         }
         return
     }
-    if (!obj || obj.userData?.type !== 'section-fill') {
+    if (!obj) {
         if (sceneSectionHoverCode) {
             linkStore.hover(null, 'scene3d')
             sceneSectionHoverCode = null
@@ -519,22 +553,164 @@ function updateSceneSectionHover(obj: any, point: THREE.Vector3 | null | undefin
         }
         return
     }
-    const code = String(obj.userData.objectCode)
-    if (code !== sceneSectionHoverCode) {
-        linkStore.hover(code, 'scene3d')
-        sceneSectionHoverCode = code
+    if (obj.userData?.type === 'section-fill') {
+        const code = String(obj.userData.objectCode)
+        if (code !== sceneSectionHoverCode) {
+            linkStore.hover(code, 'scene3d')
+            sceneSectionHoverCode = code
+        }
+        if (point && !sectionStore.stale) {
+            const projected = worldPointToProject(point)
+            const projection = projectPointToSection(sectionStore.result.a, sectionStore.result.b, {
+                x: projected.x, y: projected.y,
+            })
+            linkStore.hoverSAt(projection.s, 'scene3d')
+            sceneSectionHoverS = true
+        } else if (sceneSectionHoverS) {
+            linkStore.hoverSAt(null, 'scene3d')
+            sceneSectionHoverS = false
+        }
+        return
     }
-    if (point && !sectionStore.stale) {
-        const projected = worldPointToProject(point)
-        const projection = projectPointToSection(sectionStore.result.a, sectionStore.result.b, {
-            x: projected.x, y: projected.y,
-        })
-        linkStore.hoverSAt(projection.s, 'scene3d')
-        sceneSectionHoverS = true
-    } else if (sceneSectionHoverS) {
+    // P6e：场景地层模型按 objectCode 与剖面图例/图中同层双向悬停；不伪造里程 s
+    const code = matchSectionObjectByScene(obj, pick)
+    if (code) {
+        if (code !== sceneSectionHoverCode) {
+            linkStore.hover(code, 'scene3d')
+            sceneSectionHoverCode = code
+        }
+    } else if (sceneSectionHoverCode) {
+        linkStore.hover(null, 'scene3d')
+        sceneSectionHoverCode = null
+    }
+    if (sceneSectionHoverS) {
         linkStore.hoverSAt(null, 'scene3d')
         sceneSectionHoverS = false
     }
+}
+
+// ==================== P6e 沉陷共享 s（图表 ↔ 三维） ====================
+
+let settlementCursorGroup: THREE.Group | null = null
+let settlementCursorLine: THREE.Line | null = null
+let settlementCursorMarker: THREE.Mesh | null = null
+let settlementCursorResources: Array<THREE.BufferGeometry | THREE.Material> = []
+
+function ensureSettlementCursor() {
+    if (settlementCursorGroup || !sceneManager) return
+    const group = new THREE.Group()
+    group.name = '__settlement_cursor__'
+    group.userData.overlayHelper = true
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3))
+    const material = new THREE.LineBasicMaterial({
+        color: 0xf2c46d, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false,
+    })
+    const line = new THREE.Line(geometry, material)
+    line.renderOrder = 997
+    line.frustumCulled = false
+    line.visible = false
+    group.add(line)
+    const markerGeometry = new THREE.SphereGeometry(1, 16, 12)
+    const markerMaterial = new THREE.MeshBasicMaterial({
+        color: 0xf2c46d, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false,
+    })
+    const marker = new THREE.Mesh(markerGeometry, markerMaterial)
+    marker.renderOrder = 1002
+    marker.frustumCulled = false
+    marker.visible = false
+    group.add(marker)
+    sceneManager.scene.add(group)
+    settlementCursorGroup = group
+    settlementCursorLine = line
+    settlementCursorMarker = marker
+    settlementCursorResources = [geometry, material, markerGeometry, markerMaterial]
+}
+
+function clearSettlementCursor() {
+    if (settlementCursorGroup && sceneManager) sceneManager.scene.remove(settlementCursorGroup)
+    settlementCursorGroup = null
+    settlementCursorLine = null
+    settlementCursorMarker = null
+    for (const resource of settlementCursorResources) resource.dispose()
+    settlementCursorResources = []
+}
+
+function settlementCursorRangeM() {
+    const origin = coordinateOrigin.value
+    const result = sectionStore.result
+    if (result?.zRangeM?.length === 2) return result.zRangeM as [number, number]
+    if (origin) return [origin.z - 80, origin.z + 320] as [number, number]
+    return [0, 300] as [number, number]
+}
+
+/** 沉陷共享里程 s：图表/三维悬停共用的三维竖线标记（独立于勘探线工具游标） */
+function updateSettlementCursor() {
+    const s = settlementStore.hoverS
+    const basis = resolveEngineeringBasis()
+    if (!settlementStore.enabled || s == null || !basis || !sectionStore.line) {
+        if (settlementCursorLine) settlementCursorLine.visible = false
+        if (settlementCursorMarker) settlementCursorMarker.visible = false
+        return
+    }
+    ensureSettlementCursor()
+    if (!settlementCursorLine || !settlementCursorMarker) return
+    const line = sectionStore.line
+    const dx = line.b.x - line.a.x
+    const dy = line.b.y - line.a.y
+    const length = Math.hypot(dx, dy)
+    if (length < 1e-6) return
+    const clamped = Math.min(length, Math.max(0, s))
+    const ux = dx / length
+    const uy = dy / length
+    const engX = line.a.x + ux * clamped
+    const engY = line.a.y + uy * clamped
+    const [zMin, zMax] = settlementCursorRangeM()
+    const bottom = engineeringToWorld(
+        { x: engX, y: engY, z: zMin },
+        basis.origin,
+        basis.rotationXEnabled,
+    )
+    const top = engineeringToWorld(
+        { x: engX, y: engY, z: zMax },
+        basis.origin,
+        basis.rotationXEnabled,
+    )
+    const pos = settlementCursorLine.geometry.getAttribute('position') as THREE.BufferAttribute
+    pos.setXYZ(0, bottom.x, bottom.y, bottom.z)
+    pos.setXYZ(1, top.x, top.y, top.z)
+    pos.needsUpdate = true
+    settlementCursorLine.geometry.computeBoundingSphere()
+    settlementCursorLine.visible = true
+    settlementCursorMarker.position.set(
+        (bottom.x + top.x) / 2, (bottom.y + top.y) / 2, (bottom.z + top.z) / 2,
+    )
+    const height = bottom.distanceTo(top)
+    settlementCursorMarker.scale.setScalar(Math.max(8, height * 0.035))
+    settlementCursorMarker.visible = true
+}
+
+/** 三维悬停地层时，把命中点投影到当前勘探线得到共享里程 s */
+function updateSettlementHover(obj: any, point: THREE.Vector3 | null | undefined) {
+    if (!settlementStore.enabled) {
+        if (settlementStore.hoverOrigin === 'scene3d') settlementStore.setHoverS(null, 'scene3d')
+        return
+    }
+    if (!obj || !point) {
+        if (settlementStore.hoverOrigin === 'scene3d') settlementStore.setHoverS(null, 'scene3d')
+        return
+    }
+    const type = String(obj.userData?.type || '')
+    if (type !== 'stratum' && type !== 'section-fill') {
+        if (settlementStore.hoverOrigin === 'scene3d') settlementStore.setHoverS(null, 'scene3d')
+        return
+    }
+    const line = sectionStore.line
+    const length = Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y)
+    if (length < 1e-6) return
+    const projected = worldPointToProject(point)
+    const projection = projectPointToSection(line.a, line.b, { x: projected.x, y: projected.y })
+    settlementStore.setHoverS(Math.min(length, Math.max(0, projection.s)), 'scene3d')
 }
 
 // ==================== Animation ====================
@@ -1411,7 +1587,10 @@ function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface
     lodController?.unregister(req.id)
     layerManager.release(model.object)
     modelManager.removeModel(req.id)
-    if (req.type === 'stratum') sceneStore.removeStratumLayersByModel(req.id)
+    if (req.type === 'stratum') {
+        sceneStore.removeStratumLayersByModel(req.id)
+        sceneStore.unregisterStratumObjectModel(req.id)
+    }
     sectionLineManager?.refreshModels()
     refreshSelectionPickTargets()
     boundingBoxTool?.refresh()
@@ -1421,6 +1600,18 @@ function unloadModelByRequest(req: { type: 'stratum' | 'borehole' | 'workingface
     syncSettlementBinding()
     // 模型移除后封口面要重建（卸载图层不应留下悬空的切面）
     scheduleAxialCap()
+}
+
+/** P6e：收集地层对象上的版本内 objectCode（= A.code），用于场景与剖面选层对齐 */
+function collectStratumObjectCodes(object: THREE.Object3D): string[] {
+    const codes = new Set<string>()
+    const rootCode = (object.userData as any)?.objectCode
+    if (rootCode) codes.add(String(rootCode).trim().toUpperCase())
+    object.traverse(child => {
+        const code = (child as any).userData?.objectCode
+        if (code) codes.add(String(code).trim().toUpperCase())
+    })
+    return [...codes].filter(Boolean)
 }
 
 async function loadModelByRequest(req: ModelLoadRequest) {
@@ -1434,6 +1625,7 @@ async function loadModelByRequest(req: ModelLoadRequest) {
         modelManager.addModel({ id, name, type, object })
         if (req.type === 'stratum') {
             registerStratumLayersFromObject(object, id, name)
+            sceneStore.registerStratumObjectModels(id, collectStratumObjectCodes(object))
             lodController?.register(req.model, object)
         }
         sceneManager.setGridVisible(sceneStore.gridVisible)
@@ -1485,6 +1677,9 @@ async function loadBatchByRequest(items: ModelLoadRequest[]) {
                         continue
                     }
                     modelManager.addModel({ id: item.id, name: item.name, type: item.type, object })
+                    if (item.type === 'stratum') {
+                        sceneStore.registerStratumObjectModels(item.id, collectStratumObjectCodes(object))
+                    }
                     // 只给新对象套一次样式，避免整组加载时反复遍历全场景。
                     styleModel(object, item.type, item.id)
                     added.push({ type: item.type, id: item.id })
@@ -1830,8 +2025,8 @@ function buildSectionFill(result: SectionResult, origin: SectionFillOrigin, sour
     if (!sceneManager) return
     if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
     sectionFillManager.build(result, origin, source)
-    // 立即套用当前按对象显隐/透明度与高亮状态；旧填充不贴目标平面，按响应自身 A/B 定位
-    sectionFillManager.applyAllStates(sectionObjectStates.value)
+    // 立即套用当前按对象有效显隐（局部 × 模型总开关）/透明度与高亮状态；旧填充不贴目标平面，按响应自身 A/B 定位
+    sectionFillManager.applyAllStates(linkStore.objectStatesEffective)
     sectionFillManager.setHighlighted(sectionHighlighted.value)
     sectionFillManager.setStaleHint(sectionStore.stale)
     lastBuiltSectionResult = result
@@ -1905,13 +2100,102 @@ function disableSectionFill() {
 let axialCapTimer: ReturnType<typeof setTimeout> | null = null
 let axialCapToken = 0
 
+/** P6e：三轴剖切采样作用域 —— 轴、可见集合、原点/竖向倍率、封口开关 */
+function clipVisibilitySignature(): string {
+    if (!modelManager) return ''
+    const models = modelManager.getModelsByType('stratum').slice().sort((a, b) => a.id.localeCompare(b.id))
+    const parts: string[] = [`layer:${sceneStore.layerVisible.stratum ? 1 : 0}`]
+    for (const model of models) {
+        const meshes: Array<{ key: string; visible: boolean }> = []
+        model.object.traverse(child => {
+            const mesh = child as THREE.Mesh
+            if (!mesh.isMesh) return
+            let visible = true
+            let current: THREE.Object3D | null = mesh
+            while (current) {
+                if (!current.visible) { visible = false; break }
+                current = current.parent
+            }
+            meshes.push({ key: String(mesh.userData?.id || mesh.name || 'mesh'), visible })
+        })
+        meshes.sort((a, b) => a.key.localeCompare(b.key))
+        parts.push(`m:${model.id}:${model.object.visible ? 1 : 0}:${meshes.map(item => `${item.key}:${item.visible ? 1 : 0}`).join(',')}`)
+    }
+    // 表示设置的对象/类别可见性（与 scene 中实际隐藏一致）
+    const rep = styles.preferences.representation
+    const visObjects = Object.entries(rep.objects ?? {})
+        .filter(([, style]) => style && (style as any).visible !== undefined)
+        .map(([key, style]) => `${key}:${(style as any).visible === false ? 0 : 1}`)
+        .sort()
+    parts.push(`style-cat:${rep.categories?.stratum?.visible === false ? 0 : 1}`)
+    parts.push(`style-obj:${visObjects.join(',')}`)
+    return parts.join('|')
+}
+
+function clipOriginSignature() {
+    const origin = coordinateOrigin.value
+    return origin ? `${origin.x},${origin.y},${origin.z}` : 'local'
+}
+
+function currentClipScope() {
+    return {
+        axis: toolState.value.clipAxis,
+        visibilitySignature: clipVisibilitySignature(),
+        originSignature: clipOriginSignature(),
+        verticalScale: verticalScale.value || 1,
+        capEnabled: sceneStore.clipCapEnabled,
+    }
+}
+
+function currentClipTarget(scope = currentClipScope()) {
+    const axis = toolState.value.clipAxis
+    const world = toolState.value.clipHeight
+    const origin = coordinateOrigin.value
+    const scale = verticalScale.value || 1
+    return {
+        axis,
+        keepLower: toolState.value.clipKeepLower,
+        worldPosition: world,
+        engPosition: clipWorldToEngineering(axis, world, origin, scale),
+        visibilitySignature: scope.visibilitySignature,
+        at: Date.now(),
+    }
+}
+
 /** 立即按当前剖切平面重建封口面（无剖切/任意剖面模式/封口关闭时直接清空） */
 function rebuildAxialCapNow() {
     if (!sceneManager || !modelManager || !clipTool) return
+    const scope = currentClipScope()
+    const target = currentClipTarget(scope)
     // 任意剖面线（setCustomPlane）走填充面/剖面工具，不在这里生成封口
-    if (!toolState.value.clipEnabled || clipTool.isCustomActive() || !sceneStore.clipCapEnabled) {
+    if (!toolState.value.clipEnabled || clipTool.isCustomActive()) {
         axialCapManager?.dispose()
         sceneStore.setClipCapStats(null)
+        sceneStore.setClipPending(null)
+        if (!toolState.value.clipEnabled) sceneStore.clearClipSamples()
+        return
+    }
+    if (!sceneStore.clipCapEnabled) {
+        axialCapManager?.dispose()
+        // 封口关闭仅报位置（不写层数/三角数 0，不追加采样点）
+        sceneStore.ensureClipSampleScope(scope)
+        sceneStore.setClipCapStats(null)
+        sceneStore.recordClipPositionOnly({
+            buildId: axialCapManager?.getStats().buildId ?? 0,
+            built: false,
+            axis: target.axis,
+            keepLower: target.keepLower,
+            worldPosition: target.worldPosition,
+            engPosition: target.engPosition,
+            layerCount: null,
+            loopCount: null,
+            triangleCount: null,
+            capEnabled: false,
+            visibilitySignature: scope.visibilitySignature,
+            originSignature: scope.originSignature,
+            verticalScale: scope.verticalScale,
+            at: Date.now(),
+        })
         return
     }
     if (!axialCapManager) axialCapManager = new AxialCapManager(sceneManager)
@@ -1925,11 +2209,33 @@ function rebuildAxialCapNow() {
         loopCount: stats.loopCount,
         triangleCount: stats.triangleCount,
     })
+    // P6e：只在本次构建完成后落实采样点与封口读数（构建中不提前写 0）
+    if (sceneStore.ensureClipSampleScope(scope)) {
+        // 作用域刚切换：旧采样已失效，本次结果作为新作用域首点
+    }
+    sceneStore.recordClipSample({
+        buildId: stats.buildId,
+        built: stats.built,
+        axis: target.axis,
+        keepLower: target.keepLower,
+        worldPosition: target.worldPosition,
+        engPosition: target.engPosition,
+        layerCount: stats.layerCount,
+        loopCount: stats.loopCount,
+        triangleCount: stats.triangleCount,
+        capEnabled: true,
+        visibilitySignature: scope.visibilitySignature,
+        originSignature: scope.originSignature,
+        verticalScale: scope.verticalScale,
+        at: Date.now(),
+    })
 }
 
 /**
  * 节流重建：拖动剖切滑块时每帧求交会卡顿，合并到 120ms 内最后一次；
  * token 保证过期的异步调度不会覆盖新平面。
+ * P6e：目标线立即登记为 pending（界面显示构建中），完成构建后才落实采样点；
+ * 切轴 / 改可见集合 / 改倍率或原点会立即使旧采样失效。
  */
 function scheduleAxialCap(delay = 120) {
     if (!toolState.value.clipEnabled) {
@@ -1938,8 +2244,29 @@ function scheduleAxialCap(delay = 120) {
         axialCapToken += 1
         axialCapManager?.dispose()
         sceneStore.setClipCapStats(null)
+        sceneStore.setClipPending(null)
+        sceneStore.clearClipSamples()
         return
     }
+    const scope = currentClipScope()
+    const target = currentClipTarget(scope)
+    sceneStore.ensureClipSampleScope(scope)
+    if (!scope.capEnabled || clipTool?.isCustomActive()) {
+        if (axialCapTimer) clearTimeout(axialCapTimer)
+        axialCapTimer = null
+        axialCapToken += 1
+        rebuildAxialCapNow()
+        return
+    }
+    const applied = sceneStore.clipApplied
+    const sameApplied = Boolean(applied
+        && applied.capEnabled && scope.capEnabled
+        && applied.axis === target.axis && applied.keepLower === target.keepLower
+        && Math.abs(applied.worldPosition - target.worldPosition) < 1e-9
+        && applied.visibilitySignature === scope.visibilitySignature
+        && applied.originSignature === scope.originSignature
+        && applied.verticalScale === scope.verticalScale)
+    if (!sameApplied) sceneStore.setClipPending(target)
     const token = ++axialCapToken
     if (axialCapTimer) clearTimeout(axialCapTimer)
     axialCapTimer = setTimeout(() => {
@@ -2429,6 +2756,183 @@ function closeVirtualBoreholeResult() {
     virtualBoreholeResult.value = null
     clearVirtualMarker()
 }
+
+// ==================== P6e 虚拟孔标记 / 邻孔同源实孔 ====================
+
+let virtualStoreMarker: THREE.Group | null = null
+let virtualStoreMarkerResources: Array<THREE.BufferGeometry | THREE.Material> = []
+let neighborMarkerGroup: THREE.Group | null = null
+let neighborMarkerResources: Array<THREE.BufferGeometry | THREE.Material> = []
+let neighborHighlightedObject: THREE.Object3D | null = null
+
+/** 工程点 → 世界坐标（无工程原点时退回场景局部；仅作位置标记，不伪造绝对高程） */
+function engineeringPointToWorld(x: number, y: number, z?: number): THREE.Vector3 | null {
+    if (!sceneManager) return null
+    const basis = resolveEngineeringBasis()
+    if (basis) {
+        return engineeringToWorld({ x, y, z: z ?? basis.origin.z }, basis.origin, basis.rotationXEnabled)
+    }
+    const origin = coordinateOrigin.value
+    if (origin) {
+        return engineeringToWorld(
+            { x, y, z: z ?? origin.z },
+            { x: origin.x, y: origin.y, z: origin.z, verticalScale: verticalScale.value || 1 },
+            sceneManager.isGeoRootRotationXEnabled(),
+        )
+    }
+    return new THREE.Vector3(x, z ?? 0, -y)
+}
+
+function clearVirtualStoreMarker() {
+    if (virtualStoreMarker && sceneManager) sceneManager.scene.remove(virtualStoreMarker)
+    virtualStoreMarker = null
+    for (const resource of virtualStoreMarkerResources) resource.dispose()
+    virtualStoreMarkerResources = []
+}
+
+function showVirtualStoreMarker(worldPoint: THREE.Vector3) {
+    clearVirtualStoreMarker()
+    if (!sceneManager) return
+    const group = new THREE.Group()
+    group.name = '__virtual_borehole_marker__'
+    group.userData.overlayHelper = true
+    const top = worldPoint.clone().add(new THREE.Vector3(0, 620, 0))
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([worldPoint, top])
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffa733, transparent: true, opacity: 0.95 })
+    const line = new THREE.Line(lineGeometry, lineMaterial)
+    line.userData.overlayHelper = true
+    group.add(line)
+    const coneGeometry = new THREE.ConeGeometry(16, 46, 12)
+    const coneMaterial = new THREE.MeshBasicMaterial({ color: 0xffa733, transparent: true, opacity: 0.92 })
+    const cone = new THREE.Mesh(coneGeometry, coneMaterial)
+    cone.position.copy(top)
+    cone.rotation.x = Math.PI
+    cone.userData.overlayHelper = true
+    group.add(cone)
+    sceneManager.scene.add(group)
+    virtualStoreMarker = group
+    virtualStoreMarkerResources.push(lineGeometry, lineMaterial, coneGeometry, coneMaterial)
+}
+
+/** 确认点/响应变化后在三维标出虚拟孔位置（未加载实孔时也只标位置） */
+function syncVirtualStoreMarker() {
+    clearVirtualStoreMarker()
+    if (!virtualBoreholeStore.enabled) return
+    const hasConfirmed = Boolean(virtualBoreholeStore.result || virtualBoreholeStore.lastConfirmed.at)
+    if (!hasConfirmed) return
+    const p = virtualBoreholeStore.result?.point ?? virtualBoreholeStore.point
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return
+    const world = engineeringPointToWorld(p.x, p.y)
+    if (world) showVirtualStoreMarker(world)
+}
+
+function clearNeighborMarker() {
+    if (neighborMarkerGroup && sceneManager) sceneManager.scene.remove(neighborMarkerGroup)
+    neighborMarkerGroup = null
+    for (const resource of neighborMarkerResources) resource.dispose()
+    neighborMarkerResources = []
+    if (neighborHighlightedObject) {
+        highlightManager?.select(null)
+        rendererManager?.setOutlineSelectedObjects([])
+        neighborHighlightedObject = null
+    }
+}
+
+function showNeighborMarkerAt(world: THREE.Vector3, code: string) {
+    if (!sceneManager) return
+    const group = new THREE.Group()
+    group.name = `__neighbor_marker_${code}__`
+    group.userData.overlayHelper = true
+    const ringGeometry = new THREE.TorusGeometry(34, 6, 10, 28)
+    const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x57def4, transparent: true, opacity: 0.95, depthTest: false })
+    const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+    ring.rotation.x = Math.PI / 2
+    ring.position.copy(world)
+    ring.renderOrder = 1003
+    ring.userData.overlayHelper = true
+    group.add(ring)
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+        world.clone(), world.clone().add(new THREE.Vector3(0, 520, 0)),
+    ])
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0x57def4, transparent: true, opacity: 0.9, depthTest: false })
+    const line = new THREE.Line(lineGeometry, lineMaterial)
+    line.renderOrder = 1002
+    line.userData.overlayHelper = true
+    group.add(line)
+    sceneManager.scene.add(group)
+    neighborMarkerGroup = group
+    neighborMarkerResources.push(ringGeometry, ringMaterial, lineGeometry, lineMaterial)
+}
+
+/** 点邻孔：已加载实孔 → 标亮同源实孔；未加载 → 只标位置（不伪造绝对高程/不写统计孔数） */
+function syncNeighborSelection() {
+    const code = virtualBoreholeStore.selectedNeighborCode
+    if (!code || !virtualBoreholeStore.enabled) {
+        clearNeighborMarker()
+        return
+    }
+    const neighbor = virtualBoreholeStore.result?.neighbors.find(item => item.code === code)
+    if (!neighbor) {
+        clearNeighborMarker()
+        virtualBoreholeStore.setNeighborMark({ code, status: 'not-found', detail: `当前响应无邻孔 ${code}`, position: null, modelId: null })
+        return
+    }
+    // 先清掉上一个高亮/位置标记（保留当前选中的邻孔编码）
+    const previousCode = code
+    clearNeighborMarker()
+    const models = modelManager?.getModelsByType('borehole') ?? []
+    const loaded = models.find(model =>
+        model.id === `borehole:${previousCode}`
+        || model.id === previousCode
+        || model.id === neighbor.boreholeId
+        || model.name === previousCode
+        || model.object.userData?.boreholeData?.code === previousCode
+        || model.object.userData?.id === previousCode
+        || model.object.userData?.id === neighbor.boreholeId)
+    if (loaded) {
+        neighborHighlightedObject = loaded.object
+        highlightManager?.select(loaded.object)
+        rendererManager?.setOutlineSelectedObjects([loaded.object])
+        const world = new THREE.Vector3()
+        loaded.object.getWorldPosition(world)
+        showNeighborMarkerAt(world, previousCode)
+        virtualBoreholeStore.setNeighborMark({
+            code: previousCode, status: 'loaded', detail: `已标亮同源实孔 ${previousCode}`,
+            position: null, modelId: loaded.id,
+        })
+        return
+    }
+    // 实孔未加载：只标位置（有孔位编目则标孔位；否则退到当前取样点位置并明确说明）
+    const row = boreholeStore.list.find((hole: any) => hole.code === previousCode || hole.id === previousCode || hole.name === previousCode)
+    const location = row?.location
+    if (location && Number.isFinite(location.x) && Number.isFinite(location.y)) {
+        const pos = { x: location.x, y: location.y, z: location.z }
+        const world = engineeringPointToWorld(pos.x, pos.y, pos.z)
+        if (world) showNeighborMarkerAt(world, previousCode)
+        virtualBoreholeStore.setNeighborMark({
+            code: previousCode, status: 'position-only', detail: `实孔 ${previousCode} 未加载，仅标位置`,
+            position: pos, modelId: null,
+        })
+        return
+    }
+    const p = virtualBoreholeStore.point
+    const world = engineeringPointToWorld(p.x, p.y)
+    if (world) showNeighborMarkerAt(world, previousCode)
+    virtualBoreholeStore.setNeighborMark({
+        code: previousCode, status: 'position-only', detail: `实孔 ${previousCode} 未加载，仅在取样点标位置`,
+        position: null, modelId: null,
+    })
+}
+
+watch(
+    () => [virtualBoreholeStore.enabled, virtualBoreholeStore.result, virtualBoreholeStore.point.x,
+        virtualBoreholeStore.point.y, virtualBoreholeStore.lastConfirmed.at] as const,
+    () => { syncVirtualStoreMarker() },
+)
+watch(
+    () => [virtualBoreholeStore.selectedNeighborCode, virtualBoreholeStore.enabled, virtualBoreholeStore.result] as const,
+    () => { syncNeighborSelection() },
+)
 
 /**
  * V2 虚拟孔「场景点选」：在投影面取一个点，按当前工程基准反算 XY，
@@ -3651,7 +4155,7 @@ async function initScene() {
         sceneManager.scene,
         canvasRef.value,
         highlightManager,
-        (obj, point) => {
+        (obj, point, pick) => {
             if (obj) {
                 const id = obj.userData.modelId ?? obj.userData.id
                 const root = modelManager.getModel(id)?.object
@@ -3678,13 +4182,10 @@ async function initScene() {
                     }
                     linkStore.pin(code, 'scene3d')
                 } else if (linkStore.tool === 'section' && sectionStore.result) {
-                    // 未落在剖面上的模型拾取只选层、不伪造里程
-                    const layerName = String(obj.userData.layerName || obj.userData.name || '').trim()
-                    const matched = sectionStore.result.objects.find(object =>
-                        object.name === layerName || object.objectCode === layerName
-                        || layerName.includes(object.name) || layerName.includes(object.objectCode))
+                    // 未落在剖面上的模型拾取只选层、不伪造里程（以 objectCode 对齐 A.code）
+                    const matched = matchSectionObjectByScene(obj, pick)
                     if (matched) {
-                        linkStore.pin(matched.objectCode, 'scene3d')
+                        linkStore.pin(matched, 'scene3d')
                     } else if (sectionHighlighted.value) {
                         sectionStore.setHighlighted(null)
                     }
@@ -3705,7 +4206,8 @@ async function initScene() {
             settlementManager?.syncGpuMaterials()
         },
         (obj, event, point, pick) => {
-            updateSceneSectionHover(event ? obj : null, point)
+            updateSceneSectionHover(event ? obj : null, point, pick)
+            updateSettlementHover(event ? obj : null, point)
             if (!containerRef.value || !obj || !event) {
                 hoverLabel.value.visible = false
                 hoverCard.value.visible = false
@@ -4020,9 +4522,9 @@ watch(() => animationStore.sweep.playing, (playing) => {
     }
 })
 
-watch(sectionObjectStates, () => {
+watch(() => linkStore.objectStatesEffective, () => {
     if (!sectionFillManager) return
-    sectionFillManager.applyAllStates(sectionObjectStates.value)
+    sectionFillManager.applyAllStates(linkStore.objectStatesEffective)
 }, { deep: true })
 
 watch(sectionHighlighted, (code) => {
@@ -4106,6 +4608,25 @@ watch(() => sceneStore.measurementClearRequest, (seq) => {
 watch(() => sceneStore.measureCancelRequest, () => {
     measureTool?.cancelPending()
     hideHoverLabel()
+})
+
+// P6e：底栏/右栏点测量记录 → 三维线段高亮；删除/清空同步取消高亮
+watch(() => sceneStore.measurementHighlightedId, (id) => {
+    measureTool?.setHighlighted(id)
+})
+
+// P6e：沉陷共享 s 三维游标跟随图表/三维悬停与剖线/倍率变化
+watch(
+    () => [settlementStore.hoverS, settlementStore.hoverOrigin, settlementStore.enabled,
+        sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y,
+        verticalScale.value, coordinateOrigin.value, sectionStore.result?.zRangeM] as const,
+    () => { updateSettlementCursor() },
+)
+watch(() => settlementStore.enabled, (enabled) => {
+    if (!enabled) {
+        if (settlementStore.hoverS !== null) settlementStore.setHoverS(null, 'system')
+        clearSettlementCursor()
+    }
 })
 
 // 管理面板请求单条删除标注：移除图元 + 同步镜像 + 删除服务端记录
@@ -4261,6 +4782,9 @@ onUnmounted(() => {
     canvasRef.value?.removeEventListener('click', onSectionClick)
     if (virtualBoreholeStore.scenePicking) virtualBoreholeStore.cancelScenePick()
     clearVirtualMarker()
+    clearVirtualStoreMarker()
+    clearNeighborMarker()
+    clearSettlementCursor()
     clearSectionOverlay()
     sceneStore.activateTool(null)
     sceneStore.resetSceneSession()

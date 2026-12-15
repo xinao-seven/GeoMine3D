@@ -101,7 +101,17 @@
                     </el-radio-group>
                     <div class="sp-kv">
                         <span>阶段最大 |dz|</span>
-                        <b>{{ store.stageMaxSubsidenceM.toFixed(3) }} m</b>
+                        <b data-testid="settlement-stage-max">{{ store.stageMaxSubsidenceM.toFixed(3) }} m</b>
+                    </div>
+                    <div class="sp-kv">
+                        <span>曲线当前层</span>
+                        <el-select v-if="store.availableLayers.length > 1" :model-value="store.layerCode"
+                            size="small" class="sp-layer-select" data-testid="settlement-layer-select"
+                            @update:model-value="(value: string) => store.setLayer(value)">
+                            <el-option v-for="layer in store.availableLayers" :key="layer"
+                                :label="layer" :value="layer" />
+                        </el-select>
+                        <b v-else data-testid="settlement-layer-value">{{ store.layerCode }}</b>
                     </div>
                     <div class="sp-kv">
                         <span>基线对比</span>
@@ -148,17 +158,18 @@
 
                 <el-alert v-if="store.enabled && store.boundLayers === 0" type="warning" :closable="false"
                     show-icon title="尚未绑定到地层"
-                    :description="store.bindIssues.length ? store.bindIssues.map(i => `${i.label}：${i.detail}`).join('；') : '请先加载 8 个正式地层对象。'" />
+                    :description="store.bindIssues.length ? store.bindIssues.map((i: SettlementBindIssue) => `${i.label}：${i.detail}`).join('；') : '请先加载 8 个正式地层对象。'" />
                 <el-alert v-else-if="store.bindIssues.length" type="warning" :closable="false" show-icon
-                    title="部分对象未绑定" :description="store.bindIssues.map(i => `${i.label}：${i.detail}`).join('；')" />
+                    title="部分对象未绑定" :description="store.bindIssues.map((i: SettlementBindIssue) => `${i.label}：${i.detail}`).join('；')" />
 
                 <div class="sp-group" :class="{ off: !store.enabled }">
                     <div class="sp-group-head">
                         <span>沉陷曲线</span>
-                        <b>{{ lineLengthM.toFixed(1) }} m</b>
+                        <b>{{ lineLengthM.toFixed(1) }} m · {{ store.layerCode }}</b>
                     </div>
                     <small class="sp-hint">
-                        沿当前勘探线（A→B，项目 CRS）按最近顶点采样；曲线在底部结果区显示。
+                        开启后按有效 A/B（无编辑即 B—B′）自动按当前层采样；曲线按场哈希/线/层/期缓存，
+                        当前期优先、空闲预取其余三期。曲线在底部结果区显示，沿线悬停与三维共用 s。
                     </small>
                     <div class="sp-actions">
                         <el-button size="small" type="primary" plain :loading="store.profileLoading"
@@ -169,7 +180,14 @@
                     </div>
                     <el-alert v-if="store.profileError" type="error" :closable="false" show-icon
                         title="曲线采样失败" :description="store.profileError" />
+                    <div class="sp-cache-brief" data-testid="settlement-profile-cache">
+                        <span>四期缓存 {{ store.profileCacheInfo.entries }} 条 · 命中 {{ store.profileCacheInfo.hits }}
+                            · 预取 {{ store.profileCacheInfo.prefetchRequests }}</span>
+                        <span v-if="store.profileLoading">本期采样中…</span>
+                        <span v-else-if="!store.profile">当前线/层/期暂无匹配曲线</span>
+                    </div>
                     <div v-if="store.profile" class="sp-profile-brief">
+                        <div class="sp-kv"><span>当前层</span><b>{{ store.profile.layer }}</b></div>
                         <div class="sp-kv"><span>下沉方向</span><b>{{ store.profile.directionLabel }}</b></div>
                         <div class="sp-kv"><span>阶段</span><b>{{ store.profile.stageLabel }}</b></div>
                         <div class="sp-kv"><span>里程范围</span><b>0 ~ {{ store.profile.lengthM.toFixed(1) }} m</b></div>
@@ -196,7 +214,7 @@ import { ElMessage } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useSceneStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
-import { useSettlementStore, type SettlementColorMode } from '@/stores/settlementStore'
+import { useSettlementStore, type SettlementColorMode, type SettlementBindIssue } from '@/stores/settlementStore'
 import { useAnimationStore } from '@/stores/animationStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import { DEFAULT_ANIMATION } from '@/api/visualPreferences'
@@ -231,9 +249,12 @@ const stateText = computed(() => {
     if (store.capability === 'error') return '失败'
     return '待检测'
 })
-const stateTone = computed(() => ({
-    ready: 'ok', loading: 'wait', missing: 'idle', error: 'bad', unknown: 'idle',
-}[store.capability] ?? 'idle'))
+const stateTone = computed(() => {
+    const tones: Record<string, string> = {
+        ready: 'ok', loading: 'wait', missing: 'idle', error: 'bad', unknown: 'idle',
+    }
+    return tones[String(store.capability)] ?? 'idle'
+})
 const missingCopy = computed(() => store.capabilityError
     || '需要管理员把生成工具产出的 manifest/data/npz 登记到当前版本（POST /settlement-fields），'
     + '浏览器不会回退到静态沉陷目录。')
@@ -335,6 +356,9 @@ onMounted(() => {
 .sp-kv-list .sp-kv { padding: 6px 1px; border-bottom: 1px dashed #1e3149; }
 .sp-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sp-profile-brief { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-left: 2px solid #f4c46b; background: #111d2e; }
+.sp-cache-brief { display: flex; flex-direction: column; gap: 2px; padding: 5px 7px; border-top: 1px dashed #1e3149; color: #6f8aa6; font-size: 8.5px; line-height: 1.5; }
+.sp-cache-brief span:last-child { color: #f4c46b; }
+.sp-layer-select { width: 96px; }
 .sp-declaration { margin: 0; padding: 8px 10px; border-left: 2px solid #6b5a38; color: #b9a887; font-size: 9.5px; line-height: 1.6; }
 .settlement-panel :deep(.el-alert) { padding: 6px 9px; }
 .settlement-panel :deep(.el-alert__title) { font-size: 11px; }

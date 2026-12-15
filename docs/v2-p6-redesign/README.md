@@ -346,3 +346,116 @@ node tools/verify-v2-p6.mjs
 # 其余回归同前；W405 使用临时 5178，F1/F3 使用临时 5173 fixture 服务后停止
 cd GeoMine3D && npm run build
 ```
+
+---
+
+# P6 返工第二批 2b：P6e（其余分析工具的同屏反馈与联动）（2026-12-15）
+
+分支：`xinao-seven/gemine3d-phase2-delivery`（基线 `70a6e7f`）
+范围：仅 P6e（三轴剖切 / 沉陷阶段 / 虚拟孔 / 测量 / 层显隐联动）；不含 P6f（白底出图改 URL/脚本 API、去入口、帧导出）。
+布局：沿用方案 A——底栏只放当前工具的主结果，沉陷叠加细条仅叠加在勘探线厚度面板右侧，不重开堆满底栏。
+
+## 1. 交付内容
+
+### 三轴剖切（`ClipPanel.vue`、新增 `ClipResultPanel.vue`、`AxialCapManager.ts` 配合、`sceneStore.ts`、`SceneCanvas.vue`）
+- 底栏新增 ECharts 阶梯采样图（`工程位置 m → 相交层数`）与右侧读数卡（活动轴 / 保留侧 / 坐标 / 封口环数 / 三角数）。
+- `AxialCapManager` 完成本次构建后才写入 `applied` 与采样点；构建中登记 `pending`（界面「构建中…」），不写 0；封口关闭仅报位置（层数/环/三角数为 null，不追加采样点）。
+- 滑块与播放共用 `toolState.clipHeight` 目标线，滑块同步 `animationStore.sweep.current`；点击阶梯实点暂停播放并回切到该实点平面。
+- 工程值按 `origin.x + world.x`、`origin.y − world.z`、`origin.z + world.y / verticalScale` 换算；切轴 / 改可见集合 / 改竖向倍率（或原点）立即使旧采样失效。
+- 轴切全程不请求竖直勘探线/虚拟孔接口，不使用三角数推算面积。
+
+### 沉陷阶段（`settlementStore.ts`、`SettlementProfilePanel.vue`、`SettlementPanel.vue`、`SectionProfileChart.vue`、`SceneCanvas.vue`）
+- 开启后按有效 A/B（无编辑即 B—B′）自动请求 `GET V/settlement-fields/{id}/profile`（ax/ay/bx/by、stage 索引、layer、samples=201）。
+- 缓存键 = 场哈希（`dataSha256`）+ 线端点全精度 + 层 + 期；当前期优先，完成后空闲预取其余三期（单路串行、并发 ≤2，4 期缓存互不打断）；切层/切期命中缓存零网络；无匹配曲线显示「本期采样中」。
+- 底栏左侧：当前层/当前线的 s–dz（m，向下为负，零期负零归一显示 0）；右侧：月 → 全场最大绝对下沉量（m，非负）折线与可点月份；播放同步阶段标记、GPU 变形、右栏数值；点月份暂停定位。
+- 沿线悬停与三维共用 s（`settlementStore.hoverS`），三维新增 `__settlement_cursor__` 共享里程游标；三维悬停地层反算共享 s，图表同步读数。
+- 倍率/着色/基线只改 GPU 显示，不重发 profile、不改缓存曲线；模拟声明常驻。
+- 沉陷已开 + 勘探线任务：在勘探线结果区叠加单独标轴的当前期 s–dz 细条（替换次要图例，保留选层厚度与扫掠趋势）；仅在有场且当前选层可采样时出现；拖动中不请求新线，仅显示最近匹配缓存或「待采样」，停稳后只取当前线当前期一次（不每步扫掠打四期请求）；地质环与厚度仍来自 Java 原始剖面。
+
+### 虚拟孔（`VirtualBoreholePanel.vue`、`VirtualSamplePanel.vue`、`virtualBoreholeStore.ts`、`SceneCanvas.vue`）
+- 底栏改为：深度向下分层柱（ECharts 自定义柱，选段标亮对应深度）+ 邻孔距离条形图（点击标记同源实孔 / 未加载只标位置）+ 右侧顶底厚与来源追溯（随响应/选段切换）。
+- 仅确认点时发请求（工具开启默认确认当前线中点；工程 XY 点确认才发；三维点选点击即确认）；拖动剖面线不再自动取样。POST 传 `modelVersionId`、`point`、`useResourceBoreholes=true`。
+- 邻孔为空/无结果/失败明确显示（失败清空旧结果，不保留误导性结果）；虚拟孔不写入统计孔数或钻孔 catalog。
+
+### 测量（`MeasurePanel.vue`、`WorkbenchResultDock.vue`、`MeasureTool.ts`、`sceneStore.ts`）
+- 未完成拾取仅预览（第一点标记 + 跟随预览线），Esc 取消；两点完成后底栏追加工程 XYZ 与工程距离 m（独立复算一致）。
+- 点底栏/右栏记录高亮对应三维线段（工程橙 → 高亮青），删除/清空时列表、三维工具图元、高亮双边同步；关工具保留已完成记录、切版本清空；显示倍率不参与距离。
+
+### 层显隐、拾取、选择（`StratumModelLoader.ts`、`analysisLinkStore.ts`、`SectionProfileChart.vue`、`SceneCanvas.vue`）
+- 场景网格写入 `objectCode`（= 资产 `A.code`），`sceneStore.stratumObjectModels` 建立映射；场景地层、剖面图例、剖面图中同层双向悬停，点击锁定，移出恢复锁定。
+- 有效显隐 = 剖面局部开关 × 模型总开关（资源树/表示可见性 + 模型级开关）取交集；局部开关只写 `sectionStore.objectStates`，不反写总开关。
+- 隐藏后去掉 3D 填充、拾取与 2D 系列填充（序列保持稳定顺序，pathData 置空），自动切到下一可见相交层并提示；全隐藏提示选择图层；选层暂未相交保留选择并断线。
+- 全剖面净面积显式标注「全部对象」且不随显隐变化；颜色/透明度/悬停选择不重发剖面请求、不改变版本统计。
+
+### 验收脚本
+- 新增 `tools/verify-p6-tools.mjs`（102 项）：三轴往返与阶梯采样/构建中不写 0/实点回切/封口关闭仅报位置/失效；四期曲线与游标/缓存预取/只改显示/本期采样中；沉陷+勘探线叠加细条拖线请求上限；虚拟孔确认点/分层柱/邻孔/空结果/统计隔离；测量预览/高亮/双边删除；objectCode 对齐/双向悬停/隐藏切层/总开关交集/选层未相交断线/颜色透明度零请求；1920×1080 与 1280×800 布局与截图。
+
+## 2. 硬断言对账（Java 7 / 版 7，独立复算 = 页面 = 缓存）
+
+| 项 | 结果 |
+|---|---|
+| 三轴 X / Y / Z 工程位置 m | 37428192.485 / 4300064.085 / 1150.91 |
+| 封口（同 P2 配置：负向 ≤） | 8 层；31 环 / 4811 三角；25 环 / 5845 三角；42 环 / 6005 三角 |
+| 沉陷四期 min(points.dz) m | 0 / −1.613 / −2.714 / −3.431 |
+| 沉陷 s=6400 的 dz m | 0 / −1.078 / −1.850 / −2.361 |
+| 全场最大 \|dz\| m（0/3/6/12 月） | 0.000 / 1.823 / 3.084 / 3.906（非负） |
+| 虚拟孔（中点） | 8 邻孔 / J707 186.95 m；煤3-1 顶 104.83 / 底 108.08 / 厚 3.24 m；17 层 |
+| 测量工程距离 | 独立复算与响应一致；5× 显示倍率下不变 |
+| 剖面 L06（s=6400） | 顶 1110.180 / 底 1107.006 / 厚 3.174 m；全剖面净面积 2,262,880.188 m²（全部对象） |
+| 沉陷叠加细条拖线 | 5 步拖动 0 新 profile 请求；停稳仅新增 1 条当前期 L06 请求；趋势/厚度保留 |
+
+## 3. 验收与回归
+
+| 检查 | 结果 | 证据 |
+|---|---:|---|
+| P6e 新脚本（`tools/verify-p6-tools.mjs`） | **102/102** | [p6e-evidence.json](p6e/p6e-evidence.json) · [run.log](p6e/logs/verify-p6-tools.log) · `p6e/*.png` |
+| 1920×1080 关键帧 | 已存 | `p6e/1920-clip-*.png` · `1920-settlement-*.png` · `1920-section-settlement-strip*.png` · `1920-section-linkage.png` · `1920-virtual.png` · `1920-measure.png` |
+| 1280×800 关键帧 | 已存 | `p6e/1280-clip.png` · `1280-settlement.png` · `1280-virtual.png` · `1280-measure.png` · `1280-section-settlement-strip.png` |
+| P1 勘探线 | **81/81** | [regress-p1.log](p6e/logs/regress-p1.log) |
+| P2 三套（工作台 76 / 轴切 23 / 测距虚拟孔 34） | **全过** | [工作台](p6e/logs/regress-p2-workbench.log) · [轴切](p6e/logs/regress-p2-clip.log) · [测距](p6e/logs/regress-p2-measure.log) |
+| P4 沉陷正式场 | **40/40** | [regress-p4-settlement.log](p6e/logs/regress-p4-settlement.log) |
+| P5A 统一设置/工具开关 | **59/59** | [regress-p5a.log](p6e/logs/regress-p5a.log) |
+| P5B 资源/钻孔口径 | **123/123** | [regress-p5b.log](p6e/logs/regress-p5b.log) |
+| P5C 标量着色/标签 | **46/46** | [regress-p5c.log](p6e/logs/regress-p5c.log) |
+| P5D 视图/投影/动画 | **62/62** | [regress-p5d.log](p6e/logs/regress-p5d.log) |
+| P6a 数据与基准 | **43/43** | [regress-p6a.log](p6e/logs/regress-p6a.log) |
+| P6 回归（统计 + 白底 + 帧序列） | **62/62** | [regress-p6.log](p6e/logs/regress-p6.log) |
+| P6c+P6d 联动布局（`verify-p6-linkage.mjs`，含 3×30 s 性能分位） | **82/82** | [regress-p6-linkage.log](p6e/logs/regress-p6-linkage.log) |
+| W405 Java 剖面（临时 5178，已停止） | **38/38** | [regress-w405.log](p6e/logs/regress-w405.log) |
+| F1 剖面填充（临时 5173 fixture，已停止） | **33/33** | [regress-f1.log](p6e/logs/regress-f1.log) |
+| F3 3D/2D 联动 + 书签（临时 5173 fixture，已停止） | **53/53** | [regress-f3.log](p6e/logs/regress-f3.log) |
+| Java 测试（`mvn test`） | **258 项 / 255 通过 / 0 失败 / 3 跳过** | [java-tests.log](p6e/logs/java-tests.log) |
+| 前端构建（`npm run build`） | 通过 | [build.log](p6e/logs/build.log) |
+
+> 注：P1/F1/F3/W405/P2/P4/P5/P6/P6-linkage 的脚本会重写各自旧证据目录与 `p6cd-layout/`；本次交付证据统一归档在 `p6e/`（含日志与截图），旧证据目录保持原有基线不变。
+>
+> P6-linkage 最终性能（本机 1920×1080，3×30 s）：输入→三维目标 p95 2.2 ms、游标 p95 1.2 ms、
+> 帧间隔 p95 30.0 ms、响应→图表绘制 p95 54.2 ms、松手→最终双路完成 p95 122.7 ms，均达标。
+>
+> P6e 新脚本控制台 0 错误/0 未捕获异常；两尺寸底栏 1280 下 clip/settlement/measure 216 px、virtual 384 px，
+> 勘探线 216 px（主图 704×67、厚度条 60 px、叠加细条 237×31 在厚度面板内），均无横向溢出。
+
+## 4. 复现命令
+
+```bash
+# Java 18080 + 交付前端 5185（--mode java）保持运行
+node tools/verify-p6-tools.mjs
+node tools/verify-p6-linkage.mjs
+node tools/verify-p1-section-entry.mjs
+node tools/verify-v2-workbench.mjs
+node tools/verify-v2-clip.mjs
+node tools/verify-v2-measure-virtual.mjs
+node tools/verify-settlement-formal.mjs
+node tools/verify-v2-p5a.mjs
+node tools/verify-java-assets.mjs
+node tools/verify-v2-p5c.mjs
+node tools/verify-v2-p5d.mjs
+node tools/verify-p6-data.mjs
+node tools/verify-v2-p6.mjs
+# W405：临时 VITE_DEBUG_UI=1 npm run dev:java -- --port 5178
+# F1/F3：临时 VITE_SECTION_SOURCE=fixture VITE_DEBUG_UI=1 npm run dev -- --port 5173
+cd GeoMine3D && npm run build
+cd ../backend-java && mvn test
+```
+
+未完成（留给下一批）：P6f（白底出图改 URL/脚本 API、去入口、帧导出）。

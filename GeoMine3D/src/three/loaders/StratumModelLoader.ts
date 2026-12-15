@@ -93,6 +93,10 @@ export class StratumModelLoader {
         })
 
         let meshIndex = 0
+        // 版本内 objectCode 对齐资产 A.code（P6e）：单对象资产取 metadata.code（如 L01），
+        // 合并模型逐 mesh 取 mesh 名（L01…）；场景悬停/拾取与剖面 objectCode 用同一编码。
+        const assetCode = String(meta.code || '').trim().toUpperCase()
+        const assetObjectCode = assetCode && assetCode !== 'COMBINED' ? assetCode : ''
 
         meshes.forEach((mesh, index) => {
             mesh.visible = true
@@ -135,6 +139,7 @@ export class StratumModelLoader {
             const layerName = variantLabel && !baseLayerName.endsWith(variantLabel)
                 ? `${baseLayerName}${variantLabel}`
                 : baseLayerName
+            const objectCode = assetObjectCode || meshCode || undefined
             mesh.userData = {
                 id: `${model.id}::${meshIndex}`,
                 name: layerName,
@@ -143,9 +148,12 @@ export class StratumModelLoader {
                 modelId: model.id,
                 layerIndex: meshIndex,
                 layerName,
+                objectCode,
             }
             meshIndex += 1
         })
+
+        if (assetObjectCode) group.userData.objectCode = assetObjectCode
 
         // catalog 交付包为局部米制、Z-up、真实竖向比例：显示层统一乘 z_scale(20×)。
         // Java 资产与 fixture 使用同一约定，故 Java 模式也走这一段。

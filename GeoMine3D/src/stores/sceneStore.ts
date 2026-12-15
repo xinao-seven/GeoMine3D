@@ -60,6 +60,93 @@ export interface CameraInfo {
     projection?: 'perspective' | 'orthographic'
 }
 
+/** 工程坐标原点（catalog version originM） */
+export interface ClipOrigin {
+    x: number
+    y: number
+    z: number
+}
+
+/**
+ * 场景世界坐标 → 工程坐标（三轴剖切口径）。
+ * 场景轴 x = 工程 X（东向）、场景轴 z = 工程 −Y（北向）、场景轴 y = 工程 Z（高程，含竖向倍率）。
+ * P6e 轴切采样点的工程位置必须与 ClipPanel / 封口构建使用同一换算。
+ */
+export function clipWorldToEngineering(
+    axis: 'x' | 'y' | 'z',
+    world: number,
+    origin: ClipOrigin | null,
+    verticalScale: number,
+) {
+    if (!origin) return world
+    if (axis === 'x') return origin.x + world
+    if (axis === 'z') return origin.y - world
+    return origin.z + world / (verticalScale || 1)
+}
+
+/** 工程坐标 → 场景世界坐标（clipWorldToEngineering 的逆） */
+export function clipEngineeringToWorld(
+    axis: 'x' | 'y' | 'z',
+    eng: number,
+    origin: ClipOrigin | null,
+    verticalScale: number,
+) {
+    if (!origin) return eng
+    if (axis === 'x') return eng - origin.x
+    if (axis === 'z') return origin.y - eng
+    return (eng - origin.z) * (verticalScale || 1)
+}
+
+/** 三轴剖切采样点：工程位置（m）→ 相交层数/封口统计（仅在 AxialCapManager 完成本次构建后落实） */
+export interface ClipSample {
+    engPosition: number
+    worldPosition: number
+    layerCount: number
+    loopCount: number
+    triangleCount: number
+    buildId: number
+    axis: 'x' | 'y' | 'z'
+    keepLower: boolean
+    at: number
+}
+
+/** 最近一次完成的封口构建信息（构建中不写入 0；封口关闭时 layer/loop/triangle 为 null，仅报位置） */
+export interface ClipAppliedInfo {
+    buildId: number
+    built: boolean
+    axis: 'x' | 'y' | 'z'
+    keepLower: boolean
+    worldPosition: number
+    engPosition: number
+    layerCount: number | null
+    loopCount: number | null
+    triangleCount: number | null
+    capEnabled: boolean
+    visibilitySignature: string
+    originSignature: string
+    verticalScale: number
+    at: number
+}
+
+/** 采样作用域：轴、可见集合、倍率/原点任一变化都会使旧采样失效 */
+export interface ClipSampleScope {
+    axis: 'x' | 'y' | 'z'
+    visibilitySignature: string
+    originSignature: string
+    verticalScale: number
+    capEnabled: boolean
+}
+
+/** 当前待构建目标（UI 显示「构建中」，不提前写 0） */
+export interface ClipBuildTarget {
+    axis: 'x' | 'y' | 'z'
+    keepLower: boolean
+    worldPosition: number
+    engPosition: number
+    visibilitySignature: string
+    at: number
+}
+
 /** 场景背景默认色,与 three/constants 的 SCENE_BACKGROUND_COLOR 保持一致 */
 export const SCENE_BACKGROUND_DEFAULT = '#101512'
 
@@ -115,6 +202,18 @@ export const useSceneStore = defineStore('scene', () => {
     const clipCapEnabled = ref(true)
     /** 最近一次封口面统计（周期/三角形数，供面板显示与验收读取） */
     const clipCapStats = ref<{ built: boolean; layerCount: number; loopCount: number; triangleCount: number } | null>(null)
+    /** P6e：三轴剖切「工程位置 m → 相交层数」阶梯采样点（只累计已完成构建） */
+    const clipSamples = ref<ClipSample[]>([])
+    /** P6e：最近一次完成的构建（封口关闭时 counts 为 null，仅报位置） */
+    const clipApplied = ref<ClipAppliedInfo | null>(null)
+    /** P6e：当前待构建目标（与 applied 不一致时界面标「构建中」，不写 0） */
+    const clipPending = ref<ClipBuildTarget | null>(null)
+    /** P6e：当前采样作用域；作用域变更时旧采样失效 */
+    const clipSampleScope = ref<ClipSampleScope | null>(null)
+    /** P6e：模型对象编码 → 已加载模型 id 列表（场景与剖面按版本内 objectCode=A.code 对齐） */
+    const stratumObjectModels = reactive<Record<string, string[]>>({})
+    /** P6e：测距记录高亮 id（底栏/右栏点记录 → 三维线段高亮） */
+    const measurementHighlightedId = ref<string | null>(null)
     // 测量结果列表（历史记录）
     const measurements = ref<MeasurementRecord[]>([])
     // 最近一次测量距离（用于快捷展示）
@@ -270,11 +369,13 @@ export const useSceneStore = defineStore('scene', () => {
     function clearMeasurements() {
         measurements.value = []
         lastMeasurementDistance.value = null
+        measurementHighlightedId.value = null
     }
 
     /** 删除单条测量记录（本地列表；场景图元由 SceneCanvas 按删除请求移除） */
     function removeMeasurement(id: string) {
         measurements.value = measurements.value.filter(item => item.id !== id)
+        if (measurementHighlightedId.value === id) measurementHighlightedId.value = null
         const remaining = measurements.value
         lastMeasurementDistance.value = remaining.length ? remaining[remaining.length - 1].distance : null
     }
@@ -432,6 +533,7 @@ export const useSceneStore = defineStore('scene', () => {
         selectObject(null)
         measurements.value = []
         lastMeasurementDistance.value = null
+        measurementHighlightedId.value = null
         annotations.value = []
         measurementRemoveRequest.value = null
         measurementClearRequest.value = 0
@@ -455,6 +557,11 @@ export const useSceneStore = defineStore('scene', () => {
         clipRange.axis = 'y'
         clipCapEnabled.value = true
         clipCapStats.value = null
+        clipSamples.value = []
+        clipApplied.value = null
+        clipPending.value = null
+        clipSampleScope.value = null
+        for (const code of Object.keys(stratumObjectModels)) delete stratumObjectModels[code]
         lodEnabled.value = false
         showEdges.value = false
     }
@@ -472,6 +579,91 @@ export const useSceneStore = defineStore('scene', () => {
 
     function setClipCapStats(stats: { built: boolean; layerCount: number; loopCount: number; triangleCount: number } | null) {
         clipCapStats.value = stats
+    }
+
+    // ==================== P6e 三轴剖切采样 ====================
+
+    function clipScopeKey(scope: ClipSampleScope) {
+        return `${scope.axis}|${scope.visibilitySignature}|${scope.originSignature}|${scope.verticalScale}|${scope.capEnabled ? 1 : 0}`
+    }
+
+    /**
+     * 设定/校验采样作用域。轴、可见集合、原点或竖向倍率/封口开关变化时清空旧采样与旧 applied，
+     * 返回 true 表示发生了切换（旧采样已失效）。
+     */
+    function ensureClipSampleScope(next: ClipSampleScope): boolean {
+        const previous = clipSampleScope.value
+        if (previous && clipScopeKey(previous) === clipScopeKey(next)) return false
+        clipSampleScope.value = { ...next }
+        clipSamples.value = []
+        clipApplied.value = null
+        clipPending.value = null
+        clipCapStats.value = null
+        return true
+    }
+
+    function setClipPending(target: ClipBuildTarget | null) {
+        clipPending.value = target ? { ...target } : null
+    }
+
+    /** 仅记录位置（封口关闭时）：不写层数/三角数 0，也不追加阶梯采样点 */
+    function recordClipPositionOnly(info: ClipAppliedInfo) {
+        clipApplied.value = { ...info, layerCount: null, loopCount: null, triangleCount: null, built: false }
+        clipPending.value = null
+    }
+
+    /** AxialCapManager 完成本次构建后落实采样点（同一工程位置覆盖，最多 256 点，按位置排序） */
+    function recordClipSample(info: ClipAppliedInfo): ClipSample | null {
+        const applied: ClipAppliedInfo = { ...info }
+        clipApplied.value = applied
+        clipPending.value = null
+        if (!info.capEnabled || info.layerCount == null || info.triangleCount == null) return null
+        const sample: ClipSample = {
+            engPosition: info.engPosition,
+            worldPosition: info.worldPosition,
+            layerCount: info.layerCount,
+            loopCount: info.loopCount ?? 0,
+            triangleCount: info.triangleCount,
+            buildId: info.buildId,
+            axis: info.axis,
+            keepLower: info.keepLower,
+            at: info.at,
+        }
+        const next = clipSamples.value.filter(item => Math.abs(item.engPosition - sample.engPosition) > 1e-6)
+        next.push(sample)
+        next.sort((a, b) => a.engPosition - b.engPosition)
+        if (next.length > 256) next.splice(0, next.length - 256)
+        clipSamples.value = next
+        return sample
+    }
+
+    function clearClipSamples() {
+        clipSamples.value = []
+        clipApplied.value = null
+        clipPending.value = null
+        clipSampleScope.value = null
+    }
+
+    // ==================== P6e 场景 objectCode 对齐 ====================
+
+    function registerStratumObjectModels(modelId: string, codes: string[]) {
+        const unique = [...new Set(codes.map(code => String(code || '').trim().toUpperCase()).filter(Boolean))]
+        for (const code of unique) {
+            const list = stratumObjectModels[code] ?? []
+            if (!list.includes(modelId)) stratumObjectModels[code] = [...list, modelId]
+        }
+    }
+
+    function unregisterStratumObjectModel(modelId: string) {
+        for (const code of Object.keys(stratumObjectModels)) {
+            const next = (stratumObjectModels[code] ?? []).filter(id => id !== modelId)
+            if (next.length) stratumObjectModels[code] = next
+            else delete stratumObjectModels[code]
+        }
+    }
+
+    function setMeasurementHighlighted(id: string | null) {
+        measurementHighlightedId.value = id ? String(id) : null
     }
 
     /** 请求三维场景定位并高亮某个地层（按层名） */
@@ -543,6 +735,12 @@ export const useSceneStore = defineStore('scene', () => {
         clipRange,
         clipCapEnabled,
         clipCapStats,
+        clipSamples,
+        clipApplied,
+        clipPending,
+        clipSampleScope,
+        stratumObjectModels,
+        measurementHighlightedId,
         measurements,
         lastMeasurementDistance,
         annotations,
@@ -594,6 +792,14 @@ export const useSceneStore = defineStore('scene', () => {
         setClipRange,
         setClipCapEnabled,
         setClipCapStats,
+        ensureClipSampleScope,
+        setClipPending,
+        recordClipPositionOnly,
+        recordClipSample,
+        clearClipSamples,
+        registerStratumObjectModels,
+        unregisterStratumObjectModel,
+        setMeasurementHighlighted,
         setExplodeGap,
         addMeasurement,
         clearMeasurements,
