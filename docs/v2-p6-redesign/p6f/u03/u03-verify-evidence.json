@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-15T14:15:38.135Z",
+  "base": "http://localhost:5185",
+  "java": "http://127.0.0.1:18080/api/v1",
+  "projectId": "7",
+  "versionId": "7",
+  "results": [
+    {
+      "name": "Java 独立复算统计样本 = 8/8 冻结 12/268 与全量 182/3268",
+      "ok": true,
+      "detail": "8/12/268/182/3268"
+    },
+    {
+      "name": "统计模块默认矿区概况（全量实测 182 孔 / 3268 段、四视图导航与右栏）",
+      "ok": true,
+      "detail": "{\"view\":\"mine\",\"source\":\"RESOURCE\",\"assets\":\"8\",\"layers\":\"8\",\"holes\":\"182\",\"segments\":\"3268\",\"thicknessTotal\":\"3268\",\"thicknessValid\":\"3268\",\"elevationTotal\":\"182\",\"elevationValid\":\"182\",\"canvases\":1,\"nav\":4,\"controls\":true}"
+    },
+    {
+      "name": "钻孔与层段视图：分箱合计 = 有效样本且两张直方图渲染",
+      "ok": true,
+      "detail": "{\"thicknessTotal\":\"3268\",\"thicknessValid\":\"3268\",\"elevationTotal\":\"182\",\"elevationValid\":\"182\",\"canvases\":2}"
+    },
+    {
+      "name": "统计来源可切到冻结快照 12 孔 / 268 段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 规范 URL 直开：ready() 锁定上下文、clean=1 纯白 1920×1080 无控件",
+      "ok": true,
+      "detail": "{\"ready56\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}},\"dom56\":{\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\",\"clean\":\"1\",\"canvasW\":1920,\"canvasH\":1080,\"bg\":\"rgb(255, 255, 255)\",\"controls\":0,\"debugBridge\":\"undefined\"}}"
+    },
+    {
+      "name": "fig5-6 发同一冻结快照的两路 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "1/1"
+    },
+    {
+      "name": "fig5-6 exportPng 返回 PNG Blob + provenance，保存文件 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"ok\":true,\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"8fde67fc1d84e9b3\",\"prov\":\"8fde67fc1d84e9b3\"}"
+    },
+    {
+      "name": "fig5-6 provenance 记录双请求、A/B、机位/投影、来源哈希与 8/27 环 + 走廊 16/305",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"objects\":8,\"rings\":27,\"corridor\":{\"modelVersionId\":\"7\",\"holeCount\":16,\"segmentCount\":305,\"corridorHalfWidthM\":300}}"
+    },
+    {
+      "name": "clean=0 无工具条/按钮，仅只读图注与状态且画布纯白",
+      "ok": true,
+      "detail": "{\"clean\":\"0\",\"hasBar\":false,\"hasCaption\":true,\"status\":\"状态：就绪\",\"controls\":0,\"background\":\"rgb(255, 255, 255)\",\"overflowX\":false}"
+    },
+    {
+      "name": "fig5-4 规范直开就绪、纯白无控件且图元/读数正确",
+      "ok": true,
+      "detail": "{\"ready\":true,\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"controls\":0,\"specific\":true}"
+    },
+    {
+      "name": "fig5-5 规范直开就绪、纯白无控件且图元/读数正确",
+      "ok": true,
+      "detail": "{\"ready\":true,\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"controls\":0,\"specific\":true}"
+    },
+    {
+      "name": "fig5-7 规范直开就绪、纯白无控件且图元/读数正确",
+      "ok": true,
+      "detail": "{\"ready\":true,\"bg\":\"rgb(255, 255, 255)\",\"target\":true,\"legend\":8,\"controls\":0,\"specific\":true}"
+    },
+    {
+      "name": "旧 fig5-8 深链转同版本工作台沉陷模块且不创建导出对象",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=settlement&figureFallback=settlement"
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "exports": [
+    "fig5-6_BB_section_v7_20261215.png",
+    "fig5-6_BB_section_v7_20261215.provenance.json"
+  ]
+}

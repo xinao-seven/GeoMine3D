@@ -1,0 +1,223 @@
+{
+  "kind": "frame-sequence",
+  "mode": "sweep",
+  "target": "section",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-15T14:14:29.885Z",
+  "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+  "projectId": "7",
+  "versionId": "7",
+  "prefix": "p6f-slow",
+  "frameCount": 3,
+  "status": "ok",
+  "failedFrameIndex": null,
+  "frameTimeoutMs": 8000,
+  "restored": {
+    "applied": true,
+    "position": 0,
+    "cursorS": 6400,
+    "playing": false,
+    "reason": "restored"
+  },
+  "frames": [
+    {
+      "frameIndex": 0,
+      "time": 96,
+      "timeUnit": "ms",
+      "label": "section offset=0.00m",
+      "file": "p6f-slow_f000_f00.png",
+      "width": 1228,
+      "height": 720,
+      "sha256": "9d76ba2662b475031be04dc2724d97012521c92f370ff603645042183bbcdc31",
+      "params": {
+        "target": "section",
+        "value": 0,
+        "start": 0,
+        "end": 60,
+        "step": 30,
+        "frameValueIndex": 0,
+        "playing": false,
+        "offsetM": 0,
+        "originalA": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "originalB": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "line": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          }
+        },
+        "resultLine": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          }
+        },
+        "targetSeq": 4,
+        "appliedSeq": 4,
+        "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "modelVersionId": "7",
+        "algorithmVersion": "frozen-python-section-v1",
+        "objectCount": 8,
+        "ringCount": 27,
+        "netAreaM2": 2262880.1877499926,
+        "fillBuilt": true,
+        "fillTriangles": 5084,
+        "sectionStale": false,
+        "sessionEpoch": 3,
+        "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+      },
+      "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": "ok",
+      "capturedAt": "2026-12-15T14:14:25.903Z"
+    },
+    {
+      "frameIndex": 1,
+      "time": 1669,
+      "timeUnit": "ms",
+      "label": "section offset=30.00m",
+      "file": "p6f-slow_f001_f01.png",
+      "width": 1228,
+      "height": 720,
+      "sha256": "1d899dec112a6c31d2c3a41b8bf4c8d82460b2417b19b9f734cc7acc0066d837",
+      "params": {
+        "target": "section",
+        "value": 30,
+        "start": 0,
+        "end": 60,
+        "step": 30,
+        "frameValueIndex": 1,
+        "playing": false,
+        "offsetM": 30,
+        "originalA": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "originalB": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "line": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300174.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300174.085
+          }
+        },
+        "resultLine": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300174.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300174.085
+          }
+        },
+        "targetSeq": 5,
+        "appliedSeq": 5,
+        "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "modelVersionId": "7",
+        "algorithmVersion": "frozen-python-section-v1",
+        "objectCount": 8,
+        "ringCount": 30,
+        "netAreaM2": 2266672.795649999,
+        "fillBuilt": true,
+        "fillTriangles": 5812,
+        "sectionStale": false,
+        "sessionEpoch": 3,
+        "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+      },
+      "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": "ok",
+      "capturedAt": "2026-12-15T14:14:27.599Z"
+    },
+    {
+      "frameIndex": 2,
+      "time": 3204,
+      "timeUnit": "ms",
+      "label": "section offset=60.00m",
+      "file": "p6f-slow_f002_f02.png",
+      "width": 1228,
+      "height": 720,
+      "sha256": "07132045e14864023c1de64228f1188cb7c94be5fcc5f586b57815fd074a464a",
+      "params": {
+        "target": "section",
+        "value": 60,
+        "start": 0,
+        "end": 60,
+        "step": 30,
+        "frameValueIndex": 2,
+        "playing": false,
+        "offsetM": 60,
+        "originalA": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "originalB": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "line": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300204.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300204.085
+          }
+        },
+        "resultLine": {
+          "a": {
+            "x": 37421672.485,
+            "y": 4300204.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300204.085
+          }
+        },
+        "targetSeq": 6,
+        "appliedSeq": 6,
+        "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+        "modelVersionId": "7",
+        "algorithmVersion": "frozen-python-section-v1",
+        "objectCount": 8,
+        "ringCount": 31,
+        "netAreaM2": 2270458.6458500023,
+        "fillBuilt": true,
+        "fillTriangles": 5918,
+        "sectionStale": false,
+        "sessionEpoch": 3,
+        "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+      },
+      "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+      "status": "ok",
+      "capturedAt": "2026-12-15T14:14:29.168Z"
+    }
+  ],
+  "note": "扫掠动画帧序列（section）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。"
+}

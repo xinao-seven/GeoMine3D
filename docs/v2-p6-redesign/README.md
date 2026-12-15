@@ -458,4 +458,5 @@ cd GeoMine3D && npm run build
 cd ../backend-java && mvn test
 ```
 
-未完成（留给下一批）：P6f（白底出图改 URL/脚本 API、去入口、帧导出）。
+P6f 已完成（白底去入口、规范 URL/脚本 API 与帧导出同步）：见 [p6f/README.md](p6f/README.md)。
+未完成（留给下一批）：P6g（集成与交付门槛、总回归）。
