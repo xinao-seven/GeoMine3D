@@ -5,7 +5,7 @@
  * 1. `/` 自动落演示项目 7 + 活动正式版本 7，默认加载 8 地层且只加载一次；
  * 2. 模型/分析/统计三模块切换时 SceneCanvas 实例与相机保持，已加载对象不重载；
  *    统计占满中央区时场景隐藏并暂停渲染/拾取，退出恢复；
- * 3. 1920×1080 与 1280×800 两档可用三模块、五工具、顶栏项目/版本与白底入口，无横向溢出；
+ * 3. 1920×1080 与 1280×800 两档可用三模块、五工具、顶栏项目/版本（P6f：白底入口已清理），无横向溢出；
  * 4. 旧大屏深链 `/overview/7` 落在工作台统计「矿区概况」视图（全量实测默认 182/3268）；
  * 5. 旧建模/工具箱深链按拆解 §4 跳转，不再渲染旧页面；
  * 6. 慢版本响应不回填：切换版本后旧上下文/旧剖面结果必须清空。
@@ -1084,7 +1084,8 @@ try {
 
     const layout1920 = await evaluateJson(`(() => {
         const version = document.querySelector('.vs-trigger')?.textContent?.trim() || ''
-        const white = [...document.querySelectorAll('.tb-btn')].find(el => el.textContent.includes('白底出图'))
+        const white = [...document.querySelectorAll('button, a, .el-dropdown-menu__item')]
+            .find(el => /白底出图|论文截图|论文出图|thesis|fig5-/i.test(el.textContent || ''))
         return {
             overflowX: document.documentElement.scrollWidth > innerWidth,
             rail: document.querySelectorAll('.module-rail button').length,
@@ -1094,7 +1095,7 @@ try {
         }
     })()`)
     check('1920 无横向溢出', !layout1920.overflowX)
-    check('顶栏项目/版本/白底入口可见', Boolean(layout1920.white && layout1920.version && layout1920.project.includes('ACTIVE PROJECT')),
+    check('顶栏项目/版本可见且无白底入口（P6f 入口清理）', Boolean(!layout1920.white && layout1920.version && layout1920.project.includes('ACTIVE PROJECT')),
         `version=${layout1920.version}`)
     check('三模块导航完整', layout1920.rail === 3, `rail=${layout1920.rail}`)
 
@@ -1113,20 +1114,21 @@ try {
         }
         const rails = [...document.querySelectorAll('.module-rail button')]
         const tasks = [...document.querySelectorAll('.task-item')]
-        const white = [...document.querySelectorAll('.tb-btn')].find(el => el.textContent.includes('白底出图'))
+        const white = [...document.querySelectorAll('button, a, .el-dropdown-menu__item')]
+            .find(el => /白底出图|论文截图|论文出图|thesis|fig5-/i.test(el.textContent || ''))
         return {
             overflowX: document.documentElement.scrollWidth > innerWidth,
             rails: rails.length,
             railsClickable: rails.every(visible),
             tasks: tasks.length,
             tasksClickable: tasks.every(visible),
-            whiteClickable: visible(white),
+            noWhiteEntry: !white && !document.querySelector('.tb-btn.white'),
         }
     })()`)
     check('1280 无横向溢出', !layout1280.overflowX)
     check('1280 三模块可点击', layout1280.rails === 3 && layout1280.railsClickable)
     check('1280 五个分析任务可点击', layout1280.tasks === 5 && layout1280.tasksClickable, `tasks=${layout1280.tasks}`)
-    check('1280 白底入口可点击', layout1280.whiteClickable)
+    check('1280 无白底入口（P6f 入口清理）', layout1280.noWhiteEntry)
     await screenshot('02-workspace-1280-model')
     await setViewport(1920, 1080)
     await sleep(300)

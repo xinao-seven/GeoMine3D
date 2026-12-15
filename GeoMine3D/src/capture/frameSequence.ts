@@ -15,6 +15,8 @@ export interface FrameSequenceOptions {
     dryRun?: boolean
     /** 文件名批次前缀（默认按模式+版本+时间生成） */
     prefix?: string
+    /** 单帧等待目标状态与渲染完成的超时（毫秒，默认 15000；P6f 慢帧恢复用） */
+    frameTimeoutMs?: number
 }
 
 export interface FrameSequenceFrame {
@@ -27,8 +29,14 @@ export interface FrameSequenceFrame {
     width: number
     height: number
     sha256: string
-    /** 当帧参数（阶段索引/月份/夸大/着色；扫掠目标/值/步长/轴等） */
+    /** 当帧参数（阶段索引/月份/夸大/着色；扫掠目标/值/步长/轴/实际已算参数等） */
     params: Record<string, unknown>
+    /** 当帧实际使用的快照键（剖面快照键 / 沉陷阶段键 / 剖切封口构建键） */
+    snapshotKey?: string
+    /** 捕获状态：仅成功捕获的帧才会生成 PNG 与哈希 */
+    status?: 'ok' | 'failed'
+    /** 失败原因（超时/取消等）；失败帧不会补用上一帧画面 */
+    error?: string
     capturedAt: string
 }
 
@@ -43,6 +51,13 @@ export interface FrameSequenceManifest {
     versionId: string
     prefix: string
     frameCount: number
+    /** 整批状态：成功/失败/取消 */
+    status?: 'ok' | 'failed' | 'cancelled'
+    failedFrameIndex?: number | null
+    error?: string
+    frameTimeoutMs?: number
+    /** 导出前位置/游标/播放状态是否已在同会话恢复 */
+    restored?: Record<string, unknown> | null
     frames: FrameSequenceFrame[]
     note: string
 }
@@ -71,6 +86,11 @@ export function buildFrameSequenceManifest(input: {
     frames: FrameSequenceFrame[]
     note?: string
     generatedAt?: Date
+    status?: 'ok' | 'failed' | 'cancelled'
+    failedFrameIndex?: number | null
+    error?: string
+    frameTimeoutMs?: number
+    restored?: Record<string, unknown> | null
 }): FrameSequenceManifest {
     const now = input.generatedAt ?? new Date()
     return {
@@ -84,6 +104,11 @@ export function buildFrameSequenceManifest(input: {
         versionId: input.versionId,
         prefix: input.prefix,
         frameCount: input.frames.length,
+        ...(input.status ? { status: input.status } : {}),
+        ...(input.failedFrameIndex !== undefined ? { failedFrameIndex: input.failedFrameIndex } : {}),
+        ...(input.error ? { error: input.error } : {}),
+        ...(input.frameTimeoutMs !== undefined ? { frameTimeoutMs: input.frameTimeoutMs } : {}),
+        ...(input.restored !== undefined ? { restored: input.restored } : {}),
         frames: input.frames,
         note: input.note ?? 'PNG 帧与 manifest 同名批次下载；每帧 sha256 为 PNG 文件字节 SHA-256。',
     }

@@ -24,6 +24,7 @@ import {
 import { ApiError, describeApiError, isAbortError, toApiError } from './errors'
 import { combineSignals, getContextSignal, getWorkContext } from './workContext'
 import { isModelingMockEnabled, mockJavaFetch } from './modelingMock'
+import { recordJavaRequest } from '@/capture/requestLog'
 
 // 兼容首版导出：常量只是环境变量默认值，运行期请使用 workContext
 export { JAVA_API_BASE, readEnv }
@@ -52,6 +53,11 @@ export async function javaLogin(): Promise<string> {
         )
     }
     loginPromise = (async () => {
+        recordJavaRequest({
+            method: 'POST', path: '/auth/login',
+            body: JSON.stringify({ username: JAVA_USERNAME, password: JAVA_PASSWORD }),
+            clientBase: JAVA_API_BASE, login: true,
+        })
         const response = await fetch(`${JAVA_API_BASE}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -100,8 +106,11 @@ export async function javaFetch(path: string, init: RequestInit = {}): Promise<R
     const signal = combineSignals(init.signal, getContextSignal())
     // FormData 必须让浏览器自己写 multipart boundary；手写 Content-Type 会丢 boundary
     const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
-    const send = (bearer: string) =>
-        fetch(`${JAVA_API_BASE}${path}`, {
+    const send = (bearer: string) => {
+        recordJavaRequest({
+            method: init.method || 'GET', path, body: init.body ?? null, clientBase: JAVA_API_BASE,
+        })
+        return fetch(`${JAVA_API_BASE}${path}`, {
             ...init,
             signal,
             headers: {
@@ -111,6 +120,7 @@ export async function javaFetch(path: string, init: RequestInit = {}): Promise<R
                 ...init.headers,
             },
         })
+    }
 
     try {
         let response = await send(await javaLogin())

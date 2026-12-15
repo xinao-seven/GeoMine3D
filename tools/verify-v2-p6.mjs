@@ -1,13 +1,15 @@
 /**
- * 第五章 V2 · P6 验收：P6b 四视图统计 + 白底出图（fig5-4 ~ fig5-7）+ provenance + 帧序列。
+ * 第五章 V2 · P6 验收（P6f 返工版）：P6b 四视图统计 + 白底访问契约 + 脚本 API + 帧导出同步。
  *
  * 前置：Java 18080（project 7 / version 7 + version 8）与交付前端 5185 运行中
  *       （`npm run dev:java -- --port 5185 --strictPort`）。
  * 运行：node tools/verify-v2-p6.mjs
- * 产物：docs/v2-p6-redesign/p6-regression/（截图、exports PNG/provenance/manifest、p6-evidence.json）
+ * 产物：docs/v2-p6-redesign/p6f/（截图、exports PNG/provenance、frames PNG/manifest、p6-evidence.json）
  *
  * P6b 口径：统计默认 stat=mine / scope=RESOURCE（全量实测 182 孔 / 3268 段）；
  * 冻结快照 12 / 268 需显式切换。四视图互斥渲染，旧节点随 v-if 卸载。
+ * P6f 口径：白底只由规范 URL / window.geomineCapture 访问，工作台无任何入口；
+ * 四图 3840×2160 PNG + provenance 由脚本 API 返回 Blob 后按返回文件名保存。
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -24,7 +26,7 @@ const PROJECT_ID = process.env.P6_PROJECT_ID || '7'
 const VERSION_ID = process.env.P6_VERSION_ID || '7'
 const OTHER_VERSION_ID = process.env.P6_OTHER_VERSION_ID || '8'
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = process.env.P6_OUT_DIR || path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6-regression')
+const OUT_DIR = process.env.P6_OUT_DIR || path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6f')
 const EXPORT_DIR = path.join(OUT_DIR, 'exports')
 const FRAME_DIR = path.join(OUT_DIR, 'frames')
 
@@ -171,10 +173,13 @@ im.load()
 rgb = im.convert('RGB')
 w, h = im.size
 corners = [rgb.getpixel((0,0)), rgb.getpixel((w-1,0)), rgb.getpixel((0,h-1)), rgb.getpixel((w-1,h-1))]
+alpha_min = 255
+if 'A' in im.getbands():
+    alpha_min = im.getchannel('A').getextrema()[0]
 small = rgb.resize((96, 54))
 colors = len(small.getcolors(maxcolors=100000))
 white = sum(1 for c in small.getdata() if c[0] > 250 and c[1] > 250 and c[2] > 250)
-print(json.dumps({"width": w, "height": h, "mode": im.mode, "corners": corners, "colors": colors, "whiteRatio": white / (96*54), "sha256": hashlib.sha256(open(p,'rb').read()).hexdigest()}))
+print(json.dumps({"width": w, "height": h, "mode": im.mode, "corners": corners, "alphaMin": alpha_min, "colors": colors, "whiteRatio": white / (96*54), "sha256": hashlib.sha256(open(p,'rb').read()).hexdigest()}))
 `
     const result = spawnSync('python', ['-c', script, file], { encoding: 'utf8' })
     if (result.status !== 0) return { error: result.stderr || result.stdout }
@@ -215,6 +220,10 @@ async function handleRequestPaused(params) {
     const url = new URL(request.url)
     const isAssets = url.pathname.endsWith(`/versions/${VERSION_ID}/assets`)
     const isBoreholes = url.pathname.endsWith(`/versions/${VERSION_ID}/boreholes`)
+    const isProjectRoot = /\/projects\/[^/]+$/.test(url.pathname)
+    const isVersionEndpoint = /\/projects\/[^/]+\/versions(?:\/[^/]+)?$/.test(url.pathname)
+    const isSectionPost = /\/analysis\/section$/.test(url.pathname)
+    const isCorridorPost = /\/analysis\/section-boreholes$/.test(url.pathname)
     fetchHandled.push({ url: request.url, mode: injectionMode })
     try {
         if (!injectionMode) {
@@ -222,6 +231,31 @@ async function handleRequestPaused(params) {
             return
         }
         const mode = injectionMode
+        if (mode === 'auth401' || mode === 'auth403' || mode === 'auth404') {
+            if (isProjectRoot || isVersionEndpoint) {
+                const status = Number(mode.slice(4))
+                const prefix = mode === 'auth401' ? 'UNAUTHORIZED' : mode === 'auth403' ? 'FORBIDDEN' : 'NOT_FOUND'
+                await fulfillJson(requestId, status, {
+                    code: `INJECTED_${prefix}`, message: `注入 ${status}`, traceId: `inject-${status}`,
+                })
+                return
+            }
+        }
+        if (mode === 'business') {
+            if (isAssets) {
+                await fulfillJson(requestId, 409, {
+                    code: 'INJECTED_BUSINESS', message: '注入业务错误（资产读取被拒绝）', traceId: 'inject-business',
+                })
+                return
+            }
+        }
+        if (mode === 'sectionSlow' || mode === 'sectionSlowLong') {
+            if (isSectionPost || isCorridorPost || (/\/analysis\/virtual-borehole$/.test(url.pathname))) {
+                await sleep(mode === 'sectionSlow' ? 650 : 1400)
+                await send('Fetch.continueRequest', { requestId })
+                return
+            }
+        }
         if (mode === 'auxiliaryAssets') {
             if (isAssets) {
                 const aux = [
@@ -708,333 +742,946 @@ try {
         && workbenchSectionBody === workbenchCorridorBody,
         `${network.section.length}/${network.corridor.length}`)
 
-    // ==================== 3. 四个白底预设 + 导出 + provenance ====================
-    const expectedPng = {
-        'fig5-4': { width: 3840, height: 2160, minColors: 20 },
-        'fig5-5': { width: 3840, height: 2160, minColors: 20 },
-        'fig5-6': { width: 3840, height: 2160, minColors: 20 },
-        'fig5-7': { width: 3840, height: 2160, minColors: 20 },
-    }
+    // ==================== 3. P6f 入口清理与白底访问契约 ====================
+
+    const p6f = { exports: {}, frames: {}, errors: {}, redirects: {}, auth: {} }
     const figureProvenance = {}
-    for (const figureId of ['fig5-4', 'fig5-5', 'fig5-6', 'fig5-7']) {
+    let sweepManifest = null
+    let settleManifest = null
+    const CLEAN0_DIR = path.join(OUT_DIR, 'clean0')
+    mkdirSync(CLEAN0_DIR, { recursive: true })
+
+    async function waitForCaptureApi(timeout = 30000) {
+        return poll(`typeof window.geomineCapture === 'object' && window.geomineCapture ? 1 : 0`, { timeout })
+    }
+
+    async function waitForThesisSettled(timeout = 90000) {
+        return poll(`(() => {
+            const p = document.querySelector('[data-testid="thesis-page"]')
+            return p && (p.dataset.ready === '1' || p.dataset.errorCode) ? 1 : 0
+        })()`, { timeout })
+    }
+
+    async function exportViaApi() {
+        const raw = await evaluate(`(async () => {
+            try {
+                const info = await window.geomineCapture.ready({ timeoutMs: 60000 })
+                const out = await window.geomineCapture.exportPng({ revision: info.revision })
+                const bytes = new Uint8Array(await out.blob.arrayBuffer())
+                let binary = ''
+                const chunk = 0x8000
+                for (let i = 0; i < bytes.length; i += chunk) {
+                    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+                }
+                return JSON.stringify({
+                    ok: true,
+                    info,
+                    file: out.file,
+                    provenanceFile: out.provenanceFile,
+                    sha256: out.sha256,
+                    revision: out.revision,
+                    blobType: out.blob.type,
+                    blobSize: out.blob.size,
+                    keys: Object.keys(out),
+                    base64: btoa(binary),
+                    provenance: out.provenance,
+                })
+            } catch (e) {
+                return JSON.stringify({ ok: false, code: e.code || e.name || 'ERROR', message: e.message || String(e) })
+            }
+        })()`)
+        return JSON.parse(raw)
+    }
+
+    function saveExportPayload(payload, dir = EXPORT_DIR) {
+        if (!payload.ok) return { ok: false }
+        const pngPath = path.join(dir, payload.file)
+        const provPath = path.join(dir, payload.provenanceFile)
+        writeFileSync(pngPath, Buffer.from(payload.base64, 'base64'))
+        writeFileSync(provPath, JSON.stringify(payload.provenance, null, 2))
+        return {
+            ok: true,
+            pngPath,
+            provPath,
+            info: inspectPng(pngPath),
+            hash: sha256File(pngPath),
+            size: statSync(pngPath).size,
+        }
+    }
+
+    // 3.1 工作台全站无白底入口/链接/预加载（含菜单、设置、右键、空态、隐藏 DOM）
+    await setViewport(1920, 1080)
+    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`)
+    await poll(`document.querySelector('.workspace-grid') && typeof window.__geomine === 'object' ? 1 : 0`, { timeout: 30000 })
+    await poll(`__geomine.info().models.filter(m => m.type === 'stratum').length === 8 ? 1 : 0`, { timeout: 120000 })
+    await sleep(300)
+    const entryAudit = await evaluateJson(`(async () => {
+        const pattern = /白底|论文截图|论文出图|fig5-[0-9]|thesis/i
+        const scan = () => {
+            const matches = []
+            const nodes = [...document.querySelectorAll('button, a, [role="button"], [role="menuitem"], .el-dropdown-menu__item, label, option')]
+            for (const el of nodes) {
+                const text = [el.textContent, el.getAttribute('title'), el.getAttribute('aria-label'), el.getAttribute('href')]
+                    .filter(Boolean).join(' ').trim()
+                if (pattern.test(text)) matches.push(text.slice(0, 100))
+            }
+            const links = [...document.querySelectorAll('a[href*="/thesis"], [data-testid*="thesis"], .capture-bar, .bar-chips, .capture-caption')].length
+            const hidden = [...document.querySelectorAll('[aria-hidden="true"] *')]
+                .filter(el => pattern.test(el.textContent || '')).length
+            const bodyMatch = pattern.test(document.body.innerText || '')
+            return { matches, links, hidden, bodyMatch }
+        }
+        const before = scan()
+        const resources = performance.getEntriesByType('resource').map(item => item.name)
+        const preloaded = resources.filter(name => /ThesisCaptureView|PaperSectionChart|ModelStage/.test(name))
+        const gear = document.querySelector('.tb-icon[title="设置"]')
+        gear?.click()
+        await new Promise(resolve => setTimeout(resolve, 350))
+        const settings = scan()
+        const dialogOpen = Boolean(document.querySelector('.el-dialog'))
+        const close = document.querySelector('.el-dialog__headerbtn')
+        close?.click()
+        await new Promise(resolve => setTimeout(resolve, 200))
+        const scene = document.querySelector('.scene')
+        scene?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 400, clientY: 300 }))
+        await new Promise(resolve => setTimeout(resolve, 120))
+        const contextMenu = scan()
+        const hiddenModes = [...document.querySelectorAll('.mode-seg button')].map(item => item.textContent.trim())
+        return {
+            before, settings, contextMenu, dialogOpen, preloaded, hiddenModes,
+            overflowX: document.documentElement.scrollWidth > innerWidth,
+            captureApiOnWorkspace: typeof window.geomineCapture,
+        }
+    })()`)
+    check('工作台全站无白底入口/链接/预加载（含设置、右键、隐藏 DOM 与移动布局）',
+        entryAudit.before.matches.length === 0 && entryAudit.before.links === 0 && entryAudit.before.hidden === 0
+        && entryAudit.before.bodyMatch === false
+        && entryAudit.settings.matches.length === 0 && entryAudit.dialogOpen === true
+        && entryAudit.contextMenu.matches.length === 0
+        && entryAudit.preloaded.length === 0
+        && entryAudit.hiddenModes.length === 4
+        && entryAudit.captureApiOnWorkspace === 'undefined'
+        && entryAudit.overflowX === false,
+        JSON.stringify(entryAudit))
+
+    // 3.2 普通分析出图/帧导出仍在原工具，不跳白底
+    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&mode=section&remote=1`)
+    await poll(`document.querySelector('.workspace-grid') && typeof window.__geomine === 'object' ? 1 : 0`, { timeout: 30000 })
+    await poll(`document.querySelector('.section-profile canvas') ? 1 : 0`, { timeout: 60000 })
+    await sleep(500)
+    const ordinaryExport = await evaluateJson(`(() => {
+        const btn = [...document.querySelectorAll('.section-profile button')].find(el => el.textContent.includes('导出 PNG'))
+        const before = location.pathname + location.search
+        btn?.click()
+        return {
+            found: Boolean(btn),
+            before,
+            after: location.pathname + location.search,
+            captureApi: typeof window.geomineCapture,
+            frameHook: typeof __geomine.animation.captureFrame() === 'string',
+        }
+    })()`)
+    await sleep(500)
+    const ordinaryAfter = await evaluate('location.pathname + location.search')
+    // 普通分析 PNG 自动下载到同一证据目录时清掉临时文件，避免与四图导出证据混淆
+    for (const name of readdirSync(EXPORT_DIR)) {
+        if (name.startsWith('section-BB-')) rmSync(path.join(EXPORT_DIR, name), { force: true })
+    }
+    check('普通分析 PNG/帧导出仍在原工具且不跳白底',
+        ordinaryExport.found && ordinaryExport.frameHook
+        && ordinaryExport.before === ordinaryExport.after && ordinaryAfter === ordinaryExport.before
+        && !ordinaryAfter.includes('/thesis') && ordinaryExport.captureApi === 'undefined',
+        JSON.stringify({ ...ordinaryExport, ordinaryAfter }))
+
+    // 3.3 四图规范 URL 直开 + 脚本 API ready/exportPng + 3840×2160 PNG/provenance
+    const figureSpecs = [
+        { id: 'fig5-4', overlay: 'section3d', kind: '3d' },
+        { id: 'fig5-5', overlay: 'measure', kind: '3d' },
+        { id: 'fig5-6', overlay: 'profile2d', kind: '2d' },
+        { id: 'fig5-7', overlay: 'virtual', kind: '3d' },
+    ]
+    const figureIds = figureSpecs.map(item => item.id)
+    for (const figure of figureSpecs) {
         network.section.length = 0
         network.corridor.length = 0
         network.virtual.length = 0
         network.assetsFile.length = 0
-        await navigate(`${BASE}/thesis/${PROJECT_ID}/${figureId}?version=${VERSION_ID}`)
-        const ready = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, { timeout: 180000 })
-        check(`${figureId} 白底舞台数据就绪`, ready === 1)
-        await sleep(800)
-        const stageInfo = await evaluateJson(`(() => {
+        const canonical = `${BASE}/thesis/${PROJECT_ID}/${figure.id}?version=${VERSION_ID}&clean=1&mode=section`
+        await navigate(canonical)
+        const apiReady = await waitForCaptureApi(30000)
+        const ready = apiReady === 1
+            ? await evaluateJson(`window.geomineCapture.ready({ timeoutMs: 60000 }).then(value => ({ ok: true, value })).catch(error => ({ ok: false, code: error.code || error.name, message: error.message }))`)
+            : { ok: false, code: 'NO_API' }
+        check(`${figure.id} 规范 URL 直开：ready() 返回锁定 project/version/figure/revision`,
+            apiReady === 1 && ready.ok && ready.value.projectId === PROJECT_ID
+            && ready.value.versionId === VERSION_ID && ready.value.figureId === figure.id
+            && typeof ready.value.revision === 'number' && ready.value.revision >= 1,
+            JSON.stringify({ ready, url: await evaluate('location.pathname + location.search') }))
+        await sleep(350)
+        const dom = await evaluateJson(`(() => {
             const page = document.querySelector('[data-testid="thesis-page"]')
-            const canvas = document.querySelector('.paper-canvas')
-            const controls = document.querySelector('.capture-bar')
+            const canvas = document.querySelector('[data-testid="paper-canvas"]')
+            const controls = document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a, [data-testid="thesis-page"] input, [data-testid="thesis-page"] select, [data-testid="thesis-page"] [role="button"], .capture-bar, .bar-chips, .capture-caption').length
             return {
-                figureId: page?.dataset.figureId,
+                url: location.pathname + location.search,
                 clean: page?.dataset.clean,
-                background: canvas ? getComputedStyle(canvas).backgroundColor : null,
-                pageBackground: page ? getComputedStyle(page).backgroundColor : null,
-                canvasRect: canvas ? { w: canvas.getBoundingClientRect().width, h: canvas.getBoundingClientRect().height } : null,
-                hasBar: Boolean(controls),
-                overlay: document.querySelector('.measure-overlay')?.textContent?.trim() || '',
-                virtualInset: document.querySelector('[data-testid="virtual-inset"]')?.innerText || '',
-                legendCount: document.querySelectorAll('.paper-legend .legend-item').length,
+                figureId: page?.dataset.figureId,
+                ready: page?.dataset.ready,
+                previewSize: page?.dataset.previewSize,
+                canvasW: canvas?.offsetWidth,
+                canvasH: canvas?.offsetHeight,
+                canvasBg: canvas ? getComputedStyle(canvas).backgroundColor : null,
+                pageBg: page ? getComputedStyle(page).backgroundColor : null,
+                controls,
+                debugBridge: typeof window.__geomine,
+                captureApi: typeof window.geomineCapture,
                 chartCanvas: Boolean(document.querySelector('[data-testid="paper-section-chart"] canvas')),
                 stageCanvas: Boolean(document.querySelector('.model-stage canvas')),
-                measureText: document.body.innerText.includes('8242.045'),
+                overlayText: document.querySelector('.measure-overlay')?.textContent?.trim() || '',
+                virtualInset: document.querySelector('[data-testid="virtual-inset"]')?.innerText || '',
+                legendCount: document.querySelectorAll('.paper-legend .legend-item').length,
+                overflowX: document.documentElement.scrollWidth > innerWidth,
             }
         })()`)
-        const figChecks = []
-        figChecks.push(check(`${figureId} 画布纯白且图元正确（${figureId === 'fig5-6' ? '2D 环+走廊孔' : figureId === 'fig5-5' ? 'P1/P2+距离' : figureId === 'fig5-7' ? '虚拟孔+层柱' : '3D 剖切填充'}）`,
-            stageInfo.figureId === figureId
-            && stageInfo.background === 'rgb(255, 255, 255)'
-            && stageInfo.hasBar === true
-            && stageInfo.legendCount === 8
-            && (figureId === 'fig5-6' ? stageInfo.chartCanvas : stageInfo.stageCanvas)
-            && (figureId !== 'fig5-5' || (stageInfo.overlay.includes('D =') && stageInfo.overlay.includes('8242.045 m')))
-            && (figureId !== 'fig5-7' || stageInfo.virtualInset.includes('煤3-1')),
-            JSON.stringify({ bg: stageInfo.background, legend: stageInfo.legendCount, overlay: stageInfo.overlay.slice(0, 80) })))
-        await screenshot(`03-${figureId}-1920`)
-
-        if (figureId === 'fig5-6') {
-            const secBody = network.section[0]?.postData || ''
-            const corBody = network.corridor[0]?.postData || ''
-            check('fig5-6 复用 P1 两 API 且与工作台同一冻结快照请求体',
-                network.section.length === 1 && network.corridor.length === 1
-                && secBody === corBody && secBody === workbenchSectionBody
-                && secBody.includes('useResourceBoreholes":true'),
-                `${network.section.length}/${network.corridor.length} equal=${secBody === corBody && secBody === workbenchSectionBody}`)
+        const domSpecific = figure.id === 'fig5-5'
+            ? dom.overlayText.includes('D =') && dom.overlayText.includes('8242.045 m')
+            : figure.id === 'fig5-7'
+                ? dom.virtualInset.includes('煤3-1') && dom.virtualInset.includes('版本 7')
+                : true
+        check(`${figure.id} clean=1 纯白固定构图无控件、预览 1920×1080 且不挂调试桥`,
+            dom.url === `/thesis/${PROJECT_ID}/${figure.id}?version=${VERSION_ID}&clean=1&mode=section`
+            && dom.clean === '1' && dom.figureId === figure.id && dom.ready === '1'
+            && dom.previewSize === '1920x1080' && dom.canvasW === 1920 && dom.canvasH === 1080
+            && dom.canvasBg === 'rgb(255, 255, 255)' && dom.pageBg === 'rgb(255, 255, 255)'
+            && dom.controls === 0 && dom.debugBridge === 'undefined' && dom.captureApi === 'object'
+            && (figure.kind === '2d' ? dom.chartCanvas : dom.stageCanvas)
+            && dom.legendCount === 8 && domSpecific && dom.overflowX === false,
+            JSON.stringify(dom))
+        await screenshot(`p6f-${figure.id}-clean-1920`)
+        const payload = await exportViaApi()
+        const saved = saveExportPayload(payload)
+        if (payload.ok) p6f.exports[figure.id] = { file: payload.file, provenanceFile: payload.provenanceFile, sha256: payload.sha256 }
+        const prov = payload.ok ? payload.provenance : {}
+        const output = prov.output || {}
+        const fileHash = saved.ok ? saved.hash : ''
+        p6f.exports[figure.id] = {
+            ...(p6f.exports[figure.id] || {}),
+            sha256: fileHash,
+            provenanceShaMatch: output.sha256 === fileHash,
+            file: payload.file,
         }
-        if (figureId === 'fig5-7') {
-            const v = await evaluateJson(`({ req: ${JSON.stringify(network.virtual)}, inset: document.querySelector('[data-testid="virtual-inset"]')?.innerText || '' })`)
-            check('fig5-7 虚拟孔请求带当前版本且层柱来自 Java 同版本响应',
-                network.virtual.length === 1 && String(network.virtual[0].postData || '').includes(`"modelVersionId":"${VERSION_ID}"`)
-                && v.inset.includes('版本 7'),
-                String(network.virtual[0]?.postData || '').slice(0, 120))
-        }
-
-        // 导出 PNG + provenance
-        await evaluate(`document.querySelector('[data-testid="thesis-export"]')?.click()`)
-        const pngFiles = await waitDownload(name => name.startsWith(`${figureId}_`) && name.endsWith('.png'), { timeout: 90000 })
-        const provFiles = await waitDownload(name => name.startsWith(`${figureId}_`) && name.endsWith('.provenance.json'), { timeout: 90000 })
-        const pngFile = pngFiles[0]
-        const provFile = provFiles[0]
-        check(`${figureId} 导出 PNG + provenance 文件`, Boolean(pngFile && provFile), `${pngFile || ''} | ${provFile || ''}`)
-        if (!pngFile || !provFile) continue
-        const pngPath = path.join(EXPORT_DIR, pngFile)
-        const provPath = path.join(EXPORT_DIR, provFile)
-        const prov = JSON.parse(readFileSync(provPath, 'utf8'))
-        figureProvenance[figureId] = prov
-        const info = inspectPng(pngPath)
-        const fileHash = sha256File(pngPath)
-        const expected = expectedPng[figureId]
-        check(`${figureId} PNG 可解码、输出 3840×2160、四角纯白且非空`,
-            !info.error && info.width === expected.width && info.height === expected.height
-            && info.corners.every(pixel => pixel[0] === 255 && pixel[1] === 255 && pixel[2] === 255)
-            && info.colors >= expected.minColors && info.whiteRatio < 0.999,
-            JSON.stringify({ error: info.error, w: info.width, h: info.height, colors: info.colors, corners: info.corners }))
-        check(`${figureId} 文件 SHA-256 与 provenance.output.sha256 对应`,
-            prov.output?.sha256 === fileHash && info.sha256 === fileHash
-            && prov.output?.width === 3840 && prov.output?.height === 2160
-            && prov.output?.previewWidth === 1920 && prov.output?.previewHeight === 1080
-            && prov.output?.dpr === 2 && prov.output?.supersample === 2
-            && prov.output?.background === '#FFFFFF' && prov.output?.format === 'PNG',
-            `${fileHash.slice(0, 16)} vs ${String(prov.output?.sha256 || '').slice(0, 16)}`)
-        check(`${figureId} provenance 关键字段齐全（图号/项目版本/机位/倍率/对象/来源/提交/时间/快照）`,
-            prov.figureId === figureId && prov.projectId === PROJECT_ID && prov.versionId === VERSION_ID
-            && prov.source === 'java' && prov.displayZScale === 20
+        if (payload.ok) figureProvenance[figure.id] = prov
+        check(`${figure.id} exportPng 返回 Blob/provenance，PNG 3840×2160 四角纯白不透明且哈希对应`,
+            payload.ok && saved.ok
+            && payload.blobType === 'image/png'
+            && payload.blobSize === saved.size
+            && payload.sha256 === fileHash
+            && payload.provenanceFile === payload.file.replace(/\.png$/, '.provenance.json')
+            && payload.revision === ready.value.revision
+            && payload.keys.includes('blob') && payload.keys.includes('provenance')
+            && !saved.info.error && saved.info.width === 3840 && saved.info.height === 2160
+            && saved.info.corners.every(pixel => pixel[0] === 255 && pixel[1] === 255 && pixel[2] === 255)
+            && saved.info.alphaMin === 255
+            && saved.info.colors >= 20 && saved.info.whiteRatio < 0.999
+            && saved.info.sha256 === fileHash
+            && output.sha256 === fileHash && output.width === 3840 && output.height === 2160
+            && output.previewWidth === 1920 && output.previewHeight === 1080
+            && output.dpr === 2 && output.supersample === 2
+            && output.background === '#FFFFFF' && output.format === 'PNG'
+            && output.byteLength === saved.size,
+            JSON.stringify({
+                ok: payload.ok, error: payload.message, sha: fileHash.slice(0, 16),
+                provSha: String(output.sha256 || '').slice(0, 16),
+                info: saved.ok ? { ...saved.info, corners: saved.info.corners } : saved,
+                size: saved.ok ? saved.size : null, provSize: output.byteLength,
+            }))
+        const requests = Array.isArray(prov.requests) ? prov.requests : []
+        const provText = JSON.stringify(prov)
+        const origin = prov.origin || {}
+        const versionOrigin = version.originM || {}
+        const requestSection = prov.analysis?.section || {}
+        const requestCorridor = prov.analysis?.corridor || null
+        const requestVirtual = prov.analysis?.virtualBorehole || null
+        const boreholeInput = prov.boreholeInput || {}
+        const coreProvOk = prov.figureId === figure.id && prov.projectId === PROJECT_ID
+            && prov.versionId === VERSION_ID && prov.source === 'java' && prov.displayZScale === 20
             && typeof prov.appCommit === 'string' && prov.appCommit.length >= 7
-            && Number.isFinite(Date.parse(prov.exportedAt))
+            && prov.buildCommit === prov.appCommit && Number.isFinite(Date.parse(prov.exportedAt))
             && Array.isArray(prov.visibleLayers) && prov.visibleLayers.length === 8
             && Array.isArray(prov.visibleObjects) && prov.visibleObjects.length === 8
-            && Array.isArray(prov.dataSources) && prov.dataSources.every(item => item.includes('/api/v1/'))
+            && Math.abs(Number(origin.x) - Number(versionOrigin.x)) < 1e-6
+            && Math.abs(Number(origin.y) - Number(versionOrigin.y)) < 1e-6
+            && Math.abs(Number(origin.z) - Number(versionOrigin.z)) < 1e-6
+            && origin.displayZScale === 20 && origin.source === 'version.originM'
             && prov.package?.catalogSha256 === version.catalogSha256
             && prov.package?.packageManifestSha256 === version.packageManifestSha256
-            && prov.package?.boreholeSnapshotSha256 === version.boreholeSnapshotSha256,
-            JSON.stringify({
-                fig: prov.figureId, cam: prov.camera, layers: prov.visibleLayers?.length,
-                pkg: prov.package?.boreholeSnapshotSha256 === version.boreholeSnapshotSha256,
-            }))
-        if (figureId === 'fig5-4' || figureId === 'fig5-5' || figureId === 'fig5-7') {
-            check(`${figureId} provenance 记录具体 3D 机位`,
-                prov.camera && prov.camera.type === 'perspective'
-                && Array.isArray(prov.camera.position) && prov.camera.position.length === 3
-                && Array.isArray(prov.camera.target) && prov.camera.target.length === 3
-                && prov.camera.fov === 45 && prov.camera.near === 1 && prov.camera.far === 500000,
-                JSON.stringify(prov.camera))
-        }
-        if (figureId === 'fig5-5') {
-            const p1 = prov.measure?.p1
-            const p2 = prov.measure?.p2
-            const recomputed = Math.hypot(p2.x - p1.x, p2.y - p1.y, p2.z - p1.z)
-            check('fig5-5 使用 measurement.ts 固定取证点复算工程距离 ≈ 8242.045 m',
-                Math.abs(recomputed - 8242.045322599455) < 1e-6
-                && Math.abs(prov.measure.distanceM - recomputed) < 1e-6
-                && prov.measure.distanceText === '8242.045 m'
-                && Math.abs(prov.measure.displayDistanceM - 8247.70216215908) < 1e-6,
-                JSON.stringify({ recomputed, prov: prov.measure }))
-        }
-        if (figureId === 'fig5-6') {
-            check('fig5-6 provenance 记录双请求、A/B、8/27 环与走廊 16/305 孔段',
-                prov.camera === null
+            && prov.package?.boreholeSnapshotSha256 === version.boreholeSnapshotSha256
+            && boreholeInput.scope === 'RESOURCE' && boreholeInput.useResourceBoreholes === true
+            && boreholeInput.requestedVersionId === VERSION_ID
+            && typeof boreholeInput.sourceVersionId === 'string' && boreholeInput.sourceVersionId.length > 0
+            && boreholeInput.frozenBoreholeSnapshotSha256 === version.boreholeSnapshotSha256
+            && requests.length >= 6
+            && requests.every(item => typeof item.method === 'string' && String(item.path).startsWith('/api/v1/'))
+            && requests.some(item => item.method === 'GET' && item.path === `/api/v1/projects/${PROJECT_ID}/versions/${VERSION_ID}/assets`)
+            && requests.some(item => item.method === 'POST' && item.path === `/api/v1/projects/${PROJECT_ID}/analysis/section`)
+            && requests.some(item => item.path === '/api/v1/auth/login' && item.params?.redacted === true)
+            && !provText.includes('Bearer ') && !provText.includes('Admin@12345')
+            && !provText.includes('accessToken') && !/authorization"\s*:\s*"Bearer/i.test(provText)
+            && typeof requestSection.algorithmVersion === 'string' && /^[0-9a-f]{64}$/.test(String(requestSection.responseSha256 || ''))
+            && requestSection.resultSummary?.objectCount === 8 && requestSection.resultSummary?.ringCount === 27
+            && boreholeInput.responses?.sectionSha256 === requestSection.responseSha256
+        const figureProvOk = figure.id === 'fig5-6'
+            ? prov.camera === null && prov.projection?.type === '2d'
+                && requestCorridor?.resultSummary?.holeCount === 16
+                && requestCorridor?.resultSummary?.segmentCount === 305
+                && typeof requestCorridor?.algorithmVersion === 'string'
+                && /^[0-9a-f]{64}$/.test(String(requestCorridor?.responseSha256 || ''))
+                && requestCorridor?.sourceRefs?.count > 0
+                && /^[0-9a-f]{64}$/.test(String(requestCorridor?.sourceRefs?.sha256 || ''))
+                && boreholeInput.responses?.corridorSha256 === requestCorridor?.responseSha256
                 && prov.section?.dualRequest === true
-                && prov.section?.a?.x === 37421672.485 && prov.section?.b?.x === 37434472.485
-                && prov.section?.corridorHalfWidthM === 300
-                && prov.section?.useResourceBoreholes === true
                 && prov.section?.objects === 8 && prov.section?.rings === 27
                 && prov.section?.corridor?.holeCount === 16 && prov.section?.corridor?.segmentCount === 305
                 && prov.chart?.boreholeSource === 'section-boreholes'
-                && prov.chart?.boreholes === 16 && prov.chart?.segments === 305,
-                JSON.stringify({ section: prov.section, chart: prov.chart }))
-        }
-        if (figureId === 'fig5-7') {
-            check('fig5-7 provenance 记录同版本虚拟孔输入与层柱读数',
-                prov.virtualBorehole?.modelVersionId === VERSION_ID
-                && Math.abs(prov.virtualBorehole?.point?.x - 37428072.485) < 1e-6
-                && Math.abs(prov.virtualBorehole?.point?.y - 4300144.085) < 1e-6
-                && prov.virtualBorehole?.layerCount >= 1
-                && prov.virtualBorehole?.coal31
-                && prov.virtualBorehole?.source === 'POST /analysis/virtual-borehole',
-                JSON.stringify({ v: prov.virtualBorehole && { v: prov.virtualBorehole.modelVersionId, n: prov.virtualBorehole.layerCount, coal: prov.virtualBorehole.coal31 } }))
-        }
+                && prov.chart?.boreholes === 16 && prov.chart?.segments === 305
+                && network.section.length === 1 && network.corridor.length === 1
+                && network.section[0]?.postData === network.corridor[0]?.postData
+            : figure.id === 'fig5-7'
+                ? prov.camera?.type === 'perspective' && prov.camera?.fov === 45
+                    && prov.camera?.near === 1 && prov.camera?.far === 500000
+                    && prov.projection?.type === 'perspective'
+                    && requestVirtual?.resultSummary?.layerCount >= 1
+                    && requestVirtual?.resultSummary?.usedNeighbors >= 1
+                    && /^[0-9a-f]{64}$/.test(String(requestVirtual?.responseSha256 || ''))
+                    && requestVirtual?.sourceRefs?.count > 0
+                    && boreholeInput.responses?.virtualBoreholeSha256 === requestVirtual?.responseSha256
+                    && prov.virtualBorehole?.modelVersionId === VERSION_ID
+                    && Math.abs(prov.virtualBorehole?.point?.x - 37428072.485) < 1e-6
+                    && Math.abs(prov.virtualBorehole?.point?.y - 4300144.085) < 1e-6
+                    && prov.virtualBorehole?.coal31
+                : figure.id === 'fig5-5'
+                    ? prov.camera?.type === 'perspective' && prov.camera?.fov === 45
+                        && prov.camera?.near === 1 && prov.camera?.far === 500000
+                        && prov.projection?.type === 'perspective'
+                        && Math.abs((prov.measure?.distanceM ?? 0) - 8242.045322599455) < 1e-6
+                        && prov.measure?.distanceText === '8242.045 m'
+                        && Math.abs((prov.measure?.p1?.x ?? 0) - 37422090.05) < 1e-6
+                        && Math.abs((prov.measure?.p2?.y ?? 0) - 4300395.08) < 1e-6
+                    : prov.camera?.type === 'perspective' && prov.camera?.fov === 45
+                        && prov.camera?.near === 1 && prov.camera?.far === 500000
+                        && prov.projection?.type === 'perspective'
+                        && requestCorridor === null && requestVirtual === null
+                        && prov.section?.objects === 8 && prov.section?.rings === 27
+                        && prov.section?.a?.x === 37421672.485 && prov.section?.b?.x === 37434472.485
+        check(`${figure.id} provenance 完整（机位/投影/原点/请求脱敏/分析摘要/包哈希/全量孔来源）与图号口径`,
+            coreProvOk && figureProvOk,
+            JSON.stringify({
+                core: {
+                    fig: prov.figureId, origin, requests: requests.length,
+                    section: requestSection.resultSummary, borehole: {
+                        scope: boreholeInput.scope, sourceVersionId: boreholeInput.sourceVersionId,
+                    },
+                },
+                figure: {
+                    camera: prov.camera, projection: prov.projection,
+                    corridor: requestCorridor?.resultSummary, virtual: requestVirtual?.resultSummary,
+                    measure: prov.measure?.distanceText,
+                },
+                figureProvOk,
+                network: { section: network.section.length, corridor: network.corridor.length },
+            }))
     }
 
-    // 干净模式与 Esc 返回原项目版本/分析视图
-    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`)
-    await poll(`document.querySelector('.workspace-grid') && typeof window.__geomine === 'object' ? 1 : 0`, { timeout: 30000 })
-    await poll(`__geomine.info().models.filter(m => m.type === 'stratum').length === 8 ? 1 : 0`, { timeout: 120000 })
-    await evaluate(`(() => { const btn = [...document.querySelectorAll('.module-rail button')].find(el => el.textContent.includes('分析')); btn?.click(); return true })()`)
+    // 3.4 clean=0 只读图注与状态（导出仍去页面图注）
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=0&mode=section`)
+    await waitForCaptureApi(30000)
+    await waitForThesisSettled(90000)
     await sleep(300)
-    await evaluate(`(() => { const item = [...document.querySelectorAll('.task-item')].find(el => el.textContent.includes('实时三轴剖切')); item?.click(); return true })()`)
-    const clipTaskReady = await poll(`document.querySelector('.clip-panel') && location.search.includes('mode=clip') ? 1 : 0`, { timeout: 20000 })
-    check('工作台分析视图（剖切）可作为白底返回目标', clipTaskReady === 1, await evaluate('location.pathname + location.search'))
-    // 从顶栏打开白底 fig5-5
-    await evaluate(`document.querySelector('.tb-btn.white')?.click()`)
-    await sleep(300)
-    const clickedFig = await evaluate(`(() => {
-        const item = [...document.querySelectorAll('.el-dropdown-menu__item')].find(el => el.textContent.includes('图5-5'))
-        if (!item) return false
-        item.click(); return true
-    })()`)
-    const thesisOpened = await poll(`location.pathname === '/thesis/${PROJECT_ID}/fig5-5' && location.search.includes('version=${VERSION_ID}') ? 1 : 0`, { timeout: 20000 })
-    check('顶栏白底入口带项目/版本/分析视图进入 fig5-5', clickedFig === true && thesisOpened === 1,
-        await evaluate('location.pathname + location.search'))
-    await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, { timeout: 120000 })
-    // 干净模式
-    await evaluate(`document.querySelector('[data-testid="thesis-clean-toggle"]')?.click()`)
-    const cleanState = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.clean === '1' ? 1 : 0`, { timeout: 8000 })
-    const cleanDom = await evaluateJson(`(() => {
+    const clean0Dom = await evaluateJson(`(() => {
         const page = document.querySelector('[data-testid="thesis-page"]')
-        const canvas = document.querySelector('.paper-canvas')
+        const canvas = document.querySelector('[data-testid="paper-canvas"]')
+        const caption = document.querySelector('[data-testid="thesis-caption"]')
+        const status = document.querySelector('[data-testid="thesis-status"]')
         return {
             clean: page?.dataset.clean,
-            hasBar: Boolean(document.querySelector('.capture-bar')),
-            hasCaption: Boolean(document.querySelector('.capture-caption')),
-            pageBg: page ? getComputedStyle(page).backgroundColor : null,
+            ready: page?.dataset.ready,
             canvasBg: canvas ? getComputedStyle(canvas).backgroundColor : null,
+            hasCaption: Boolean(caption),
+            captionText: caption?.innerText || '',
+            statusText: status?.innerText || '',
+            controls: document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a, [data-testid="thesis-page"] input, [data-testid="thesis-page"] select, [data-testid="thesis-page"] [role="button"]').length,
+            captionInsideCanvas: Boolean(canvas?.querySelector('[data-testid="thesis-caption"]')),
             overflowX: document.documentElement.scrollWidth > innerWidth,
         }
     })()`)
-    check('干净模式纯白背景且无控制栏/图注',
-        cleanState === 1 && cleanDom.clean === '1' && !cleanDom.hasBar && !cleanDom.hasCaption
-        && cleanDom.pageBg === 'rgb(255, 255, 255)' && cleanDom.canvasBg === 'rgb(255, 255, 255)',
-        JSON.stringify(cleanDom))
-    await sleep(500)
-    await screenshot('07-thesis-clean-1920')
-    // Esc 返回
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 })
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 })
-    const backUrl = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('version=${VERSION_ID}') && location.search.includes('mode=clip') ? 1 : 0`, { timeout: 20000 })
-    const backState = await poll(`document.querySelector('.workspace-grid') && document.querySelector('.clip-panel') ? 1 : 0`, { timeout: 20000 })
-    check('Esc 恢复同项目版本与分析视图（/workspace/7?version=7&mode=clip + 剖切面板）',
-        backUrl === 1 && backState === 1,
-        await evaluate('location.pathname + location.search'))
-    await screenshot('08-back-workspace-1920')
+    check('clean=0 仅显示只读图注与状态、无控件，图注不在导出画布内',
+        clean0Dom.clean === '0' && clean0Dom.ready === '1'
+        && clean0Dom.canvasBg === 'rgb(255, 255, 255)'
+        && clean0Dom.hasCaption && clean0Dom.captionText.includes('图注')
+        && clean0Dom.statusText.includes('就绪')
+        && clean0Dom.controls === 0 && clean0Dom.captionInsideCanvas === false
+        && clean0Dom.overflowX === false,
+        JSON.stringify(clean0Dom))
+    await screenshot('p6f-fig5-6-clean0-1920')
+    const clean0Payload = await exportViaApi()
+    const clean0Saved = saveExportPayload(clean0Payload, CLEAN0_DIR)
+    const clean1Sha = p6f.exports['fig5-6']?.sha256 || ''
+    check('clean=0 导出仍得到无图注的 3840×2160 白底 PNG（与 clean=1 同构图同哈希）',
+        clean0Payload.ok && clean0Saved.ok && !clean0Saved.info.error
+        && clean0Saved.info.width === 3840 && clean0Saved.info.height === 2160
+        && clean0Saved.info.corners.every(pixel => pixel[0] === 255 && pixel[1] === 255 && pixel[2] === 255)
+        && clean0Saved.info.alphaMin === 255
+        && clean0Saved.hash === clean0Payload.sha256
+        && clean0Payload.provenance?.output?.sha256 === clean0Saved.hash
+        && clean0Saved.hash === clean1Sha,
+        JSON.stringify({
+            hash: clean0Saved.ok ? clean0Saved.hash.slice(0, 16) : '',
+            clean1: clean1Sha.slice(0, 16),
+            error: clean0Payload.message,
+        }))
 
-    // fig5-8 旧链接 → 同版本沉陷；非法图号 → 工作台提示
+    // 3.5 旧 URL 规范化跳转与旧 fig5-8 / 非法图号 / 缺版本 / 非法参数
+    await navigate(`${BASE}/thesis/${PROJECT_ID}?fig=fig5-6&version=${VERSION_ID}`)
+    const legacyThesisUrl = await poll(`location.pathname === '/thesis/${PROJECT_ID}/fig5-6' && location.search.includes('version=${VERSION_ID}') && location.search.includes('clean=1') ? 1 : 0`, { timeout: 20000 })
+    const legacyThesisReady = await waitForCaptureApi(30000)
+        ? await evaluateJson(`window.geomineCapture.ready({ timeoutMs: 60000 }).then(v => ({ ok: true, value: v })).catch(e => ({ ok: false, code: e.code || e.name }))`)
+        : { ok: false }
+    check('旧 /thesis/7?fig=fig5-6&version=7 规范化跳转到规范地址并可导出',
+        legacyThesisUrl === 1 && legacyThesisReady.ok && legacyThesisReady.value.figureId === 'fig5-6'
+        && legacyThesisReady.value.versionId === VERSION_ID,
+        JSON.stringify({ url: await evaluate('location.pathname + location.search'), ready: legacyThesisReady }))
+
+    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&capture=fig5-6`)
+    const captureCompatUrl = await poll(`location.pathname === '/thesis/${PROJECT_ID}/fig5-6' && location.search.includes('version=${VERSION_ID}') && location.search.includes('clean=1') ? 1 : 0`, { timeout: 20000 })
+    const captureCompatReady = await waitForCaptureApi(30000)
+        ? await evaluateJson(`window.geomineCapture.ready({ timeoutMs: 60000 }).then(v => ({ ok: true, value: v })).catch(e => ({ ok: false, code: e.code || e.name }))`)
+        : { ok: false }
+    check('旧 /workspace/7?version=7&capture=fig5-6 规范化跳转到规范地址并可导出',
+        captureCompatUrl === 1 && captureCompatReady.ok && captureCompatReady.value.figureId === 'fig5-6',
+        JSON.stringify({ url: await evaluate('location.pathname + location.search'), ready: captureCompatReady }))
+
     await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-8?version=${VERSION_ID}`)
-    const fig58 = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('version=${VERSION_ID}') && location.search.includes('mode=settlement') ? 1 : 0`, { timeout: 20000 })
-    check('旧 fig5-8 链接跳转同项目版本工作台沉陷模块', fig58 === 1, await evaluate('location.pathname + location.search'))
-    await send('Page.navigate', { url: `${BASE}/thesis/${PROJECT_ID}/fig5-9?version=${VERSION_ID}` })
-    const invalidNotice = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('invalidFigure=fig5-9') && document.body.innerText.includes('无效的图号') ? 1 : 0`, { timeout: 30000 })
-    check('非法图号提示并回工作台', invalidNotice === 1, await evaluate('location.pathname + location.search'))
+    const fig58Target = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('version=${VERSION_ID}') && location.search.includes('mode=settlement') ? 1 : 0`, { timeout: 20000 })
+    const fig58State = await evaluateJson(`({ capture: typeof window.geomineCapture, text: document.body.innerText.includes('沉陷') })`)
+    check('旧 fig5-8 回同版本沉陷工具且不创建导出对象',
+        fig58Target === 1 && fig58State.capture === 'undefined' && await poll(`document.querySelector('.workspace-grid') ? 1 : 0`, { timeout: 20000 }) === 1,
+        JSON.stringify({ url: await evaluate('location.pathname + location.search'), ...fig58State }))
 
-    // 1280×800 白底页布局
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-9?version=${VERSION_ID}`)
+    const invalidFig = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('invalidFigure=fig5-9') && document.body.innerText.includes('无效的图号') ? 1 : 0`, { timeout: 30000 })
+    const invalidFigState = await evaluateJson(`({ capture: typeof window.geomineCapture, thesisPage: Boolean(document.querySelector('[data-testid="thesis-page"]')) })`)
+    check('非法图号回工作台明确提示且不创建导出对象',
+        invalidFig === 1 && invalidFigState.capture === 'undefined' && invalidFigState.thesisPage === false,
+        JSON.stringify({ url: await evaluate('location.pathname + location.search'), ...invalidFigState }))
+
+    const networkBeforeMissing = network.all.length
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6`)
+    const missingVersion = await poll(`(() => {
+        const p = document.querySelector('[data-testid="thesis-page"]')
+        return p && p.dataset.errorCode === 'MISSING_VERSION' && document.querySelector('[data-testid="thesis-error"]') ? 1 : 0
+    })()`, { timeout: 30000 })
+    const missingVersionState = await evaluateJson(`(() => {
+        const error = document.querySelector('[data-testid="thesis-error"]')
+        return {
+            text: error?.innerText || '',
+            capture: typeof window.geomineCapture,
+            url: location.pathname + location.search,
+        }
+    })()`)
+    const missingJavaRequests = network.all.slice(networkBeforeMissing).filter(item => {
+        try { return new URL(item.url).pathname.includes('/java-api/v1/') } catch { return false }
+    })
+    check('缺版本明确报错且不静默取活动版本（无 Java 请求、无导出对象）',
+        missingVersion === 1 && missingVersionState.text.includes('缺少版本参数')
+        && missingVersionState.text.includes('version')
+        && missingVersionState.capture === 'undefined'
+        && missingJavaRequests.length === 0,
+        JSON.stringify({ ...missingVersionState, javaRequests: missingJavaRequests.map(item => item.url) }))
+
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=2`)
+    const invalidClean = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.errorCode === 'INVALID_PARAM' && document.querySelector('[data-testid="thesis-error"]') ? 1 : 0`, { timeout: 20000 })
+    const invalidCleanState = await evaluateJson(`({ text: document.querySelector('[data-testid="thesis-error"]')?.innerText || '', capture: typeof window.geomineCapture })`)
+    check('非法参数 clean=2 明确报错且不创建导出对象',
+        invalidClean === 1 && invalidCleanState.text.includes('clean') && invalidCleanState.capture === 'undefined',
+        JSON.stringify(invalidCleanState))
+
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&mode=evil`)
+    const invalidMode = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.errorCode === 'INVALID_PARAM' && document.querySelector('[data-testid="thesis-error"]') ? 1 : 0`, { timeout: 20000 })
+    const invalidModeState = await evaluateJson(`({ text: document.querySelector('[data-testid="thesis-error"]')?.innerText || '', capture: typeof window.geomineCapture })`)
+    check('非法参数 mode=evil 明确报错（mode 只决定 Esc 返回白名单，不作任意跳转）',
+        invalidMode === 1 && invalidModeState.text.includes('mode') && invalidModeState.capture === 'undefined',
+        JSON.stringify(invalidModeState))
+
+    // 3.6 401/403/404/业务错误阻止出图并明确原因（CDP Fetch 注入）
+    await send('Fetch.enable', {
+        patterns: [{ urlPattern: '*/java-api/v1/projects*', requestStage: 'Request' }],
+    })
+    for (const auth of [
+        { mode: 'auth401', code: 'AUTH_401', expect: '登录已失效（401）' },
+        { mode: 'auth403', code: 'FORBIDDEN_403', expect: '无权限（403）' },
+        { mode: 'auth404', code: 'NOT_FOUND_404', expect: '未找到（404）' },
+        { mode: 'business', code: 'BUSINESS_ERROR', expect: '注入业务错误' },
+    ]) {
+        injectionMode = auth.mode
+        await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=1&mode=section`)
+        const settled = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.errorCode && document.querySelector('[data-testid="thesis-error"]') ? 1 : 0`, { timeout: 30000 })
+        const state = await evaluateJson(`(async () => {
+            const page = document.querySelector('[data-testid="thesis-page"]')
+            const errorEl = document.querySelector('[data-testid="thesis-error"]')
+            let ready, exported
+            try { ready = { ok: true, value: await window.geomineCapture.ready({ timeoutMs: 20000 }) } }
+            catch (e) { ready = { ok: false, code: e.code || e.name, message: e.message } }
+            try { exported = { ok: true, value: await window.geomineCapture.exportPng({ revision: 1 }) } }
+            catch (e) { exported = { ok: false, code: e.code || e.name, message: e.message } }
+            return {
+                errorCode: page?.dataset.errorCode || '',
+                text: errorEl?.innerText || '',
+                capture: typeof window.geomineCapture,
+                ready, exported,
+            }
+        })()`)
+        injectionMode = null
+        p6f.auth[auth.mode] = { errorCode: state.errorCode, readyCode: state.ready.code, expect: auth.expect }
+        check(`${auth.code} 阻止出图并明确原因（页面 + ready/exportPng 均拒绝）`,
+            settled === 1 && state.errorCode === auth.code
+            && state.text.includes(auth.expect.replace('（401）', '').replace('（403）', '').replace('（404）', ''))
+            && state.capture === 'object'
+            && state.ready.ok === false && state.ready.code === auth.code
+            && state.exported.ok === false && state.exported.code === auth.code
+            && !state.exported.value,
+            JSON.stringify({ auth: auth.mode, state }))
+    }
+    await send('Fetch.disable')
+
+    // 3.7 revision：并发拒绝、切路由取消旧导出并使旧 revision 失效、离开注销
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-4?version=${VERSION_ID}&clean=1&mode=section`)
+    await waitForCaptureApi(30000)
+    const concurrency = await evaluateJson(`(async () => {
+        const info = await window.geomineCapture.ready({ timeoutMs: 60000 })
+        const first = window.geomineCapture.exportPng({ revision: info.revision })
+            .then(result => ({ ok: true, file: result.file }))
+            .catch(error => ({ ok: false, code: error.code || error.name, message: error.message }))
+        let second
+        try {
+            await window.geomineCapture.exportPng({ revision: info.revision })
+            second = { ok: true }
+        } catch (error) {
+            second = { ok: false, code: error.code || error.name, message: error.message }
+        }
+        const firstResult = await first
+        return { info, firstResult, second }
+    })()`)
+    check('并发导出被拒绝（CONCURRENT_EXPORT），原导出正常结束',
+        concurrency.second.ok === false && concurrency.second.code === 'CONCURRENT_EXPORT'
+        && concurrency.firstResult.ok === true,
+        JSON.stringify(concurrency))
+
+    const cancelScenario = await evaluateJson(`(async () => {
+        const info = await window.geomineCapture.ready({ timeoutMs: 60000 })
+        const pending = window.geomineCapture.exportPng({ revision: info.revision })
+            .then(result => ({ ok: true, file: result.file, sha256: result.sha256 }))
+            .catch(error => ({ ok: false, code: error.code || error.name, message: error.message }))
+        await new Promise(resolve => setTimeout(resolve, 15))
+        history.pushState({}, '', '/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=1&mode=section')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+        const oldExport = await pending
+        return { info, oldExport, url: location.pathname + location.search }
+    })()`)
+    await waitForThesisSettled(90000)
+    const newRevisionInfo = await evaluateJson(`(async () => {
+        const info = await window.geomineCapture.ready({ timeoutMs: 60000 })
+        let stale
+        try {
+            await window.geomineCapture.exportPng({ revision: ${Number(cancelScenario.info.revision)} })
+            stale = { ok: true }
+        } catch (error) {
+            stale = { ok: false, code: error.code || error.name, message: error.message }
+        }
+        return { info, stale, url: location.pathname + location.search }
+    })()`)
+    check('切路由取消旧导出，路由变化后旧 revision 失效（STALE_REVISION）',
+        cancelScenario.oldExport.ok === false
+        && ['CANCELLED', 'STALE_REVISION'].includes(cancelScenario.oldExport.code)
+        && cancelScenario.url === `/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=1&mode=section`
+        && newRevisionInfo.url === cancelScenario.url
+        && newRevisionInfo.info.figureId === 'fig5-6'
+        && newRevisionInfo.info.revision > cancelScenario.info.revision
+        && newRevisionInfo.stale.ok === false && newRevisionInfo.stale.code === 'STALE_REVISION',
+        JSON.stringify({ cancelScenario, newRevisionInfo }))
+
+    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}`)
+    await poll(`document.querySelector('[data-testid="workspace-page"]') ? 1 : 0`, { timeout: 20000 })
+    const leftThesis = await evaluateJson(`({ capture: typeof window.geomineCapture, debug: typeof window.__geomine, path: location.pathname })`)
+    check('离开白底路由注销 window.geomineCapture（不残留导出对象）',
+        leftThesis.capture === 'undefined' && leftThesis.path === `/workspace/${PROJECT_ID}`,
+        JSON.stringify(leftThesis))
+
+    // 3.8 Esc 回到同项目同版本白名单 mode；缺省回默认模型
+    async function pressEscape() {
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 })
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 })
+    }
+
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-4?version=${VERSION_ID}&clean=1&mode=clip`)
+    await waitForCaptureApi(30000)
+    await waitForThesisSettled(90000)
+    await pressEscape()
+    const escClipUrl = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('version=${VERSION_ID}') && location.search.includes('mode=clip') ? 1 : 0`, { timeout: 20000 })
+    const escClipPanel = await poll(`document.querySelector('.clip-panel') ? 1 : 0`, { timeout: 20000 })
+    check('Esc 返回同项目同版本白名单 mode=clip（恢复剖切工具）',
+        escClipUrl === 1 && escClipPanel === 1,
+        await evaluate('location.pathname + location.search'))
+
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-4?version=${VERSION_ID}&clean=1`)
+    await waitForCaptureApi(30000)
+    await waitForThesisSettled(90000)
+    await pressEscape()
+    const escDefaultUrl = await poll(`location.pathname === '/workspace/${PROJECT_ID}' && location.search.includes('version=${VERSION_ID}') && !location.search.includes('mode=') ? 1 : 0`, { timeout: 20000 })
+    const escDefaultModel = await poll(`document.querySelector('.resource-explorer') ? 1 : 0`, { timeout: 20000 })
+    check('Esc 无 mode 时回同项目同版本默认模型视图',
+        escDefaultUrl === 1 && escDefaultModel === 1,
+        await evaluate('location.pathname + location.search'))
+
+    // 3.9 1280×800 白底布局（clean=1 / clean=0）
     await setViewport(1280, 800)
-    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-4?version=${VERSION_ID}`)
-    await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, { timeout: 180000 })
-    await sleep(500)
-    const thesis1280 = await evaluateJson(`(() => {
-        const page = document.querySelector('[data-testid="thesis-page"]')
-        const canvas = document.querySelector('.paper-canvas')?.getBoundingClientRect()
-        const exp = document.querySelector('[data-testid="thesis-export"]')?.getBoundingClientRect()
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=1&mode=statistics`)
+    await waitForCaptureApi(30000)
+    await waitForThesisSettled(90000)
+    await sleep(300)
+    const thesis1280Clean = await evaluateJson(`(() => {
+        const fit = document.querySelector('.preview-fit')?.getBoundingClientRect()
+        const canvas = document.querySelector('[data-testid="paper-canvas"]')
         return {
             overflowX: document.documentElement.scrollWidth > innerWidth,
-            canvasInside: canvas ? canvas.left >= -1 && canvas.right <= innerWidth + 1 && canvas.bottom <= innerHeight + 1 : false,
-            exportVisible: exp ? exp.width > 10 && exp.right <= innerWidth + 1 : false,
-            barVisible: Boolean(document.querySelector('.capture-bar')),
+            fitInside: fit ? fit.left >= -1 && fit.top >= -1 && fit.right <= innerWidth + 1 && fit.bottom <= innerHeight + 1 : false,
+            canvasLogical: canvas ? canvas.offsetWidth + 'x' + canvas.offsetHeight : '',
+            controls: document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a, .capture-caption').length,
+            clean: document.querySelector('[data-testid="thesis-page"]')?.dataset.clean,
         }
     })()`)
-    check('1280×800 白底页无横向溢出、预览与导出按钮可见',
-        !thesis1280.overflowX && thesis1280.canvasInside && thesis1280.exportVisible && thesis1280.barVisible,
-        JSON.stringify(thesis1280))
-    await screenshot('09-thesis-1280')
-    await setViewport(1920, 1080)
-    await sleep(400)
+    await screenshot('p6f-fig5-6-clean-1280')
+    check('1280×800 白底 clean=1 无横向溢出、1920×1080 逻辑预览适配视口且无控件',
+        !thesis1280Clean.overflowX && thesis1280Clean.fitInside
+        && thesis1280Clean.canvasLogical === '1920x1080'
+        && thesis1280Clean.controls === 0 && thesis1280Clean.clean === '1',
+        JSON.stringify(thesis1280Clean))
 
-    // ==================== 4. 帧序列导出（扫掠 + 沉陷阶段） ====================
+    await navigate(`${BASE}/thesis/${PROJECT_ID}/fig5-6?version=${VERSION_ID}&clean=0&mode=statistics`)
+    await waitForCaptureApi(30000)
+    await waitForThesisSettled(90000)
+    await sleep(300)
+    const thesis1280Clean0 = await evaluateJson(`(() => {
+        const fit = document.querySelector('.preview-fit')?.getBoundingClientRect()
+        const caption = document.querySelector('[data-testid="thesis-caption"]')?.getBoundingClientRect()
+        return {
+            overflowX: document.documentElement.scrollWidth > innerWidth,
+            fitInside: fit ? fit.left >= -1 && fit.top >= -1 && fit.right <= innerWidth + 1 && fit.bottom <= innerHeight + 1 : false,
+            captionInView: caption ? caption.bottom <= innerHeight + 1 && caption.width > 100 : false,
+            controls: document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a').length,
+        }
+    })()`)
+    await screenshot('p6f-fig5-6-clean0-1280')
+    check('1280×800 白底 clean=0 图注在视口内且无横向溢出',
+        !thesis1280Clean0.overflowX && thesis1280Clean0.fitInside && thesis1280Clean0.captionInView
+        && thesis1280Clean0.controls === 0,
+        JSON.stringify(thesis1280Clean0))
+    await setViewport(1920, 1080)
+    await sleep(300)
+
+    // ==================== 4. 帧导出同步（P6f）：同场景、暂停时钟、慢帧等待/超时/恢复 ====================
+    await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: FRAME_DIR })
+    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: FRAME_DIR, eventsEnabled: true })
+
+    // 4.1 三轴剖切扫掠：逐帧等待封口构建与渲染完成，manifest 记录实际参数/快照键/哈希，恢复位置与游标
+    clearDir(FRAME_DIR)
     await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`)
     await poll(`document.querySelector('.workspace-grid') && typeof window.__geomine === 'object' ? 1 : 0`, { timeout: 30000 })
     await poll(`__geomine.info().models.filter(m => m.type === 'stratum').length === 8 ? 1 : 0`, { timeout: 120000 })
-    await sleep(300)
-    // 4.1 三轴剖切扫掠帧序列（下载到独立 frames/，保留四图导出证据）
-    await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: FRAME_DIR })
-    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: FRAME_DIR, eventsEnabled: true })
-    clearDir(FRAME_DIR)
     await evaluate(`__geomine.handles.analysisToolStore.enable('clip')`)
     await poll(`(() => { const s = __geomine.animation.sweep(); return s.target === 'clip' && s.step > 0 ? 1 : 0 })()`, { timeout: 20000 })
-    const sweepResult = await evaluateJson(`(async () => {
+    const clipExport = await evaluateJson(`(async () => {
         const s = __geomine.animation.sweep()
         const start = s.start
         const end = s.start + (s.end - s.start) * 0.12
         __geomine.animation.setSweep({ start, end, step: Math.abs(end - start) / 3 })
-        const result = await __geomine.animation.exportFrames({ mode: 'sweep', maxFrames: 4, download: true, prefix: 'p6-sweep' })
-        return { result, frame: __geomine.animation.captureFrame() }
+        __geomine.link.seek(3200, 'remote')
+        const before = {
+            sweep: __geomine.animation.sweep(),
+            cursorS: __geomine.link.state().cursorS,
+        }
+        const result = await __geomine.animation.exportFrames({ mode: 'sweep', maxFrames: 4, download: true, prefix: 'p6f-clip' })
+        const after = {
+            sweep: __geomine.animation.sweep(),
+            cursorS: __geomine.link.state().cursorS,
+            path: location.pathname + location.search,
+            captureApi: typeof window.geomineCapture,
+        }
+        return { before, result, after }
     })()`)
-    check('扫掠帧序列导出返回 4 帧 + manifest 元数据',
-        sweepResult.result?.supported === true && sweepResult.result?.mode === 'sweep'
-        && sweepResult.result?.frameCount === 4 && sweepResult.result?.manifest?.frames?.length === 4
-        && typeof sweepResult.frame === 'string' && sweepResult.frame.startsWith('data:image/png'),
-        JSON.stringify(sweepResult.result && { mode: sweepResult.result.mode, n: sweepResult.result.frameCount }))
-    await sleep(1500)
-    const sweepPngs = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6-sweep') && name.endsWith('.png')).sort()
-    const sweepManifestPath = path.join(FRAME_DIR, 'p6-sweep_manifest.json')
-    const sweepManifest = existsSync(sweepManifestPath) ? JSON.parse(readFileSync(sweepManifestPath, 'utf8')) : null
-    let sweepFramesOk = sweepPngs.length === 4 && Boolean(sweepManifest) && sweepManifest.frameCount === 4
-    const sweepFrameHashes = []
-    if (sweepFramesOk) {
-        for (const record of sweepManifest.frames) {
-            const file = path.join(FRAME_DIR, record.file)
-            if (!existsSync(file)) { sweepFramesOk = false; break }
+    await sleep(1600)
+    const clipPngs = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6f-clip') && name.endsWith('.png')).sort()
+    const clipManifestPath = path.join(FRAME_DIR, 'p6f-clip_manifest.json')
+    const clipManifest = existsSync(clipManifestPath) ? JSON.parse(readFileSync(clipManifestPath, 'utf8')) : null
+    sweepManifest = clipManifest
+    let clipFramesOk = clipExport.result?.supported === true && clipExport.result?.status === 'ok'
+        && clipExport.result?.frameCount === 4 && clipPngs.length === 4
+        && Boolean(clipManifest) && clipManifest.frames?.length === 4
+        && clipManifest.frames.map(frame => frame.frameIndex).join(',') === '0,1,2,3'
+        && new Set(clipManifest.frames.map(frame => frame.sha256)).size >= 2
+    const clipSnapshotKeys = []
+    if (clipFramesOk) {
+        for (const frame of clipManifest.frames) {
+            const file = path.join(FRAME_DIR, frame.file)
+            if (!existsSync(file)) { clipFramesOk = false; break }
             const info = inspectPng(file)
             const hash = sha256File(file)
-            sweepFrameHashes.push(hash)
-            if (info.error || info.width < 100 || info.height < 100 || hash !== record.sha256
-                || typeof record.frameIndex !== 'number' || typeof record.time !== 'number'
-                || !record.params || record.params.target !== 'clip') {
-                sweepFramesOk = false
+            clipSnapshotKeys.push(frame.snapshotKey)
+            if (info.error || hash !== frame.sha256 || frame.status !== 'ok'
+                || typeof frame.time !== 'number' || !frame.snapshotKey
+                || !String(frame.snapshotKey).startsWith('clip|')
+                || frame.params?.target !== 'clip' || !['x', 'y', 'z'].includes(frame.params?.axis)
+                || typeof frame.params?.buildId !== 'number'
+                || typeof frame.params?.capBuildId !== 'number'
+                || frame.params?.capEnabled !== true
+                || typeof frame.params?.worldPosition !== 'number'
+                || typeof frame.params?.snapshotKey !== 'string'
+                || frame.params.snapshotKey !== frame.snapshotKey) {
+                clipFramesOk = false
                 break
             }
         }
-        if (sweepManifest.frames.map(f => f.frameIndex).join(',') !== '0,1,2,3') sweepFramesOk = false
-        if (new Set(sweepFrameHashes).size < 2) sweepFramesOk = false
     }
-    check('扫掠帧序列：4 帧 PNG 可解码、哈希对应 manifest（帧号/时间/参数）且画面有差异',
-        sweepFramesOk,
-        JSON.stringify({ pngs: sweepPngs, manifest: sweepManifest && { n: sweepManifest.frameCount, hashes: new Set(sweepFrameHashes).size } }))
-    await screenshot('10-frames-clip-1920')
-    // 4.2 沉陷阶段 0/3/6/12 月帧序列
+    const clipRestoreOk = clipExport.result?.restored?.applied === true
+        && Math.abs(clipExport.after.sweep.current - clipExport.before.sweep.current) < 1e-6
+        && clipExport.after.sweep.playing === clipExport.before.sweep.playing
+        && clipExport.after.cursorS === clipExport.before.cursorS
+        && clipExport.after.path === `/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`
+        && clipExport.after.captureApi === 'undefined'
+    check('剖切扫掠帧导出：4 帧同步捕获、manifest 实际参数/快照键/哈希且恢复位置游标播放状态',
+        clipFramesOk && clipRestoreOk && new Set(clipSnapshotKeys).size === 4,
+        JSON.stringify({
+            result: clipExport.result && { supported: clipExport.result.supported, status: clipExport.result.status, n: clipExport.result.frameCount },
+            pngs: clipPngs, restored: clipExport.result?.restored,
+            before: clipExport.before, after: clipExport.after,
+            manifest: clipManifest && clipManifest.frames.map(frame => ({ i: frame.frameIndex, key: frame.snapshotKey, cap: frame.params?.capBuildId })),
+        }))
+
+    // 4.2 沉陷阶段：暂停时钟，逐阶段等待 GPU 绑定与渲染完成，恢复阶段/播放状态
     await evaluate(`__geomine.disableClip()`)
     await sleep(400)
-    clearDir(FRAME_DIR)
     await evaluate(`__geomine.settlement.enable(true)`)
     const settleOn = await poll(`(() => { const i = __geomine.settlement.info(); return i.enabled && i.boundLayers === 8 ? 1 : 0 })()`, { timeout: 120000 })
-    check('沉陷对比启用并绑定 8 层（阶段帧序列前置）', settleOn === 1)
-    const settleResult = await evaluateJson(`(async () => {
-        const result = await __geomine.animation.exportFrames({ mode: 'settlement', download: true, prefix: 'p6-settle' })
-        return result
+    const settleExport = await evaluateJson(`(async () => {
+        __geomine.settlement.play(true)
+        await new Promise(resolve => setTimeout(resolve, 80))
+        const before = {
+            info: __geomine.settlement.info(),
+            sweep: __geomine.animation.sweep(),
+            cursorS: __geomine.link.state().cursorS,
+        }
+        const result = await __geomine.animation.exportFrames({ mode: 'settlement', download: true, prefix: 'p6f-settle' })
+        const after = {
+            info: __geomine.settlement.info(),
+            sweep: __geomine.animation.sweep(),
+            cursorS: __geomine.link.state().cursorS,
+        }
+        __geomine.settlement.play(false)
+        return { before, result, after }
     })()`)
     await sleep(1800)
-    const settlePngs = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6-settle') && name.endsWith('.png')).sort()
-    const settleManifestPath = path.join(FRAME_DIR, 'p6-settle_manifest.json')
-    const settleManifest = existsSync(settleManifestPath) ? JSON.parse(readFileSync(settleManifestPath, 'utf8')) : null
-    let settleOk = settleResult?.supported === true && settleResult?.mode === 'settlement'
-        && settleResult?.frameCount === 4 && settlePngs.length === 4 && Boolean(settleManifest)
-        && settleManifest.frameCount === 4
-        && settleManifest.frames.map(f => f.time).join(',') === '0,3,6,12'
-    const settleHashes = []
-    if (settleOk) {
-        for (const record of settleManifest.frames) {
-            const file = path.join(FRAME_DIR, record.file)
-            if (!existsSync(file)) { settleOk = false; break }
+    const settlePngs = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6f-settle') && name.endsWith('.png')).sort()
+    const settleManifestPath = path.join(FRAME_DIR, 'p6f-settle_manifest.json')
+    const settleManifestData = existsSync(settleManifestPath) ? JSON.parse(readFileSync(settleManifestPath, 'utf8')) : null
+    settleManifest = settleManifestData
+    let settleFramesOk = settleOn === 1 && settleExport.result?.supported === true
+        && settleExport.result?.frameCount === 4 && settlePngs.length === 4
+        && Boolean(settleManifestData) && settleManifestData.frames?.length === 4
+        && settleManifestData.frames.map(frame => frame.time).join(',') === '0,3,6,12'
+        && new Set(settleManifestData.frames.map(frame => frame.sha256)).size >= 2
+    if (settleFramesOk) {
+        for (const frame of settleManifestData.frames) {
+            const file = path.join(FRAME_DIR, frame.file)
+            if (!existsSync(file)) { settleFramesOk = false; break }
             const info = inspectPng(file)
             const hash = sha256File(file)
-            settleHashes.push(hash)
-            if (info.error || hash !== record.sha256 || record.timeUnit !== 'months'
-                || typeof record.params?.stageIndex !== 'number'
-                || typeof record.params?.months !== 'number') {
-                settleOk = false
+            if (info.error || hash !== frame.sha256 || frame.status !== 'ok'
+                || frame.timeUnit !== 'months' || typeof frame.time !== 'number'
+                || !frame.snapshotKey || !String(frame.snapshotKey).startsWith('settlement|')
+                || typeof frame.params?.stageIndex !== 'number'
+                || typeof frame.params?.months !== 'number'
+                || frame.params?.appliedStageIndex !== frame.params?.stageIndex
+                || frame.params?.boundLayers !== 8
+                || frame.params?.snapshotKey !== frame.snapshotKey) {
+                settleFramesOk = false
                 break
             }
         }
-        if (new Set(settleHashes).size < 2) settleOk = false
     }
-    check('沉陷阶段帧序列：0/3/6/12 月 4 帧 PNG、哈希与 manifest 对应且画面有差异',
-        settleOk,
-        JSON.stringify({ pngs: settlePngs, manifest: settleManifest && settleManifest.frames.map(f => [f.time, f.params.stageIndex]), hashes: new Set(settleHashes).size }))
-    await screenshot('10-frames-settlement-1920')
+    const settleRestoreOk = settleExport.result?.restored?.applied === true
+        && settleExport.after.info.stageIndex === settleExport.before.info.stageIndex
+        && settleExport.after.info.playing === true
+        && settleExport.after.info.baselineCompare === settleExport.before.info.baselineCompare
+        && settleExport.after.cursorS === settleExport.before.cursorS
+    check('沉陷阶段帧导出：4 阶段同步捕获、manifest 实际参数/快照键/哈希且恢复阶段与播放状态',
+        settleFramesOk && settleRestoreOk,
+        JSON.stringify({
+            settleOn, pngs: settlePngs,
+            result: settleExport.result && { supported: settleExport.result.supported, status: settleExport.result.status, n: settleExport.result.frameCount },
+            restored: settleExport.result?.restored,
+            before: { stage: settleExport.before.info.stageIndex, playing: settleExport.before.info.playing },
+            after: { stage: settleExport.after.info.stageIndex, playing: settleExport.after.info.playing },
+            manifest: settleManifestData && settleManifestData.frames.map(frame => ({ time: frame.time, key: frame.snapshotKey, stage: frame.params?.stageIndex })),
+        }))
     await evaluate(`__geomine.settlement.enable(false)`)
+    await sleep(400)
+
+    // 4.3 剖面扫掠慢帧：延迟响应下等待目标剖面与填充完成后再捕获，并恢复位置/游标
+    await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&mode=section&remote=1`)
+    await poll(`document.querySelector('.workspace-grid') && typeof window.__geomine === 'object' ? 1 : 0`, { timeout: 30000 })
+    await poll(`(() => { const i = __geomine.section.info(); const s = __geomine.animation.sweep(); return i.built && s.target === 'section' && s.step > 0 ? 1 : 0 })()`, { timeout: 90000 })
+    await evaluate(`__geomine.link.seek(6400, 'remote')`)
+    await poll(`__geomine.link.state().cursorS === 6400 ? 1 : 0`, { timeout: 10000 })
+    await evaluate(`(() => { __geomine.animation.setSweep({ start: 0, end: 60, step: 30 }); return true })()`)
+    await send('Fetch.enable', {
+        patterns: [{ urlPattern: '*/java-api/v1/projects/*/analysis/section*', requestStage: 'Request' }],
+    })
+    injectionMode = 'sectionSlow'
+    const slowExport = await evaluateJson(`(async () => {
+        const before = { sweep: __geomine.animation.sweep(), cursorS: __geomine.link.state().cursorS }
+        const result = await __geomine.animation.exportFrames({ mode: 'sweep', maxFrames: 3, download: true, prefix: 'p6f-slow', frameTimeoutMs: 8000 })
+        const after = { sweep: __geomine.animation.sweep(), cursorS: __geomine.link.state().cursorS }
+        return { before, result, after }
+    })()`)
+    await sleep(1600)
+    const slowPngs = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6f-slow') && name.endsWith('.png')).sort()
+    const slowManifestPath = path.join(FRAME_DIR, 'p6f-slow_manifest.json')
+    const slowManifest = existsSync(slowManifestPath) ? JSON.parse(readFileSync(slowManifestPath, 'utf8')) : null
+    let slowFramesOk = slowExport.result?.supported === true && slowExport.result?.status === 'ok'
+        && slowExport.result?.frameCount === 3 && slowPngs.length === 3
+        && Boolean(slowManifest) && slowManifest.frames?.length === 3
+        && new Set(slowManifest.frames.map(frame => frame.sha256)).size >= 2
+    if (slowFramesOk) {
+        for (const frame of slowManifest.frames) {
+            const file = path.join(FRAME_DIR, frame.file)
+            if (!existsSync(file)) { slowFramesOk = false; break }
+            const info = inspectPng(file)
+            const hash = sha256File(file)
+            const line = frame.params?.line
+            const resultLine = frame.params?.resultLine
+            const lineMatches = Boolean(line && resultLine)
+                && Math.abs(line.a.x - resultLine.a.x) <= 1e-3 && Math.abs(line.a.y - resultLine.a.y) <= 1e-3
+                && Math.abs(line.b.x - resultLine.b.x) <= 1e-3 && Math.abs(line.b.y - resultLine.b.y) <= 1e-3
+            if (info.error || hash !== frame.sha256 || frame.status !== 'ok'
+                || !frame.snapshotKey || !frame.params?.ringSnapshotKey
+                || frame.params?.sectionStale !== false || frame.params?.fillBuilt !== true
+                || frame.params?.appliedSeq === null || typeof frame.params?.appliedSeq !== 'number'
+                || !lineMatches) {
+                slowFramesOk = false
+                break
+            }
+        }
+    }
+    const slowRestoreOk = slowExport.result?.restored?.applied === true
+        && Math.abs(slowExport.after.sweep.current - slowExport.before.sweep.current) < 1e-6
+        && slowExport.after.cursorS === slowExport.before.cursorS
+        && slowManifest?.restored?.applied === true
+    check('慢帧剖面扫掠：延迟响应下按目标剖面快照/填充完成捕获并恢复位置与游标',
+        slowFramesOk && slowRestoreOk,
+        JSON.stringify({
+            pngs: slowPngs,
+            result: slowExport.result && { supported: slowExport.result.supported, status: slowExport.result.status, n: slowExport.result.frameCount },
+            restored: slowExport.result?.restored,
+            manifest: slowManifest && slowManifest.frames.map(frame => ({ i: frame.frameIndex, key: frame.snapshotKey, applied: frame.params?.appliedSeq })),
+        }))
+    injectionMode = null
+    await send('Fetch.disable')
     await sleep(300)
+
+    // 4.4 慢帧超时：标失败、不补旧帧，并在同会话恢复导出前状态
+    // 使用未命中环缓存的新偏移（400/460 m），确保首帧必须等待被延迟的分析响应。
+    await evaluate(`(() => { __geomine.animation.setSweep({ start: 400, end: 460, step: 30 }); return true })()`)
+    await sleep(200)
+    await send('Fetch.enable', {
+        patterns: [{ urlPattern: '*/java-api/v1/projects/*/analysis/section*', requestStage: 'Request' }],
+    })
+    injectionMode = 'sectionSlowLong'
+    const timeoutExport = await evaluateJson(`(async () => {
+        const before = { sweep: __geomine.animation.sweep(), cursorS: __geomine.link.state().cursorS }
+        const result = await __geomine.animation.exportFrames({ mode: 'sweep', maxFrames: 2, download: false, prefix: 'p6f-timeout', frameTimeoutMs: 300 })
+        const after = { sweep: __geomine.animation.sweep(), cursorS: __geomine.link.state().cursorS }
+        return { before, result, after }
+    })()`)
+    injectionMode = null
+    await send('Fetch.disable')
+    await sleep(1500)
+    const timeoutManifest = timeoutExport.result?.manifest || null
+    const timeoutFiles = readdirSync(FRAME_DIR).filter(name => name.startsWith('p6f-timeout'))
+    check('帧超时标失败且不补旧帧：无哈希/文件、manifest 记录失败帧，恢复位置与游标',
+        timeoutExport.result?.supported === false && timeoutExport.result?.status === 'failed'
+        && timeoutExport.result?.failedFrameIndex === 0
+        && timeoutManifest?.status === 'failed' && timeoutManifest?.failedFrameIndex === 0
+        && timeoutManifest?.frames?.length === 1
+        && timeoutManifest.frames[0].status === 'failed'
+        && timeoutManifest.frames[0].file === '' && timeoutManifest.frames[0].sha256 === ''
+        && typeof timeoutManifest.frames[0].error === 'string' && timeoutManifest.frames[0].error.includes('超时')
+        && timeoutFiles.length === 0
+        && timeoutExport.result?.restored?.applied === true
+        && Math.abs(timeoutExport.after.sweep.current - timeoutExport.before.sweep.current) < 1e-6
+        && timeoutExport.after.cursorS === timeoutExport.before.cursorS,
+        JSON.stringify({
+            result: timeoutExport.result && {
+                supported: timeoutExport.result.supported, status: timeoutExport.result.status,
+                failedFrameIndex: timeoutExport.result.failedFrameIndex,
+                error: timeoutExport.result.error, restored: timeoutExport.result.restored,
+            },
+            frames: timeoutManifest?.frames,
+            files: timeoutFiles,
+            before: timeoutExport.before, after: timeoutExport.after,
+        }))
+
+    // 4.5 切版本丢弃恢复动作（导出中的旧会话被取消，不把状态写回新版本）
+    await send('Fetch.enable', {
+        patterns: [{ urlPattern: '*/java-api/v1/projects/*/analysis/section*', requestStage: 'Request' }],
+    })
+    injectionMode = 'sectionSlowLong'
+    const switchExport = await evaluateJson(`(async () => {
+        const before = { sweep: __geomine.animation.sweep(), context: __geomine.context() }
+        const pending = __geomine.animation.exportFrames({ mode: 'sweep', maxFrames: 2, download: false, prefix: 'p6f-switch', frameTimeoutMs: 6000 })
+        await new Promise(resolve => setTimeout(resolve, 120))
+        const switched = await __geomine.setVersion('${OTHER_VERSION_ID}')
+        const exported = await pending
+        return { before, switched, exported }
+    })()`)
+    injectionMode = null
+    await send('Fetch.disable')
+    check('切版本取消帧导出并丢弃恢复动作（不把旧会话状态写回新版本）',
+        switchExport.exported?.supported === false
+        && switchExport.exported?.cancelled === true
+        && switchExport.exported?.restored?.applied === false
+        && switchExport.exported?.restored?.discarded === true
+        && switchExport.switched?.versionId === OTHER_VERSION_ID,
+        JSON.stringify({
+            before: { version: switchExport.before.context?.versionId, sweep: switchExport.before.sweep?.current },
+            switched: switchExport.switched && { versionId: switchExport.switched.versionId, error: switchExport.switched.error },
+            exported: switchExport.exported && {
+                supported: switchExport.exported.supported,
+                cancelled: switchExport.exported.cancelled,
+                error: switchExport.exported.error,
+                restored: switchExport.exported.restored,
+            },
+        }))
+
+    p6f.frames = {
+        clip: clipManifest,
+        settlement: settleManifestData,
+        slow: slowManifest,
+        timeout: timeoutManifest,
+        switchCancelled: switchExport.exported && {
+            supported: switchExport.exported.supported,
+            cancelled: switchExport.exported.cancelled,
+            restored: switchExport.exported.restored,
+        },
+    }
 
     // ==================== 5. Java 唯一业务来源（统计/白底页面无 Python 业务请求） ====================
     const businessPaths = ['/api/', '/static/', '/data/']
@@ -1049,6 +1696,10 @@ try {
         pyRequests.length === 0,
         pyRequests.slice(0, 6).map(item => item.url).join(' | '))
     check('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 4).join(' | '))
+
+    // 供汇总 JSON 记录 P6f 证据
+    const p6fCaptureAudit = p6f
+    void p6fCaptureAudit
 
     // ==================== 汇总 ====================
     const passed = checks.filter(item => item.ok).length
@@ -1080,6 +1731,7 @@ try {
             sweep: sweepManifest,
             settlement: settleManifest,
         },
+        p6f,
         exportedFiles: { figures: readdirSync(EXPORT_DIR), frames: readdirSync(FRAME_DIR) },
         network: {
             sectionRequests: network.section.length,

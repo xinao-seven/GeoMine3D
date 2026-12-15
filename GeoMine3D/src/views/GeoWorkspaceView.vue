@@ -3,7 +3,7 @@
         :data-source="context.context.source">
         <div v-if="context.loading" class="context-progress" aria-hidden="true"></div>
 
-        <!-- ==================== 顶栏：品牌 / 短项目选择 / 版本 / 白底出图 ==================== -->
+        <!-- ==================== 顶栏：品牌 / 短项目选择 / 版本 / 设置 ==================== -->
         <header class="topbar">
             <div class="brand">
                 <span class="brand-glyph">G</span>
@@ -44,18 +44,6 @@
                     @click="workspace.toggleBottom">
                     <el-icon><DataAnalysis /></el-icon>
                 </button>
-                <el-dropdown trigger="click" placement="bottom-end" @command="openThesis">
-                    <button class="tb-btn white" type="button" title="白底出图（论文/报告）">
-                        <el-icon><Picture /></el-icon><span>白底出图</span>
-                    </button>
-                    <template #dropdown>
-                        <el-dropdown-menu>
-                            <el-dropdown-item v-for="item in visibleCapturePresets" :key="item.id" :command="item.id">
-                                {{ item.shortLabel }} · {{ item.title }}
-                            </el-dropdown-item>
-                        </el-dropdown-menu>
-                    </template>
-                </el-dropdown>
             </div>
         </header>
 
@@ -219,8 +207,7 @@ import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
 import { useStatisticsStore, type StatisticsSource, type StatisticsViewId } from '@/stores/statisticsStore'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { useResourceStore } from '@/stores/resourceStore'
-import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
-import { thesisLink, workspaceLink } from '@/router/links'
+import { workspaceLink } from '@/router/links'
 import { listJavaProjects, type JavaProjectInfo } from '@/api/javaClient'
 
 const route = useRoute()
@@ -332,8 +319,6 @@ const corridorSummary = computed(() => sectionStore.corridor
 const projectName = computed(() =>
     context.project?.name
     || (context.projectId ? `project ${context.projectId}` : '三维地质项目'))
-
-const visibleCapturePresets = computed(() => [...CAPTURE_PRESETS])
 
 const cursorText = computed(() => {
     const c = cursorCoordinate.value
@@ -565,7 +550,7 @@ watch(() => statistics.source, (src) => {
     void router.replace({ query })
 })
 
-// ==================== 顶栏项目 / 白底出图 ====================
+// ==================== 顶栏项目 ====================
 
 async function loadProjectSwitcher() {
     try {
@@ -580,25 +565,21 @@ function switchProject(projectId: string) {
     void router.push(workspaceLink(String(projectId), null))
 }
 
-function currentModeQuery(): string | null {
-    if (activeModule.value === 'stats') return 'statistics'
-    if (activeModule.value === 'model') return null
-    if (!isToolTask(activeDock.value)) return null
-    return activeDock.value === 'records' ? 'measure' : activeDock.value
-}
-
-function openThesis(command: string | number | Record<string, unknown>) {
-    const figureId = String(command) as FigureId
-    const link = thesisLink(String(route.params.projectId ?? ''), figureId, context.isJava ? context.versionId : null)
-    const mode = currentModeQuery()
-    router.push(mode ? `${link}${link.includes('?') ? '&' : '?'}mode=${mode}` : link)
-}
-
-/** 旧 fig5-8 / 非法图号深链提示（P6）：回工作台并说明原因。 */
+/** 旧 fig5-8 / 非法图号 / 缺版本或非法参数深链提示（P6f）：回工作台并说明原因。 */
 function applyFigureNotice() {
     const invalid = queryText(route.query.invalidFigure)
     if (invalid) ElMessage.warning(`无效的图号「${invalid}」，已返回工作台`)
     else if (route.query.figureFallback) ElMessage.info('旧图 5-8 预设已移除，已转到同版本沉陷对比')
+    else {
+        const captureError = queryText(route.query.captureError)
+        if (captureError === 'missing-version') {
+            ElMessage.error('白底出图缺少版本参数 version，未自动取活动版本；请使用规范地址 /thesis/{项目}/{图号}?version={版本}')
+        } else if (captureError === 'missing-figure') {
+            ElMessage.error('白底出图缺少图号参数 fig；请使用规范地址 /thesis/{项目}/{图号}?version={版本}')
+        } else if (captureError) {
+            ElMessage.error('白底出图参数不合法，已返回工作台')
+        }
+    }
 }
 
 // ==================== 结果区高度 ====================
@@ -854,8 +835,6 @@ onUnmounted(() => {
 .tb-btn, .tb-icon { height: 30px; border: 1px solid transparent; background: transparent; color: #8fa6bd; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 11px; cursor: pointer; }
 .tb-icon { width: 30px; padding: 0; justify-content: center; }
 .tb-btn:hover, .tb-icon:hover, .tb-icon.on { color: #e8f0fa; background: #16263a; border-color: #304760; }
-.tb-btn.white { border-color: rgba(255, 255, 255, .25); color: #eef6ff; background: rgba(255, 255, 255, .04); }
-.tb-btn.white:hover { border-color: #fff; background: rgba(255, 255, 255, .12); }
 
 /* ==================== 工作台四列 ==================== */
 .workbench {

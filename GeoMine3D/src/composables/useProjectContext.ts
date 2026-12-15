@@ -18,6 +18,12 @@ export interface UseProjectContextOptions {
     syncUrl?: boolean
     /** 是否解析 Java 版本（默认 true；纯展示骨架页可关掉） */
     resolveVersion?: boolean
+    /**
+     * P6f 白底出图：版本必须由地址显式给出，缺 ?version 时不得解析活动版本或发起加载。
+     */
+    requireExplicitVersion?: boolean
+    /** 是否执行上下文解析（函数形式便于白底页在参数不合法时暂停加载） */
+    enabled?: boolean | (() => boolean)
 }
 
 /** query 值可能是数组；统一取第一个字符串并去空白 */
@@ -30,20 +36,31 @@ export function useProjectContext(options: UseProjectContextOptions = {}) {
     const route = useRoute()
     const router = useRouter()
     const context = useWorkContextStore()
-    const { syncUrl = true, resolveVersion = true } = options
+    const {
+        syncUrl = true,
+        resolveVersion = true,
+        requireExplicitVersion = false,
+        enabled = true,
+    } = options
+    const isEnabled = () => (typeof enabled === 'function' ? enabled() : enabled)
 
     // 防止 router.replace 触发的重复导航与正在执行的加载互相嵌套
     let applying = false
 
     async function applyRouteContext() {
-        if (applying) return
+        if (!isEnabled() || applying) return
+        const explicitVersion = queryText(route.query.version)
+        if (requireExplicitVersion && !explicitVersion) {
+            // 白底出图禁止静默落回活动版本：不应用上下文、不加载、不写 URL
+            return
+        }
         applying = true
         try {
             const projectId = String(route.params.projectId ?? '')
             const changed = context.applyRoute({
                 routeProjectId: projectId,
                 source: queryText(route.query.source),
-                version: queryText(route.query.version),
+                version: explicitVersion,
             })
             if (!context.isJava || !resolveVersion) {
                 if (!context.isJava) context.ready = true
@@ -72,7 +89,10 @@ export function useProjectContext(options: UseProjectContextOptions = {}) {
             queryText(route.query.source),
             queryText(route.query.version),
         ],
-        () => { void applyRouteContext() },
+        () => {
+            if (!isEnabled()) return
+            void applyRouteContext()
+        },
         { immediate: true },
     )
 

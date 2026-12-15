@@ -1,12 +1,12 @@
 /**
- * U03 → P6 真实 Java 环境证据截图（CDP）。
+ * P6f 真实 Java 环境证据截图（CDP）。
  *
  * 前置：Java 18080（project 7 / version 7）与交付前端 5185 运行中。
  * 运行：node tools/capture-u03-evidence.mjs
- * 产物：docs/v2-p6/u03-captures/
+ * 产物：docs/v2-p6-redesign/p6f/u03-captures/
  *   u03-real-stats.png
- *   u03-real-thesis-fig5-4 / fig5-5 / fig5-6 / fig5-6-clean / fig5-7.png
- *   exports-real/ 下四份 3840×2160 PNG 与 provenance.json
+ *   u03-real-thesis-fig5-4 / fig5-5 / fig5-6 / fig5-7 / fig5-6-clean0.png
+ *   exports-real/ 下四份 3840×2160 PNG 与同名 provenance.json（由 window.geomineCapture 返回的 Blob 保存）
  *   u03-real-evidence.json
  */
 import { spawn } from 'node:child_process'
@@ -22,7 +22,7 @@ const BASE = process.env.U03_REAL_BASE || 'http://localhost:5185'
 const PROJECT = process.env.U03_REAL_PROJECT || '7'
 const VERSION = process.env.U03_REAL_VERSION || '7'
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = path.join(ROOT, 'docs', 'v2-p6', 'u03-captures')
+const OUT_DIR = process.env.U03_REAL_OUT_DIR || path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6f', 'u03-captures')
 const DOWNLOAD_DIR = path.join(OUT_DIR, 'exports-real')
 
 rmSync(DOWNLOAD_DIR, { recursive: true, force: true })
@@ -32,6 +32,13 @@ const results = []
 function note(name, ok, detail = '') {
     console.log(`[${ok ? 'PASS' : 'FAIL'}] ${name}${detail ? `  ${detail}` : ''}`)
     results.push({ name, ok: Boolean(ok), detail })
+}
+function sha256(file) {
+    return createHash('sha256').update(readFileSync(file)).digest('hex')
+}
+function pngSize(file) {
+    const bytes = readFileSync(file)
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
 const chrome = spawn(CHROME, [
@@ -75,25 +82,34 @@ async function navigate(url) {
 async function shot(name) {
     const result = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(result.data, 'base64'))
-    console.log(`  截图 ${OUT_DIR}/${name}.png`)
+    console.log(`  截图 ${path.join(OUT_DIR, `${name}.png`)}`)
 }
-function sha256(file) {
-    return createHash('sha256').update(readFileSync(file)).digest('hex')
+
+async function waitForCaptureApi(timeout = 30000) {
+    return poll(`typeof window.geomineCapture === 'object' && window.geomineCapture ? 1 : 0`, timeout)
 }
-function pngSize(file) {
-    const bytes = readFileSync(file)
-    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
-}
-async function waitForExport(figureId, timeout = 90000) {
-    const deadline = Date.now() + timeout
-    while (Date.now() < deadline) {
-        const files = readdirSync(DOWNLOAD_DIR)
-        const png = files.find(name => name.startsWith(`${figureId}_`) && name.endsWith('.png'))
-        const prov = files.find(name => name.startsWith(`${figureId}_`) && name.endsWith('.provenance.json'))
-        if (png && prov) return { png, prov }
-        await sleep(300)
-    }
-    return {}
+
+async function exportViaApi() {
+    const raw = await evaluate(`(async () => {
+        try {
+            const info = await window.geomineCapture.ready({ timeoutMs: 60000 })
+            const out = await window.geomineCapture.exportPng({ revision: info.revision })
+            const bytes = new Uint8Array(await out.blob.arrayBuffer())
+            let binary = ''
+            const chunk = 0x8000
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+            }
+            return JSON.stringify({
+                ok: true, info, file: out.file, provenanceFile: out.provenanceFile,
+                sha256: out.sha256, blobType: out.blob.type, blobSize: out.blob.size,
+                base64: btoa(binary), provenance: out.provenance,
+            })
+        } catch (error) {
+            return JSON.stringify({ ok: false, code: error.code || error.name, message: error.message })
+        }
+    })()`)
+    return JSON.parse(raw)
 }
 
 try {
@@ -114,56 +130,72 @@ try {
     }
     await send('Page.enable')
     await send('Runtime.enable')
-    await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: DOWNLOAD_DIR })
-    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DOWNLOAD_DIR, eventsEnabled: true })
 
-    // 1. 统计模块（原总览有效场景）
+    // 1. 统计模块（工作台默认全量实测）
     await navigate(`${BASE}/workspace/${PROJECT}?version=${VERSION}&mode=statistics`)
     const statsReady = await poll(`(() => {
         const p = document.querySelector('[data-testid="statistics-panel"]')
-        return p && p.dataset.loading !== '1' && p.dataset.assetsCount === '8' && p.dataset.boreholesCount === '12' ? 1 : 0
+        return p && p.dataset.loading !== '1' && p.dataset.assetsCount === '8' && p.dataset.boreholesCount === '182' ? 1 : 0
     })()`, 60000)
     const kpis = await evaluateJson(`(() => {
         const p = document.querySelector('[data-testid="statistics-panel"]')
-        return { assets: p?.dataset.assetsCount, layers: p?.dataset.layersCount, holes: p?.dataset.boreholesCount, segments: p?.dataset.segmentsCount }
+        return { view: p?.dataset.view, source: p?.dataset.source, assets: p?.dataset.assetsCount, layers: p?.dataset.layersCount, holes: p?.dataset.boreholesCount, segments: p?.dataset.segmentsCount }
     })()`)
-    note('统计模块就绪且 4 KPI = 8 / 8 / 12 / 268',
-        statsReady === 1 && kpis.assets === '8' && kpis.layers === '8' && kpis.holes === '12' && kpis.segments === '268',
+    note('统计模块就绪且默认全量实测 8 / 8 / 182 / 3268',
+        statsReady === 1 && kpis.view === 'mine' && kpis.source === 'RESOURCE'
+        && kpis.assets === '8' && kpis.layers === '8' && kpis.holes === '182' && kpis.segments === '3268',
         JSON.stringify(kpis))
-    await sleep(800)
+    await sleep(600)
     await shot('u03-real-stats')
 
-    // 2. 四个白底预设截图 + 导出
+    // 2. 四个白底预设：规范 URL 直开 + 脚本 API 导出（无按钮）
     for (const figure of ['fig5-4', 'fig5-5', 'fig5-6', 'fig5-7']) {
-        await navigate(`${BASE}/thesis/${PROJECT}/${figure}?version=${VERSION}`)
-        const ready = await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, 180000)
-        note(`${figure} 白底舞台就绪`, ready === 1)
-        await sleep(900)
+        await navigate(`${BASE}/thesis/${PROJECT}/${figure}?version=${VERSION}&clean=1&mode=section`)
+        const apiReady = await waitForCaptureApi(30000)
+        note(`${figure} 白底规范地址直开且 geomineCapture 就绪`, apiReady === 1)
+        await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, 120000)
+        const dom = await evaluateJson(`(() => ({
+            clean: document.querySelector('[data-testid="thesis-page"]')?.dataset.clean,
+            fig: document.querySelector('[data-testid="thesis-page"]')?.dataset.figureId,
+            controls: document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a, .capture-bar, .bar-chips, .capture-caption').length,
+            debugBridge: typeof window.__geomine,
+        }))()`)
+        note(`${figure} clean=1 无控件且不挂调试桥`,
+            dom.clean === '1' && dom.fig === figure && dom.controls === 0 && dom.debugBridge === 'undefined',
+            JSON.stringify(dom))
+        await sleep(600)
         await shot(`u03-real-thesis-${figure}`)
-        const canExport = await evaluate(`document.querySelector('[data-testid="thesis-export"]') && !document.querySelector('[data-testid="thesis-export"]').disabled`)
-        note(`${figure} 导出按钮可用`, canExport === true)
-        if (canExport) {
-            await evaluate(`document.querySelector('[data-testid="thesis-export"]').click()`)
-            const { png, prov } = await waitForExport(figure)
-            note(`${figure} 导出 PNG + provenance`, Boolean(png && prov), `${png || ''} ${prov || ''}`)
-            if (png && prov) {
-                const pngPath = path.join(DOWNLOAD_DIR, png)
-                const provenance = JSON.parse(readFileSync(path.join(DOWNLOAD_DIR, prov), 'utf8'))
-                const size = pngSize(pngPath)
-                const hash = sha256(pngPath)
-                note(`${figure} 输出 3840×2160 且 SHA-256 对应`,
-                    size.width === 3840 && size.height === 2160 && provenance.output?.sha256 === hash,
-                    JSON.stringify({ size, hash: hash.slice(0, 12) }))
-            }
+        const payload = await exportViaApi()
+        if (payload.ok) {
+            const pngPath = path.join(DOWNLOAD_DIR, payload.file)
+            const provPath = path.join(DOWNLOAD_DIR, payload.provenanceFile)
+            writeFileSync(pngPath, Buffer.from(payload.base64, 'base64'))
+            writeFileSync(provPath, JSON.stringify(payload.provenance, null, 2))
+            const size = pngSize(pngPath)
+            const hash = sha256(pngPath)
+            note(`${figure} exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应`,
+                payload.blobType === 'image/png' && size.width === 3840 && size.height === 2160
+                && hash === payload.sha256 && payload.provenance?.output?.sha256 === hash
+                && payload.provenanceFile === payload.file.replace(/\.png$/, '.provenance.json'),
+                JSON.stringify({ file: payload.file, size, hash: hash.slice(0, 12) }))
+        } else {
+            note(`${figure} exportPng 返回 Blob/provenance`, false, `${payload.code}: ${payload.message}`)
         }
     }
 
-    // 3. 干净模式截图
-    await navigate(`${BASE}/thesis/${PROJECT}/fig5-6?version=${VERSION}&clean=1`)
-    await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, 180000)
-    await sleep(900)
-    await shot('u03-real-thesis-fig5-6-clean')
-    note('干净模式截图完成', true)
+    // 3. clean=0 只读图注/状态截图
+    await navigate(`${BASE}/thesis/${PROJECT}/fig5-6?version=${VERSION}&clean=0&mode=section`)
+    await waitForCaptureApi(30000)
+    await poll(`document.querySelector('[data-testid="thesis-page"]')?.dataset.ready === '1' ? 1 : 0`, 120000)
+    await sleep(700)
+    await shot('u03-real-thesis-fig5-6-clean0')
+    const clean0 = await evaluateJson(`(() => ({
+        clean: document.querySelector('[data-testid="thesis-page"]')?.dataset.clean,
+        caption: Boolean(document.querySelector('[data-testid="thesis-caption"]')),
+        controls: document.querySelectorAll('[data-testid="thesis-page"] button, [data-testid="thesis-page"] a').length,
+    }))()`)
+    note('clean=0 只读图注截图完成且无控件',
+        clean0.clean === '0' && clean0.caption && clean0.controls === 0, JSON.stringify(clean0))
     note('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '))
 } catch (error) {
     note('证据脚本执行完成', false, error?.stack || String(error))
@@ -173,7 +205,7 @@ try {
 }
 
 const failed = results.filter(item => !item.ok)
-console.log(`\n===== U03(P6) 真实证据：${failed.length ? `${failed.length} FAIL` : '全部 PASS'} (${results.length - failed.length}/${results.length}) =====`)
+console.log(`\n===== P6f 真实证据：${failed.length ? `${failed.length} FAIL` : '全部 PASS'} (${results.length - failed.length}/${results.length}) =====`)
 writeFileSync(path.join(OUT_DIR, 'u03-real-evidence.json'), JSON.stringify({
     generatedAt: new Date().toISOString(),
     base: BASE, projectId: PROJECT, versionId: VERSION, results, pageErrors,

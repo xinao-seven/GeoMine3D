@@ -9,11 +9,40 @@ import type { CapturePreset, FigureId } from './presets'
 
 export interface ProvenanceCamera {
     type: 'perspective' | 'orthographic'
+    projection?: 'perspective' | 'orthographic'
+    aspect?: number
     position: [number, number, number]
     target: [number, number, number]
     fov: number
     near: number
     far: number
+}
+
+export interface ProvenanceRequest {
+    method: string
+    /** Java API 逻辑路径（/api/v1/...） */
+    path: string
+    /** 浏览器实际客户端路径（开发代理 /java-api/v1/...） */
+    clientPath?: string
+    params?: Record<string, unknown> | null
+    redacted?: string[]
+}
+
+export interface ProvenanceProjection {
+    type: 'perspective' | 'orthographic' | '2d'
+    aspect: number
+    previewWidth: number
+    previewHeight: number
+    outputWidth: number
+    outputHeight: number
+}
+
+export interface ProvenanceOrigin {
+    x: number
+    y: number
+    z: number
+    displayZScale: number
+    source: string
 }
 
 export interface ProvenanceOutput {
@@ -27,6 +56,7 @@ export interface ProvenanceOutput {
     background: '#FFFFFF'
     format: 'PNG'
     sha256: string
+    byteLength?: number
 }
 
 export interface ExportProvenance {
@@ -36,12 +66,18 @@ export interface ExportProvenance {
     source: string
     exportedAt: string
     appCommit: string
+    buildCommit: string
     output: ProvenanceOutput
     camera: ProvenanceCamera | null
+    projection: ProvenanceProjection
+    origin: ProvenanceOrigin | null
     displayZScale: number
     visibleLayers: string[]
     visibleObjects: string[]
     dataSources: string[]
+    requests: ProvenanceRequest[]
+    analysis: Record<string, unknown> | null
+    boreholeInput: Record<string, unknown> | null
     section?: Record<string, unknown> | null
     virtualBorehole?: Record<string, unknown> | null
     measure?: Record<string, unknown> | null
@@ -77,8 +113,48 @@ export async function sha256Hex(dataUrl: string): Promise<string> {
     const binary = atob(base64)
     const bytes = new Uint8Array(binary.length)
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
-    const digest = await crypto.subtle.digest('SHA-256', bytes)
+    return sha256Bytes(bytes)
+}
+
+/** 任意字节/ArrayBuffer 的 SHA-256 小写十六进制 */
+export async function sha256Bytes(input: Uint8Array | ArrayBuffer): Promise<string> {
+    const bytes = input instanceof Uint8Array
+        ? input
+        : new Uint8Array(input)
+    const source = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+    const digest = await crypto.subtle.digest('SHA-256', source)
     return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/** PNG Blob 字节 SHA-256（按实际输出文件字节计算） */
+export async function sha256Blob(blob: Blob): Promise<string> {
+    return sha256Bytes(await blob.arrayBuffer())
+}
+
+/** data URL → Blob（脚本 API 返回真实 PNG Blob，由调用方按文件名保存） */
+export function dataUrlToBlob(dataUrl: string): Blob {
+    const [head, payload = ''] = dataUrl.split(',')
+    const mime = /^data:([^;]+)/.exec(head ?? '')?.[1] || 'image/png'
+    const binary = atob(payload)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+    return new Blob([bytes], { type: mime })
+}
+
+/** 稳定键序 JSON，保证同一响应/输入得到可复现摘要哈希 */
+export function stableStringify(value: unknown): string {
+    if (value === null || value === undefined) return 'null'
+    if (typeof value !== 'object') return JSON.stringify(value)
+    if (Array.isArray(value)) return `[${value.map(item => stableStringify(item)).join(',')}]`
+    const record = value as Record<string, unknown>
+    const keys = Object.keys(record).sort()
+    return `{${keys.map(key => `${JSON.stringify(key)}:${stableStringify(record[key])}`).join(',')}}`
+}
+
+/** 响应/数据摘要哈希：SHA-256(stableStringify(data)) */
+export async function sha256Json(value: unknown): Promise<string> {
+    const text = stableStringify(value)
+    return sha256Bytes(new TextEncoder().encode(text))
 }
 
 /** 触发浏览器下载（PNG dataURL） */
@@ -123,10 +199,15 @@ export function buildProvenance(input: {
     file: string
     dpr: number
     sha256: string
+    byteLength?: number
     camera: ProvenanceCamera | null
+    origin?: ProvenanceOrigin | null
     visibleLayers: string[]
     visibleObjects?: string[]
     dataSources?: string[]
+    requests?: ProvenanceRequest[]
+    analysis?: Record<string, unknown> | null
+    boreholeInput?: Record<string, unknown> | null
     section?: Record<string, unknown> | null
     virtualBorehole?: Record<string, unknown> | null
     measure?: Record<string, unknown> | null
@@ -136,13 +217,23 @@ export function buildProvenance(input: {
     exportedAt?: Date
 }): ExportProvenance {
     const now = input.exportedAt ?? new Date()
+    const commit = resolveAppCommit()
+    const projection: ProvenanceProjection = {
+        type: input.preset.kind === '2d' ? '2d' : (input.camera?.type ?? 'perspective'),
+        aspect: input.preset.preview.width / input.preset.preview.height,
+        previewWidth: input.preset.preview.width,
+        previewHeight: input.preset.preview.height,
+        outputWidth: input.preset.output.width,
+        outputHeight: input.preset.output.height,
+    }
     return {
         figureId: input.preset.id,
         projectId: input.projectId,
         versionId: input.versionId,
         source: input.source,
         exportedAt: now.toISOString(),
-        appCommit: resolveAppCommit(),
+        appCommit: commit,
+        buildCommit: commit,
         output: {
             file: input.file,
             width: input.preset.output.width,
@@ -154,12 +245,18 @@ export function buildProvenance(input: {
             background: '#FFFFFF',
             format: 'PNG',
             sha256: input.sha256,
+            ...(typeof input.byteLength === 'number' ? { byteLength: input.byteLength } : {}),
         },
         camera: input.camera,
+        projection,
+        origin: input.origin ?? null,
         displayZScale: input.preset.displayZScale,
         visibleLayers: input.visibleLayers,
         visibleObjects: input.visibleObjects ?? input.visibleLayers,
         dataSources: input.dataSources ?? [],
+        requests: input.requests ?? [],
+        analysis: input.analysis ?? null,
+        boreholeInput: input.boreholeInput ?? null,
         section: input.section ?? null,
         virtualBorehole: input.virtualBorehole ?? null,
         measure: input.measure ?? null,

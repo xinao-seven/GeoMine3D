@@ -2,8 +2,10 @@
  * 二期路由链接构造（U02）。
  * 统一在这里拼 `?version=`，避免各页面手写字符串导致版本深链丢失。
  * 版本为空时不追加 query，保持首版干净 URL 的习惯。
+ *
+ * P6f：白底出图地址只由调用方按契约直接输入或旧 URL 规范化跳转生成，
+ * 工作台与其它 UI 不再构造 `/thesis/...` 链接（已移除 thesisLink）。
  */
-import type { FigureId } from '@/capture/presets'
 
 function withVersion(path: string, versionId?: string | null) {
     const version = String(versionId ?? '').trim()
@@ -34,9 +36,4 @@ export function workspaceLink(projectId: string, versionId?: string | null) {
 /** 建模任务 */
 export function modelingLink(projectId: string, versionId?: string | null) {
     return withVersion(`/projects/${encodeURIComponent(projectId)}/modeling`, versionId)
-}
-
-/** 论文截图 */
-export function thesisLink(projectId: string, figureId: FigureId, versionId?: string | null) {
-    return withVersion(`/thesis/${encodeURIComponent(projectId)}/${figureId}`, versionId)
 }

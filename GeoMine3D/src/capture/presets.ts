@@ -129,8 +129,19 @@ export const CAPTURE_PRESETS: readonly CapturePreset[] = [
     },
 ] as const
 
-/** 默认图号：以 fig5-4 作为默认三维剖切 */
+/** 默认图号：白底出图必须由地址显式给出图号；缺省不静默回退（路由层报错）。 */
 export const DEFAULT_FIGURE_ID: FigureId = 'fig5-4'
+
+/** Esc 返回工作台时允许携带的 mode 白名单；不在白名单内一律回默认模型。 */
+export const THESIS_RETURN_MODES = [
+    'section', 'clip', 'virtual', 'measure', 'settlement', 'statistics',
+] as const
+
+export type ThesisReturnMode = typeof THESIS_RETURN_MODES[number]
+
+export function isThesisReturnMode(value: unknown): value is ThesisReturnMode {
+    return typeof value === 'string' && (THESIS_RETURN_MODES as readonly string[]).includes(value)
+}
 
 export const FIGURE_IDS: FigureId[] = CAPTURE_PRESETS.map(item => item.id)
 

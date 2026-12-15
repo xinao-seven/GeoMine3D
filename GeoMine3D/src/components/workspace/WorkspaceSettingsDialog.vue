@@ -322,7 +322,7 @@
                             <el-button link size="small" @click="store.resetLegend()">重置图例</el-button>
                         </div>
                         <p class="ws-hint">
-                            图例以 SVG 绘制渐变条、最小/最大刻度、单位与属性名；P6 白底出图可直接复用同一 SVG。
+                            图例以 SVG 绘制渐变条、最小/最大刻度、单位与属性名。
                         </p>
                     </div>
                 </template>
@@ -673,7 +673,7 @@ const GROUPS: SettingsGroup[] = [
     },
     {
         id: 'legend', label: '色带图例', icon: 'DataLine',
-        description: '场景内标量条的位置、刻度与开关；P6 白底出图可复用同一 SVG。',
+        description: '场景内标量条的位置、刻度与开关。',
     },
     {
         id: 'labels', label: '三维标签', icon: 'PriceTag',

@@ -1054,6 +1054,85 @@ function captureSweepFrame(): string | null {
     return captureImage()
 }
 
+// ==================== P6f 帧导出同步 ====================
+// 导出时暂停时钟，按目标逐帧等待“填充/封口/阶段 + 渲染”实际完成再捕获，
+// 不再使用固定 sleep；超时标失败且不补旧帧；同会话恢复位置/游标/播放状态，切版本丢弃恢复。
+
+let frameExportActive = false
+let frameExportAbort: AbortController | null = null
+let frameExportContextKey = ''
+let frameCanvasDisposed = false
+const FRAME_EXPORT_DEFAULT_TIMEOUT_MS = 15000
+
+function makeFrameExportError(code: string, message: string) {
+    const error = new Error(message) as Error & { code: string }
+    error.name = 'FrameExportError'
+    error.code = code
+    return error
+}
+
+function waitExportDelay(ms: number, signal: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) {
+            reject(makeFrameExportError('CANCELLED', '帧导出已取消'))
+            return
+        }
+        const onAbort = () => {
+            clearTimeout(timer)
+            reject(makeFrameExportError('CANCELLED', '帧导出已取消'))
+        }
+        const timer = setTimeout(() => {
+            signal.removeEventListener('abort', onAbort)
+            resolve()
+        }, Math.max(0, ms))
+        signal.addEventListener('abort', onAbort, { once: true })
+    })
+}
+
+async function waitFrameExportCondition(
+    condition: () => boolean,
+    options: { timeoutMs: number; signal: AbortSignal; label: string },
+): Promise<void> {
+    const startedAt = performance.now()
+    while (true) {
+        if (options.signal.aborted) throw makeFrameExportError('CANCELLED', '帧导出已取消')
+        let ok = false
+        try { ok = Boolean(condition()) } catch { ok = false }
+        if (ok) return
+        if (performance.now() - startedAt >= options.timeoutMs) {
+            throw makeFrameExportError(
+                'FRAME_TIMEOUT',
+                `${options.label} 等待超时（${Math.round(options.timeoutMs)} ms）`,
+            )
+        }
+        await waitExportDelay(16, options.signal)
+    }
+}
+
+/** 等待 Vue 状态刷新与浏览器绘制帧，并显式提交一次最新场景渲染。 */
+async function waitFramePainted(signal: AbortSignal): Promise<void> {
+    await nextTick()
+    if (signal.aborted) throw makeFrameExportError('CANCELLED', '帧导出已取消')
+    await new Promise<void>((resolve, reject) => {
+        let left = 2
+        const step = () => {
+            if (signal.aborted) {
+                reject(makeFrameExportError('CANCELLED', '帧导出已取消'))
+                return
+            }
+            left -= 1
+            if (left <= 0) resolve()
+            else requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+    })
+    if (rendererManager && sceneManager && cameraManager) {
+        rendererManager.render(sceneManager.scene, cameraManager.camera)
+    }
+    await nextTick()
+    if (signal.aborted) throw makeFrameExportError('CANCELLED', '帧导出已取消')
+}
+
 /** 等待两帧 rAF，确保状态/uniform 已进入下一次渲染。 */
 function waitRenderFrames(count = 2): Promise<void> {
     return new Promise(resolve => {
@@ -1079,6 +1158,7 @@ function nextFrameRecord(
     label: string,
     params: Record<string, unknown>,
     capturedAt: string,
+    snapshotKey = '',
 ): FrameSequenceFrame {
     return {
         frameIndex: index,
@@ -1090,19 +1170,92 @@ function nextFrameRecord(
         height: canvasRef.value?.height ?? 0,
         sha256: hash,
         params,
+        snapshotKey,
+        status: 'ok',
         capturedAt,
     }
 }
 
+function failedFrameRecord(
+    index: number,
+    time: number,
+    timeUnit: 'months' | 'ms',
+    label: string,
+    params: Record<string, unknown>,
+    error: string,
+    snapshotKey = '',
+): FrameSequenceFrame {
+    return {
+        frameIndex: index,
+        time,
+        timeUnit,
+        label,
+        file: '',
+        width: 0,
+        height: 0,
+        sha256: '',
+        params,
+        snapshotKey,
+        status: 'failed',
+        error,
+        capturedAt: new Date().toISOString(),
+    }
+}
+
+function frameLinesMatch(
+    result: { a: { x: number; y: number }; b: { x: number; y: number }; corridorHalfWidthM: number } | null,
+    target: { a: { x: number; y: number }; b: { x: number; y: number }; corridorHalfWidthM: number },
+) {
+    if (!result) return false
+    const tol = 1e-4
+    return Math.abs(result.a.x - target.a.x) <= tol
+        && Math.abs(result.a.y - target.a.y) <= tol
+        && Math.abs(result.b.x - target.b.x) <= tol
+        && Math.abs(result.b.y - target.b.y) <= tol
+        && Math.abs(result.corridorHalfWidthM - target.corridorHalfWidthM) <= 1e-6
+}
+
+function clipTargetMatches(value: number) {
+    if (!clipTool || !toolState.value.clipEnabled) return false
+    if (Math.abs(clipTool.getHeight() - value) > 1e-6) return false
+    const scope = currentClipScope()
+    const applied = sceneStore.clipApplied
+    if (!applied || sceneStore.clipPending) return false
+    if (applied.axis !== scope.axis || applied.keepLower !== toolState.value.clipKeepLower) return false
+    if (Math.abs(applied.worldPosition - value) > 1e-6) return false
+    if (applied.capEnabled !== scope.capEnabled) return false
+    if (applied.visibilitySignature !== scope.visibilitySignature) return false
+    if (applied.originSignature !== scope.originSignature) return false
+    if (Math.abs(applied.verticalScale - scope.verticalScale) > 1e-9) return false
+    if (scope.capEnabled) {
+        if (!applied.built || !applied.layerCount) return false
+        const stats = axialCapManager?.getStats()
+        if (!stats || !stats.built || stats.buildId !== applied.buildId) return false
+    }
+    return true
+}
+
+function settlementStageMatches(stageIndex: number) {
+    if (!settlementStore.enabled || !settlementManager) return false
+    if (settlementStore.stageIndex !== stageIndex) return false
+    if (settlementManager.stageIndex !== stageIndex) return false
+    if (settlementManager.boundLayers < 1) return false
+    return true
+}
+
 /**
- * P6 帧序列导出：用 captureSweepFrame 单帧钩子逐帧捕获，输出 PNG 序列 + manifest。
- * - settlement：沉陷阶段 0/3/6/12 月（逐阶段切换 uniform 后捕获，结束后恢复原阶段）；
- * - sweep：当前 clip/section 扫掠区间按步长（或 maxFrames 均分）逐位置捕获，结束后恢复当前值。
+ * P6f 帧序列导出：只输出当前 SceneCanvas；暂停时钟，逐步等待目标序号对应的
+ * 填充/封口/阶段与渲染完成再捕获（替换固定 sleep），并记录每帧实际参数、快照键、
+ * 时间与文件哈希。超时标失败、不补旧帧；成功/失败/取消都在同会话恢复导出前的
+ * 位置、游标与播放状态；切版本/卸载丢弃恢复动作。
  */
 async function exportAnimationFrames(rawOptions: Record<string, unknown> = {}) {
     const options = rawOptions as FrameSequenceOptions
     if (options.dryRun) {
         return { supported: true, modes: ['settlement', 'sweep'], note: 'dryRun：不执行帧导出' }
+    }
+    if (frameExportActive) {
+        return { supported: false, error: '已有帧序列导出在进行中，拒绝并发导出' }
     }
     const sweep = animationStore.sweep
     const requested = options.mode === 'settlement' || options.mode === 'sweep' ? options.mode : 'auto'
@@ -1113,14 +1266,50 @@ async function exportAnimationFrames(rawOptions: Record<string, unknown> = {}) {
     else if (settlementStore.enabled && settlementStore.stages.length > 1) mode = 'settlement'
     else return { supported: false, error: '当前没有可导出的扫掠或沉陷阶段动画（请先开启工具）' }
 
+    if (mode === 'settlement') {
+        if (!settlementStore.enabled || settlementStore.stages.length < 2) {
+            return { supported: false, error: '沉陷对比未启用或阶段不足，无法导出阶段帧序列' }
+        }
+    } else {
+        if (!sweep.target) return { supported: false, error: '当前未初始化扫掠动画' }
+        const active = sweep.target === 'clip'
+            ? toolState.value.clipEnabled
+            : analysisToolStore.enabledState.section && !toolState.value.clipEnabled
+        if (!active) return { supported: false, error: '扫掠对应工具未开启，无法导出帧序列' }
+        if (!Number.isFinite(sweep.start) || !Number.isFinite(sweep.end)
+            || Math.abs(sweep.end - sweep.start) < 1e-9) {
+            return { supported: false, error: '扫掠起止区间为空，无法导出帧序列' }
+        }
+    }
+
     const versionId = String(workContextStore.versionId || route.query.version || '')
     const projectId = String(workContextStore.projectId || route.params.projectId || '')
     const prefix = options.prefix && String(options.prefix).trim()
         ? String(options.prefix).trim()
         : buildSequencePrefix(mode, versionId)
     const shouldDownload = options.download !== false
+    const rawTimeout = Number(options.frameTimeoutMs)
+    const frameTimeoutMs = Number.isFinite(rawTimeout) && rawTimeout > 0
+        ? Math.max(50, rawTimeout)
+        : FRAME_EXPORT_DEFAULT_TIMEOUT_MS
     const frames: FrameSequenceFrame[] = []
     const pendingDownloads: Array<{ dataUrl: string; file: string }> = []
+    const controller = new AbortController()
+    const signal = controller.signal
+    frameExportActive = true
+    frameExportAbort = controller
+    frameExportContextKey = workContextStore.contextKey
+    let status: 'ok' | 'failed' | 'cancelled' = 'ok'
+    let failedFrameIndex: number | null = null
+    let exportError = ''
+    let restored: Record<string, unknown> | null = null
+    let restoreAllowed = false
+    const resultTarget = mode === 'settlement' ? 'settlement-stage' : String(sweep.target)
+    let prevSweepCurrent = sweep.current
+    let prevSweepPlaying = sweep.playing
+    let prevSweepSteps = sweep.steps
+    let prevCursorS = linkStore.cursorS
+    let settlementPrev = { stageIndex: 0, playing: false, baseline: false }
 
     const captureOne = async (
         index: number,
@@ -1129,35 +1318,54 @@ async function exportAnimationFrames(rawOptions: Record<string, unknown> = {}) {
         label: string,
         params: Record<string, unknown>,
         tag: string,
+        snapshotKey: string,
     ) => {
         const dataUrl = captureSweepFrame()
-        if (!dataUrl) throw new Error('captureFrame 返回空帧（画布尚未就绪）')
+        if (!dataUrl) throw makeFrameExportError('FRAME_FAILED', 'captureFrame 返回空帧（画布尚未就绪）')
         const hash = await sha256Hex(dataUrl)
         const file = `${prefix}_f${String(index).padStart(3, '0')}_${tag}.png`
-        const record = nextFrameRecord(index, dataUrl, file, hash, time, timeUnit, label, params, new Date().toISOString())
+        const record = nextFrameRecord(
+            index, dataUrl, file, hash, time, timeUnit, label, params,
+            new Date().toISOString(), snapshotKey,
+        )
         frames.push(record)
         pendingDownloads.push({ dataUrl, file })
         return record
     }
 
-    if (mode === 'settlement') {
-        let target = settlementStore
-        if (!target.enabled || target.stages.length < 2) {
-            return { supported: false, error: '沉陷对比未启用或阶段不足，无法导出阶段帧序列' }
-        }
-        const prevStage = target.stageIndex
-        const prevPlaying = target.playing
-        const prevBaseline = target.baselineCompare
-        target.setPlaying(false)
-        const stages = [...target.stages].sort((a, b) => a.index - b.index)
-        try {
+    const recordFailure = (
+        index: number,
+        time: number,
+        timeUnit: 'months' | 'ms',
+        label: string,
+        params: Record<string, unknown>,
+        snapshotKey: string,
+        err: unknown,
+    ) => {
+        const message = err instanceof Error ? err.message : String(err)
+        const cancelled = Boolean(err && (err as { code?: string }).code === 'CANCELLED')
+        status = cancelled ? 'cancelled' : 'failed'
+        exportError = cancelled ? '帧导出已取消（上下文切换或离开页面）' : message
+        failedFrameIndex = index
+        frames.push(failedFrameRecord(index, time, timeUnit, label, params, message, snapshotKey))
+    }
+
+    try {
+        if (mode === 'settlement') {
+            const target = settlementStore
+            settlementPrev = {
+                stageIndex: target.stageIndex,
+                playing: target.playing,
+                baseline: target.baselineCompare,
+            }
+            prevCursorS = linkStore.cursorS
+            target.setPlaying(false)
+            const stages = [...target.stages].sort((a, b) => a.index - b.index)
             for (let i = 0; i < stages.length; i += 1) {
                 const stage = stages[i]
-                target.setStage(stage.index)
-                await waitRenderFrames(3)
-                await sleepMs(90)
                 const label = `t=${stage.months}月`
-                await captureOne(i, stage.months, 'months', label, {
+                const snapshotKey = `settlement|${target.activeFieldId ?? ''}|${target.dataSha256 ?? ''}|stage:${stage.index}`
+                const baseParams: Record<string, unknown> = {
                     stageIndex: stage.index,
                     months: stage.months,
                     stageLabel: stage.label,
@@ -1169,129 +1377,282 @@ async function exportAnimationFrames(rawOptions: Record<string, unknown> = {}) {
                     dataSha256: target.dataSha256,
                     boundLayers: target.boundLayers,
                     declaration: target.declaration,
-                }, `t${String(stage.months).padStart(2, '0')}m`)
+                }
+                try {
+                    target.setStage(stage.index)
+                    await waitFrameExportCondition(
+                        () => settlementStageMatches(stage.index),
+                        { timeoutMs: frameTimeoutMs, signal, label: `沉陷阶段 ${stage.index}` },
+                    )
+                    await waitFramePainted(signal)
+                    const params = {
+                        ...baseParams,
+                        appliedStageIndex: settlementManager?.stageIndex ?? null,
+                        boundLayers: target.boundLayers,
+                        boundVertices: target.boundVertices,
+                        snapshotKey,
+                    }
+                    await captureOne(
+                        i, stage.months, 'months', label, params,
+                        `t${String(stage.months).padStart(2, '0')}m`, snapshotKey,
+                    )
+                } catch (err) {
+                    recordFailure(
+                        i, stage.months, 'months', label,
+                        {
+                            ...baseParams,
+                            appliedStageIndex: settlementManager?.stageIndex ?? null,
+                            boundLayers: target.boundLayers,
+                            snapshotKey,
+                        },
+                        snapshotKey, err,
+                    )
+                    break
+                }
             }
-        } finally {
-            target.setBaselineCompare(prevBaseline)
-            target.setStage(prevStage)
-            target.setPlaying(prevPlaying && target.canEnable)
-        }
-        const manifest = buildFrameSequenceManifest({
-            mode: 'settlement',
-            target: 'settlement-stage',
-            projectId,
-            versionId,
-            prefix,
-            frames,
-            note: '沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；每帧 PNG 由 captureFrame 钩子捕获。',
-        })
-        if (shouldDownload) {
-            for (const item of pendingDownloads) {
-                downloadDataUrl(item.dataUrl, item.file)
-                await sleepMs(140)
+        } else {
+            const start = sweep.start
+            const end = sweep.end
+            const span = end - start
+            const maxFrames = Math.min(24, Math.max(2, Math.round(Number(options.maxFrames) || 12)))
+            const rawSteps = sweep.step > 0 ? Math.floor(Math.abs(span) / sweep.step + 1e-9) + 1 : maxFrames
+            const frameCount = Math.min(maxFrames, Math.max(2, rawSteps))
+            let values: number[]
+            if (frameCount >= rawSteps && rawSteps >= 2) {
+                values = Array.from({ length: rawSteps }, (_, i) => start + Math.sign(span) * sweep.step * i)
+                values[values.length - 1] = end
+            } else {
+                values = Array.from({ length: frameCount }, (_, i) =>
+                    i === frameCount - 1 ? end : start + span * (i / (frameCount - 1)))
             }
-            downloadJson(manifest, `${prefix}_manifest.json`)
+            prevSweepCurrent = sweep.current
+            prevSweepPlaying = sweep.playing
+            prevSweepSteps = sweep.steps
+            prevCursorS = linkStore.cursorS
+            animationStore.setPlaying(false)
+            const startedAt = performance.now()
+            for (let i = 0; i < values.length; i += 1) {
+                const value = values[i]
+                const axis = toolState.value.clipAxis
+                const label = sweep.target === 'clip'
+                    ? `clip ${axis.toUpperCase()}=${value.toFixed(2)}`
+                    : `section offset=${value.toFixed(2)}m`
+                const baseParams: Record<string, unknown> = {
+                    target: sweep.target,
+                    value,
+                    start,
+                    end,
+                    step: sweep.step,
+                    frameValueIndex: i,
+                    playing: false,
+                }
+                let snapshotKey = ''
+                try {
+                    sweep.current = value
+                    applySweepValue(value)
+                    let params: Record<string, unknown> = { ...baseParams }
+                    if (sweep.target === 'clip') {
+                        await waitFrameExportCondition(
+                            () => clipTargetMatches(value),
+                            { timeoutMs: frameTimeoutMs, signal, label: `剖切封口 ${value.toFixed(2)}` },
+                        )
+                        await waitFramePainted(signal)
+                        const applied = sceneStore.clipApplied
+                        const stats = axialCapManager?.getStats() ?? null
+                        snapshotKey = `clip|${axis}|${toolState.value.clipKeepLower ? 1 : 0}|${value.toFixed(6)}`
+                            + `|build:${applied?.buildId ?? 0}|vis:${applied?.visibilitySignature ?? ''}`
+                        params = {
+                            ...baseParams,
+                            axis,
+                            engineeringValue: clipPositionLabelForExport(value, axis),
+                            keepLower: toolState.value.clipKeepLower,
+                            clipEnabled: toolState.value.clipEnabled,
+                            worldPosition: applied?.worldPosition ?? value,
+                            engPosition: applied?.engPosition ?? null,
+                            buildId: applied?.buildId ?? null,
+                            built: applied?.built ?? false,
+                            layerCount: applied?.layerCount ?? null,
+                            loopCount: applied?.loopCount ?? null,
+                            triangleCount: applied?.triangleCount ?? null,
+                            capEnabled: applied?.capEnabled ?? null,
+                            capBuildId: stats?.buildId ?? null,
+                            visibilitySignature: applied?.visibilitySignature ?? '',
+                            originSignature: applied?.originSignature ?? '',
+                            verticalScale: applied?.verticalScale ?? null,
+                            snapshotKey,
+                        }
+                    } else {
+                        const epochAtStart = sectionStore.sessionEpoch
+                        const desiredLine = {
+                            a: { ...sectionStore.line.a },
+                            b: { ...sectionStore.line.b },
+                            corridorHalfWidthM: sectionStore.line.corridorHalfWidthM,
+                        }
+                        const targetSeq = sectionStore.targetSeq
+                        const baseLineActive = Boolean(linkStore.baseLine)
+                        await waitFrameExportCondition(
+                            () => {
+                                if (sectionStore.sessionEpoch !== epochAtStart) return false
+                                if (!frameLinesMatch(sectionStore.result, desiredLine)) return false
+                                if (sectionStore.stale) return false
+                                if (baseLineActive && (!linkStore.applied || linkStore.applied.seq < targetSeq)) return false
+                                if (sectionEnabled.value) {
+                                    if (!sectionFillManager?.built) return false
+                                    if (lastBuiltSectionResult !== sectionStore.result) return false
+                                }
+                                return true
+                            },
+                            { timeoutMs: frameTimeoutMs, signal, label: `剖面填充 ${value.toFixed(2)}m` },
+                        )
+                        await waitFramePainted(signal)
+                        const result = sectionStore.result
+                        const fillStats = sectionFillManager?.getStats() ?? null
+                        snapshotKey = sectionStore.ringSnapshotKey || linkStore.applied?.snapshotKey || ''
+                        params = {
+                            ...baseParams,
+                            offsetM: value,
+                            originalA: sweep.originalA ? { ...sweep.originalA } : null,
+                            originalB: sweep.originalB ? { ...sweep.originalB } : null,
+                            line: { a: { ...sectionStore.line.a }, b: { ...sectionStore.line.b } },
+                            resultLine: result ? { a: { ...result.a }, b: { ...result.b } } : null,
+                            targetSeq,
+                            appliedSeq: linkStore.applied?.seq ?? null,
+                            ringSnapshotKey: sectionStore.ringSnapshotKey,
+                            corridorSnapshotKey: sectionStore.corridorSnapshotKey,
+                            pairedSnapshotKey: sectionStore.pairedSnapshotKey,
+                            modelVersionId: result?.modelVersionId ?? null,
+                            algorithmVersion: result?.algorithmVersion ?? null,
+                            objectCount: result?.objectCount ?? result?.objects.length ?? 0,
+                            ringCount: result?.ringCount ?? 0,
+                            netAreaM2: result?.netAreaM2 ?? null,
+                            fillBuilt: Boolean(sectionFillManager?.built),
+                            fillTriangles: fillStats?.triangleCount ?? null,
+                            sectionStale: sectionStore.stale,
+                            sessionEpoch: sectionStore.sessionEpoch,
+                            snapshotKey,
+                        }
+                    }
+                    const elapsed = Math.round(performance.now() - startedAt)
+                    await captureOne(
+                        i, elapsed, 'ms', label, params,
+                        `f${String(i).padStart(2, '0')}`, snapshotKey,
+                    )
+                } catch (err) {
+                    const elapsed = Math.round(performance.now() - startedAt)
+                    recordFailure(
+                        i, elapsed, 'ms', label,
+                        {
+                            ...baseParams,
+                            ...(sweep.target === 'clip' ? { axis } : {}),
+                            snapshotKey,
+                        },
+                        snapshotKey, err,
+                    )
+                    break
+                }
+            }
         }
-        return {
-            supported: true,
-            mode: 'settlement',
-            frameCount: frames.length,
-            manifest,
-            files: frames.map(frame => frame.file).concat(`${prefix}_manifest.json`),
-            downloaded: shouldDownload,
-        }
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        status = err && (err as { code?: string }).code === 'CANCELLED' ? 'cancelled' : 'failed'
+        exportError = message
+    } finally {
+        // 先停时钟；位置/游标/播放状态在下载结束后、返回前恢复，保证调用方在 Promise
+        // 落定时看到的就是导出前状态（失败/取消同样恢复；切版本/卸载则丢弃）。
+        frameExportActive = false
+        if (frameExportAbort === controller) frameExportAbort = null
+        restoreAllowed = !frameCanvasDisposed
+            && frameExportContextKey === workContextStore.contextKey
+            && isContextCurrent()
     }
 
-    // ==================== sweep：剖面 / 三轴剖切 ====================
-    if (!sweep.target) return { supported: false, error: '当前未初始化扫掠动画' }
-    const active = sweep.target === 'clip'
-        ? toolState.value.clipEnabled
-        : analysisToolStore.enabledState.section && !toolState.value.clipEnabled
-    if (!active) return { supported: false, error: '扫掠对应工具未开启，无法导出帧序列' }
-    const start = sweep.start
-    const end = sweep.end
-    const span = end - start
-    if (!Number.isFinite(start) || !Number.isFinite(end) || Math.abs(span) < 1e-9) {
-        return { supported: false, error: '扫掠起止区间为空，无法导出帧序列' }
-    }
-    const maxFrames = Math.min(24, Math.max(2, Math.round(Number(options.maxFrames) || 12)))
-    const rawSteps = sweep.step > 0 ? Math.floor(Math.abs(span) / sweep.step + 1e-9) + 1 : maxFrames
-    const frameCount = Math.min(maxFrames, Math.max(2, rawSteps))
-    let values: number[]
-    if (frameCount >= rawSteps && rawSteps >= 2) {
-        values = Array.from({ length: rawSteps }, (_, i) => start + Math.sign(span) * sweep.step * i)
-        values[values.length - 1] = end
-    } else {
-        values = Array.from({ length: frameCount }, (_, i) =>
-            i === frameCount - 1 ? end : start + span * (i / (frameCount - 1)))
-    }
-    const prevCurrent = sweep.current
-    const prevPlaying = sweep.playing
-    animationStore.setPlaying(false)
-    const startedAt = performance.now()
-    try {
-        for (let i = 0; i < values.length; i += 1) {
-            const value = values[i]
-            sweep.current = value
-            applySweepValue(value)
-            await waitRenderFrames(2)
-            await sleepMs(sweep.target === 'section' ? 220 : 130)
-            const elapsed = Math.round(performance.now() - startedAt)
-            const axis = toolState.value.clipAxis
-            const label = sweep.target === 'clip'
-                ? `clip ${axis.toUpperCase()}=${value.toFixed(2)}`
-                : `section offset=${value.toFixed(2)}m`
-            const params: Record<string, unknown> = {
-                target: sweep.target,
-                value,
-                start,
-                end,
-                step: sweep.step,
-                frameValueIndex: i,
-                playing: false,
-            }
-            if (sweep.target === 'clip') {
-                params.axis = axis
-                params.engineeringValue = clipPositionLabelForExport(value, axis)
-                params.keepLower = toolState.value.clipKeepLower
-                params.clipEnabled = toolState.value.clipEnabled
-            } else {
-                params.offsetM = value
-                params.originalA = sweep.originalA ? { ...sweep.originalA } : null
-                params.originalB = sweep.originalB ? { ...sweep.originalB } : null
-                params.line = { a: { ...sectionStore.line.a }, b: { ...sectionStore.line.b } }
-            }
-            await captureOne(i, elapsed, 'ms', label, params, `f${String(i).padStart(2, '0')}`)
-        }
-    } finally {
-        sweep.current = prevCurrent
-        applySweepValue(prevCurrent)
-        if (prevPlaying) animationStore.setPlaying(true)
-    }
-    const manifest = buildFrameSequenceManifest({
-        mode: 'sweep',
-        target: sweep.target,
-        projectId,
-        versionId,
-        prefix,
-        frames,
-        note: `扫掠动画帧序列（${sweep.target}）；每帧 PNG 由 captureFrame 钩子捕获，当前值已恢复为 ${prevCurrent}。`,
-    })
-    if (shouldDownload) {
+    const okFrames = frames.filter(frame => frame.status === 'ok')
+    const downloaded = shouldDownload && status === 'ok'
+    if (downloaded) {
         for (const item of pendingDownloads) {
             downloadDataUrl(item.dataUrl, item.file)
             await sleepMs(140)
         }
+    }
+
+    if (mode === 'settlement') {
+        const target = settlementStore
+        if (restoreAllowed) {
+            target.setBaselineCompare(settlementPrev.baseline)
+            target.setStage(settlementPrev.stageIndex)
+            if (settlementPrev.playing && target.canEnable) target.setPlaying(true)
+            try { (linkStore as any).cursorS = prevCursorS } catch { /* ignore */ }
+            restored = {
+                applied: true,
+                stageIndex: target.stageIndex,
+                playing: target.playing,
+                baselineCompare: target.baselineCompare,
+                cursorS: linkStore.cursorS,
+                reason: 'restored',
+            }
+        } else {
+            restored = { applied: false, discarded: true, reason: 'context-changed-or-unmounted' }
+        }
+    } else if (restoreAllowed) {
+        sweep.current = prevSweepCurrent
+        applySweepValue(prevSweepCurrent)
+        if (sweep.target === 'section') sweep.current = prevSweepCurrent
+        sweep.steps = prevSweepSteps
+        try { (linkStore as any).cursorS = prevCursorS } catch { /* ignore */ }
+        if (prevSweepPlaying) animationStore.setPlaying(true)
+        restored = {
+            applied: true,
+            position: sweep.current,
+            cursorS: linkStore.cursorS,
+            playing: sweep.playing,
+            reason: 'restored',
+        }
+    } else {
+        restored = { applied: false, discarded: true, reason: 'context-changed-or-unmounted' }
+    }
+
+    const manifest = buildFrameSequenceManifest({
+        mode,
+        target: resultTarget,
+        projectId,
+        versionId,
+        prefix,
+        frames,
+        status,
+        failedFrameIndex,
+        error: exportError || undefined,
+        frameTimeoutMs,
+        restored,
+        note: mode === 'settlement'
+            ? '沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；逐帧等待 GPU 阶段与渲染完成后捕获，超时标失败不补旧帧。'
+            : `扫掠动画帧序列（${resultTarget}）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。`,
+    })
+    if (downloaded) {
         downloadJson(manifest, `${prefix}_manifest.json`)
     }
-    return {
-        supported: true,
-        mode: 'sweep',
-        target: sweep.target,
-        frameCount: frames.length,
+    const common = {
+        mode,
         manifest,
-        files: frames.map(frame => frame.file).concat(`${prefix}_manifest.json`),
-        downloaded: shouldDownload,
+        frameCount: frames.length,
+        okFrameCount: okFrames.length,
+        status,
+        failedFrameIndex,
+        restored,
+        files: okFrames.map(frame => frame.file).concat(downloaded ? [`${prefix}_manifest.json`] : []),
+        downloaded,
+    }
+    if (status !== 'ok') {
+        return {
+            ...common,
+            supported: false,
+            error: exportError || '帧序列导出失败',
+            cancelled: status === 'cancelled',
+        }
+    }
+    return {
+        ...common,
+        supported: true,
+        ...(mode === 'sweep' ? { target: resultTarget } : {}),
     }
 }
 
@@ -1318,8 +1679,10 @@ function animate() {
     const now = performance.now()
     const dt = lastAnimateNow ? now - lastAnimateNow : 16
     lastAnimateNow = now
-    updateStagePlayback(dt)
-    updateSweepAnimation(now)
+    if (!frameExportActive) {
+        updateStagePlayback(dt)
+        updateSweepAnimation(now)
+    }
     updateViewportHud(now)
     updateSceneLabels(now)
     // 半透明层序按相机距离重排；250 ms 一次，用户旋转时也跟得上。
@@ -4722,6 +5085,13 @@ watch(statsVisible, () => {
     applyStatsPause()
 })
 
+// P6f：切版本/切上下文时立即取消帧导出并标记丢弃恢复动作
+watch(() => workContextStore.contextKey, (key) => {
+    if (frameExportAbort && key !== frameExportContextKey) {
+        try { frameExportAbort.abort() } catch { /* ignore */ }
+    }
+})
+
 watch(
     () => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y] as const,
     ([ax, ay, bx, by]) => {
@@ -4771,6 +5141,9 @@ onDeactivated(() => {
 })
 
 onUnmounted(() => {
+    frameCanvasDisposed = true
+    try { frameExportAbort?.abort() } catch { /* ignore */ }
+    frameExportAbort = null
     disconnect?.()
     disposeRemoteBridge?.()
     disposeRemoteBridge = null

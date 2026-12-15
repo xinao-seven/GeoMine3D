@@ -280,7 +280,27 @@ async function loadAssets() {
     syncSectionFill()
     if (props.camera) applyCamera(props.camera)
     else fit()
+    // P6f：ready 必须等首个完整绘制帧完成（固定机位 + 填充面 + 渲染已提交），
+    // 脚本 API 的 ready() 才能保证随后导出的画面与预览一致。
+    if (rendererManager && sceneManager && cameraManager) {
+        rendererManager.render(sceneManager.scene, cameraManager.camera)
+        await waitForPaintFrames(2)
+    }
+    if (token !== loadToken) return
     emit('ready')
+}
+
+/** 等待若干次浏览器绘制帧（含rAF），保证 WebGL 画面已提交到画布。 */
+function waitForPaintFrames(count = 2): Promise<void> {
+    return new Promise(resolve => {
+        let left = Math.max(1, count)
+        const step = () => {
+            left -= 1
+            if (left <= 0) resolve()
+            else requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+    })
 }
 
 /** 把 B—B′ 裁剪面写入模型材质；填充面自身不裁剪（它就在剖切平面上） */
@@ -414,6 +434,8 @@ function getCameraState() {
     const camera = cameraManager.perspective
     return {
         type: 'perspective' as const,
+        projection: 'perspective' as const,
+        aspect: camera.aspect,
         position: [camera.position.x, camera.position.y, camera.position.z] as [number, number, number],
         target: [controlsManager.controls.target.x, controlsManager.controls.target.y, controlsManager.controls.target.z] as [number, number, number],
         fov: camera.fov,

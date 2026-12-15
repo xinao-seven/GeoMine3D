@@ -1498,7 +1498,9 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
     ;(window as any).__geomine = api
     console.info('[GeoMine3D] 远程控制桥已安装：window.__geomine')
 
-    // 桥接到后端中继，供 MCP 服务远程调用；返回清理函数随画布卸载
+    // 桥接到后端中继，供 MCP 服务远程调用；返回清理函数随画布卸载。
+    // 说明：window.__geomine 在版本切换的卸载/重挂间隙保留旧引用，避免过渡期脚本读取报错；
+    // 白底路由不挂载 SceneCanvas，并在 ThesisCaptureView 挂载时主动清理该对象（P6f 不开放调试桥）。
     return startRemoteBridgeClient({
         api: api as unknown as Record<string, unknown>,
         telemetry,
