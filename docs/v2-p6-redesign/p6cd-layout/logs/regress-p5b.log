@@ -1,0 +1,133 @@
+[PASS] Java 接口返回 8 个资产  count=8
+[PASS] 资产编码与层序 = 12-04 包 8 对象  L01#1 L02#2 U04F1#3 U04F2#4 U04F3#5 C22#6 L06#7 L07#8
+[PASS] 远程控制桥就绪
+[PASS] 首屏八个地层自动加载
+[PASS] 层序、编码、名称和原色与 Java 版本清单一致
+[PASS] 初始不取孔或辅助组
+[PASS] 清单只请求一次，文件请求全部带 Bearer  [{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/35/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/36/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/37/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/38/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/39/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/40/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/41/file?variant=render","bearer":true},{"url":"http://localhost:5185/java-api/v1/projects/7/versions/7/assets/42/file?variant=render","bearer":true}]
+[PASS] 双击一键只新增八次下载
+[PASS] 场景中 8 个模型均已注册  models=8
+[PASS] 模型名称 = Java 资产名称  风积砂层,土层,砂岩,粉砂岩,泥岩,局部煤2-2,煤3-1,下伏岩层（理论层）
+[PASS] 每个资产都有可见网格且三角化非空  风积砂层:1mesh/16828tri 土层:1mesh/16272tri 砂岩:1mesh/244636tri 粉砂岩:1mesh/212524tri 泥岩:1mesh/160538tri 局部煤2-2:1mesh/8782tri 煤3-1:1mesh/15886tri 下伏岩层（理论层）:1mesh/16896tri
+[PASS] 8 个模型均乘 20× 竖向显示倍率  20
+[PASS] 模型平面范围 = 局部 ±6400 m（同一工程原点）  x[-6400.0, 6400.0] z[-6400.0, 6400.0]
+[PASS] 模型竖向范围 = 真实高程 × 20（Z-up 朝向）  y[-2173.2, 3285.5]
+[PASS] 两轮各 8 个 render GLB（HTTP 200 / model/gltf-binary）  count=16 status=200 type=model/gltf-binary
+[PASS] 下载地址覆盖全部 8 个资产 ID  35,36,37,38,39,40,41,42,35,36,37,38,39,40,41,42
+[PASS] 加载后 GPU 几何数增加  4 → 12
+[PASS] 截图 w6-assets-models-3d  docs/v2-p5b-fix/w6-assets-models-3d.png
+[PASS] 整页截图 w6-assets-panel-java  docs/v2-p5b-fix/w6-assets-panel-java.png
+[PASS] B—B′ 填充面 8 对象构建完成  objectCount=8
+[PASS] 填充面 27 环 / 三角形非空  rings=27 triangles=5084
+[PASS] 工作台定位基准 = Java 版本 originM  originSource=project {"x":37428072.48500001,"y":4300144.084999999,"z":1149.6585127075148,"displayZScale":20}
+[PASS] 填充面落在 8 层模型的同一世界坐标范围内（同原点/同 20×）  fill x[-6400.0,6400.0] y[-2173.2,2873.7]
+[PASS] 填充面逐对象面积 = Java 净面积（<0.3%）  L01:6.16 L02:-16.13 U04F1:110.41 U04F2:33.15 U04F3:0.02 C22:10.67 L06:-6.53 L07:10.36
+[PASS] 截图 w6-assets-fill-embedded  docs/v2-p5b-fix/w6-assets-fill-embedded.png
+[PASS] 截图 w6-assets-fill-plane  docs/v2-p5b-fix/w6-assets-fill-plane.png
+[PASS] 剖面开启后同屏渲染二维图
+[PASS] 二维剖面图 ECharts 实例可读
+[PASS] 二维图 8 个对象序列 = Java 资产对象  L01,L02,U04F1,U04F2,U04F3,C22,L06,L07
+[PASS] 二维图逐对象环数合计 27（纵向剖面完整）  M 数 1,2,8,7,5,2,1,1
+[PASS] 整页截图 w6-assets-2d-profile  docs/v2-p5b-fix/w6-assets-2d-profile.png
+[PASS] 关闭填充面后 GPU 几何数回到“仅模型”基线  12 → 12
+[PASS] 8 个模型全部卸载
+[PASS] 卸载后 GPU 几何数回到页面基线（无泄漏）  12 → 4（基线 4）
+[PASS] 整页截图 01-strata-1920  docs/v2-p5b-fix/01-strata-1920.png
+[PASS] 整页截图 02-strata-1280  docs/v2-p5b-fix/02-strata-1280.png
+[PASS] 1280×800 资源与检查器无横向滚动
+[PASS] 冻结默认仍为 12 孔、268 段
+[PASS] 工作台全量参考建模源 182 孔口 XYZ 一致，冻结源 12 孔无差异  {"nativeHoles":[12,268],"frozenSource":[182,765],"resources":[182,3268],"sourceVersion":"8","commonCollars":12,"positive":3264}
+[PASS] 无 traceId 的 502 提示检查服务与代理
+[PASS] 展示来源和 3268 层段明示
+[PASS] 目录与 Java 182 孔顺序和稳定键一致
+[PASS] 单孔选中与属性一致
+[PASS] 孔口 X Y Z 使用工程原点和 20×  J001
+[PASS] 负深度、厚度和各段颜色  10 段
+[PASS] 三维拾取孔口反选资源树
+[PASS] 全孔一键补齐到 182 个
+[PASS] 全部 182 孔工程坐标、3268 层段与 3264 个正厚实例  {"drawn":182,"instances":3264}
+[PASS] 整页截图 02b-all-holes  docs/v2-p5b-fix/02b-all-holes.png
+[PASS] 钻孔覆盖不污染相邻孔
+[PASS] 钻孔重置恢复分层
+[PASS] 目录 502 明示代理异常，旧模型保留
+[PASS] 整页截图 02c-gateway-retry  docs/v2-p5b-fix/02c-gateway-retry.png
+[PASS] 单次重试恢复两组目录
+[PASS] 巷道与工作面一键加载
+[PASS] 两组节点原位配准，无额外偏移  [{"k":"roadway","scale":20,"offset":0,"shift":0.32150643901923104},{"k":"workingFace","scale":20,"offset":0,"shift":0.32150643901923104}]
+[PASS] 整页截图 03-auxiliary-holes  docs/v2-p5b-fix/03-auxiliary-holes.png
+[PASS] borehole 组隐
+[PASS] borehole 组显保留单项隐藏
+[PASS] borehole 单项卸载重载和去重
+[PASS] borehole 组重载
+[PASS] borehole 组卸载
+[PASS] roadway 组隐
+[PASS] roadway 组显保留单项隐藏
+[PASS] roadway 单项卸载重载和去重
+[PASS] roadway 组重载
+[PASS] roadway 组卸载
+[PASS] workingFace 组隐
+[PASS] workingFace 组显保留单项隐藏
+[PASS] workingFace 单项卸载重载和去重
+[PASS] workingFace 组重载
+[PASS] workingFace 组卸载
+[PASS] 合并浏览只保留同版八对象表面
+[PASS] 合并模型编码与正式层序一致
+[PASS] 整页截图 04-combined  docs/v2-p5b-fix/04-combined.png
+[PASS] 地层组隐
+[PASS] 地层组显保留单项隐藏
+[PASS] 地层组重载
+[PASS] 对象颜色、线框和边缘独立，透明度乘积
+[PASS] 剖切仅绑定参与材质，共用同一平面
+[PASS] 闭合壳保留参数
+[PASS] 渲染轨重载保留参数
+[PASS] P4 开启临时恢复曲面
+[PASS] P4 退出恢复线框与边缘
+[PASS] 初始无辅助几何
+[PASS] Surface
+[PASS] 整页截图 mode-Surface  docs/v2-p5b-fix/mode-Surface.png
+[PASS] Surface With Edges
+[PASS] 整页截图 mode-Surface-With-Edges  docs/v2-p5b-fix/mode-Surface-With-Edges.png
+[PASS] Wireframe
+[PASS] 整页截图 mode-Wireframe  docs/v2-p5b-fix/mode-Wireframe.png
+[PASS] Points
+[PASS] 整页截图 mode-Points  docs/v2-p5b-fix/mode-Points.png
+[PASS] Feature Edges
+[PASS] 复用边缘缓存
+[PASS] 整页截图 mode-Feature-Edges  docs/v2-p5b-fix/mode-Feature-Edges.png
+[PASS] Outline
+[PASS] 整页截图 mode-Outline  docs/v2-p5b-fix/mode-Outline.png
+[PASS] 复用点缓存
+[PASS] 增大特征角减少边数  1257 → 554
+[PASS] 卸载释放缓存几何
+FPS {
+  Surface: 59.96,
+  'Surface With Edges': 60,
+  Wireframe: 60.17,
+  Points: 60.04,
+  'Feature Edges': 60.03,
+  Outline: 59.98
+}
+[PASS] 远景减面及高模恢复保留颜色和透明度  25236
+[PASS] 单项失败保留七个模型
+[PASS] 重试仅下载目标
+[PASS] 按需文件均鉴权，没有静态模型回退
+[PASS] 匿名请求被拒 /assets
+[PASS] 匿名请求被拒 /boreholes
+[PASS] 匿名请求被拒 /boreholes?scope=RESOURCE
+[PASS] 匿名请求被拒 /auxiliary-models
+[PASS] 匿名请求被拒 /auxiliary-models/1/file
+[PASS] 匿名请求被拒 /assets/35/file?variant=render
+[PASS] 匿名请求被拒 /visual-preferences/me
+[PASS] 未知对象键拒绝且不推进版本
+[PASS] 整页截图 05-settings-1280  docs/v2-p5b-fix/05-settings-1280.png
+[PASS] 整页截图 06-settings-1920  docs/v2-p5b-fix/06-settings-1920.png
+[PASS] 个人配置显式保存
+[PASS] 过期 revision 409
+[PASS] 同版本 Java 存储对象与一键组合
+[PASS] 刷新恢复样式，首屏不按保存组合自动请求
+[PASS] 同账号另一独立浏览器上下文读取样式
+[PASS] 切版本取消下载并清空旧场景
+[PASS] 备用版本不继承正式版参数
+[PASS] 恢复测试前配置
+
+结果：123/123 通过
