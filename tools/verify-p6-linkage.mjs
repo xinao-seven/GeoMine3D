@@ -172,7 +172,7 @@ async function screenshot(name) {
         const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
         if (shot?.data) {
             writeFileSync(path.join(OUT_DIR, `${name}.png`), Buffer.from(shot.data, 'base64'))
-            return `docs/v2-p6-redesign/p6cd/${name}.png`
+            return `docs/v2-p6-redesign/p6cd-layout/${name}.png`
         }
     } catch (err) {
         check(`截图 ${name}`, false, String(err))
