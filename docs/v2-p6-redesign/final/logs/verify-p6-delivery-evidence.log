@@ -1,0 +1,76 @@
+[PASS] 前端构建 npm run build 通过
+[PASS] Java mvn test：258 项 / 255 通过 / 0 失败 / 3 跳过  Tests run: 258, Failures: 0, Errors: 0, Skipped: 3
+[PASS] P6a 数据与基准：43/43  PASS=43 FAIL=0 · regress-p6-data.log
+[PASS] P6b 工作台/四视图（同时为 P2 工作台）：76/76  PASS=76 FAIL=0 · regress-workbench-rerun.log
+[PASS] P2 工作台（P6g 首跑）：76/76  PASS=76 FAIL=0 · regress-workbench.log
+[PASS] P6 回归（统计/白底/帧导出）：62/62  PASS=62 FAIL=0 · regress-p6-rerun.log
+[PASS] P6c/P6d 联动 + 性能分位：82/82  PASS=82 FAIL=0 · regress-p6-linkage-rerun.log
+[PASS] P6e 其余工具：102/102  PASS=102 FAIL=0 · regress-p6-tools-rerun.log
+[PASS] U02 上下文/路由：25/25  PASS=25 FAIL=0 · regress-u02.log
+[PASS] U03 总览/白底：14/14  PASS=14 FAIL=0 · regress-u03.log
+[PASS] U03 真实证据：15/15  PASS=15 FAIL=0 · capture-u03.log
+[PASS] P1 勘探线：81/81  PASS=81 FAIL=0 · regress-p1.log
+[PASS] P2 三轴剖切：23/23  PASS=23 FAIL=0 · regress-p2-clip.log
+[PASS] P2 测距/虚拟孔：34/34  PASS=34 FAIL=0 · regress-p2-measure.log
+[PASS] P4 沉陷正式场：40/40  PASS=40 FAIL=0 · regress-p4-settlement.log
+[PASS] P5A 设置/工具开关：59/59  PASS=59 FAIL=0 · regress-p5a.log
+[PASS] P5B 资源/钻孔口径：123/123  PASS=123 FAIL=0 · regress-p5b.log
+[PASS] P5C 标量着色/标签：46/46  PASS=46 FAIL=0 · regress-p5c.log
+[PASS] P5D 视图/投影/动画：62/62  PASS=62 FAIL=0 · regress-p5d.log
+[PASS] W405 Java 剖面（临时 5178 fixture）：38/38  PASS=38 FAIL=0 · regress-w405.log
+[PASS] F1 剖面填充（临时 5173 fixture）：33/33  PASS=33 FAIL=0 · regress-f1.log
+[PASS] F3 3D/2D 联动 + 书签（临时 5173 fixture）：53/53  PASS=53 FAIL=0 · regress-f3.log
+[PASS] P6g §3 连续操作流程：24/24  PASS=24 FAIL=0 · verify-p6-flow.log
+[PASS] P6g 关 Python 代理 Java 主链路审计：16/16  PASS=16 FAIL=0 · verify-p6-java-only.log
+[PASS] 已保留 P6c/P6d 首跑 ECharts tooltip 控制台偶发记录（81/82）并在重跑取证通过（82/82）
+[PASS] P6a 对账脚本 43/43 通过
+[PASS] §5.1 身份：锦界煤矿三维地质模型 / activeVersionId=7 / 版本 7 READY / Gauss-Kruger / 原点与 20×
+[PASS] §5.1 哈希前缀：catalog 0f335cc82a03 / packageManifest ebb32e1c6e93 / boreholeSnapshot 6dbdabd62f34
+[PASS] §5.1 地层资产：8 对象 / 8 层，显式 5 / 隐式 3 / 其他 0，哈希齐备 8/8，sharedGeometry 8，未识别 0  {"objects":8,"layers":8,"kinds":{"explicit":5,"implicit":3,"other":0}}
+[PASS] §5.1 工程资产：2 份（roadway/roadways 1、workingFace/working_faces 1），shiftM=0.321506，shiftApplied=true
+[PASS] §5.1 沉陷场：1 场 formal_8obj_pim_v1 simulated / 8 层 / 344047 顶点 / 4 期 / 峰值 3.905972 m / dataSha 前缀 413309872fdd
+[PASS] §5.2 全量 RESOURCE：182 孔 / 3268 段（来源版本 8），进尺 25399.53 m（均值 139.558），高程/厚度 8 箱与零厚 4
+[PASS] §5.2 冻结 SNAPSHOT：12 孔 / 268 段（来源版本 7），进尺 1871.32 m（均值 155.943），高程/厚度 8 箱
+[PASS] §5.2 页面与独立复算一致：全量 182/3268、冻结 12/268、分箱一致、来源版 8 / 7 分开
+[PASS] §5.3 剖线 d=0：8/27 环、走廊 16/305、全剖面 2262880.188 m²、L06 42698 m²、厚 3.174 m  {"d":0,"rings":27,"holes":16,"l06":42698,"thick":3.1739}
+[PASS] §5.3 剖线 d=200：8/23 环、走廊 2/32、全剖面 2288227.958 m²、L06 43349 m²、厚 3.258 m  {"d":200,"rings":23,"holes":2,"l06":43349,"thick":3.2585}
+[PASS] §5.3 剖线 d=400：8/23 环、走廊 2/32、全剖面 2315931.905 m²、L06 43927 m²、厚 3.34 m  {"d":400,"rings":23,"holes":2,"l06":43927,"thick":3.3397}
+[PASS] P6c/P6d 联动证据 82/82 且截图为 1920/1280 双尺寸  docs/v2-p6-redesign/p6cd-layout/1920-layout-default.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d0.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d200.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d400.png, docs/v2-p6-redesign/p6cd-layout/1920-trend-click-d400.png, docs/v2-p6-redesign/p6cd-layout/1280-l06-s6400-d200.png
+[PASS] P6c/P6d 性能分位（3×30 s）全部达标（输入/游标≤50、帧≤33、绘制≤100、松手≤800 ms、≤7组/s、单组在途）  {"inputP95":2.2,"cursorP95":1,"frameP95":30,"renderP95":43.8,"releaseP95":115.2,"continuousGroupsPerSecond":7,"active":[1,1],"trendPoints":256,"cache":[8,788480]}
+[PASS] P6c/P6d 请求序号与延迟日志完整（1188 条：200/主动取消，含 ring/corridor 耗时）  {"total":1188,"kinds":{"ring":594,"corridor":594},"status":{"ok200":1187,"aborted":1,"failed":0},"p50":26.1,"p95":74.5}
+[PASS] §5.3 轴切 X：工程 37428192.485 m 交 8 层，31 环 / 4811 三角  {"eng":37428192.485,"layers":8,"loops":31,"tris":4811}
+[PASS] §5.3 轴切 Y：工程 4300064.085 m 交 8 层，25 环 / 5845 三角  {"eng":4300064.085,"layers":8,"loops":25,"tris":5845}
+[PASS] §5.3 轴切 Z：工程 1150.91 m 交 8 层，42 环 / 6005 三角  {"eng":1150.91,"layers":8,"loops":42,"tris":6005}
+[PASS] §5.3 沉陷 L01 沿线剖面期 0：min dz 0 m，s=6400 处 0 m（201 点）  {"min":0,"mid":0}
+[PASS] §5.3 沉陷 L01 沿线剖面期 1：min dz -1.613 m，s=6400 处 -1.078 m（201 点）  {"min":-1.613,"mid":-1.078}
+[PASS] §5.3 沉陷 L01 沿线剖面期 2：min dz -2.714 m，s=6400 处 -1.85 m（201 点）  {"min":-2.714,"mid":-1.85}
+[PASS] §5.3 沉陷 L01 沿线剖面期 3：min dz -3.431 m，s=6400 处 -2.361 m（201 点）  {"min":-3.431,"mid":-2.361}
+[PASS] §5.3 虚拟孔（中点）：8 邻孔 / 最近 J707 186.95 m；煤3-1 顶 104.83 / 底 108.08 / 厚 3.24 m
+[PASS] P6e 测量：记录工程距离与独立复算一致（显示倍率不参与距离）  {"engineering":6937.537,"independent":6937.537,"scaleStableDist":6937.537}
+[PASS] P6e 证据 102/102 且双尺寸截图齐全  1920-clip-panel.png, 1920-clip-samples.png, 1920-clip-final.png, 1920-settlement-profile.png, 1920-settlement-restored.png, 1920-section-settlement-strip.png, 1920-section-settlement-strip-dragged.png, 1920-section-linkage.png, 1920-virtual.png, 1920-measure.png, 1280-clip.png, 1280-settlement.png, 1280-virtual.png, 1280-measure.png, 1280-section-settlement-strip.png
+[PASS] P6b 工作台/四视图证据 76/76，1920/1280 双尺寸四视图快照齐全
+[PASS] P6f 证据 62/62 且无 Python 业务请求
+[PASS] P6f 独立统计与 §5.2 全量/冻结一致（182/3268、12/268）
+[PASS] 导出 fig5-4：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据  {"sha256":"b3d1169e0fdd106c","bytes":1263123,"alphaMin":255,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],"buildCommit":"96a3ba34a75a"}
+[PASS] 导出 fig5-5：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据  {"sha256":"6f761d12608fec69","bytes":1287699,"alphaMin":255,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],"buildCommit":"96a3ba34a75a"}
+[PASS] 导出 fig5-6：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据  {"sha256":"8fde67fc1d84e9b3","bytes":581747,"alphaMin":255,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],"buildCommit":"96a3ba34a75a"}
+[PASS] 导出 fig5-7：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据  {"sha256":"260e0fa801ca9672","bytes":1259064,"alphaMin":255,"corners":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],"buildCommit":"96a3ba34a75a"}
+[PASS] 四图 provenance 均记录 figureId/projectId/versionId/buildCommit/requests/analysis/输出哈希
+[PASS] §5.3 fig5-4 固定 B—B′：8 对象 / 27 环 / 净面积 2262880.188 m²
+[PASS] §5.3 fig5-5 固定两点测距 = 8242.045 m（工程距离，不随 20× 显示倍率）
+[PASS] §5.3 fig5-6 同线 2D 环 + 走廊：8/27 环、16/305 孔段、净面积 2262880.188 m²
+[PASS] §5.3 fig5-7 中点虚拟孔：17 层 / 8 邻孔 / J707 186.95 m，煤3-1 顶 104.83 / 底 108.08 / 厚 3.24 m
+[PASS] clean=0 导出与 clean=1 图哈希一致（页面只读图注不进入 PNG）  fig5-6_BB_section_v7_20261215.png 8fde67fc1d84e9b3
+[PASS] 帧序列 p6f-clip：4 帧，manifest 哈希与 PNG 一致，恢复状态记录完整  {"status":"ok","frames":4,"restored":"restored"}
+[PASS] 帧序列 p6f-settle：4 帧，manifest 哈希与 PNG 一致，恢复状态记录完整  {"status":"ok","frames":4,"restored":"restored"}
+[PASS] 帧序列 p6f-slow：3 帧，manifest 哈希与 PNG 一致，恢复状态记录完整  {"status":"ok","frames":3,"restored":"restored"}
+[PASS] 帧导出三类（剖切/沉陷/慢帧剖面）manifest 与 PNG 哈希复核完成
+[PASS] 关键帧覆盖 1920×1080 与 1280×800 两档（剖面双轴/扫掠趋势/实际读数/工具状态 + 统计四视图）  24 张
+[PASS] §3 连续操作流程自动化 24/24：不离开分析完成拖动/播放/暂停/换工具/切统计再返回，两尺寸无横向溢出  {"checks":24,"steps":18,"requests":{"totalCalls":22,"sectionCalls":14,"latencyMs":{"p50":17.6,"p95":50.7,"max":50.7,"count":14},"firstSeq":1,"lastSeq":22}}
+[PASS] §3 流程请求序号与延迟记录已存档（seq 1..N 连续）  {"totalCalls":22,"sectionCalls":14,"latencyMs":{"p50":17.6,"p95":50.7,"max":50.7,"count":14},"firstSeq":1,"lastSeq":22}
+[PASS] §3 流程中无 Python 旧业务请求（/api、/static/models、/data）  {"legacy":0,"debugBridgeWs":4}
+[PASS] 关 Python 业务代理（8000 拒连）下普通用户路由全走 Java：14 路由零旧业务请求、零旧 WS、Java 请求非零  {"proxy":{"base":"http://127.0.0.1:8000","reachable":false,"error":"ECONNREFUSED"},"routes":14,"java":201,"legacy":0}
+[PASS] 夹具结果单列（W405 临时 5178 / F1/F3 临时 5173 fixture 服务，已停止）
+[PASS] 自动化通过与业主走查分别登记（本轮仅自动化；业主走查待执行）
+
+ALL PASS  74/74

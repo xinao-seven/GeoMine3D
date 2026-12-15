@@ -1,0 +1,14 @@
+checkedAt=2026-12-15T23:20:58+08:00
+localhost:5185 -> 200
+localhost:18080 -> 401
+localhost:5178 -> 000 (未监听)
+localhost:5173 -> 000 (未监听)
+localhost:8000 -> 000 (未监听)
+--- listening ports:
+  TCP    0.0.0.0:5185           0.0.0.0:0              LISTENING       27196
+  TCP    0.0.0.0:18080          0.0.0.0:0              LISTENING       33760
+  TCP    [::]:18080             [::]:0                 LISTENING       33760
+--- java api auth-check:
+POST /api/v1/auth/login -> 200
+--- vite 5185 mode:
+GET / -> 200

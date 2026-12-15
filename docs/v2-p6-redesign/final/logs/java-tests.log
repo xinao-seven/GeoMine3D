@@ -1,0 +1,471 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< com.geomine3d:geomine3d-backend >-------------------
+[INFO] Building geomine3d-backend 0.1.0-W1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ geomine3d-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 11 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ geomine3d-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ geomine3d-backend ---
+[INFO] Copying 18 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ geomine3d-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ geomine3d-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.geomine3d.analysis.AnalysisCacheApiTest
+22:22:26.720 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.geomine3d.analysis.AnalysisCacheApiTest]: AnalysisCacheApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:22:26.867 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.geomine3d.GeoMine3DApplication for test class com.geomine3d.analysis.AnalysisCacheApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:22:39.339+08:00 INFO  [] c.g.analysis.AnalysisCacheApiTest - Starting AnalysisCacheApiTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:22:39.340+08:00 INFO  [] c.g.analysis.AnalysisCacheApiTest - The following 1 profile is active: "test"
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\xinao\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-15T22:22:46.808+08:00 INFO  [] c.g.analysis.AnalysisCacheApiTest - Started AnalysisCacheApiTest in 19.772 seconds (process running for 20.932)
+2026-12-15T22:22:47.050+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 已创建初始 ADMIN 账户: admin
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.09 s -- in com.geomine3d.analysis.AnalysisCacheApiTest
+[INFO] Running com.geomine3d.analysis.AnalysisCacheDegradationIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:22:48.706+08:00 INFO  [] c.g.analysis.AnalysisCacheDegradationIT - Starting AnalysisCacheDegradationIT using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:22:48.707+08:00 INFO  [] c.g.analysis.AnalysisCacheDegradationIT - The following 1 profile is active: "test"
+2026-12-15T22:22:49.935+08:00 INFO  [] c.g.analysis.AnalysisCacheDegradationIT - Started AnalysisCacheDegradationIT in 1.267 seconds (process running for 24.058)
+2026-12-15T22:22:49.940+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+2026-12-15T22:22:50.095+08:00 WARN  [558a03ebdf094894b1b635855da5efd9] c.g.infra.cache.RedisAnalysisCache - Redis 分析缓存读取失败，10000 ms 内降级为直算：Unable to connect to Redis
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.464 s -- in com.geomine3d.analysis.AnalysisCacheDegradationIT
+[INFO] Running com.geomine3d.analysis.AnalysisCacheKeyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.geomine3d.analysis.AnalysisCacheKeyTest
+[INFO] Running com.geomine3d.analysis.AnalysisCachePerformanceIT
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.geomine3d.analysis.AnalysisCachePerformanceIT
+[INFO] Running com.geomine3d.analysis.AnalysisCacheServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in com.geomine3d.analysis.AnalysisCacheServiceTest
+[INFO] Running com.geomine3d.analysis.AnalysisGoldenApiIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:22:50.250+08:00 INFO  [] c.geomine3d.analysis.AnalysisGoldenApiIT - Starting AnalysisGoldenApiIT using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:22:50.250+08:00 INFO  [] c.geomine3d.analysis.AnalysisGoldenApiIT - The following 1 profile is active: "test"
+2026-12-15T22:22:51.250+08:00 INFO  [] c.geomine3d.analysis.AnalysisGoldenApiIT - Started AnalysisGoldenApiIT in 1.023 seconds (process running for 25.373)
+2026-12-15T22:22:51.255+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.278 s -- in com.geomine3d.analysis.AnalysisGoldenApiIT
+[INFO] Running com.geomine3d.analysis.RedisAnalysisCacheTest
+2026-12-15T22:22:52.744+08:00 WARN  [] c.g.infra.cache.RedisAnalysisCache - Redis 分析缓存读取失败，30000 ms 内降级为直算：down
+2026-12-15T22:22:52.751+08:00 WARN  [] c.g.infra.cache.RedisAnalysisCache - Redis 分析缓存写入失败，30000 ms 内降级为直算：down
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.253 s -- in com.geomine3d.analysis.RedisAnalysisCacheTest
+[INFO] Running com.geomine3d.api.OpenApiDocumentationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.776 s -- in com.geomine3d.api.OpenApiDocumentationTest
+[INFO] Running com.geomine3d.asset.AssetApiTest
+2026-12-15T22:22:53.705+08:00 WARN  [85b8265d186642c3bb0844ce0ece3fea] c.g.api.common.GlobalExceptionHandler - [85b8265d186642c3bb0844ce0ece3fea] 404 NOT_FOUND - 该资产未登记 vtu 文件
+2026-12-15T22:22:53.750+08:00 WARN  [4aa0abcef63d4a27825e13e0c0a63d7c] c.g.api.common.GlobalExceptionHandler - [4aa0abcef63d4a27825e13e0c0a63d7c] 400 INVALID_REQUEST - variant 必须是 render、shell 或 vtu
+2026-12-15T22:22:53.852+08:00 WARN  [67be2091078e4013b2892281ce98eb45] c.g.api.common.GlobalExceptionHandler - [67be2091078e4013b2892281ce98eb45] 409 VERSION_IMMUTABLE - 版本已密封，资产不可修改
+2026-12-15T22:22:53.857+08:00 WARN  [8af1991c2f4e432ca41687b71d28add0] c.g.api.common.GlobalExceptionHandler - [8af1991c2f4e432ca41687b71d28add0] 409 VERSION_IMMUTABLE - 版本已密封，资产不可修改
+2026-12-15T22:22:53.860+08:00 WARN  [e4be31080eb1450eb54cbd32e6766d1a] c.g.api.common.GlobalExceptionHandler - [e4be31080eb1450eb54cbd32e6766d1a] 409 VERSION_IMMUTABLE - 版本已密封，资产不可修改
+2026-12-15T22:22:53.942+08:00 WARN  [2c5af2d70d1d4b51a1fc193c0a7a5006] c.g.api.common.GlobalExceptionHandler - [2c5af2d70d1d4b51a1fc193c0a7a5006] 400 INVALID_REQUEST - 缺少 multipart 部分: metadata
+2026-12-15T22:22:53.944+08:00 WARN  [d6270a8aa34542f2b44bfe43d7b2b00e] c.g.api.common.GlobalExceptionHandler - [d6270a8aa34542f2b44bfe43d7b2b00e] 400 INVALID_REQUEST - 缺少 multipart 部分: renderGlb
+2026-12-15T22:22:53.949+08:00 WARN  [9c9086079c4246458e086ba5097a3a7c] c.g.api.common.GlobalExceptionHandler - [9c9086079c4246458e086ba5097a3a7c] 400 INVALID_REQUEST - code 必须以字母或数字开头，且只含字母、数字、_ . -，长度 1..64
+2026-12-15T22:22:53.953+08:00 WARN  [6dc057b6677544908cc72052afdf539c] c.g.api.common.GlobalExceptionHandler - [6dc057b6677544908cc72052afdf539c] 400 INVALID_REQUEST - layerIndex 必须大于 0
+2026-12-15T22:22:53.959+08:00 WARN  [89dfa86331c2443a869a816a0001a543] c.g.api.common.GlobalExceptionHandler - [89dfa86331c2443a869a816a0001a543] 400 INVALID_REQUEST - 请求参数校验失败
+2026-12-15T22:22:53.964+08:00 WARN  [5dba814363a5409eac136ea034431273] c.g.api.common.GlobalExceptionHandler - [5dba814363a5409eac136ea034431273] 400 INVALID_REQUEST - 文件为空：r.glb
+2026-12-15T22:22:54.076+08:00 WARN  [57fdf19a79834a1d9cb1b30c267bdcca] c.g.api.common.GlobalExceptionHandler - [57fdf19a79834a1d9cb1b30c267bdcca] 409 ASSET_CONFLICT - 资产编码已存在：L01
+2026-12-15T22:22:54.327+08:00 WARN  [3ed7cbfb3ab54588badef63cba175f50] c.g.api.common.GlobalExceptionHandler - [3ed7cbfb3ab54588badef63cba175f50] 404 NOT_FOUND - 资产不存在或不属于该版本
+2026-12-15T22:22:54.329+08:00 WARN  [0424b9e0f716453aa813b389a1a2f5cf] c.g.api.common.GlobalExceptionHandler - [0424b9e0f716453aa813b389a1a2f5cf] 404 NOT_FOUND - 资产不存在或不属于该版本
+2026-12-15T22:22:54.332+08:00 WARN  [59b67858a0f44e7ea6fa465cb72f80bd] c.g.api.common.GlobalExceptionHandler - [59b67858a0f44e7ea6fa465cb72f80bd] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:22:54.557+08:00 WARN  [1a71ae8c5c2e4788b2b178c98dde8062] c.g.api.common.GlobalExceptionHandler - [1a71ae8c5c2e4788b2b178c98dde8062] 403 FORBIDDEN - 权限不足
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.144 s -- in com.geomine3d.asset.AssetApiTest
+[INFO] Running com.geomine3d.audit.AuditApiTest
+2026-12-15T22:22:54.773+08:00 WARN  [bc96e22543b2465a9678a2e40c95fe66] c.g.api.common.GlobalExceptionHandler - [bc96e22543b2465a9678a2e40c95fe66] 422 PACKAGE_INVALID - 交付包缺少文件：shells/L01_shell.glb
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.262 s -- in com.geomine3d.audit.AuditApiTest
+[INFO] Running com.geomine3d.auth.AuthApiTest
+2026-12-15T22:22:55.139+08:00 WARN  [54601e162dbc435ca8ad9b2a71ca8f40] c.g.api.common.GlobalExceptionHandler - [54601e162dbc435ca8ad9b2a71ca8f40] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:55.454+08:00 WARN  [bb0150d06ede4129b5653ac8b5831005] c.g.api.common.GlobalExceptionHandler - [bb0150d06ede4129b5653ac8b5831005] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:55.642+08:00 WARN  [0301a8150f5745cf92dcbbc92fe53ba2] c.g.i.s.RestAuthenticationEntryPoint - [0301a8150f5745cf92dcbbc92fe53ba2] 401 GET /api/v1/auth/me - 账户不存在或已禁用
+2026-12-15T22:22:55.649+08:00 WARN  [28294d015698475cb0b397cbe041ca23] c.g.i.s.RestAuthenticationEntryPoint - [28294d015698475cb0b397cbe041ca23] 401 GET /api/v1/projects - 需要登录认证
+2026-12-15T22:22:55.654+08:00 WARN  [trace-test-0001] c.g.i.s.RestAuthenticationEntryPoint - [trace-test-0001] 401 GET /api/v1/projects - 需要登录认证
+2026-12-15T22:22:55.658+08:00 WARN  [3b3ed6da1f094d96bf2680cea08f8426] c.g.i.s.RestAuthenticationEntryPoint - [3b3ed6da1f094d96bf2680cea08f8426] 401 GET /api/v1/auth/me - 认证令牌无效
+2026-12-15T22:22:55.717+08:00 WARN  [e8f9e9da319f490f83579401799ef62b] c.g.api.common.GlobalExceptionHandler - [e8f9e9da319f490f83579401799ef62b] 401 INVALID_CREDENTIALS - 用户名或密码错误
+2026-12-15T22:22:55.724+08:00 WARN  [ed779f9350534028bebe985e5de71be4] c.g.i.s.RestAuthenticationEntryPoint - [ed779f9350534028bebe985e5de71be4] 401 GET /api/v1/auth/me - 认证令牌已过期
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.787 s -- in com.geomine3d.auth.AuthApiTest
+[INFO] Running com.geomine3d.auth.JwtServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.geomine3d.auth.JwtServiceTest
+[INFO] Running com.geomine3d.auth.RolePermissionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.auth.RolePermissionTest
+[INFO] Running com.geomine3d.bookmark.BookmarkApiTest
+2026-12-15T22:22:55.849+08:00 WARN  [24a470b66f01450eacd8954c007c9e53] c.g.api.common.GlobalExceptionHandler - [24a470b66f01450eacd8954c007c9e53] 409 VERSION_NOT_READY - 书签只能固定到 READY 版本，版本 18 仍是草稿
+2026-12-15T22:22:55.972+08:00 WARN  [c58731ff0eb648e3b02bb51ceac98ef7] c.g.api.common.GlobalExceptionHandler - [c58731ff0eb648e3b02bb51ceac98ef7] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与修改书签
+2026-12-15T22:22:55.975+08:00 WARN  [fd2070898bd6438d8f02f532fa1b134a] c.g.api.common.GlobalExceptionHandler - [fd2070898bd6438d8f02f532fa1b134a] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与修改书签
+2026-12-15T22:22:56.203+08:00 WARN  [bd161a1d3d8b422caba57a2b7f9fb8cb] c.g.api.common.GlobalExceptionHandler - [bd161a1d3d8b422caba57a2b7f9fb8cb] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:56.205+08:00 WARN  [fe011be3ac6f4bdeb8348ec8eae03840] c.g.api.common.GlobalExceptionHandler - [fe011be3ac6f4bdeb8348ec8eae03840] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:56.206+08:00 WARN  [a359f0b7512440d1ab698c053cf940f9] c.g.api.common.GlobalExceptionHandler - [a359f0b7512440d1ab698c053cf940f9] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:56.333+08:00 WARN  [199a768e56d14b5c8b8d1366706b46cc] c.g.api.common.GlobalExceptionHandler - [199a768e56d14b5c8b8d1366706b46cc] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:56.433+08:00 WARN  [e8474b347a9d44bbb950053fd15841b8] c.g.api.common.GlobalExceptionHandler - [e8474b347a9d44bbb950053fd15841b8] 404 NOT_FOUND - 书签 4 引用的模型版本已删除或不属于该项目
+2026-12-15T22:22:56.440+08:00 WARN  [ab52ef5d4e864ce89fe57ec9cfa076fb] c.g.api.common.GlobalExceptionHandler - [ab52ef5d4e864ce89fe57ec9cfa076fb] 404 NOT_FOUND - 书签 4 引用的模型版本已删除或不属于该项目
+2026-12-15T22:22:56.537+08:00 WARN  [a0f130d705a24f4e9a319553c08ecbe7] c.g.api.common.GlobalExceptionHandler - [a0f130d705a24f4e9a319553c08ecbe7] 400 INVALID_REQUEST - modelVersionId 必须是十进制版本 ID
+2026-12-15T22:22:57.015+08:00 WARN  [6177ff2d2e7e4f71904d151eaf28e1fe] c.g.api.common.GlobalExceptionHandler - [6177ff2d2e7e4f71904d151eaf28e1fe] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.017+08:00 WARN  [f1a32620900544c097fa0355c679eaf7] c.g.api.common.GlobalExceptionHandler - [f1a32620900544c097fa0355c679eaf7] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:57.018+08:00 WARN  [d0338b8ab30946deb58e7db33789001b] c.g.api.common.GlobalExceptionHandler - [d0338b8ab30946deb58e7db33789001b] 403 FORBIDDEN - 权限不足
+2026-12-15T22:22:57.034+08:00 WARN  [6d22797a8167476da66f033dd5a297aa] c.g.api.common.GlobalExceptionHandler - [6d22797a8167476da66f033dd5a297aa] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.036+08:00 WARN  [a4f26339946549c3a7fcdd7792e0c2a9] c.g.api.common.GlobalExceptionHandler - [a4f26339946549c3a7fcdd7792e0c2a9] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.128+08:00 WARN  [a9b5c8db862d4da38e247d1e34c7f31a] c.g.api.common.GlobalExceptionHandler - [a9b5c8db862d4da38e247d1e34c7f31a] 400 INVALID_REQUEST - 剖面端点 A 必须是有限数值
+2026-12-15T22:22:57.248+08:00 WARN  [669118e64761405381d4343ca52a1b3a] c.g.api.common.GlobalExceptionHandler - [669118e64761405381d4343ca52a1b3a] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.250+08:00 WARN  [a8aac3586cec4ac19119136f9039707e] c.g.api.common.GlobalExceptionHandler - [a8aac3586cec4ac19119136f9039707e] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.252+08:00 WARN  [91290f730b5c46b19f36fbe9d7738a22] c.g.api.common.GlobalExceptionHandler - [91290f730b5c46b19f36fbe9d7738a22] 404 NOT_FOUND - 书签不存在或不属于该项目
+2026-12-15T22:22:57.254+08:00 WARN  [db5bafa888c84b6d98be4074019a68c7] c.g.api.common.GlobalExceptionHandler - [db5bafa888c84b6d98be4074019a68c7] 404 NOT_FOUND - 模型版本不存在或不属于该项目
+2026-12-15T22:22:57.547+08:00 WARN  [bb0e845d439846a7adcc276b3eee1e2b] c.g.api.common.GlobalExceptionHandler - [bb0e845d439846a7adcc276b3eee1e2b] 400 INVALID_REQUEST - 请求参数校验失败
+2026-12-15T22:22:57.549+08:00 WARN  [4f3b31bf63d24e4aa1f0381ab332b00e] c.g.api.common.GlobalExceptionHandler - [4f3b31bf63d24e4aa1f0381ab332b00e] 400 INVALID_REQUEST - 请求参数校验失败
+2026-12-15T22:22:57.552+08:00 WARN  [54221e9a3d8b4bc9982534f2840e20bc] c.g.api.common.GlobalExceptionHandler - [54221e9a3d8b4bc9982534f2840e20bc] 400 INVALID_REQUEST - 剖面端点 A、B 必须不同且相距至少 1e-6 m
+2026-12-15T22:22:57.554+08:00 WARN  [0f20c0d7988949a9acb8da1cfdfb42fd] c.g.api.common.GlobalExceptionHandler - [0f20c0d7988949a9acb8da1cfdfb42fd] 400 INVALID_REQUEST - camera.positionM 与 camera.targetM 不能重合
+2026-12-15T22:22:57.556+08:00 WARN  [7850575ee5d640cfb7c59a8a84f9600e] c.g.api.common.GlobalExceptionHandler - [7850575ee5d640cfb7c59a8a84f9600e] 400 INVALID_REQUEST - camera.up 必须是单位向量
+2026-12-15T22:22:57.557+08:00 WARN  [060bc813cb3d491db5c77f011bbca08b] c.g.api.common.GlobalExceptionHandler - [060bc813cb3d491db5c77f011bbca08b] 400 INVALID_REQUEST - camera.up 不能与视线方向共线
+2026-12-15T22:22:57.559+08:00 WARN  [36866f61ae7641e69973dd3021aeedbd] c.g.api.common.GlobalExceptionHandler - [36866f61ae7641e69973dd3021aeedbd] 400 INVALID_REQUEST - camera.zoom 必须为有限正数
+2026-12-15T22:22:57.560+08:00 WARN  [281ffca326454a0aaad85129a780c8f7] c.g.api.common.GlobalExceptionHandler - [281ffca326454a0aaad85129a780c8f7] 400 INVALID_REQUEST - retainedSide 必须为 LEFT 或 RIGHT
+2026-12-15T22:22:57.563+08:00 WARN  [6c14b5b9e38e4ee19007d996426e483d] c.g.api.common.GlobalExceptionHandler - [6c14b5b9e38e4ee19007d996426e483d] 400 INVALID_REQUEST - layerStates[0].opacity 必须在 [0,1] 内
+2026-12-15T22:22:57.565+08:00 WARN  [39e50f36649c44b5b6c72c0ee9f06636] c.g.api.common.GlobalExceptionHandler - [39e50f36649c44b5b6c72c0ee9f06636] 400 INVALID_REQUEST - 图层 L99 不存在于指定版本
+2026-12-15T22:22:57.566+08:00 WARN  [335f243de44f4bcba2cd7ac76dd5de0c] c.g.api.common.GlobalExceptionHandler - [335f243de44f4bcba2cd7ac76dd5de0c] 400 INVALID_REQUEST - layerStates 中 objectCode 不能重复: L01
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.838 s -- in com.geomine3d.bookmark.BookmarkApiTest
+[INFO] Running com.geomine3d.borehole.BoreholeSnapshotApiTest
+2026-12-15T22:22:58.070+08:00 WARN  [5f75965d2d4f4b018b48c0c926e91629] c.g.api.common.GlobalExceptionHandler - [5f75965d2d4f4b018b48c0c926e91629] 422 PACKAGE_INVALID - 层段深度必须满足 0 ≤ 顶深 ≤ 底深 ≤ 孔深
+2026-12-15T22:22:58.564+08:00 WARN  [463923c3fa4543cb8e71cc45540c9803] c.g.api.common.GlobalExceptionHandler - [463923c3fa4543cb8e71cc45540c9803] 422 PACKAGE_INVALID - 钻孔快照 CRS 与项目不一致
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.950 s -- in com.geomine3d.borehole.BoreholeSnapshotApiTest
+[INFO] Running com.geomine3d.domain.model.AuxiliaryModelApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:00.570+08:00 INFO  [] c.g.domain.model.AuxiliaryModelApiTest - Starting AuxiliaryModelApiTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:00.570+08:00 INFO  [] c.g.domain.model.AuxiliaryModelApiTest - The following 1 profile is active: "test"
+2026-12-15T22:23:01.441+08:00 INFO  [] c.g.domain.model.AuxiliaryModelApiTest - Started AuxiliaryModelApiTest in 0.888 seconds (process running for 35.564)
+2026-12-15T22:23:01.444+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+2026-12-15T22:23:01.601+08:00 WARN  [e4dba0c1f6f1420d84c2807f1f898eed] c.g.api.common.GlobalExceptionHandler - [e4dba0c1f6f1420d84c2807f1f898eed] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:01.615+08:00 WARN  [69ae9da734b247da946ba31c6e64e58f] c.g.api.common.GlobalExceptionHandler - [69ae9da734b247da946ba31c6e64e58f] 409 VERSION_NOT_READY - 只能向 READY 版本补录
+2026-12-15T22:23:01.621+08:00 WARN  [b52e7b7a02a348ffb6d7c4b8e79f7cfd] c.g.api.common.GlobalExceptionHandler - [b52e7b7a02a348ffb6d7c4b8e79f7cfd] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:01.626+08:00 WARN  [775ed7f2882b4fe2adc0c05b6fd7da2e] c.g.api.common.GlobalExceptionHandler - [775ed7f2882b4fe2adc0c05b6fd7da2e] 404 NOT_FOUND - 附属资产不存在或不属于该版本
+2026-12-15T22:23:01.723+08:00 WARN  [0f03bf3cd5d84b64bdc628a29aae52b9] c.g.api.common.GlobalExceptionHandler - [0f03bf3cd5d84b64bdc628a29aae52b9] 422 PACKAGE_INVALID - alignment 与 QA 原件不一致
+2026-12-15T22:23:01.761+08:00 WARN  [3d24d40a7b734e86b5aa3b067bb7f38b] c.g.api.common.GlobalExceptionHandler - [3d24d40a7b734e86b5aa3b067bb7f38b] 422 PACKAGE_INVALID - alignment 与 QA 原件不一致
+2026-12-15T22:23:01.983+08:00 WARN  [58046cdb26ae45a1aa6df672f48afc91] c.g.api.common.GlobalExceptionHandler - [58046cdb26ae45a1aa6df672f48afc91] 409 ASSET_CONFLICT - 目标版本与 12-04 正式包、钻孔快照或工程原点不符
+2026-12-15T22:23:02.101+08:00 WARN  [c6e7dc90d7b54da4862a7276be40394d] c.g.api.common.GlobalExceptionHandler - [c6e7dc90d7b54da4862a7276be40394d] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与发布
+2026-12-15T22:23:02.370+08:00 WARN  [686a852289434fef8815b5d6f4ad4eb1] c.g.api.common.GlobalExceptionHandler - [686a852289434fef8815b5d6f4ad4eb1] 409 CONFLICT - 唯一约束冲突
+2026-12-15T22:23:02.557+08:00 WARN  [210afd3ac61f4ad7bb1bae2f90df8c08] c.g.i.s.RestAuthenticationEntryPoint - [210afd3ac61f4ad7bb1bae2f90df8c08] 401 GET /api/v1/projects/49/versions/51/auxiliary-models - 需要登录认证
+2026-12-15T22:23:02.578+08:00 WARN  [efac66d770d84d6a8af0e85c9ceefa05] c.g.i.s.RestAuthenticationEntryPoint - [efac66d770d84d6a8af0e85c9ceefa05] 401 GET /api/v1/projects/49/versions/51/auxiliary-models/12/file - 需要登录认证
+2026-12-15T22:23:02.701+08:00 WARN  [15d32c13ad35481f93e1c549702a4045] c.g.api.common.GlobalExceptionHandler - [15d32c13ad35481f93e1c549702a4045] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:02.842+08:00 WARN  [70bf594231d141c0ac8f6bee70023dfc] c.g.api.common.GlobalExceptionHandler - [70bf594231d141c0ac8f6bee70023dfc] 403 FORBIDDEN - 权限不足
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.340 s -- in com.geomine3d.domain.model.AuxiliaryModelApiTest
+[INFO] Running com.geomine3d.domain.model.QaEngineeringSourceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.model.QaEngineeringSourceTest
+[INFO] Running com.geomine3d.domain.model.SettlementFieldApiTest
+2026-12-15T22:23:02.993+08:00 WARN  [bde528ea74b24b1c860425f04cd4dee4] c.g.api.common.GlobalExceptionHandler - [bde528ea74b24b1c860425f04cd4dee4] 422 SETTLEMENT_FIELD_INVALID - 只接受 dataKind=simulated 的模拟沉陷场（当前系统不接实测数据）
+2026-12-15T22:23:03.008+08:00 WARN  [5e25aa47700e460391a1daee11165085] c.g.api.common.GlobalExceptionHandler - [5e25aa47700e460391a1daee11165085] 422 SETTLEMENT_FIELD_INVALID - 数组 sha256 与 manifest 不一致（文件损坏或传错场）
+2026-12-15T22:23:03.022+08:00 WARN  [8ae7fffd946b43e59eccca748e80af49] c.g.api.common.GlobalExceptionHandler - [8ae7fffd946b43e59eccca748e80af49] 422 SETTLEMENT_FIELD_INVALID - 对象 L01 的 GLB 哈希与目标版本资产不一致（可能传了旧包/旧场）
+2026-12-15T22:23:03.175+08:00 WARN  [758c874c51bf4778a094d6e15a6011e7] c.g.api.common.GlobalExceptionHandler - [758c874c51bf4778a094d6e15a6011e7] 422 SETTLEMENT_FIELD_INVALID - 阶段序号越界: 9（共 2 期）
+2026-12-15T22:23:03.182+08:00 WARN  [1faa579609f54ef0ad3417c5596e9499] c.g.api.common.GlobalExceptionHandler - [1faa579609f54ef0ad3417c5596e9499] 422 SETTLEMENT_FIELD_INVALID - 剖面线长度为 0，请给出两个不同的端点
+2026-12-15T22:23:03.296+08:00 WARN  [b97d6f034ec84970a80c869e8af37f01] c.g.api.common.GlobalExceptionHandler - [b97d6f034ec84970a80c869e8af37f01] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与发布
+2026-12-15T22:23:03.433+08:00 WARN  [dc1d91460b69495588bcd849a9e1ba13] c.g.api.common.GlobalExceptionHandler - [dc1d91460b69495588bcd849a9e1ba13] 422 SETTLEMENT_FIELD_INVALID - 数组 sha256 与 manifest 不一致（文件损坏或传错场）
+2026-12-15T22:23:03.598+08:00 WARN  [8a8bada575fd45d5a2c80a9b5e120e1f] c.g.api.common.GlobalExceptionHandler - [8a8bada575fd45d5a2c80a9b5e120e1f] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:03.602+08:00 WARN  [1cb37ee348cf43188ee1a72300f6da17] c.g.api.common.GlobalExceptionHandler - [1cb37ee348cf43188ee1a72300f6da17] 404 NOT_FOUND - 沉陷场不存在或不属于该版本
+2026-12-15T22:23:03.829+08:00 WARN  [6e5df16daf0f472dbc05fa08b1b5636c] c.g.api.common.GlobalExceptionHandler - [6e5df16daf0f472dbc05fa08b1b5636c] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:03.957+08:00 WARN  [d445e95da1dc4ae1bf93f2e52c9073ba] c.g.api.common.GlobalExceptionHandler - [d445e95da1dc4ae1bf93f2e52c9073ba] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:04.053+08:00 WARN  [42714f99fc8e417ba1b2cb818aef083e] c.g.i.s.RestAuthenticationEntryPoint - [42714f99fc8e417ba1b2cb818aef083e] 401 GET /api/v1/projects/57/versions/59/settlement-fields - 需要登录认证
+2026-12-15T22:23:04.176+08:00 WARN  [b0889aa5d90c43b9bd811549a3b0ae83] c.g.api.common.GlobalExceptionHandler - [b0889aa5d90c43b9bd811549a3b0ae83] 409 VERSION_NOT_READY - 沉陷场只能绑定到已封存（READY）的正式版本
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.312 s -- in com.geomine3d.domain.model.SettlementFieldApiTest
+[INFO] Running com.geomine3d.domain.modeling.engine.EngineExitCodesTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.modeling.engine.EngineExitCodesTest
+[INFO] Running com.geomine3d.domain.modeling.EngineInputFilesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.geomine3d.domain.modeling.EngineInputFilesTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputHashTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.geomine3d.domain.modeling.ModelingInputHashTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.geomine3d.domain.modeling.ModelingInputServiceTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingInputValidatorTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.geomine3d.domain.modeling.ModelingInputValidatorTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingParametersTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.geomine3d.domain.modeling.ModelingParametersTest
+[INFO] Running com.geomine3d.domain.modeling.ModelingXlsxTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in com.geomine3d.domain.modeling.ModelingXlsxTest
+[INFO] Running com.geomine3d.e2e.MainChainE2EIT
+
+================ W7 E2E MAIN CHAIN ================
+  PASS  login ADMIN  |  userId=1 role=ADMIN
+  PASS  create project  |  id=59 revision=0
+  PASS  import 12-04 package  |  version=62 assets=8 holes=12 segments=268
+  PASS  publish version  |  action=PUBLISH to=62
+  PASS  section B-B'  |  objects=8 rings=27 lengthM=12800.0 zRange=1041.0..1293.34
+  PASS  corridor +/-300m  |  holes=12 segments=268 absOffset=113.96..293.57 m
+  PASS  virtual borehole midpoint  |  nearest=J707 186.95 m 煤3-1=104.80/108.04/3.23 m
+  PASS  bookmark save/read  |  id=13 version=62 retainedSide=LEFT listTotal=1
+  report: C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java\target\w7-e2e-main-chain-report.json
+===================================================
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.755 s -- in com.geomine3d.e2e.MainChainE2EIT
+[INFO] Running com.geomine3d.geometry.GlbReaderTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.geomine3d.geometry.GlbReaderTest
+[INFO] Running com.geomine3d.geometry.section.SectionChainLiteralPortTest
+U04F2 literal segments=1100 chains=11
+literal chain 0 segments=2 area=0.0
+literal chain 1 segments=471 area=98668.85875000432
+literal chain 2 segments=29 area=49.0
+literal chain 3 segments=17 area=127.73885000031441
+literal chain 4 segments=12 area=0.0
+literal chain 5 segments=25 area=153.0
+literal chain 6 segments=2 area=0.0
+literal chain 7 segments=300 area=61802.48274999671
+literal chain 8 segments=2 area=0.0
+literal chain 9 segments=12 area=85.32265000000189
+literal chain 10 segments=139 area=10075.076750001637
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in com.geomine3d.geometry.section.SectionChainLiteralPortTest
+[INFO] Running com.geomine3d.geometry.section.SectionGeometryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.geomine3d.geometry.section.SectionGeometryTest
+[INFO] Running com.geomine3d.geometry.section.SectionGoldenTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.021 s -- in com.geomine3d.geometry.section.SectionGoldenTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuReaderTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.geomine3d.geometry.vtu.VtuReaderTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuSliceAreaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.geomine3d.geometry.vtu.VtuSliceAreaTest
+[INFO] Running com.geomine3d.geometry.vtu.VtuSliceGoldenTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in com.geomine3d.geometry.vtu.VtuSliceGoldenTest
+[INFO] Running com.geomine3d.health.HealthApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.geomine3d.health.HealthApiTest
+[INFO] Running com.geomine3d.health.SchemaHealthIndicatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.180 s -- in com.geomine3d.health.SchemaHealthIndicatorTest
+[INFO] Running com.geomine3d.infra.modeling.DockerCommandBuilderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.geomine3d.infra.modeling.DockerCommandBuilderTest
+[INFO] Running com.geomine3d.infra.modeling.DockerModelingEngineRunnerTest
+2026-12-15T22:23:05.645+08:00 WARN  [] c.g.i.m.DockerModelingEngineRunner - 建模任务 42 超过 PT0.08S 未完成，强制结束容器
+2026-12-15T22:23:05.649+08:00 WARN  [] c.g.i.m.DockerModelingEngineRunner - 建模任务 42 无法启动 docker：docker not found
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.132 s -- in com.geomine3d.infra.modeling.DockerModelingEngineRunnerTest
+[INFO] Running com.geomine3d.infra.modeling.EngineProgressParserTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.geomine3d.infra.modeling.EngineProgressParserTest
+[INFO] Running com.geomine3d.migration.FlywayMigrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.259 s -- in com.geomine3d.migration.FlywayMigrationTest
+[INFO] Running com.geomine3d.migration.SchemaConstraintTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.65 s -- in com.geomine3d.migration.SchemaConstraintTest
+[INFO] Running com.geomine3d.packageimport.PackageImportApiTest
+2026-12-15T22:23:20.680+08:00 WARN  [3854a188cc7e4fa99f1e42390c0d969b] c.g.api.common.GlobalExceptionHandler - [3854a188cc7e4fa99f1e42390c0d969b] 422 PACKAGE_INVALID - 交付包缺少文件：shells/L01_shell.glb
+2026-12-15T22:23:20.847+08:00 WARN  [351df4aae307496c8605825a63b5ddd2] c.g.api.common.GlobalExceptionHandler - [351df4aae307496c8605825a63b5ddd2] 422 PACKAGE_INVALID - 交付包内路径不合法：../evil.glb
+2026-12-15T22:23:21.015+08:00 WARN  [cbd3489a27c2425fbc887aec56b7718b] c.g.api.common.GlobalExceptionHandler - [cbd3489a27c2425fbc887aec56b7718b] 422 PACKAGE_INVALID - 颜色必须是 #RRGGBB
+2026-12-15T22:23:21.023+08:00 WARN  [01fba62528d34e28aba35384242a5564] c.g.api.common.GlobalExceptionHandler - [01fba62528d34e28aba35384242a5564] 422 PACKAGE_INVALID - 层序必须从 1 连续，当前缺少 2
+2026-12-15T22:23:21.033+08:00 WARN  [a07baa34c28041c584b40e596ed72b7f] c.g.api.common.GlobalExceptionHandler - [a07baa34c28041c584b40e596ed72b7f] 422 PACKAGE_INVALID - 首版不接收 z20/ 显示放大副本，请提供真实比例 GLB
+2026-12-15T22:23:21.042+08:00 WARN  [f8abe99dbb6b4e24a21e0ac02341aec0] c.g.api.common.GlobalExceptionHandler - [f8abe99dbb6b4e24a21e0ac02341aec0] 422 PACKAGE_INVALID - 缺少 schema_version，疑似旧目录方言；首版只接收 schema_version=1.x 的正式包
+2026-12-15T22:23:21.052+08:00 WARN  [e4288dc3ca7c40ec8c7ff8408988a81c] c.g.api.common.GlobalExceptionHandler - [e4288dc3ca7c40ec8c7ff8408988a81c] 422 PACKAGE_INVALID - W2 首版只登记渲染轨与闭合壳，VTU 留给后续版本
+2026-12-15T22:23:21.333+08:00 WARN  [692352b5222a4d0295f7e7b9293ed547] c.g.api.common.GlobalExceptionHandler - [692352b5222a4d0295f7e7b9293ed547] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:21.653+08:00 WARN  [0da511fdcbc248b5b261753d21232d5d] c.g.api.common.GlobalExceptionHandler - [0da511fdcbc248b5b261753d21232d5d] 422 PACKAGE_INVALID - GLB 头部长度 856 与文件大小 846 不一致
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.071 s -- in com.geomine3d.packageimport.PackageImportApiTest
+[INFO] Running com.geomine3d.packageimport.PackageImportConcurrencyTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:21.676+08:00 INFO  [] c.g.p.PackageImportConcurrencyTest - Starting PackageImportConcurrencyTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:21.676+08:00 INFO  [] c.g.p.PackageImportConcurrencyTest - The following 1 profile is active: "test"
+2026-12-15T22:23:22.435+08:00 INFO  [] c.g.p.PackageImportConcurrencyTest - Started PackageImportConcurrencyTest in 0.774 seconds (process running for 56.558)
+2026-12-15T22:23:22.437+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.837 s -- in com.geomine3d.packageimport.PackageImportConcurrencyTest
+[INFO] Running com.geomine3d.packageimport.PackageLimitApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:22.515+08:00 INFO  [] c.g.packageimport.PackageLimitApiTest - Starting PackageLimitApiTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:22.515+08:00 INFO  [] c.g.packageimport.PackageLimitApiTest - The following 1 profile is active: "test"
+2026-12-15T22:23:23.312+08:00 INFO  [] c.g.packageimport.PackageLimitApiTest - Started PackageLimitApiTest in 0.812 seconds (process running for 57.435)
+2026-12-15T22:23:23.316+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+2026-12-15T22:23:23.405+08:00 WARN  [89f78b1024b94829af4741f24277dac1] c.g.api.common.GlobalExceptionHandler - [89f78b1024b94829af4741f24277dac1] 413 PACKAGE_TOO_LARGE - 交付包超过 100 字节上限
+2026-12-15T22:23:23.478+08:00 WARN  [93051e1a470c4f65870e83f14ec3ac62] c.g.api.common.GlobalExceptionHandler - [93051e1a470c4f65870e83f14ec3ac62] 413 PACKAGE_TOO_LARGE - 交付包文件数超过 3 上限
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.985 s -- in com.geomine3d.packageimport.PackageLimitApiTest
+[INFO] Running com.geomine3d.packageimport.RealPackageImportIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.564 s -- in com.geomine3d.packageimport.RealPackageImportIT
+[INFO] Running com.geomine3d.preference.VisualPreferenceApiTest
+2026-12-15T22:23:24.440+08:00 WARN  [1fd1a40c3a124ce98f05a632071b3942] c.g.api.common.GlobalExceptionHandler - [1fd1a40c3a124ce98f05a632071b3942] 400 INVALID_REQUEST - 缺少 If-Match 头：保存视觉参数必须携带当前 revision
+2026-12-15T22:23:24.441+08:00 WARN  [95571292df3844c9a0236f784fb9cc2c] c.g.api.common.GlobalExceptionHandler - [95571292df3844c9a0236f784fb9cc2c] 400 INVALID_REQUEST - If-Match 必须是当前 revision 数字
+2026-12-15T22:23:24.514+08:00 WARN  [8bc1c83d4cf649fd9b3e29d3914f819e] c.g.api.common.GlobalExceptionHandler - [8bc1c83d4cf649fd9b3e29d3914f819e] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:24.516+08:00 WARN  [f90fc87b5a824b7a948af0e96e032d9e] c.g.api.common.GlobalExceptionHandler - [f90fc87b5a824b7a948af0e96e032d9e] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:24.518+08:00 WARN  [2ab10270e5fe425283277249946cdada] c.g.api.common.GlobalExceptionHandler - [2ab10270e5fe425283277249946cdada] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:24.589+08:00 WARN  [17ff5b2e57e64b269307bcbc20c51b41] c.g.api.common.GlobalExceptionHandler - [17ff5b2e57e64b269307bcbc20c51b41] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.590+08:00 WARN  [14e6947d75cf4644a6dce3e82fe5ef50] c.g.api.common.GlobalExceptionHandler - [14e6947d75cf4644a6dce3e82fe5ef50] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.591+08:00 WARN  [754c7c95d7514283ad3632972284d909] c.g.api.common.GlobalExceptionHandler - [754c7c95d7514283ad3632972284d909] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.593+08:00 WARN  [b52a5b53b749450281f4bdfd6dbdc58f] c.g.api.common.GlobalExceptionHandler - [b52a5b53b749450281f4bdfd6dbdc58f] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.595+08:00 WARN  [2afdb1eb181b49d89e02cace8462116a] c.g.api.common.GlobalExceptionHandler - [2afdb1eb181b49d89e02cace8462116a] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.596+08:00 WARN  [9d19c85bf2564e6c93c6ce5ef6b9bb12] c.g.api.common.GlobalExceptionHandler - [9d19c85bf2564e6c93c6ce5ef6b9bb12] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.597+08:00 WARN  [565b22f1b5e345cf983885ae256c7de8] c.g.api.common.GlobalExceptionHandler - [565b22f1b5e345cf983885ae256c7de8] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.598+08:00 WARN  [5c862bed4fe246a083d53a7ae4c669dc] c.g.api.common.GlobalExceptionHandler - [5c862bed4fe246a083d53a7ae4c669dc] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.599+08:00 WARN  [fcf8c70099384b88933052a702f7255a] c.g.api.common.GlobalExceptionHandler - [fcf8c70099384b88933052a702f7255a] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.601+08:00 WARN  [2c19958617ae42bb8f83394fa5e6d572] c.g.api.common.GlobalExceptionHandler - [2c19958617ae42bb8f83394fa5e6d572] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.602+08:00 WARN  [e29611cdffa54282895dd121f9b8a631] c.g.api.common.GlobalExceptionHandler - [e29611cdffa54282895dd121f9b8a631] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.603+08:00 WARN  [f27acb60876444f49fac06c46bcc64b3] c.g.api.common.GlobalExceptionHandler - [f27acb60876444f49fac06c46bcc64b3] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.604+08:00 WARN  [029f6181e8d244848db6532d18c018db] c.g.api.common.GlobalExceptionHandler - [029f6181e8d244848db6532d18c018db] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.604+08:00 WARN  [a1206f2828b04304827d4d2009bf6b7c] c.g.api.common.GlobalExceptionHandler - [a1206f2828b04304827d4d2009bf6b7c] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.605+08:00 WARN  [98b15fca74da461d8ba70652cfe159ae] c.g.api.common.GlobalExceptionHandler - [98b15fca74da461d8ba70652cfe159ae] 400 INVALID_REQUEST - 标量着色/透明度/标签参数无效
+2026-12-15T22:23:24.972+08:00 WARN  [fbeefa8fdcd941218aab540c3c23e806] c.g.api.common.GlobalExceptionHandler - [fbeefa8fdcd941218aab540c3c23e806] 409 REVISION_CONFLICT - 视觉参数已被其他窗口更新，请重新加载后再保存
+2026-12-15T22:23:25.122+08:00 WARN  [48c12edc792244718f32e22b340ea8be] c.g.api.common.GlobalExceptionHandler - [48c12edc792244718f32e22b340ea8be] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.123+08:00 WARN  [c853afea1a5c471f81b55d90190a1491] c.g.api.common.GlobalExceptionHandler - [c853afea1a5c471f81b55d90190a1491] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.124+08:00 WARN  [273b344819e348cab3239a57443b4853] c.g.api.common.GlobalExceptionHandler - [273b344819e348cab3239a57443b4853] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.125+08:00 WARN  [9b894d303dd1425b979a6be88fbb8fea] c.g.api.common.GlobalExceptionHandler - [9b894d303dd1425b979a6be88fbb8fea] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.126+08:00 WARN  [5becf0158c8248c9bb72f66ddaa12696] c.g.api.common.GlobalExceptionHandler - [5becf0158c8248c9bb72f66ddaa12696] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.127+08:00 WARN  [30da65bfde9f4eca80f5b46fee19abd7] c.g.api.common.GlobalExceptionHandler - [30da65bfde9f4eca80f5b46fee19abd7] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.128+08:00 WARN  [b4f42b37ab3948a891f713e1f7050fb3] c.g.api.common.GlobalExceptionHandler - [b4f42b37ab3948a891f713e1f7050fb3] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.129+08:00 WARN  [6531dd0ac6114d4c85a140ea3b63b903] c.g.api.common.GlobalExceptionHandler - [6531dd0ac6114d4c85a140ea3b63b903] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.130+08:00 WARN  [3da39c38fec746dc9715165bd5b3bc55] c.g.api.common.GlobalExceptionHandler - [3da39c38fec746dc9715165bd5b3bc55] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.131+08:00 WARN  [5ca3cb4e974643bca2b72ba8d93fab7c] c.g.api.common.GlobalExceptionHandler - [5ca3cb4e974643bca2b72ba8d93fab7c] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.132+08:00 WARN  [dba781517635447db0af295eea7d18e5] c.g.api.common.GlobalExceptionHandler - [dba781517635447db0af295eea7d18e5] 400 INVALID_REQUEST - 视图/动画参数无效
+2026-12-15T22:23:25.660+08:00 WARN  [f34ee2292bca44d6b12b129565a3bc68] c.g.api.common.GlobalExceptionHandler - [f34ee2292bca44d6b12b129565a3bc68] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.665+08:00 WARN  [be3dd28b6bd842a7834de3cafdac7868] c.g.api.common.GlobalExceptionHandler - [be3dd28b6bd842a7834de3cafdac7868] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.666+08:00 WARN  [da9fed43f8c34e5e9176aa5eaf5632ed] c.g.api.common.GlobalExceptionHandler - [da9fed43f8c34e5e9176aa5eaf5632ed] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.667+08:00 WARN  [cbf1d1bcd981468aaa552f84afbe4663] c.g.api.common.GlobalExceptionHandler - [cbf1d1bcd981468aaa552f84afbe4663] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.668+08:00 WARN  [dbd801ea6a2848d985141d6799cf1ee6] c.g.api.common.GlobalExceptionHandler - [dbd801ea6a2848d985141d6799cf1ee6] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.669+08:00 WARN  [5d2e6d1c327341e0bb4795d86d8431e5] c.g.api.common.GlobalExceptionHandler - [5d2e6d1c327341e0bb4795d86d8431e5] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.670+08:00 WARN  [0f7f856ef16149fa89728a2a45d4d7ed] c.g.api.common.GlobalExceptionHandler - [0f7f856ef16149fa89728a2a45d4d7ed] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.671+08:00 WARN  [3f69374101f54164b03934a1899704c9] c.g.api.common.GlobalExceptionHandler - [3f69374101f54164b03934a1899704c9] 400 INVALID_REQUEST - 显示参数或当前版本资源键无效
+2026-12-15T22:23:25.756+08:00 WARN  [1965184fbff64308ae92dd1c304c296a] c.g.api.common.GlobalExceptionHandler - [1965184fbff64308ae92dd1c304c296a] 409 REVISION_CONFLICT - 视觉参数已被其他窗口更新，请重新加载后再保存
+2026-12-15T22:23:25.827+08:00 WARN  [23a0fef3b8894b4fa0b568176a333515] c.g.api.common.GlobalExceptionHandler - [23a0fef3b8894b4fa0b568176a333515] 400 INVALID_REQUEST - displayZScale 必须在 1..200 之间
+2026-12-15T22:23:25.828+08:00 WARN  [bdf26c1076e24eef8c463875a9ae14ef] c.g.api.common.GlobalExceptionHandler - [bdf26c1076e24eef8c463875a9ae14ef] 400 INVALID_REQUEST - displayZScale 必须在 1..200 之间
+2026-12-15T22:23:25.829+08:00 WARN  [6254144849c94630a25537330a9820e4] c.g.api.common.GlobalExceptionHandler - [6254144849c94630a25537330a9820e4] 400 INVALID_REQUEST - hoverLabel.content 必须是 name | nameType | nameTypeElevation
+2026-12-15T22:23:25.830+08:00 WARN  [93722d9ac04d42daa750f104823f1d55] c.g.api.common.GlobalExceptionHandler - [93722d9ac04d42daa750f104823f1d55] 400 INVALID_REQUEST - background.color 必须为 #rrggbb
+2026-12-15T22:23:25.831+08:00 WARN  [c752a26bbf7b4bf484c901557ea03d6a] c.g.api.common.GlobalExceptionHandler - [c752a26bbf7b4bf484c901557ea03d6a] 400 INVALID_REQUEST - representation 必须是 JSON 对象
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.787 s -- in com.geomine3d.preference.VisualPreferenceApiTest
+[INFO] Running com.geomine3d.project.ProjectApiTest
+2026-12-15T22:23:26.073+08:00 WARN  [5df4471db88d4f32ae801be8f1459678] c.g.api.common.GlobalExceptionHandler - [5df4471db88d4f32ae801be8f1459678] 400 INVALID_REQUEST - 归档项目必须在 If-Match 头中提供项目修订号
+2026-12-15T22:23:26.084+08:00 WARN  [e5723c2ebdd14f83b40bfc5e8a7a406d] c.g.api.common.GlobalExceptionHandler - [e5723c2ebdd14f83b40bfc5e8a7a406d] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与发布
+2026-12-15T22:23:26.085+08:00 WARN  [f01d7345b476414383af6d6d6761e5d5] c.g.api.common.GlobalExceptionHandler - [f01d7345b476414383af6d6d6761e5d5] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与发布
+2026-12-15T22:23:26.158+08:00 WARN  [ab59469be7944cfa8ec41c25a5752b3c] c.g.api.common.GlobalExceptionHandler - [ab59469be7944cfa8ec41c25a5752b3c] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:26.159+08:00 WARN  [36cfce0b515d43d982e8647f9584a09e] c.g.api.common.GlobalExceptionHandler - [36cfce0b515d43d982e8647f9584a09e] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:26.228+08:00 WARN  [6fa732a5565a4789a7c34551c44a4260] c.g.api.common.GlobalExceptionHandler - [6fa732a5565a4789a7c34551c44a4260] 409 REVISION_CONFLICT - 项目修订号不匹配：期望 0，当前 1
+2026-12-15T22:23:26.291+08:00 WARN  [8b33382a2dae4d6cb796444eeea9f64a] c.g.api.common.GlobalExceptionHandler - [8b33382a2dae4d6cb796444eeea9f64a] 400 INVALID_REQUEST - 请求参数校验失败
+2026-12-15T22:23:26.467+08:00 WARN  [19274d0373704ce1b4b4b8131797cc32] c.g.api.common.GlobalExceptionHandler - [19274d0373704ce1b4b4b8131797cc32] 403 FORBIDDEN - 权限不足
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.638 s -- in com.geomine3d.project.ProjectApiTest
+[INFO] Running com.geomine3d.project.PublicationApiTest
+2026-12-15T22:23:26.670+08:00 WARN  [ff5e510d552c4b01802fad08fd6e8f94] c.g.api.common.GlobalExceptionHandler - [ff5e510d552c4b01802fad08fd6e8f94] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:26.797+08:00 WARN  [43c3ea1c5ea849bc9a70657687ca7598] c.g.api.common.GlobalExceptionHandler - [43c3ea1c5ea849bc9a70657687ca7598] 404 NOT_FOUND - 版本不存在或不属于该项目
+2026-12-15T22:23:26.880+08:00 WARN  [c252125309654ca9898a68673df58599] c.g.api.common.GlobalExceptionHandler - [c252125309654ca9898a68673df58599] 409 VERSION_IMMUTABLE - 版本已密封，资产不可修改
+2026-12-15T22:23:26.991+08:00 WARN  [e391da7bb3784c728260132375047c7e] c.g.api.common.GlobalExceptionHandler - [e391da7bb3784c728260132375047c7e] 409 ROLLBACK_TARGET_INVALID - 回滚目标必须是该项目既往发布过的版本
+2026-12-15T22:23:27.083+08:00 WARN  [3f338e835b834a0d80743ca2a7e36735] c.g.api.common.GlobalExceptionHandler - [3f338e835b834a0d80743ca2a7e36735] 409 REVISION_CONFLICT - 项目修订号不匹配：期望 1，当前 2
+2026-12-15T22:23:27.174+08:00 WARN  [e7e35cc22c9849868e8613d9315bb9f7] c.g.api.common.GlobalExceptionHandler - [e7e35cc22c9849868e8613d9315bb9f7] 409 CONFLICT - 该版本已经是当前生效版本
+2026-12-15T22:23:27.392+08:00 WARN  [184471a00dbc4df9913e401edd2da4fd] c.g.api.common.GlobalExceptionHandler - [184471a00dbc4df9913e401edd2da4fd] 409 PROJECT_ARCHIVED - 项目已归档，停止新增与发布
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.920 s -- in com.geomine3d.project.PublicationApiTest
+[INFO] Running com.geomine3d.statistics.StatisticsContractApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.745 s -- in com.geomine3d.statistics.StatisticsContractApiTest
+[INFO] Running com.geomine3d.task.ImportJobApiTest
+2026-12-15T22:23:28.461+08:00 WARN  [] c.geomine3d.domain.task.ImportJobService - 异步导入任务 71 失败：交付包缺少文件：shells/L01_shell.glb
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.372 s -- in com.geomine3d.task.ImportJobApiTest
+[INFO] Running com.geomine3d.task.ImportJobCasTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:28.531+08:00 INFO  [] com.geomine3d.task.ImportJobCasTest - Starting ImportJobCasTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:28.531+08:00 INFO  [] com.geomine3d.task.ImportJobCasTest - The following 1 profile is active: "test"
+2026-12-15T22:23:29.267+08:00 INFO  [] com.geomine3d.task.ImportJobCasTest - Started ImportJobCasTest in 0.75 seconds (process running for 63.39)
+2026-12-15T22:23:29.269+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.900 s -- in com.geomine3d.task.ImportJobCasTest
+[INFO] Running com.geomine3d.task.ModelingTaskApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:29.432+08:00 INFO  [] com.geomine3d.task.ModelingTaskApiTest - Starting ModelingTaskApiTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:29.432+08:00 INFO  [] com.geomine3d.task.ModelingTaskApiTest - The following 1 profile is active: "test"
+2026-12-15T22:23:30.198+08:00 INFO  [] com.geomine3d.task.ModelingTaskApiTest - Started ModelingTaskApiTest in 0.78 seconds (process running for 64.321)
+2026-12-15T22:23:30.201+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+2026-12-15T22:23:30.280+08:00 WARN  [64ac4312368e415ebac1250033a756d6] c.g.api.common.GlobalExceptionHandler - [64ac4312368e415ebac1250033a756d6] 422 MODELING_INPUT_INVALID - 建模输入校验失败：共 1 个错误
+2026-12-15T22:23:30.450+08:00 WARN  [fbfd2c9d580947019d4719e409cd23a9] c.g.api.common.GlobalExceptionHandler - [fbfd2c9d580947019d4719e409cd23a9] 409 CONFLICT - 输入校验失败的任务需要修表后重新提交，不能沿用同一输入重试
+2026-12-15T22:23:31.072+08:00 WARN  [697874a20c054161a3cc7027ee34d314] c.g.api.common.GlobalExceptionHandler - [697874a20c054161a3cc7027ee34d314] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:31.080+08:00 WARN  [6062c6bd32dc4b48b5c7ed94eac2c929] c.g.api.common.GlobalExceptionHandler - [6062c6bd32dc4b48b5c7ed94eac2c929] 403 FORBIDDEN - 权限不足
+2026-12-15T22:23:32.494+08:00 WARN  [4cc79203e912498bb215fe4a72ff2dc5] c.g.api.common.GlobalExceptionHandler - [4cc79203e912498bb215fe4a72ff2dc5] 400 INVALID_REQUEST - status 必须是 PENDING/RUNNING/SUCCEEDED/FAILED
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.490 s -- in com.geomine3d.task.ModelingTaskApiTest
+[INFO] Running com.geomine3d.task.ModelingTaskStateTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-15T22:23:32.920+08:00 INFO  [] c.geomine3d.task.ModelingTaskStateTest - Starting ModelingTaskStateTest using Java 21.0.12.1 with PID 36136 (started by xinao in C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\backend-java)
+2026-12-15T22:23:32.921+08:00 INFO  [] c.geomine3d.task.ModelingTaskStateTest - The following 1 profile is active: "test"
+2026-12-15T22:23:33.620+08:00 INFO  [] c.geomine3d.task.ModelingTaskStateTest - Started ModelingTaskStateTest in 0.713 seconds (process running for 67.742)
+2026-12-15T22:23:33.622+08:00 INFO  [] c.g.infra.security.AdminBootstrapRunner - 初始 ADMIN 账户已存在，跳过创建: admin
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.868 s -- in com.geomine3d.task.ModelingTaskStateTest
+[INFO] Running com.geomine3d.trace.TraceIdHeaderApiTest
+2026-12-15T22:23:33.858+08:00 WARN  [trace-400-0001] c.g.api.common.GlobalExceptionHandler - [trace-400-0001] 400 INVALID_REQUEST - 请求参数校验失败
+2026-12-15T22:23:33.863+08:00 WARN  [trace-401-0001] c.g.i.s.RestAuthenticationEntryPoint - [trace-401-0001] 401 GET /api/v1/projects - 需要登录认证
+2026-12-15T22:23:33.923+08:00 WARN  [trace-404-0001] c.g.api.common.GlobalExceptionHandler - [trace-404-0001] 404 NOT_FOUND - 项目不存在
+2026-12-15T22:23:34.096+08:00 WARN  [trace-403-0001] c.g.api.common.GlobalExceptionHandler - [trace-403-0001] 403 FORBIDDEN - 权限不足
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.327 s -- in com.geomine3d.trace.TraceIdHeaderApiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 258, Failures: 0, Errors: 0, Skipped: 3
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:10 min
+[INFO] Finished at: 2026-12-15T22:23:34+08:00
+[INFO] ------------------------------------------------------------------------

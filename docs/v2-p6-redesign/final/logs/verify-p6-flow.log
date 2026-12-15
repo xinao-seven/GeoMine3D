@@ -1,0 +1,26 @@
+[PASS] Java 独立复算 d=0 厚 3.174 m / L06 42698 m² / 全宽 2262880.188 m²
+[PASS] Java 独立复算 d=+200/+400 厚 3.258/3.340 m、L06 43349/43927 m²、走廊 2/32
+[PASS] Java 独立复算 d=+600（1280 流程用）L06 44463 m²、走廊 12/176
+[PASS] 1920 工作台/8 地层/勘探线双路就绪（8/27 环、16/305 走廊、成对快照）
+[PASS] 1920 初始：三维 + 剖面/厚度/读数可见、趋势卡片初始隐藏、无横向溢出  {"scene":{"w":1228,"h":720},"profile":{"w":1032,"h":85},"thick":3.1739,"l06":42698,"card":false,"overflowX":false}
+[PASS] 1920 拖动整线 +200 m：真实双 POST、三维/两轴/读数/工具状态同屏更新  {"applied":200,"thick":3.2585,"l06":43349,"holes":2,"segments":32,"card":"d +200 m · 选层净面积 43,349.00 m²","cardRect":{"x":1271,"y":101,"w":300,"h":180,"right":1571,"bottom":281},"overflowX":false}
+[PASS] 1920 固定趋势卡片：data-pinned=1 / store pinned=true  {"pinClicked":true,"card":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}}}
+[PASS] 1920 播放扫掠：按钮启动播放、游标/目标推进、趋势与读数随实点变化、卡片可见  {"playing":true,"steps":4,"current":400,"target":{"seq":8,"position":400,"a":{"x":37421672.485,"y":4300544.085},"b":{"x":37434472.485,"y":4300544.085},"corridorHalfWidthM":300,"key":"37421672.485,4300544.085,37434472.485,4300544.085,300","reason":"sweep","at":1797347545428},"applied":300,"points":[0,100,200,300],"calls":4}
+[PASS] 1920 暂停：停止推进、位置/读数/趋势保留、静止 900 ms 无新剖面请求、无横向溢出  {"playing":false,"steps":5,"current":500,"applied":500,"points":6,"calls":"10->10","overflowX":false}
+[PASS] 1920 换工具（虚拟钻孔）：底栏切换为该工具、三维保持、无横向溢出、无剖面后台请求  {"tools":{"section":true,"virtual":true,"clip":false,"records":false,"settlement":false},"activeTask":"virtual","virtualRect":{"x":367,"y":709,"w":1204,"h":326,"right":1571,"bottom":1035},"sectionCalls":0,"sweep":500,"overflowX":false}
+[PASS] 1920 切回勘探线：保留停顿位置/趋势/读数与卡片，不自动续播、无新剖面请求  {"section":"section","playing":false,"current":500,"points":6,"card":true,"sectionCalls":0,"overflowX":false}
+[PASS] 1920 切统计：统计视图显示、场景隐藏/暂停、无分析后台推进与新剖面请求、无横向溢出  {"panel":true,"sceneDisplay":"none","rendering":false,"current":500,"points":6,"sectionCalls":0,"statsRect":{"x":354,"y":60,"w":1230,"h":986,"right":1584,"bottom":1046},"overflowX":false}
+[PASS] 1920 返回分析：勘探线/三维恢复、位置/趋势/读数与卡片保留、不自动续播、无新剖面请求  {"section":"section","rendering":true,"sceneDisplay":"block","playing":false,"current":500,"points":6,"card":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}},"sectionCalls":0,"overflowX":false}
+[PASS] 1280 初始态：三维/剖面/厚度/趋势/读数同屏、无横向溢出  {"scene":{"w":718,"h":440},"profile":{"w":704,"h":107},"thick":{"w":704,"h":43},"trend":{"w":284,"h":121},"trendRect":{"x":685,"y":101,"w":300,"h":180,"right":985,"bottom":281},"dockH":256,"overflowX":false}
+[PASS] 1280 拖动整线 +600 m：真实双 POST、读数/趋势/卡片同步（Java 独立复算一致）  {"thick":3.412,"expThick":3.412,"l06":44463,"holes":12,"segs":176,"card":"d +600 m · 选层净面积 44,463.00 m²","trendRect":{"x":685,"y":101,"w":300,"h":180,"right":985,"bottom":281},"overflowX":false}
+[PASS] 1280 播放扫掠：播放中三维/两轴/卡片/读数保持同屏、无横向溢出  {"playing":true,"steps":7,"current":200,"card":true,"overflowX":false}
+[PASS] 1280 暂停：停止推进、读数/趋势保留、静止 900 ms 无新剖面请求、无横向溢出  {"current":300,"applied":300,"calls":"14->14","overflowX":false}
+[PASS] 1280 换工具（虚拟钻孔）：底栏切换、三维保持、无剖面后台请求、无横向溢出  {"activeTask":"virtual","virtualRect":{"x":291,"y":429,"w":694,"h":326,"right":985,"bottom":755},"sectionCalls":0,"overflowX":false}
+[PASS] 1280 切回勘探线：保留位置/趋势/读数与卡片、不自动续播、无新剖面请求、无横向溢出  {"playing":false,"current":300,"points":7,"sectionCalls":0,"overflowX":false}
+[PASS] 1280 切统计：统计视图显示、场景隐藏/暂停、无新剖面请求、无横向溢出  {"panel":true,"sceneDisplay":"none","rendering":false,"sectionCalls":0,"statsRect":{"x":278,"y":60,"w":720,"h":706,"right":998,"bottom":766},"overflowX":false}
+[PASS] 1280 返回分析：勘探线/三维恢复、位置/趋势/读数保留、不自动续播、无新剖面请求、无横向溢出  {"section":"section","playing":false,"current":300,"points":7,"sectionCalls":0,"overflowX":false}
+[PASS] 连续流程请求序号连续、剖面双路延迟已记录  {"totalCalls":22,"sectionCalls":14,"latencyMs":{"p50":17.6,"p95":50.7,"max":50.7,"count":14},"firstSeq":1,"lastSeq":22}
+[PASS] 流程中无 Python 旧业务请求（/api、/static/models、/data）与业务 WS；?remote=1 调试桥 WS 单列
+[PASS] 连续流程无未捕获异常 / 运行时控制台错误
+
+ALL PASS  24/24

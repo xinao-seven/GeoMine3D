@@ -1,0 +1,18 @@
+[PASS] Python 业务代理 8000 已关闭（连接被拒）  ECONNREFUSED
+[PASS] 路由 workspace-model 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":16,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 stat-mine 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":13,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 stat-holes 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":13,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 stat-strata 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":13,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 stat-engineering 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":13,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 analysis-section 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":18,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 analysis-virtual 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":17,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 analysis-clip 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":16,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 analysis-settlement 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":16,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 analysis-measure 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":16,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 thesis-fig5-4 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":14,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 thesis-fig5-5 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":14,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 thesis-fig5-6 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":7,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 路由 thesis-fig5-7 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）  {"ready":true,"java":15,"expected":true,"legacy":0,"oldWs":0,"errors":[],"sample":["POST /v1/auth/login","GET /v1/projects/7","GET /v1/projects/7/versions"]}
+[PASS] 全流程（普通用户路由，无 ?remote=1）无旧业务请求与旧 WS（仅 Vite HMR 同源 WS）  {"legacy":0,"oldWs":0,"businessWs":[],"hmrWs":14}
+
+ALL PASS  16/16

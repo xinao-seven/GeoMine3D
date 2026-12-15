@@ -1,0 +1,78 @@
+[PASS] / 自动落到演示项目/正式版本  /workspace/7?version=7
+[PASS] V2 工作台渲染且无上下文错误闸门
+[PASS] 资源树显示 8 个正式对象  rows=8
+[PASS] 首屏自动加载 8 个地层对象  loaded=8
+[PASS] 首屏地层 GLB 请求数为 8  requests=8
+[PASS] 远程桥场景内 8 个地层对象  models=8
+[PASS] 重进工作台仍只发 8 个地层 GLB 请求  requests=8
+[PASS] 模块「分析」可切换
+[PASS] 模块「统计」可切换
+[PASS] 模块「模型」可切换
+[PASS] 统计模块占据中央区并加载默认 mine/RESOURCE
+[PASS] 统计打开时隐藏场景并暂停渲染/拾取，保留同一 Canvas/相机/图层  {"rendering":false,"picking":false,"models":8,"camera":{"position":[17489.589993545153,17875.102077515985,17489.58999354515],"target":[0,556.1580657958984,0],"fov":50,"projection":"perspective","zoom":1},"sceneDisplay":"none","sceneWidth":0,"results":false,"panelCount":1,"centralHeight":986,"sameCanvas":true,"statsCameraDelta":0}
+[PASS] 退出统计恢复场景渲染/拾取与可见状态，保留同一 Canvas/相机  {"rendering":true,"picking":true,"display":"block","restoredCameraDelta":0}
+[PASS] 分析左列显示 5 项任务  tasks=5
+[PASS] 分析任务「勘探线剖面」可点击
+[PASS] 分析任务「虚拟钻孔」可点击
+[PASS] 分析任务「实时三轴剖切」可点击
+[PASS] 分析任务「测距」可点击
+[PASS] 分析任务「沉陷对比」可点击
+[PASS] 模块/任务切换不重复下载地层 GLB  8 → 8
+[PASS] 模块切换后场景仍是同一 8 个模型  models=8
+[PASS] 模块切换保持相机机位  Δ=0.00e+0
+[PASS] P6b 1920 视图「矿区概况」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"mine","title":"矿区概况","left":"矿区概况","controls":"矿区与数据源","active":["mine"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=mine&scope=RESOURCE","nodes":{"mine":1,"holes":0,"strata":0,"engineering":0},"content":true}
+[PASS] 矿区概况内容：项目/版本/原点/20×、资源总数（8/8/182/3268/1/1/1）、孔位散点与来源版本 8  {"project":"锦界煤矿三维地质模型","version":"7","versionNo":"1","origin":"X 37428072.485 · Y 4300144.085 · Z 1149.659","zscale":"20×","strata":"地层对象8个/assets · 过滤辅助资产","layers":"层位去重8层/assets · 正式编码优先","boreholes":"钻孔182孔/boreholes · RESOURCE","segments":"层段3268段/boreholes · RESOURCE","roadways":"巷道资产1份/auxiliary-models · roadway","workingFaces":"工作面资产1份/auxiliary-models · workingFace","settlement":"沉陷场1场/settlement-fields · 模拟","range":"X 37421984.00–37434160.97 mY 4293968.24–4306319.93 m孔位范围不代表井田边界","valid":"有效 182 / 缺坐标 0","sourceVersion":"当前模型 7 · 全量实测来自版本 8","scatter":true,"navItems":4,"active":["mine"]}
+[PASS] 点孔位散点转「钻孔与层段」并定位同一来源的孔（右栏与孔表选中同步）  {"target":"J705","state":{"view":"holes","selectedHoleCode":"J705","rowSelected":"1","rightText":"选中孔详情\n孔号\nJ705\nX / Y / m\n37427996.00 / 4298012.65\n孔口高程\n1154.17 m\n孔深\n83.39 m\n段数\n13 / 13\n来源版本\n8","url":"?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE"}}
+[PASS] P6b 1920 视图「钻孔与层段」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"holes","title":"钻孔与层段","left":"钻孔与层段","controls":"钻孔筛选与单位","active":["holes"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE","nodes":{"mine":0,"holes":1,"strata":0,"engineering":0},"content":true}
+[PASS] 钻孔与层段内容：182 孔/3268 段/总进尺 25399.53 m/均值 139.558、两直方图与 182 行孔表  {"kpiHoles":"钻孔数182孔全量实测 · RESOURCE","kpiSegments":"层段数3268段全部层段（含零厚）","kpiDepth":"总进尺25399.53m有效孔深 182 孔 · 缺失 0 孔","kpiMean":"孔深均值 / 范围139.558m均值 · 42.35–287.70 m","kpiIncomplete":"数据不全0孔缺 segments 的孔单列","elevValid":"有效 182","elevMissing":"缺失 0","thickValid":"有效 3268","thickMissing":"缺失 0","thickZero":"零厚 4","thickNegative":"负厚异常 0","elevCanvas":true,"thickCanvas":true,"rows":182,"firstCode":"J001","sourceVersion":"当前模型 7 · 全量实测来自版本 8","unitHint":"表内深度/厚度固定 m · 图轴单位 m"}
+[PASS] 孔表展开层段与选中详情：原始层名/顶底深/厚度固定 m，右栏同步所选孔  {"expanded":true,"segmentRows":10,"header":"序\t原始层名\t层编码\t顶深 / m\t底深 / m\t厚度 / m\n","firstSegment":"1\t沙砾层\tL01\t0.00\t5.83\t5.83","selected":"1","rightCode":"选中孔详情\n孔号\nJ001\nX / Y / m\n37433000.36 / 4295034.08\n孔口高程\n1251.20 m\n孔深\n105.10 m\n段数\n10 / 10\n来源版本\n8"}
+[PASS] 再次点击收起层段展开行
+[PASS] 选箱命中：点击层厚直方图首箱 → 孔表仅列命中孔，命中/总数与全量卡片不变  {"active":"1","hit":182,"total":182,"rows":182,"boreholes":"182","segments":"3268","thicknessValid":"3268","thicknessBinTotal":"3268","filterLabel":"0.0–13.4 m","filterCount":"182 / 182","status":"命中 182 / 总数 182","clearVisible":true,"bin":{"kind":"thickness","index":0,"label":"0.0–13.4","startM":0,"endM":13.37625},"geom":{"x":1064.9375,"y":435.19375,"rect":{"left":987,"top":338.59375,"width":571,"height":158.25},"plotW":511}}
+[PASS] 厚度箱筛选展开行只列命中层段（厚度均落在所选箱范围）  {"countCell":"7 / 10","cells":["5.83","0.78","0.82","1.83","3.35","5.94","5.32"]}
+[PASS] 清除选箱恢复全部 182 孔与全量统计
+[PASS] 孔口高程点箱命中：命中孔数 = 首箱样本数，总数仍 182，卡片不变  {"hit":11,"total":182,"rows":11,"binCount":11,"boreholes":"182","segments":"3268"}
+[PASS] 来源切冻结快照：图/表/标题/右栏同步换源为 12 孔 / 268 段，清空选孔与选箱  {"source":"SNAPSHOT","holes":"12","segments":"268","rows":12,"elevCanvas":true,"thickCanvas":true,"sourceVersion":"当前模型 7 · 冻结快照来自版本 7","activeSource":"冻结快照 · SNAPSHOT","controlsTitle":"钻孔筛选与单位","selectedHoleCode":null,"selectedBin":null,"url":"?version=7&remote=1&mode=statistics&stat=holes&scope=SNAPSHOT"}
+[PASS] holes 页可切回全量实测 182/3268，标题/右栏保持当前视图  ?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE
+[PASS] P6b 1920 视图「地层模型」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"strata","title":"地层模型","left":"地层模型","controls":"地层类型与属性","active":["strata"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=strata&scope=RESOURCE","nodes":{"mine":0,"holes":0,"strata":1,"engineering":0},"content":true}
+[PASS] 地层模型内容：8 对象/8 层/显式 5/隐式 3/其他 0/哈希齐备 8/共享 8/未识别 0，目录 8 行  {"objects":"地层对象8个过滤 roadway / workingFace 等辅助资产","layers":"层位去重8层正式 layerCode → 目录名称 → 对象 code","explicit":"显式对象5个kind = explicit","implicit":"隐式对象3个kind = implicit","other":"其他对象0个其他 kind","hashes":"哈希齐备8/ 8render + shell 均已登记","shared":"共享几何8个sharedGeometry=true","unidentified":"未识别对象0个缺全部标识单列，不合并成一层","rows":8,"catalogCount":"全部 8","missingHash":0}
+[PASS] 分层目录点行：右栏显示所选对象属性（code/哈希齐备/sharedGeometry）  {"row":{"code":"L01","kind":"explicit"},"detail":{"selected":1,"code":"L01 · 风积砂层","render":"6c42b476829c…","shell":"6c42b476829c…","shared":"是"}}
+[PASS] 右栏地层类型筛选：目录显式 5 / 总数 8，不全量改数据、不改三维场景显隐  {"count":"筛选 5 / 总数 8","filter":"explicit","allRows":8,"sceneModels":8}
+[PASS] P6b 1920 视图「工程与沉陷」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"engineering","title":"工程与沉陷","left":"工程与沉陷","controls":"沉陷阶段与声明","active":["engineering"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=engineering&scope=RESOURCE","nodes":{"mine":0,"holes":0,"strata":0,"engineering":1},"content":true}
+[PASS] 工程模型与沉陷场内容：roadway/workingFace 各 1 份、shiftM 0.321506/shiftApplied=true；4 期/8 层/344047 顶点/峰值 3.906 m + 模拟声明  {"roadwayCount":"roadway 资产 1 份","workingFaceCount":"workingFace 资产 1 份","aux":[{"kind":"roadway","code":"roadways","shiftM":"0.321506","applied":"true"},{"kind":"workingFace","code":"working_faces","shiftM":"0.321506","applied":"true"}],"fieldName":"formal_8obj_pim_v1","peak":"3.906 m","tablePeak":"3.906 m","stageCount":"4","layerCount":"8","vertexCount":"344047","stageRows":4,"fieldOptions":1,"simTag":"模拟数据，非实测","declaration":"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。","chart":true,"headerVertices":"阶段月maxSubsidenceM / maffectedVertices（个）"}
+[PASS] 沉陷阶段点行：右栏概要 #3 / 12 月 / 3.906 m / 209513，不触发沉陷动画或数据请求  {"field":"formal_8obj_pim_v1","index":"#3 · 12 月","max":"3.906 m","affected":"209513","selected":"1","settlementEnabled":false,"settlementPlaying":false}
+[PASS] 资源总数卡片点击直达对应子页（钻孔 → holes，标题/右栏同步）  ?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE
+[PASS] 浏览器后退恢复上一统计视图（strata → holes），唯一视图/标题/地址一致  /workspace/7?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE
+[PASS] 浏览器后退恢复矿区概况（holes → mine）  /workspace/7?version=7&remote=1&mode=statistics&stat=mine&scope=RESOURCE
+[PASS] 浏览器前进恢复钻孔与层段视图（mine → holes）  /workspace/7?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE
+[PASS] 离开统计清理 stat/scope 参数并恢复场景渲染/拾取（保留 8 图层）  {"url":"/workspace/7?version=7&remote=1","panel":false,"rendering":true,"picking":true,"models":8,"sceneDisplay":"block"}
+[PASS] 同版本返回统计记住最近视图（holes）并保持同一 Canvas/相机/8 图层，场景仍暂停  {"view":"holes","url":"?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE","rendering":false,"picking":false,"sameCanvas":true,"models":8,"cameraDelta":0}
+[PASS] 刷新当前版本：重新加载后仍为 holes/RESOURCE 182/3268，图/表/右栏/地址不变  {"view":"holes","source":"RESOURCE","holes":"182","segments":"3268","rows":182,"canvases":2,"url":"?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE","lastLoaded":"1797344757624","controlsTitle":"钻孔筛选与单位"}
+[PASS] P6b 1280×800 视图「矿区概况」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"mine","title":"矿区概况","left":"矿区概况","controls":"矿区与数据源","active":["mine"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=mine&scope=RESOURCE","nodes":{"mine":1,"holes":0,"strata":0,"engineering":0},"content":true}
+[PASS] P6b 1280×800「矿区概况」：无横向溢出、中央占满、右栏可见、场景隐藏  {"overflowX":false,"panelWidth":720,"panelHeight":706,"controlsRight":true,"controlsWidth":266,"viewHeight":644.5,"viewWidth":718,"canvases":1,"sceneHidden":true,"activeNav":1}
+[PASS] P6b 1280×800 视图「钻孔与层段」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"holes","title":"钻孔与层段","left":"钻孔与层段","controls":"钻孔筛选与单位","active":["holes"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=holes&scope=RESOURCE","nodes":{"mine":0,"holes":1,"strata":0,"engineering":0},"content":true}
+[PASS] P6b 1280×800「钻孔与层段」：无横向溢出、中央占满、右栏可见、场景隐藏  {"overflowX":false,"panelWidth":720,"panelHeight":706,"controlsRight":true,"controlsWidth":266,"viewHeight":644.5,"viewWidth":718,"canvases":2,"sceneHidden":true,"activeNav":1}
+[PASS] P6b 1280×800 视图「地层模型」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"strata","title":"地层模型","left":"地层模型","controls":"地层类型与属性","active":["strata"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=strata&scope=RESOURCE","nodes":{"mine":0,"holes":0,"strata":1,"engineering":0},"content":true}
+[PASS] P6b 1280×800「地层模型」：无横向溢出、中央占满、右栏可见、场景隐藏  {"overflowX":false,"panelWidth":720,"panelHeight":706,"controlsRight":true,"controlsWidth":266,"viewHeight":644.5,"viewWidth":718,"canvases":0,"sceneHidden":true,"activeNav":1}
+[PASS] P6b 1280×800 视图「工程与沉陷」：唯一视图、旧节点卸载、标题/内容/右栏/地址同步  {"view":"engineering","title":"工程与沉陷","left":"工程与沉陷","controls":"沉陷阶段与声明","active":["engineering"],"url":"/workspace/7?version=7&remote=1&mode=statistics&stat=engineering&scope=RESOURCE","nodes":{"mine":0,"holes":0,"strata":0,"engineering":1},"content":true}
+[PASS] P6b 1280×800「工程与沉陷」：无横向溢出、中央占满、右栏可见、场景隐藏  {"overflowX":false,"panelWidth":720,"panelHeight":706,"controlsRight":true,"controlsWidth":266,"viewHeight":644.5,"viewWidth":718,"canvases":1,"sceneHidden":true,"activeNav":1}
+[PASS] 1280×800 退出统计恢复场景渲染/拾取与同一 Canvas/相机  {"rendering":true,"picking":true,"display":"block","panel":false,"sameCanvas":true,"models":8,"camera":{"position":[17489.589993545153,17875.102077515985,17489.58999354515],"target":[0,556.1580657958984,0],"fov":50,"projection":"perspective","zoom":1},"exit1280Delta":0}
+[PASS] 直达 stat=holes&scope=SNAPSHOT：刷新恢复视图与冻结孔源 12/268，图/表同源、场景暂停  {"view":"holes","source":"SNAPSHOT","holes":"12","segments":"268","versionId":"7","sourceVersion":"7","url":"/workspace/7?version=7&mode=statistics&stat=holes&scope=SNAPSHOT&remote=1","title":"钻孔与层段","canvases":2,"rendering":false,"picking":false}
+[PASS] 缺省/非法 stat、scope 归一为 mine / RESOURCE 并规范化地址  /workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE&remote=1
+[PASS] 1920 无横向溢出
+[PASS] 顶栏项目/版本可见且无白底入口（P6f 入口清理）  version=v1 · READY · 活动
+[PASS] 三模块导航完整  rail=3
+[PASS] 1280 无横向溢出
+[PASS] 1280 三模块可点击
+[PASS] 1280 五个分析任务可点击  tasks=5
+[PASS] 1280 无白底入口（P6f 入口清理）
+[PASS] 旧大屏深链转入工作台统计模块  /workspace/7?version=7&mode=statistics
+[PASS] 统计模块显示默认矿区概况（全量 182/3268、四视图导航唯一活动、无底栏）  {"view":"mine","a":"8","h":"182","s":"3268","search":"?version=7&mode=statistics&stat=mine&scope=RESOURCE"}
+[PASS] 旧建模深链回工作台  /workspace/7?unavailable=modeling&version=7
+[PASS] 交付构建不渲染旧建模页面
+[PASS] 旧 ?toolbox=clip 转为 V2 剖切任务  ?version=7&mode=clip
+[PASS] 剖切任务右栏挂载
+[PASS] 真实路由项目优先于部署默认（不存在项目显式报错）  /workspace/999999?version=7
+[PASS] 切版本后上下文 = v8 且三维实例重挂  version=8
+[PASS] 慢版本切换清空旧剖面会话（enabled=false / 无环数据）  {"enabled":false,"modelVersionId":null,"objectCount":0}
+
+结果：76/76 通过

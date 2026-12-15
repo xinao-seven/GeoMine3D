@@ -1,0 +1,23 @@
+npm notice run geomine3d@0.0.0 build
+npm notice run vue-tsc -b && vite build
+[36mvite v8.0.0 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 2497 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                        0.58 kB │ gzip:   0.39 kB
+dist/assets/ThesisCaptureView-BhldKwFX.css             5.04 kB │ gzip:   1.40 kB
+dist/assets/GeoWorkspaceView-Au4WDsVu.css            127.47 kB │ gzip:  21.14 kB
+dist/assets/index-BDoOvHob.css                       352.81 kB │ gzip:  47.55 kB
+dist/assets/ThesisCaptureView-DL4_0grD.js             46.11 kB │ gzip:  16.32 kB
+dist/assets/_plugin-vue_export-helper-IvLBWU0x.js     96.11 kB │ gzip:  37.16 kB
+dist/assets/meshoptimizer-Bj2G_Sly.js                115.46 kB │ gzip:  38.12 kB
+dist/assets/GeoWorkspaceView-D6Hd6U4W.js             621.15 kB │ gzip: 198.61 kB
+dist/assets/index-6ivwOJAX.js                      1,034.76 kB │ gzip: 322.01 kB
+dist/assets/useProjectContext-CB1nd04A.js          1,904.41 kB │ gzip: 576.11 kB
+
+[32m✓ built in 1.38s[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
