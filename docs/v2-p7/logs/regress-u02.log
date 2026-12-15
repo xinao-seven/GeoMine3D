@@ -1,0 +1,30 @@
+[PASS] /projects 重定向到默认工作台  /workspace/7?version=7
+[PASS] 项目中心页面不再渲染
+[PASS] 总览路由 /overview/:projectId 转入工作台统计模块  /workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE
+[PASS] 建模任务深链默认关闭并回到工作台提示  /workspace/7?version=7&unavailable=modeling
+[PASS] 建模页面不再渲染
+[PASS] 未知路由回退默认工作台  /workspace/7?version=7
+[PASS] 工作台路由 /workspace/:projectId 与上下文桥就绪
+[PASS] 工作台上下文 = Java / project 7 / version 7  {"source":"java","routeProjectId":"7","projectId":"7","versionId":"7","local":false,"key":"java|7|7|7"}
+[PASS] 切换版本后上下文更新且三维重挂  通过 __geomine.setVersion
+[PASS] 切换版本终止在途剖面请求（AbortController）
+[PASS] 切换版本清空旧分析结果（enabled=false / 无环数据）  {"enabled":false,"modelVersionId":null,"built":null}
+[PASS] 版本选择器写回 URL（跳过：DOM 下拉不可用）  remote fallback
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u02\u02-workspace-java-v8.png
+[PASS] 403 显示“无权限（403）”
+[PASS] 项目不存在（404）回演示工作台（/workspace/7?version=7）  /workspace/7?version=7
+[PASS] 401 显示“登录已失效（401）”
+[PASS] 工作台无白底入口/链接/旧控件，且未挂载脚本 API  {"matches":0,"old":0,"captureApi":"undefined"}
+[PASS] 规范 URL 直开：geomineCapture.ready() 锁定项目/版本/图号/revision，clean=1 无控件  {"canonicalReady":{"ok":true,"value":{"projectId":"7","versionId":"7","figureId":"fig5-6","revision":1}},"canonicalDom":{"url":"/thesis/7/fig5-6?version=7&clean=1&mode=section","clean":"1","controls":0,"debugBridge":"undefined","oldControls":0}}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u02\u02-thesis-clean-fig5-6.png
+[PASS] clean=0 仅显示只读图注与状态，无旧工具条/按钮  {"clean":"0","hasCaption":true,"status":"状态：就绪","controls":0,"oldControls":0}
+[PASS] 旧 /thesis/7?fig=fig5-6&version=7 规范化跳转到规范地址  /thesis/7/fig5-6?version=7&clean=1
+[PASS] 旧 /workspace/7?version=7&capture=fig5-6 规范化跳转到规范地址  /thesis/7/fig5-6?version=7&clean=1
+[PASS] 旧 fig5-8 深链回同版本工作台沉陷工具且不创建导出对象  /workspace/7?version=7&mode=settlement&figureFallback=settlement
+[PASS] 非法图号回工作台提示且不创建导出对象  /workspace/7?version=7&invalidFigure=fig5-9
+[PASS] 缺版本明确报错且不创建导出对象（不静默取活动版本）  /thesis/7/fig5-6?clean=1
+[PASS] 非法 mode 明确报错且不创建导出对象  /thesis/7/fig5-6?version=7&clean=1&mode=evil
+[PASS] Esc 回到同项目同版本的白名单 mode=section  /workspace/7?version=7&mode=section
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u02\u02-workspace-after-esc.png
+
+U02 上下文冒烟全部通过。

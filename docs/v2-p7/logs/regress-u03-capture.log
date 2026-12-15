@@ -1,0 +1,23 @@
+[PASS] 统计模块就绪且默认全量实测 8 / 8 / 182 / 3268  {"view":"mine","source":"RESOURCE","assets":"8","layers":"8","holes":"182","segments":"3268"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-stats.png
+[PASS] fig5-4 白底规范地址直开且 geomineCapture 就绪
+[PASS] fig5-4 clean=1 无控件且不挂调试桥  {"clean":"1","fig":"fig5-4","controls":0,"debugBridge":"undefined"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-thesis-fig5-4.png
+[PASS] fig5-4 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应  {"file":"fig5-4_3d_section_v7_20261216.png","size":{"width":3840,"height":2160},"hash":"b3d1169e0fdd"}
+[PASS] fig5-5 白底规范地址直开且 geomineCapture 就绪
+[PASS] fig5-5 clean=1 无控件且不挂调试桥  {"clean":"1","fig":"fig5-5","controls":0,"debugBridge":"undefined"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-thesis-fig5-5.png
+[PASS] fig5-5 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应  {"file":"fig5-5_measure_v7_20261216.png","size":{"width":3840,"height":2160},"hash":"6f761d12608f"}
+[PASS] fig5-6 白底规范地址直开且 geomineCapture 就绪
+[PASS] fig5-6 clean=1 无控件且不挂调试桥  {"clean":"1","fig":"fig5-6","controls":0,"debugBridge":"undefined"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-thesis-fig5-6.png
+[PASS] fig5-6 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应  {"file":"fig5-6_BB_section_v7_20261216.png","size":{"width":3840,"height":2160},"hash":"8fde67fc1d84"}
+[PASS] fig5-7 白底规范地址直开且 geomineCapture 就绪
+[PASS] fig5-7 clean=1 无控件且不挂调试桥  {"clean":"1","fig":"fig5-7","controls":0,"debugBridge":"undefined"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-thesis-fig5-7.png
+[PASS] fig5-7 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应  {"file":"fig5-7_virtual_borehole_v7_20261216.png","size":{"width":3840,"height":2160},"hash":"260e0fa801ca"}
+  截图 C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regress\u03-captures\u03-real-thesis-fig5-6-clean0.png
+[PASS] clean=0 只读图注截图完成且无控件  {"clean":"0","caption":true,"controls":0}
+[PASS] 页面无未捕获异常
+
+===== P6f 真实证据：全部 PASS (15/15) =====

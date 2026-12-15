@@ -144,38 +144,6 @@
             </div>
         </div>
 
-        <form v-if="annotationDraft.visible" class="annotation-composer" @submit.prevent="confirmAnnotation">
-            <div class="annotation-composer__head"><span>NEW ANNOTATION</span><button type="button"
-                    @click="cancelAnnotation">×</button></div>
-            <strong>空间标注 {{ annotationDraft.index }}</strong>
-            <small>X {{ annotationDraft.x.toFixed(2) }} · Y {{ annotationDraft.y.toFixed(2) }} · Z {{
-                annotationDraft.z.toFixed(2) }}</small>
-            <el-input ref="annotationInputRef" v-model="annotationDraft.text" maxlength="80" placeholder="输入标注内容" />
-            <div class="annotation-composer__actions"><button type="button" @click="cancelAnnotation">取消</button><button
-                    class="confirm" type="submit">创建标注</button></div>
-        </form>
-
-        <!-- 虚拟钻孔查询结果 -->
-        <div v-if="virtualBoreholeResult" class="virtual-card">
-            <div class="vc-head"><span>VIRTUAL BOREHOLE</span><button @click="closeVirtualBoreholeResult">×</button></div>
-            <strong>虚拟钻孔</strong>
-            <small>X {{ virtualBoreholeResult.x.toFixed(1) }} · Y {{ virtualBoreholeResult.y.toFixed(1) }} ·
-                邻孔 {{ virtualBoreholeResult.used_neighbors }} · 最近 {{ virtualBoreholeResult.nearest_distance_m === null
-                    ? '—' : virtualBoreholeResult.nearest_distance_m.toFixed(0) }} m</small>
-            <div class="vc-layers">
-                <div v-for="layer in virtualBoreholeResult.layers" :key="layer.layer_name" class="vc-layer">
-                    <i :style="{ background: layer.color }"></i>
-                    <span class="vc-name">{{ layer.layer_name }}</span>
-                    <span class="vc-depth">{{ layer.top_depth }}~{{ layer.bottom_depth }} m</span>
-                </div>
-                <div v-if="!virtualBoreholeResult.layers.length" class="vc-empty">该位置附近没有可用钻孔</div>
-            </div>
-            <div class="vc-actions">
-                <button :disabled="!virtualBoreholeResult.layers.length" @click="openVirtualChart">查看柱状图</button>
-                <button @click="closeVirtualBoreholeResult">关闭</button>
-            </div>
-        </div>
-
     </div>
 </template>
 
@@ -217,10 +185,7 @@ import {
     fetchSettlementManifest,
     resolveSettlementContext,
 } from '@/api/settlement'
-import { BoundaryOverlay } from '@/three/managers/BoundaryOverlay'
-import { ContourOverlay, contourColor } from '@/three/managers/ContourOverlay'
 import { StratumLodController } from '@/three/managers/StratumLodController'
-import { BasemapOverlay } from '@/three/managers/BasemapOverlay'
 import { SectionFillManager, type SectionFillOrigin, type SectionOriginSource } from '@/three/managers/SectionFillManager'
 import { SectionLineManager } from '@/three/managers/SectionLineManager'
 import { AxialCapManager } from '@/three/managers/AxialCapManager'
@@ -250,12 +215,9 @@ import {
 } from '@/api/visualPreferences'
 import { ClipTool } from '@/three/tools/ClipTool'
 import { MeasureTool, type EngineeringBasis } from '@/three/tools/MeasureTool'
-import { AnnotationTool } from '@/three/tools/AnnotationTool'
-import type { AnnotationResult } from '@/three/tools/AnnotationTool'
 import { StratumExplodeTool } from '@/three/tools/StratumExplodeTool'
 import { AxisGizmoTool } from '@/three/tools/AxisGizmoTool'
 import { BoundingBoxTool } from '@/three/tools/BoundingBoxTool'
-import { workspaceApi, fetchBasemapMeta, type BasemapMeta, type BoundariesPayload, type VirtualBoreholeResult, type ContoursResponse } from '@/api/workspace'
 import { useSceneStore, useBoreholeStore, useWorkspaceStore } from '@/stores'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
@@ -293,7 +255,6 @@ function isContextCurrent() {
     return workContextStore.contextKey === mountedContextKey
 }
 const route = useRoute()
-const isProjectMode = computed(() => String(route.params.projectId) !== 'local')
 
 const {
     layerVisible,
@@ -362,17 +323,10 @@ const rotateXAxisEnabled = ref(true)
 const stratumExploded = ref(false)
 const outlineEnabled = ref(false)
 const boundingBoxEnabled = ref(false)
-// 矿区边界/地层图例叠加层开关（图例默认展开，边界默认关，避免首屏遮挡）
-const boundaryEnabled = ref(false)
+// 地层图例叠加层开关（图例默认展开，避免首屏遮挡）
 const legendEnabled = ref(true)
 const legendCollapsed = ref(false)
-// 矿区边界数据缓存（项目模式从后端拉取一次）
-const boundariesData = ref<BoundariesPayload | null>(null)
-let boundaryOverlay: BoundaryOverlay | null = null
-// 虚拟钻孔查询
-const virtualBoreholeActive = ref(false)
-const virtualBoreholeLoading = ref(false)
-const virtualBoreholeResult = ref<VirtualBoreholeResult | null>(null)
+// 虚拟孔标记资源（Java 虚拟孔 store 共用）
 let virtualMarker: THREE.Group | null = null
 let virtualMarkerResources: Array<THREE.BufferGeometry | THREE.Material> = []
 // 剖面工具（世界坐标拾取，投影坐标写入 store 供剖面图使用）
@@ -380,20 +334,9 @@ const sectionWorldA = ref<THREE.Vector3 | null>(null)
 const sectionWorldB = ref<THREE.Vector3 | null>(null)
 let sectionOverlay: THREE.Group | null = null
 let sectionOverlayResources: Array<THREE.BufferGeometry | THREE.Material> = []
-// 地层埋深等值线
-const contourEnabled = ref(false)
-const contourLoading = ref(false)
-const contourLayerIndex = ref(0)
-const contourData = ref<ContoursResponse | null>(null)
-let contourOverlay: ContourOverlay | null = null
 // 地层 LOD 动态切换
 const lodEnabled = computed({ get: () => sceneStore.lodEnabled, set: value => { sceneStore.lodEnabled = value } })
 let lodController: StratumLodController | null = null
-// GeoTIFF 预处理底图
-const basemapEnabled = ref(false)
-const basemapOpacity = ref(0.8)
-const basemapMeta = ref<BasemapMeta | null>(null)
-let basemapOverlay: BasemapOverlay | null = null
 const hoverLabel = ref({ visible: false, name: '', detail: '', x: 0, y: 0 })
 /** P5-3a 悬停信息卡：结构化字段 + 跟随鼠标的避让坐标。 */
 const hoverCard = ref<{
@@ -442,8 +385,6 @@ const isDragOver = ref(false)
 const dropError = ref('')
 const isLoading = ref(false)
 const loadingText = ref('')
-const annotationInputRef = ref()
-const annotationDraft = ref({ visible: false, index: 1, text: '', x: 0, y: 0, z: 0 })
 
 const BOREHOLE_VERTICAL_SCALE = 20
 const dropLoader = new DropLoader()
@@ -473,7 +414,6 @@ let axialCapManager: AxialCapManager | null = null
 let lastBuiltSectionResult: SectionResult | null = null
 let clipTool: ClipTool
 let measureTool: MeasureTool
-let annotationTool: AnnotationTool
 let axisGizmoTool: AxisGizmoTool | null = null
 let boundingBoxTool: BoundingBoxTool | null = null
 // 远程控制桥(含 WS 中继客户端)的清理函数,随画布卸载
@@ -847,7 +787,6 @@ function applyProjectionMode(mode: 'perspective' | 'orthographic') {
     controlsManager.controls.target.copy(target)
     selectionManager?.setCamera(cameraManager.camera)
     measureTool?.setCamera(cameraManager.camera)
-    annotationTool?.setCamera(cameraManager.camera)
     boundingBoxTool?.setCamera(cameraManager.camera)
     lodController?.setCamera(cameraManager.camera)
     axisGizmoTool?.setMainCamera(cameraManager.camera)
@@ -1669,7 +1608,6 @@ function animate() {
     if (!isAnimating) return
     animFrameId = requestAnimationFrame(animate)
     controlsManager.update()
-    annotationTool?.update()
     boundingBoxTool?.update()
     measureTool?.update()
     lightManager.updateFromCamera(cameraManager.camera)
@@ -1733,7 +1671,7 @@ function applyStatsPause() {
         return
     }
     controlsManager.controls.enabled = true
-    selectionManager?.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled || sectionStore.picking))
+    selectionManager?.setEnabled(!(toolState.value.measureEnabled || sectionStore.picking))
     if (hoverLabelEnabled.value) selectionManager?.setHoverEnabled(true)
     startAnimate()
     void nextTick(() => {
@@ -3032,19 +2970,6 @@ function onCanvasPointerLeave() {
 
 // ==================== 虚拟钻孔查询 ====================
 
-function toggleVirtualBorehole() {
-    virtualBoreholeActive.value = !virtualBoreholeActive.value
-    if (virtualBoreholeActive.value) {
-        // 查询模式与测量/标注一样，避免点击误选模型
-        selectionManager?.setEnabled(false)
-        canvasRef.value?.addEventListener('click', onVirtualBoreholeClick)
-    } else {
-        canvasRef.value?.removeEventListener('click', onVirtualBoreholeClick)
-        selectionManager?.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled))
-        closeVirtualBoreholeResult()
-    }
-}
-
 /** 射线与投影面（y=0 平面）求交，取平面落点 */
 function pickGroundPoint(event: MouseEvent): THREE.Vector3 | null {
     if (!cameraManager || !canvasRef.value) return null
@@ -3056,29 +2981,6 @@ function pickGroundPoint(event: MouseEvent): THREE.Vector3 | null {
     cursorRaycaster.setFromCamera(cursorPointer, cameraManager.camera)
     const hit = new THREE.Vector3()
     return cursorRaycaster.ray.intersectPlane(groundPlane, hit) ? hit : null
-}
-
-const onVirtualBoreholeClick = async (event: MouseEvent) => {
-    if (!cameraManager || !canvasRef.value || virtualBoreholeLoading.value) return
-    // Java 项目的虚拟孔走底部「虚拟钻孔」页签（W4-03）；这里只服务首版 Python 项目
-    if (!isProjectMode.value || workContextStore.isJava) return
-    const world = pickGroundPoint(event)
-    if (!world) return
-    const projected = worldPointToProject(world)
-    virtualBoreholeLoading.value = true
-    try {
-        const result = await workspaceApi.getVirtualBorehole(String(route.params.projectId), {
-            x: projected.x,
-            y: projected.y,
-        })
-        virtualBoreholeResult.value = result
-        showVirtualMarker(world.clone())
-    } catch {
-        virtualBoreholeResult.value = null
-        clearVirtualMarker()
-    } finally {
-        virtualBoreholeLoading.value = false
-    }
 }
 
 function showVirtualMarker(worldPoint: THREE.Vector3) {
@@ -3114,11 +3016,6 @@ function clearVirtualMarker() {
     }
     for (const resource of virtualMarkerResources) resource.dispose()
     virtualMarkerResources = []
-}
-
-function closeVirtualBoreholeResult() {
-    virtualBoreholeResult.value = null
-    clearVirtualMarker()
 }
 
 // ==================== P6e 虚拟孔标记 / 邻孔同源实孔 ====================
@@ -3333,33 +3230,11 @@ watch(() => virtualBoreholeStore.scenePicking, (picking) => {
     } else {
         canvas.removeEventListener('click', onVirtualScenePick)
         canvas.style.cursor = ''
-        if (selectionManager && !toolState.value.measureEnabled && !toolState.value.annotationEnabled) {
+        if (selectionManager && !toolState.value.measureEnabled) {
             selectionManager.setEnabled(!sectionStore.picking)
         }
     }
 })
-
-/** 把虚拟钻孔结果送入底部柱状图页签 */
-function openVirtualChart() {
-    const result = virtualBoreholeResult.value
-    if (!result || !result.layers.length) return
-    const totalDepth = Math.max(...result.layers.map(layer => layer.bottom_depth))
-    boreholeStore.currentDetail = {
-        id: `virtual_${result.x.toFixed(0)}_${result.y.toFixed(0)}`,
-        name: `虚拟钻孔 (${result.x.toFixed(0)}, ${result.y.toFixed(0)})`,
-        totalDepth,
-        layerCount: result.layers.length,
-        location: { x: result.x, y: result.y, z: coordinateOrigin.value?.z ?? 0 },
-        layers: result.layers.map(layer => ({
-            layerName: layer.layer_name,
-            topDepth: layer.top_depth,
-            bottomDepth: layer.bottom_depth,
-            thickness: layer.thickness,
-            color: layer.color,
-        })),
-    }
-    workspaceStore.openDock('borehole')
-}
 
 // ==================== 剖面工具 ====================
 
@@ -3382,7 +3257,7 @@ function deactivateSection() {
     clearSectionOverlay()
     sectionWorldA.value = null
     sectionWorldB.value = null
-    selectionManager?.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled))
+    selectionManager?.setEnabled(!(toolState.value.measureEnabled))
 }
 
 const onSectionClick = (event: MouseEvent) => {
@@ -3633,36 +3508,7 @@ function focusStratum(layerName: string) {
     }, 2600)
 }
 
-// ==================== 覆盖层（矿区边界/图例） ====================
-
-/** 叠加层基准高程：取已加载钻孔孔口的世界平均高度（地表附近），无钻孔时落到基准面。 */
-function overlayYLevel() {
-    const boreholes = modelManager?.getModelsByType('borehole') ?? []
-    if (!boreholes.length) return 0
-    const sum = boreholes.reduce((total, item) => total + item.object.position.y, 0)
-    return sum / boreholes.length
-}
-
-function rebuildBoundaryOverlay() {
-    if (!boundaryOverlay || !sceneManager) return
-    const origin = coordinateOrigin.value
-    if (!origin || !boundariesData.value) return
-    boundaryOverlay.build(boundariesData.value, { x: origin.x, y: origin.y }, overlayYLevel())
-    boundaryOverlay.setVisible(boundaryEnabled.value)
-}
-
-async function ensureBoundaries() {
-    // Java 版本没有首版矿区边界接口；不要拿同名 Python 项目数据补齐
-    if (!isProjectMode.value || workContextStore.isJava || boundariesData.value) return
-    try {
-        boundariesData.value = await workspaceApi.listBoundaries(String(route.params.projectId))
-        rebuildBoundaryOverlay()
-    } catch { /* 边界数据缺失时静默跳过 */ }
-}
-
-watch(boundaryEnabled, (visible) => {
-    boundaryOverlay?.setVisible(visible)
-})
+// ==================== 覆盖层（图例） ====================
 
 // LOD 开关 + 沉陷/炸开/剖切期间抑制
 watch(lodEnabled, (enabled) => {
@@ -3714,72 +3560,6 @@ const boreholeLegendItems = computed(() => {
         color: unit.color,
         label: `${unit.label} · ${unit.names.join('/')}`,
     }))
-})
-
-// ==================== 埋深等值线 ====================
-
-const contourLayerNames = computed(() => legendItems.value.map(item => item.name))
-const currentContourLayer = computed(() =>
-    contourLayerNames.value.length
-        ? contourLayerNames.value[Math.min(contourLayerIndex.value, contourLayerNames.value.length - 1)]
-        : '')
-
-function rebuildContourOverlay() {
-    if (!contourOverlay || !sceneManager) return
-    const origin = coordinateOrigin.value
-    if (!origin || !contourData.value) return
-    contourOverlay.build(contourData.value, { x: origin.x, y: origin.y }, overlayYLevel())
-    contourOverlay.setVisible(contourEnabled.value)
-}
-
-async function refreshContours() {
-    if (!isProjectMode.value || workContextStore.isJava || !currentContourLayer.value) return
-    contourLoading.value = true
-    try {
-        contourData.value = await workspaceApi.getContours(
-            String(route.params.projectId),
-            currentContourLayer.value,
-        )
-        rebuildContourOverlay()
-    } catch {
-        contourData.value = null
-    } finally {
-        contourLoading.value = false
-    }
-}
-
-function cycleContourLayer() {
-    if (!contourLayerNames.value.length) return
-    contourLayerIndex.value = (contourLayerIndex.value + 1) % contourLayerNames.value.length
-    if (contourEnabled.value) void refreshContours()
-}
-
-// ==================== GeoTIFF 底图 ====================
-
-function rebuildBasemap() {
-    if (!basemapOverlay || !sceneManager || !basemapMeta.value) return
-    const origin = coordinateOrigin.value
-    if (!origin) return
-    void basemapOverlay
-        .build(basemapMeta.value, { x: origin.x, y: origin.y }, overlayYLevel())
-        .then((built) => {
-            basemapOverlay?.setOpacity(basemapOpacity.value)
-            basemapOverlay?.setVisible(built && basemapEnabled.value)
-        })
-}
-
-async function ensureBasemapMeta() {
-    if (basemapMeta.value) return
-    basemapMeta.value = await fetchBasemapMeta()
-    rebuildBasemap()
-}
-
-watch(basemapEnabled, (visible) => {
-    basemapOverlay?.setVisible(visible && Boolean(basemapMeta.value))
-})
-
-watch(basemapOpacity, (value) => {
-    basemapOverlay?.setOpacity(value)
 })
 
 // ==================== Layer ====================
@@ -3871,7 +3651,7 @@ function applyModelVisibility() {
 // ==================== Tools ====================
 
 function syncToolRuntimeState() {
-    if (!clipTool || !measureTool || !annotationTool || !selectionManager) return
+    if (!clipTool || !measureTool || !selectionManager) return
 
     if (toolState.value.clipEnabled) {
         // 轴切优先：释放勘探线 3D 填充和选点，2D 环/孔结果保留。
@@ -3909,30 +3689,7 @@ function syncToolRuntimeState() {
         measureTool.disable()
     }
 
-    if (toolState.value.annotationEnabled) {
-        annotationTool.enable({
-            onPoint: (index, point) => {
-                annotationDraft.value = {
-                    visible: true,
-                    index,
-                    text: `标注 ${index}`,
-                    x: point.x,
-                    y: point.y,
-                    z: point.z,
-                }
-                nextTick(() => annotationInputRef.value?.focus?.())
-            },
-            onCreate: (result) => {
-                syncAnnotationsFromTool()
-                void persistAnnotation(result)
-            },
-        })
-    } else {
-        annotationTool.disable()
-        cancelAnnotation()
-    }
-
-    selectionManager.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled || sectionStore.picking))
+    selectionManager.setEnabled(!(toolState.value.measureEnabled || sectionStore.picking))
     // 轴切关闭后按当前编辑/3D 状态恢复勘探线。
     syncSectionLineManager()
 }
@@ -3943,10 +3700,6 @@ function toggleClipTool() {
 
 function toggleMeasureTool() {
     sceneStore.activateTool(toolState.value.measureEnabled ? null : 'measure')
-}
-
-function toggleAnnotationTool() {
-    sceneStore.activateTool(toolState.value.annotationEnabled ? null : 'annotation')
 }
 
 function toggleOutline() {
@@ -4161,12 +3914,11 @@ const allToolGroups = computed<ToolGroup[]>(() => [
     },
     {
         key: 'display', label: '显示', icon: 'MagicStick',
-        engaged: hoverLabelEnabled.value || outlineEnabled.value || boundingBoxEnabled.value || boundaryEnabled.value,
+        engaged: hoverLabelEnabled.value || outlineEnabled.value || boundingBoxEnabled.value,
         controls: [
             { kind: 'switch', label: '悬停标签', value: hoverLabelEnabled.value, event: 'hover' },
             { kind: 'switch', label: '描边', value: outlineEnabled.value, event: 'outline' },
             { kind: 'switch', label: '坐标盒', value: boundingBoxEnabled.value, event: 'bounding-box' },
-            { kind: 'switch', label: '矿区边界', value: boundaryEnabled.value, event: 'boundary' },
             { kind: 'switch', label: '地层图例', value: legendEnabled.value, event: 'legend' },
             {
                 kind: 'switch', label: lodEnabled.value
@@ -4186,9 +3938,6 @@ const allToolGroups = computed<ToolGroup[]>(() => [
                 ],
                 event: 'scene-background',
             },
-            ...(boundaryEnabled.value && !boundariesData.value
-                ? [{ kind: 'note' as const, text: '矿区边界数据尚未加载（仅项目模式可用）。', warn: true }]
-                : []),
         ],
     },
     {
@@ -4209,73 +3958,6 @@ const allToolGroups = computed<ToolGroup[]>(() => [
             { kind: 'note', text: '开启后依次点击两点量距；端点工程坐标与工程距离显示在视口左上角（式 5-2 口径）。' },
         ],
     },
-    {
-        key: 'annotation', label: '标注', icon: 'EditPen', engaged: toolState.value.annotationEnabled,
-        controls: [
-            { kind: 'switch', label: '启用标注', value: toolState.value.annotationEnabled, event: 'annotation' },
-            { kind: 'action', label: '清空标注', icon: 'Delete', event: 'clear-annotations' },
-            { kind: 'note', text: '开启后点击场景中的点位即可输入标注文字。' },
-        ],
-    },
-    {
-        key: 'analysis', label: '分析', icon: 'DataAnalysis',
-        engaged: sectionPicking.value || sectionLineEditing.value,
-        controls: [
-            {
-                kind: 'action',
-                label: sectionPicking.value ? '勘探线剖面（点击场景取点）' : '勘探线剖面',
-                icon: 'DataLine', event: 'section', primary: true,
-            },
-            { kind: 'note', text: '依次点击两点定义勘探线；第一点仅预览，第二点提交完整 A/B。端点可拖拽，参数在右侧编辑。' },
-            ...(sectionPicking.value
-                ? [{ kind: 'note' as const, text: '正在选点：单击场景拾取 A、B；再次点击上方按钮取消。' }]
-                : []),
-            {
-                kind: 'action', label: sceneStore.volumeComputing ? '体积计算中...' : '计算分层体积',
-                icon: 'Box', event: 'compute-volume', disabled: sceneStore.volumeComputing,
-            },
-            {
-                kind: 'switch', label: contourEnabled.value ? `等值线：${currentContourLayer.value || '无'}` : '地层埋深等值线',
-                value: contourEnabled.value, event: 'contours',
-                disabled: !contourLayerNames.value.length || contourLoading.value,
-            },
-            {
-                kind: 'action', label: '切换等值线地层',
-                icon: 'Refresh', event: 'contour-cycle',
-                disabled: !contourLayerNames.value.length || contourLoading.value,
-            },
-            ...(contourEnabled.value && contourData.value
-                ? [{
-                    kind: 'stats' as const,
-                    items: [
-                        { label: '埋深范围', value: `${contourData.value.levels[0]}~${contourData.value.levels[contourData.value.levels.length - 1]} m` },
-                        { label: '等值线级数', value: String(contourData.value.levels.length) },
-                        { label: '样本钻孔', value: String(contourData.value.sample_count) },
-                    ],
-                }]
-                : []),
-            ...(contourEnabled.value && contourData.value && !contourData.value.levels.length
-                ? [{ kind: 'note' as const, text: `「${currentContourLayer.value}」埋深恒定（如顶层埋深为 0），无等值线；点击“切换等值线地层”换一层。`, warn: true }]
-                : []),
-            ...(contourEnabled.value && !isProjectMode.value
-                ? [{ kind: 'note' as const, text: '等值线需要项目模式（本地演示无钻孔库）。', warn: true }]
-                : []),
-            {
-                kind: 'switch', label: basemapEnabled.value ? '地形底图' : '地形底图（DEM 预处理后可用）',
-                value: basemapEnabled.value, event: 'basemap', disabled: !basemapMeta.value,
-            },
-            ...(basemapEnabled.value
-                ? [{
-                    kind: 'slider' as const, label: '底图透明度', value: basemapOpacity.value,
-                    display: `${Math.round(basemapOpacity.value * 100)}%`, min: 0.1, max: 1, step: 0.05,
-                    event: 'basemap-opacity',
-                }]
-                : []),
-            ...(basemapEnabled.value && !basemapMeta.value
-                ? [{ kind: 'note' as const, text: '尚未生成底图：运行 backend/scripts/preprocess_basemap.py 预处理 DEM。', warn: true }]
-                : []),
-        ],
-    },
 ])
 
 /**
@@ -4284,7 +3966,7 @@ const allToolGroups = computed<ToolGroup[]>(() => [
  * - 虚拟孔 → 底部分析区「虚拟钻孔」页签；
  * - 测距 → 顶栏「测量」模式；
  * - 书签 → 剖面页签左侧操作区。
- * 旧工具箱分组保留在 allToolGroups 中（代码不删），默认不渲染。
+ * P7a：旧标注/边界/等值线/底图（Python 首版接口）已从交付工具箱移除。
  */
 const toolGroups = computed(() => allToolGroups.value.filter(group =>
     !LEGACY_TOOL_GROUPS.has(group.key)))
@@ -4321,24 +4003,10 @@ function onToolEvent(event: string, payload?: any) {
         case 'hover': toggleHoverEffect(); break
         case 'outline': toggleOutline(); break
         case 'bounding-box': toggleBoundingBox(); break
-        case 'boundary': boundaryEnabled.value = Boolean(payload); break
         case 'legend': legendEnabled.value = Boolean(payload); break
         case 'lod': lodEnabled.value = Boolean(payload); break
         case 'measure': toggleMeasureTool(); break
         case 'clear-measurements': clearMeasurements(); break
-        case 'annotation': toggleAnnotationTool(); break
-        case 'clear-annotations': clearAnnotations(); break
-        case 'virtual-borehole': toggleVirtualBorehole(); break
-        case 'section': toggleSectionTool(); break
-        case 'compute-volume': computeStratumVolumes(); break
-        case 'contours':
-            contourEnabled.value = Boolean(payload)
-            contourOverlay?.setVisible(contourEnabled.value)
-            if (contourEnabled.value && !contourData.value) void refreshContours()
-            break
-        case 'contour-cycle': cycleContourLayer(); break
-        case 'basemap': basemapEnabled.value = Boolean(payload); break
-        case 'basemap-opacity': basemapOpacity.value = Number(payload) || 0.8; break
         case 'vertical-scale': sceneStore.setVerticalScale(Number(payload)); break
         case 'vertical-scale-preset': sceneStore.setVerticalScale(Number(payload)); break
         case 'scene-background': sceneStore.setSceneBackground(String(payload || SCENE_BACKGROUND_DEFAULT)); break
@@ -4361,92 +4029,6 @@ function clearMeasurements() {
 /** V2：Esc 取消尚未完成的测距拾取（已完成记录保持不变） */
 function cancelMeasurePending() {
     return measureTool?.cancelPending() ?? false
-}
-
-function clearAnnotations() {
-    const serverIds = [...annotationServerIds.values()]
-    annotationTool?.clear()
-    annotationServerIds.clear()
-    syncAnnotationsFromTool()
-    // 项目模式下同步删除服务端持久化记录（Java 项目没有首版标注接口）
-    if (isProjectMode.value && !workContextStore.isJava) {
-        for (const id of serverIds) {
-            void workspaceApi.deleteAnnotation(id).catch(() => { /* 单条失败不阻塞 */ })
-        }
-    }
-}
-
-// ==================== 标注持久化与镜像同步 ====================
-
-// 本地标注 id → 服务端记录 id
-const annotationServerIds = new Map<string, string>()
-let restoringAnnotations = false
-
-function syncAnnotationsFromTool() {
-    const records = (annotationTool?.getResults() ?? []).map(item => ({
-        id: item.id,
-        text: item.text,
-        position: { x: item.position.x, y: item.position.y, z: item.position.z },
-        createdAt: item.createdAt,
-        serverId: annotationServerIds.get(item.id) ?? null,
-    }))
-    sceneStore.setAnnotations(records)
-}
-
-/** 投影坐标(米) → 场景世界坐标，用于恢复持久化标注 */
-function projectPointToWorld(x: number, y: number, z: number) {
-    const origin = coordinateOrigin.value
-    if (!origin) return new THREE.Vector3(x, y, z)
-    return new THREE.Vector3(x - origin.x, (z - origin.z) * verticalScale.value, -(y - origin.y))
-}
-
-async function persistAnnotation(result: AnnotationResult) {
-    // 标注持久化是首版 FastAPI 能力；Java 项目只保留会话内标注
-    if (!isProjectMode.value || workContextStore.isJava || restoringAnnotations) return
-    const projected = worldPointToProject(result.position)
-    try {
-        const created = await workspaceApi.createAnnotation(String(route.params.projectId), {
-            title: result.text,
-            position_x: projected.x,
-            position_y: projected.y,
-            position_z: projected.z,
-        })
-        if (created) {
-            annotationServerIds.set(result.id, created.id)
-            syncAnnotationsFromTool()
-        }
-    } catch { /* 持久化失败保留本地标注 */ }
-}
-
-async function loadPersistedAnnotations() {
-    if (!isProjectMode.value || workContextStore.isJava || !annotationTool) return
-    try {
-        const records = await workspaceApi.listAnnotations(String(route.params.projectId))
-        restoringAnnotations = true
-        for (const record of records) {
-            const world = projectPointToWorld(record.position_x, record.position_y, record.position_z)
-            const local = annotationTool.addAnnotation(world, record.title)
-            if (local) annotationServerIds.set(local.id, record.id)
-        }
-    } catch { /* 拉取失败按无标注处理 */ }
-    finally {
-        restoringAnnotations = false
-        syncAnnotationsFromTool()
-    }
-}
-
-function confirmAnnotation() {
-    if (!annotationDraft.value.text.trim()) return
-    annotationTool?.addAnnotation(
-        new THREE.Vector3(annotationDraft.value.x, annotationDraft.value.y, annotationDraft.value.z),
-        annotationDraft.value.text,
-    )
-    annotationDraft.value.visible = false
-}
-
-function cancelAnnotation() {
-    annotationDraft.value.visible = false
-    annotationDraft.value.text = ''
 }
 
 // ==================== Scene Initialization ====================
@@ -4492,23 +4074,13 @@ async function initScene() {
     measureTool = new MeasureTool(sceneManager.scene, cameraManager.camera, canvasRef.value)
     // 测距完成时按“当前项目/版本原点 + 当前竖向倍率”反算工程坐标（式 5-2）
     measureTool.setEngineeringBasisProvider(resolveEngineeringBasis)
-    annotationTool = new AnnotationTool(sceneManager.scene, cameraManager.camera, canvasRef.value)
     stratumExplodeTool = new StratumExplodeTool(modelManager, { gap: toolState.value.explodeGap })
-
-    boundaryOverlay = new BoundaryOverlay()
-    sceneManager.scene.add(boundaryOverlay.group)
-
-    contourOverlay = new ContourOverlay()
-    sceneManager.scene.add(contourOverlay.group)
 
     lodController = new StratumLodController(cameraManager.camera)
     lodController.onChange = root => {
         layerManager.geometryChanged(root)
         applyStyles()
     }
-
-    basemapOverlay = new BasemapOverlay()
-    sceneManager.scene.add(basemapOverlay.group)
 
     if (toolState.value.clipHeight !== 0) {
         clipTool.setHeight(toolState.value.clipHeight)
@@ -4641,8 +4213,6 @@ async function initScene() {
     applyProjectionMode(viewportSettings.value.projection)
     applyStatsPause()
     syncCameraInfo()
-    // 恢复项目持久化标注（项目模式）
-    void loadPersistedAnnotations()
     // 沉陷 GPU 能力：面板据此启用/禁用入口；未启用时不发任何沉陷场请求。
     detectSettlementGpuSupport()
 
@@ -4759,11 +4329,6 @@ watch(coordinateOrigin, (origin) => {
         }
     }
     boundingBoxTool?.refresh()
-    rebuildBoundaryOverlay()
-    rebuildContourOverlay()
-    rebuildBasemap()
-    void ensureBoundaries()
-    void ensureBasemapMeta()
     // 原点变化会改变封口面的显示坐标
     scheduleAxialCap()
 })
@@ -4842,7 +4407,7 @@ watch(() => sectionStore.result, (next) => {
 watch([sectionEnabled, sectionLineEditing], () => { syncSectionLineManager() })
 
 watch(sectionPicking, (picking) => {
-    selectionManager?.setEnabled(!(picking || toolState.value.measureEnabled || toolState.value.annotationEnabled))
+    selectionManager?.setEnabled(!(picking || toolState.value.measureEnabled))
     canvasRef.value?.style.setProperty('cursor', picking ? 'crosshair' : '')
     if (!picking) { clearSectionOverlay(); sectionWorldA.value = null; sectionWorldB.value = null }
 })
@@ -4925,7 +4490,6 @@ watch(
     () => ({
         clipEnabled: toolState.value.clipEnabled,
         measureEnabled: toolState.value.measureEnabled,
-        annotationEnabled: toolState.value.annotationEnabled,
         clipHeight: toolState.value.clipHeight,
         clipAxis: toolState.value.clipAxis,
         clipKeepLower: toolState.value.clipKeepLower,
@@ -4990,20 +4554,6 @@ watch(() => settlementStore.enabled, (enabled) => {
     if (!enabled) {
         if (settlementStore.hoverS !== null) settlementStore.setHoverS(null, 'system')
         clearSettlementCursor()
-    }
-})
-
-// 管理面板请求单条删除标注：移除图元 + 同步镜像 + 删除服务端记录
-watch(() => sceneStore.annotationRemoveRequest, (req) => {
-    if (!req) return
-    const serverId = annotationServerIds.get(req.id)
-        ?? sceneStore.annotations.find(item => item.id === req.id)?.serverId
-        ?? null
-    annotationTool?.remove(req.id)
-    annotationServerIds.delete(req.id)
-    syncAnnotationsFromTool()
-    if (serverId && isProjectMode.value) {
-        void workspaceApi.deleteAnnotation(serverId).catch(() => { /* 忽略单条失败 */ })
     }
 })
 
@@ -5151,7 +4701,6 @@ onUnmounted(() => {
     document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
     canvasRef.value?.removeEventListener('pointermove', onCanvasPointerMove)
     canvasRef.value?.removeEventListener('pointerleave', onCanvasPointerLeave)
-    canvasRef.value?.removeEventListener('click', onVirtualBoreholeClick)
     canvasRef.value?.removeEventListener('click', onVirtualScenePick)
     canvasRef.value?.removeEventListener('click', onSectionClick)
     if (virtualBoreholeStore.scenePicking) virtualBoreholeStore.cancelScenePick()
@@ -5162,14 +4711,8 @@ onUnmounted(() => {
     clearSectionOverlay()
     sceneStore.activateTool(null)
     sceneStore.resetSceneSession()
-    boundaryOverlay?.dispose()
-    boundaryOverlay = null
-    contourOverlay?.dispose()
-    contourOverlay = null
     lodController?.dispose()
     lodController = null
-    basemapOverlay?.dispose()
-    basemapOverlay = null
     // geoRoot 随画布销毁,竖向倍率也要回默认,否则下次进来状态不一致
     sceneStore.resetVerticalScale()
     // 剖面填充面：离开工作区即整链释放并清空会话状态
@@ -5199,7 +4742,6 @@ onUnmounted(() => {
     resizeObserver?.disconnect()
     clipTool?.dispose()
     measureTool?.dispose()
-    annotationTool?.dispose()
     stratumExplodeTool?.dispose()
     controlsManager?.controls.removeEventListener('start', onControlStart)
     controlsManager?.controls.removeEventListener('end', onControlEnd)

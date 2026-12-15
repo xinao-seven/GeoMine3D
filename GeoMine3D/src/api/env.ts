@@ -10,8 +10,18 @@
  * 旧脚本只改 URL（/workspace/local）也能得到与首版一致的行为。
  */
 
-/** 读取 Vite 环境变量并去空白 */
+/**
+ * 读取配置项并去空白。
+ * 交付静态构建可先加载 `/runtime-config.js` 注入 `window.__GEOMINE_RUNTIME_CONFIG__`，
+ * 运行时配置优先于构建期 `import.meta.env`，避免把管理员口令打进 JS 包。
+ */
 export function readEnv(key: string): string {
+    if (typeof window !== 'undefined') {
+        const runtime = (window as unknown as { __GEOMINE_RUNTIME_CONFIG__?: Record<string, unknown> })
+            .__GEOMINE_RUNTIME_CONFIG__
+        const value = runtime?.[key]
+        if (typeof value === 'string' && value.trim()) return value.trim()
+    }
     const value = (import.meta.env as Record<string, unknown>)[key]
     return typeof value === 'string' ? value.trim() : ''
 }

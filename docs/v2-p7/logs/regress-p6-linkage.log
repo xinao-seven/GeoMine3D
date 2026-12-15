@@ -1,0 +1,84 @@
+[PASS] Java 独立复算 d=0 厚度 3.174 m / L06 42698 m² / 全剖面 2262880.188 m²  {"thick":3.1739,"l06":42698}
+[PASS] Java 独立复算 d=200/400 厚度 3.258 / 3.340 m 与面积/孔数  [{"d":200,"t":3.2585,"l06":43349,"full":2288227.96,"holes":2},{"d":400,"t":3.3397,"l06":43927,"full":2315931.9,"holes":2}]
+[PASS] 工作台与远程桥就绪（1920）
+[PASS] 8 个地层模型加载完成（含热帧/图表）
+[PASS] 可见入口进入勘探线剖面，环/走廊双路同快照就绪  {"obj":8,"rings":27,"holes":16,"paired":true}
+[PASS] 1920 底栏约 256 px（方案 A：250–260 px）  dock=256
+[PASS] 1920 底栏只保留 2D 剖面 + 薄厚度条，主图占满宽度且共用 s 轴  {"chartW":1034,"dockW":1230,"thicknessPanelH":70,"thicknessW":1032,"bottomHasTrend":false}
+[PASS] 1920 剖面/厚度画布有实际尺寸、读数条固定、无横向溢出  {"profile":{"w":1032,"h":85},"thickness":{"w":1032,"h":52},"readoutH":20,"sceneH":722}
+[PASS] 1920 初始不显示浮动扫掠卡片（仅拖动整线/播放扫掠/扫掠定位触发）  {"trend":false,"tag":false}
+[PASS] 拖动整线自动出现浮动趋势卡片（3D 视口右上角，约 300×180 px，不在底栏）  {"card":{"x":1271,"y":101,"w":300,"h":180,"bottom":281,"right":1571},"canvas":{"w":284,"h":121},"rightGap":13,"topGap":41,"current":"d 0 m · 选层净面积 326,773.00 m²"}
+[PASS] 浮动卡片不遮右栏与底栏主图；layer pointer-events:none，事件只在卡片上  {"overlapsRight":false,"overlapsDock":false,"overlapsChart":false,"layerPE":"none","hitOutsideCard":true,"outsideTag":"CANVAS","hitInsideCard":true}
+[PASS] 卡片固定常显：点击固定后 data-pinned=1 / store pinned=true  {"exists":true,"pinnedAttr":"1","state":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}}}
+[PASS] 主动收起：卡片收成小标签「扫掠趋势」  {"card":false,"tag":true,"tagText":"扫掠趋势","state":{"pinned":true,"collapsed":true,"autoShown":true,"visible":false,"tagVisible":true,"position":{"left":null,"top":null}}}
+[PASS] 主动收起后拖动整线不自动弹开（保持小标签）  {"card":false,"tag":true,"tagText":"扫掠趋势","state":{"pinned":true,"collapsed":true,"autoShown":true,"visible":false,"tagVisible":true,"position":{"left":null,"top":null}}}
+[PASS] 点击小标签再展开扫掠趋势卡片（保持固定状态与图表画布）  {"card":true,"tag":false,"state":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}},"chart":true}
+[PASS] 卡片可拖动位置，且始终限制在 3D 视口内、不遮右栏与底栏主图  {"from":{"x":1271,"y":101},"to":{"x":1131,"y":165},"pos":{"left":776,"top":104}}
+[PASS] 切工具隐藏卡片并按原联动规则保留状态：固定常显卡片回来仍显示  {"away":{"card":false,"tag":false,"dock":"virtual","cardState":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}}},"back":{"card":true,"tag":false,"dock":"section","cardState":{"pinned":true,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}},"chart":true}}
+[PASS] 未固定卡片切工具再回来不自动弹出（需重新拖动整线或播放）  {"card":false,"tag":false,"cardState":{"pinned":false,"collapsed":false,"autoShown":false,"visible":false,"tagVisible":false,"position":{"left":null,"top":null}}}
+[PASS] L06 / s=6400 首点读数与 Java 独立复算一致（厚 3.174 / 顶 1110.180 / 底 1107.006）  {"thick":3.1739,"top":1110.18,"bottom":1107.006,"l06":42698,"full":2262880.19,"holes":16}
+[PASS] 读数条 DOM 与 store 一致（L06 / 6400.00 / 3.174 m），右栏去重不重复数值  {"layer":"L06 煤3-1","s":"6400.00 m","thickness":"3.174 m","topBottom":"1110.180 / 1107.006 m","applied":"0 m","target":"0 m","duplicateReadoutIds":[],"readoutStatus":"已算 · 有走廊","rightPanelText":"CONTEXT\n属性检查器\n分析参数 · 勘探线 B—B′\n端点 A · 工程坐标\nX\nY\n端点 B · 工程坐标\nX\nY\n走廊半宽 / m\n保留侧\n保留左侧\n保留右侧\n三维显示\n拖拽端点\n线长\n12800.000 m\n竖向显示\n20× · 不进入计算\n结果来源\n版本分析接口\n剖面对象 / 环\n8 / 27\n走廊钻孔 / 层段\n16 / 305\n同屏读数 · 沿线 S / 扫掠 D\n选层\nL06 煤3-1\n剖面状态\n已算 · 有走廊\n里程 s、顶底厚、已算/目标偏移与走廊孔段数见底栏读数条；浮动卡片显示扫掠 d–净面积趋势。\n剖面扫掠动画\n起始 / m\n结束 / m\n步长 / m\n播放扫掠\n复位\n导出帧序列\n扫掠偏移 / m\n0.00\n沿垂直剖面线方向平移整条 A—B 线（工程米），节流刷新剖面环与三维填充面；复位恢复最初 A/B。\n重算剖面\n重新选两点\n取样虚拟孔"}
+[PASS] d=+0 读数来自真实响应：厚 3.174 / L06 42698 / 全剖面 2262880.188 m² / 16 孔  {"d":0,"thick":3.1739,"l06":42698,"full":2262880.19,"holes":16,"applied":0,"trendPoint":{"d":0,"l06":42698,"holes":16}}
+[PASS] d=+200 真实发起同体双 POST（section + section-boreholes）  {"ring":1,"corridor":1,"a":{"x":37421672.485,"y":4300344.085},"b":{"x":37434472.485,"y":4300344.085},"modelVersionId":"7"}
+[PASS] d=+200 读数来自真实响应：厚 3.258 / L06 43349 / 全剖面 2288227.958 m² / 2 孔  {"d":200,"thick":3.2585,"l06":43349,"full":2288227.96,"holes":2,"applied":200,"trendPoint":{"d":200,"l06":43349,"holes":2}}
+[PASS] d=+400 真实发起同体双 POST（section + section-boreholes）  {"ring":1,"corridor":1,"a":{"x":37421672.485,"y":4300544.085},"b":{"x":37434472.485,"y":4300544.085},"modelVersionId":"7"}
+[PASS] d=+400 读数来自真实响应：厚 3.34 / L06 43927 / 全剖面 2315931.905 m² / 2 孔  {"d":400,"thick":3.3397,"l06":43927,"full":2315931.9,"holes":2,"applied":400,"trendPoint":{"d":400,"l06":43927,"holes":2}}
+[PASS] 趋势 3 点按 d 排序，L06 净面积 42698→43349→43927 m²  [{"d":0,"l06":42698,"full":2262880.19,"holes":16},{"d":200,"l06":43349,"full":2288227.96,"holes":2},{"d":400,"l06":43927,"full":2315931.9,"holes":2}]
+[PASS] 浮动卡片当前 d/面积与目标/已算读数同步（d=+400 / 选层净面积 43,927.00 m²，3 点）  {"exists":true,"current":"d +400 m · 选层净面积 43,927.00 m²","targetApplied":"目标 +400 · 已算 +400","pointCount":"点 3 / 有效 3","data":{"v-125cbcf9":"","pointCount":"3","metric":"layer","layer":"L06","seriesKey":"3|37421672.485,4300144.085,37434472.485,4300144.085,300","appliedD":"+400","targetD":"+400","points":"0.00:42698.000|200.00:43349.000|400.00:43927.000","pinned":"1","cardState":"pinned","testid":"sweep-trend-card"}}
+[PASS] 反扫回 +200 m 复用环缓存（无新网络、缓存命中、读数回到 3.258 m）  {"newCalls":0,"hitsBefore":0,"hitsAfter":1,"thickness":3.2585}
+[PASS] 换量纲（全剖面净面积 / 走廊孔数）与换层（L01）零请求且趋势摘要同步  {"newCalls":0,"full":2315931.9,"holesAt400":2,"l01Latest":306274}
+[PASS] 复位回到最初 A/B，停播/复位不改趋势总数  {"current":0,"pointCountBefore":3,"pointCountAfter":3,"applied":0}
+[PASS] 真实点击趋势实点 d=+200：目标/已算回到该平面  {"pixel":{"x":1424.8,"y":191.9},"target":200,"appliedRing":200,"sweepCurrent":200}
+[PASS] 播放中点击趋势实点 d=+400：暂停并回到该平面  {"pixel":{"x":1524.6,"y":160.9},"target":400,"appliedRing":400,"playing":false}
+[PASS] 拖端点旋转/变长：epoch 递增、旧趋势结束、新基准从 d=0 重新开始  {"epochBefore":3,"epochAfter":4,"length":13000.25,"points":[0],"notice":"剖线长度变化，扫掠趋势已从 d=0 重新开始"}
+[PASS] 采样：半开边（s=0 命中、s=5 厚 10、s=10 边界无交 null）  {"at0":{"status":"ok","thick":10},"at5":{"status":"ok","thick":10},"at10":{"status":"no-hit","thick":null}}
+[PASS] 采样：扣除 HOLE 得 7 m、深度 2 岛回加得 8 m、多段合计 6 m 且保留两段顶底  {"hole":{"thick":7,"intervals":[[0,3],[6,10]]},"island":{"thick":8,"intervals":[[0,3],[4,5],[6,10]]},"multi":{"thick":6,"segments":[[0,2],[6,10]],"count":2},"overlap":{"thick":6,"intervals":[[0,6]]}}
+[PASS] 采样：无交/缺层均为 null 断线，站点限制 256–512，曲线超界断线  {"stations":[256,400,512],"series":{"stations":400,"first":10,"last":null,"nulls":200}}
+[PASS] 扫掠判定：整线平移累计有符号 d，旋转/变长/交换 A/B/改半宽结束旧序列  {"trans":{"kind":"translation","d":25},"transBack":{"kind":"translation","d":-10},"rot":{"kind":"base-change","d":0,"reason":"剖线长度变化"},"longer":{"kind":"base-change","d":0,"reason":"剖线长度变化"},"swapped":{"kind":"base-change","d":0,"reason":"端点 A/B 交换或反向"},"width":{"kind":"base-change","d":0,"reason":"走廊半宽变化"}}
+[PASS] 3D/图表定位公式：s=clamp((Q−A)·u,0,L)，反向 A+s·u  {"probeToS":{"s":100,"rawS":120,"offsetM":30,"lengthM":100},"pointAtS":{"x":25,"y":0}}
+[PASS] 连续拖动 1.5s：双 POST 合并（连续间隔≥150ms、每秒≤7组、单组在途）  {"finalD":295.78,"groups":6,"corridors":6,"minSpacing":271.6,"maxPerSecond":4,"maxActiveRings":1,"maxActiveCorridors":1,"releaseMs":233.7,"inputP95":2.7,"converged":true}
+[PASS] 松手优先提交最终目标并末帧收敛（applied=target=松手线）  {"finalD":295.78,"lastBodyY":4300439.865,"applied":{"seq":78,"position":295.77999999560416,"snapshotKey":"7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300439.864999996},\"b\":{\"x\":37434472.485,\"y\":4300439.864999996},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}","a":{"x":37421672.485,"y":4300439.864999996},"b":{"x":37434472.485,"y":4300439.864999996},"at":1797352311340},"target":{"seq":78,"position":295.77999999560416,"a":{"x":37421672.485,"y":4300439.864999996},"b":{"x":37434472.485,"y":4300439.864999996},"corridorHalfWidthM":300,"key":"37421672.485,4300439.864999996,37434472.485,4300439.864999996,300","reason":"drag-end","at":1797352311143},"converged":true}
+[PASS] 输入→三维目标 p95 ≤ 50 ms  p95=2.7 ms
+[PASS] 600ms 慢网拖动：无串帧（单组在途）、松手后最终收敛且静止后无新请求  {"finalD":98.805,"converged":true,"settleMs":875.1,"groups":4,"corridors":4,"aborted":2,"maxActiveRings":1,"maxActiveCorridors":1,"noNewAfterSettle":true}
+[PASS] 走廊单路 500：环/厚度/净面积仍可用，仅走廊孔依赖项禁用并标错  {"corridorError":"走廊加载失败：服务端失败（5xx） /projects/7/analysis/section-boreholes：数据服务处理本次请求时出错（/projects/7/analysis/section-boreholes）。请稍后重试或联系维护人员。：injected single-path failure","ringError":null,"thick":3.242,"point":{"ring":true,"corridor":false,"holes":null}}
+[PASS] 走廊恢复：下一次响应双路成对、孔数与错误清除  {"holes":4,"paired":true,"err":null}
+[PASS] 环单路 500：走廊独立画孔/里程轴并明确“无环”，趋势缺层留缺口  {"ringError":"服务端失败（5xx） /projects/7/analysis/section：数据服务处理本次请求时出错（/projects/7/analysis/section）。请稍后重试或联系维护人员。：injected single-path failure","corridorHoles":2,"dataHoles":2,"alert":"目标线已移动，当前显示上一已算剖面（旧填充留在响应自身位置） | 无环：当前仅显示走廊实测孔与里程轴 | 服务端失败（5xx） /projects/7/analysis/section：数据服务处理本次请求时出错（/projects/7/analysis/section）。请稍后重试或联系维护人员。：injected single-path failure重试剖面","point":{"ring":false,"corridor":true,"holes":2},"entry":null}
+[PASS] 环恢复：双路成对、错误清除、读数回到 3.258 m  {"err":null,"thick":3.2585,"paired":true}
+[PASS] 乱序注入：旧请求 200 晚到不得覆盖已应用的新结果 400（末帧收敛）  {"provider":[{"a":{"x":37421672.485,"y":4300344.085},"b":{"x":37434472.485,"y":4300344.085},"aborted":true},{"a":{"x":37421672.485,"y":4300544.085},"b":{"x":37434472.485,"y":4300544.085},"aborted":false}],"applied":{"d":400,"snapshotKey":"|37421672.485|4300544.085|37434472.485|4300544.085|300|7","seq":150,"latencyMs":28.400000005960464,"at":1797352317277},"resultB":{"a":{"x":37421672.485,"y":4300544.085},"b":{"x":37434472.485,"y":4300544.085}},"aborted":3}
+[PASS] 主动收起底栏：暂停播放、最终目标落定后无后台推进（无新请求/位置不变）  {"dock":false,"playing":false,"current":100,"calls":"52->52"}
+[PASS] 重新展开底栏：位置保留且不自动续播  {"section":true,"playing":false,"current":100}
+[PASS] 底栏收起状态下开始播放：自动展开结果区  {"collapsedAgain":true,"section":true,"playing":true}
+[PASS] 页面隐藏：暂停播放并保留位置，恢复可见后不自动续播  {"playing":false,"current":200}
+[PASS] 关闭工具：epoch 递增、在途双路取消、待发清空、图表卸载且晚到结果不回写  {"epochBefore":5,"epochAfter":6,"result":0,"profile":false,"calls":[{"kind":"ring","aborted":true,"status":null},{"kind":"corridor","aborted":true,"status":null}]}
+[PASS] 重新开启工具：新 epoch/新趋势序列从 d=0 开始，原始 A/B 保留  {"epoch":7,"base":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"lengthM":12800},"trend":{"points":1,"appliedD":0}}
+[PASS] 重新开启工具：浮动卡片回到初始隐藏/未固定状态  {"card":false,"tag":false,"cardState":{"pinned":false,"collapsed":false,"autoShown":false,"visible":false,"tagVisible":false,"position":{"left":null,"top":null}}}
+[PASS] 播放扫掠自动出现浮动趋势卡片（自动态）  {"card":true,"cardState":{"pinned":false,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}},"playing":true,"currentText":"d 0 m · 选层净面积 326,773.00 m²"}
+[PASS] 浮动卡片暂停按钮：暂停播放、最终目标落定且卡片保留  {"card":true,"playing":false,"applied":100,"target":100}
+[PASS] 浮动卡片复位按钮：回到基准 A/B 且卡片保留  {"card":true,"playing":false,"line":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"},"cardState":{"pinned":false,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}}}
+[PASS] 切换到版本 8：旧版本在途请求被取消，新会话只应用版本 8 响应（无旧结果回写）  {"switched":"v2历史版本模型生成示例 · READY  · 2026/12/10 15:10:27","epochBefore":7,"epochAfter":11,"modelVersionId":"8","points":[{"d":0,"modelVersionId":"8"}],"card":false,"cardState":{"pinned":false,"collapsed":false,"autoShown":false,"visible":false,"tagVisible":false,"position":{"left":null,"top":null}},"calls":[{"v":"7","aborted":true,"status":null},{"v":"7","aborted":true,"status":null},{"v":"8","aborted":false,"status":200},{"v":"8","aborted":false,"status":200}]}
+[PASS] 切回版本 7 工作台恢复（8 对象 / 27 环 / 16 孔）  {"switched":"v1活动hybrid_five_unit_gpr_engineering_20261204 · READY  · 2026/12/10 00:53:37","ready":1}
+[PASS] 三维拾取剖面点 Q：游标 s 与命中点一致，并高亮/锁定对应图层（来源 3d）  {"pick":{"x":871,"y":476,"sM":3734.34},"cursorS":3734.34,"pinned":"L06","source":"3d","selected":{"type":"section-fill","name":"煤3-1（剖面）"},"cursorVisible":true}
+[PASS] 主图悬停反向定位：hoverS≈3200、读数按精确 s 重算、三维游标同步  {"pixelX":829.5,"hoverS":3193.46,"readoutS":3193.46,"layer":"L06","thickness":3.5207,"exact":3.5207,"cursorS3d":3193.46}
+[PASS] 主图点击只锁里程：cursorS≈3200、读数按精确 s 重算且三维游标同步  {"cursorS":3193.46,"readoutS":3193.46,"layer":"U04F2","thickness":11.0478,"exact":11.0478,"cursor3d":3193.46}
+[PASS] 厚度曲线点击反向定位：游标锁到对应里程，读数与三维游标一致  {"pixel":{"x":968.5,"y":991},"cursorS":4993.84,"readoutS":4993.84,"cursor3d":4993.84}
+[PASS] 拖动锁 s：拖动中 seek/hover 不改变游标；改短后超界截到新端点并提示  {"dragLock":true,"cursorDuring":6400,"hoverDuring":null,"cursorAfter":4242.64,"newLen":4242.64,"notice":"剖线长度变化，扫掠趋势已从 d=0 重新开始；里程游标超出新剖线长度，已截到 4242.64 m"}
+[PASS] 未落在剖面上的模型拾取：只选层（或保持），不伪造里程  {"model":{"name":"风积砂层"},"selected":{"type":"stratum","name":"风积砂层"},"cursorS":6400,"pinned":"L01"}
+[PASS] 隐藏选中层：自动切到下一可见相交层并提示，厚度曲线/读数跟随  {"selected":"L01","pinned":"L01","notice":"图层 L06 已隐藏或不存在，已切换到 L01","domLayer":"L01"}
+[PASS] 全部图层隐藏：提示选择图层，不再显示选层曲线/读数  {"selected":null,"notice":"全部图层已隐藏，请选择要显示的图层","status":"未选择图层"}
+[PASS] 性能：输入→三维目标 p95 ≤ 50 ms（3×30s）  p95=2.2 ms p50=1.6 ms n=2116
+[PASS] 性能：输入→三维游标 p95 ≤ 50 ms  p95=1.1 ms p50=0.8 ms n=126
+[PASS] 性能：帧间隔 p95 ≤ 33 ms  p95=30 ms p50=10 ms max=49.9 n=6355
+[PASS] 性能：响应→图表绘制 p95 ≤ 100 ms  p95=47.1 ms p50=25.4 ms n=588
+[PASS] 性能：松手→最终双路完成 p95 ≤ 800 ms（且无超时）  p95=118.6 ms p50=94.9 ms max=121.5 n=21
+[PASS] 性能：连续请求 ≤7 组/秒、单组在途、趋势≤256点、环缓存≤8组/32MiB  {"continuousMax":7,"allMax":8,"active":[1,1],"trend":256,"cacheEntries":8,"cacheBytes":801504}
+[PASS] 1280×800 工作台与剖面就绪、无横向溢出
+[PASS] 1280 底栏约 216 px（方案 A：210–220 px）、三维可视高度 ≥300 px、只保留 2D 剖面 + 薄厚度条  {"dock":216,"scene":482,"readoutH":18,"bottomHasTrend":false}
+[PASS] 1280 主图占满宽度 ≥650 px、厚度条约 60 px、画布有实际尺寸  {"chartCanvas":{"w":704,"h":67},"thicknessPanelH":60,"thicknessCanvas":{"w":704,"h":43},"chartW":706}
+[PASS] 1280 初始不显示浮动卡片  {"trend":false,"tag":false}
+[PASS] 1280 浮动卡片自动出现：约 300×180 px、锚在 3D 视口右上角、不遮右栏与底栏主图  {"card":{"x":685,"y":101,"w":300,"h":180,"bottom":281,"right":985},"canvas":{"w":284,"h":121},"overlaps":[false,false,false],"current":"d +200 m · 选层净面积 43,349.00 m²"}
+[PASS] 1280 同屏读数（L06 / s=6400 / d=+200 / 厚 3.258 m）  {"thick":3.2585,"l06":43349,"holes":2}
+[PASS] 切统计：暂停播放、隐藏并暂停场景渲染，无后台推进（位置不变/无新请求）  {"playing":"false->false","rendering":"false->false","current":"100->100","calls":"2->2"}
+[PASS] 切回分析模块：同屏结果保留位置且不自动续播  {"section":true,"playing":false,"current":100,"enabled":true,"card":"false->true","cardState":{"pinned":false,"collapsed":false,"autoShown":true,"visible":true,"tagVisible":false,"position":{"left":null,"top":null}},"calls":"2->2"}
+[PASS] 全程无未捕获异常 / 运行时控制台错误
+
+ALL PASS  82/82

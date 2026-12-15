@@ -1,0 +1,176 @@
+{
+  "kind": "W7-01 main chain live E2E",
+  "startedAt": "2026-12-15T16:01:04.168547+00:00",
+  "baseUrl": "http://localhost:18080",
+  "packageRoot": "E:\\thesis\\experiments\\models\\deliveries\\hybrid_five_unit_gpr_engineering_20261204\\hybrid",
+  "snapshot": "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java\\src\\test\\resources\\boreholes\\hybrid_five_unit_gpr_engineering_20261204.boreholes.json",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpuCount": 12,
+    "python": "3.12.3",
+    "requests": "2.34.2"
+  },
+  "checks": [
+    "PASS  login ADMIN  |  userId=1 role=ADMIN",
+    "PASS  create project  |  id=8 revision=0",
+    "PASS  import 12-04 package  |  version=9 assets=8 holes=12 segments=268 reused=False took=1.61s",
+    "PASS  publish version  |  action=PUBLISH to=9 revision=2",
+    "PASS  section B-B'  |  objects=8 rings=27 length=12800.0m z=1041.00..1293.34 netArea=2262880.19m2",
+    "PASS  corridor +/-300m  |  holes=12 segments=268 absOffset=113.96..293.57m",
+    "PASS  virtual borehole midpoint  |  nearest=J707 186.95m  煤3-1=104.80/108.04/3.23m",
+    "PASS  bookmark save/read  |  id=84 version=9 retainedSide=LEFT listTotal=1"
+  ],
+  "bench": [],
+  "user": {
+    "id": "1",
+    "username": "admin",
+    "role": "ADMIN",
+    "enabled": true,
+    "createdAt": "2026-12-09T13:12:27.041847Z"
+  },
+  "projectId": "8",
+  "import": {
+    "status": "SUCCESS",
+    "reused": false,
+    "versionId": "9",
+    "versionNo": 1,
+    "assets": 8,
+    "holes": 12,
+    "segments": 268,
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "seconds": 1.6089383999933489
+  },
+  "publication": {
+    "id": "10",
+    "projectId": "8",
+    "toVersionId": "9",
+    "action": "PUBLISH",
+    "actorId": "1",
+    "publishedAt": "2026-12-15T16:01:06.020960800Z",
+    "projectRevision": 2
+  },
+  "section": {
+    "objectCount": 8,
+    "ringCount": 27,
+    "lengthM": 12800.0,
+    "zRangeM": [
+      1041.0,
+      1293.34
+    ],
+    "netAreaM2": 2262880.1877499926,
+    "ringCountPerObject": {
+      "L01": 1,
+      "L02": 2,
+      "U04F1": 8,
+      "U04F2": 7,
+      "U04F3": 5,
+      "C22": 2,
+      "L06": 1,
+      "L07": 1
+    }
+  },
+  "corridor": {
+    "holeCount": 12,
+    "segmentCount": 268,
+    "minAbsOffsetM": 113.96499999985099,
+    "maxAbsOffsetM": 293.5650000004098,
+    "holes": [
+      {
+        "code": "J1307",
+        "sM": 333.67499999701977,
+        "offsetM": 293.5650000004098,
+        "segments": 21
+      },
+      {
+        "code": "JB57",
+        "sM": 1566.164999999106,
+        "offsetM": -145.56500000040978,
+        "segments": 12
+      },
+      {
+        "code": "J1107",
+        "sM": 2321.015000000596,
+        "offsetM": -139.214999999851,
+        "segments": 17
+      },
+      {
+        "code": "J907",
+        "sM": 4347.384999997914,
+        "offsetM": -173.22499999962747,
+        "segments": 31
+      },
+      {
+        "code": "J807",
+        "sM": 5319.594999998808,
+        "offsetM": -113.96499999985099,
+        "segments": 29
+      },
+      {
+        "code": "J707",
+        "sM": 6268.054999999702,
+        "offsetM": -132.44500000029802,
+        "segments": 13
+      },
+      {
+        "code": "J607",
+        "sM": 7324.454999998211,
+        "offsetM": -155.67499999981374,
+        "segments": 11
+      },
+      {
+        "code": "J507",
+        "sM": 8327.035000003874,
+        "offsetM": -130.7050000000745,
+        "segments": 17
+      },
+      {
+        "code": "J407",
+        "sM": 9243.285000003874,
+        "offsetM": -193.34499999973923,
+        "segments": 21
+      },
+      {
+        "code": "J307",
+        "sM": 10329.375,
+        "offsetM": -143.98500000033528,
+        "segments": 18
+      },
+      {
+        "code": "J207",
+        "sM": 11326.765000000596,
+        "offsetM": -148.19500000029802,
+        "segments": 42
+      },
+      {
+        "code": "J107",
+        "sM": 12326.344999998808,
+        "offsetM": -149.59499999973923,
+        "segments": 36
+      }
+    ]
+  },
+  "virtualBorehole": {
+    "usedNeighbors": 8,
+    "nearestCode": "J707",
+    "nearestDistanceM": 186.95,
+    "coalTopDepthM": 104.8,
+    "coalBottomDepthM": 108.04,
+    "coalThicknessM": 3.23,
+    "coalSampleCount": 8
+  },
+  "bookmark": {
+    "id": "84",
+    "modelVersionId": "9",
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "cameraZoom": 1.5,
+    "ownerId": "1",
+    "listTotal": 1
+  },
+  "ok": true,
+  "finishedAt": "2026-12-15T16:01:06.685913+00:00"
+}

@@ -49,6 +49,13 @@ export const useWorkContextStore = defineStore('workContext', () => {
     const error = ref<ApiErrorPresentation | null>(null)
     /** 有效空状态的原因（例如项目没有 READY 版本） */
     const emptyReason = ref<string | null>(null)
+    /** 项目已被清理/不存在：由页面统一回演示工作台，而不是停在错误页 */
+    const missingProject = ref(false)
+    /**
+     * 版本兼容提示（P7a）：显式深链指向已清版本/非 READY 版本时，
+     * 自动回到项目活动版本并说明原因；白底出图不启用该回退。
+     */
+    const notice = ref<string | null>(null)
 
     let loadSeq = 0
 
@@ -83,6 +90,8 @@ export const useWorkContextStore = defineStore('workContext', () => {
         activeVersionId.value = null
         error.value = null
         emptyReason.value = null
+        missingProject.value = false
+        notice.value = null
     }
 
     /**
@@ -125,16 +134,23 @@ export const useWorkContextStore = defineStore('workContext', () => {
         return true
     }
 
-    /** 读取项目、版本列表并确定当前版本 */
-    async function load(signal?: AbortSignal) {
+    /**
+     * 读取项目、版本列表并确定当前版本。
+     * - 项目 404：标记 missingProject，由页面回演示工作台；
+     * - 显式版本已清/非 READY：默认回项目活动版本并写 notice；
+     *   白底出图（requireExplicitVersion）传 `{ fallbackToActive: false }`，显式报错。
+     */
+    async function load(signal?: AbortSignal, options: { fallbackToActive?: boolean } = {}) {
         if (!isJava.value) {
             ready.value = true
             return
         }
+        const allowFallback = options.fallbackToActive !== false
         const seq = ++loadSeq
         loading.value = true
         error.value = null
         emptyReason.value = null
+        missingProject.value = false
         ready.value = false
         try {
             if (!context.projectId) {
@@ -152,7 +168,8 @@ export const useWorkContextStore = defineStore('workContext', () => {
             versions.value = versionList
             activeVersionId.value = projectInfo.activeVersionId ? String(projectInfo.activeVersionId) : null
 
-            let targetVersionId = context.versionId
+            const requestedVersionId = context.versionId
+            let targetVersionId = requestedVersionId
             if (!targetVersionId) {
                 targetVersionId = activeVersionId.value
                 // 无指定版本时解析活动版本；同步模块级上下文，API 层后续请求即使用该版本
@@ -164,9 +181,36 @@ export const useWorkContextStore = defineStore('workContext', () => {
                 return
             }
 
-            const fromList = versionList.find(item => String(item.id) === String(targetVersionId))
-            const current = fromList ?? await getJavaVersion(targetVersionId, signal, context.projectId)
+            const findVersion = (versionId: string) =>
+                versionList.find(item => String(item.id) === String(versionId))
+            let current = findVersion(targetVersionId)
+            if (!current) {
+                try {
+                    current = await getJavaVersion(targetVersionId, signal, context.projectId)
+                } catch (err) {
+                    if (!allowFallback || isAbortError(err)) throw err
+                    const fallback = activeVersionId.value ? findVersion(activeVersionId.value) : undefined
+                    if (!fallback || String(fallback.id) === String(targetVersionId) || fallback.state !== 'READY') throw err
+                    if (seq !== loadSeq) return
+                    notice.value = `版本 ${requestedVersionId ?? targetVersionId} 已不可用，已回到活动版本 ${fallback.versionNo ? `v${fallback.versionNo}` : fallback.id}`
+                    commitVersion(String(fallback.id))
+                    current = fallback
+                }
+            }
+            if (!current) {
+                throw new ApiError({ kind: 'not-found', detail: `版本 ${targetVersionId} 不存在` })
+            }
             if (seq !== loadSeq) return
+            // 显式版本存在但不是 READY（例如已清/归档）：回活动 READY 版本并提示。
+            if (current.state !== 'READY' && allowFallback && requestedVersionId
+                && activeVersionId.value && String(activeVersionId.value) !== String(current.id)) {
+                const fallback = findVersion(activeVersionId.value)
+                if (fallback && fallback.state === 'READY') {
+                    notice.value = `版本 ${requestedVersionId} 状态为 ${current.state}，已回到活动版本 ${fallback.versionNo ? `v${fallback.versionNo}` : fallback.id}`
+                    commitVersion(String(fallback.id))
+                    current = fallback
+                }
+            }
             version.value = current
             if (current.state !== 'READY') {
                 error.value = describeApiError(new ApiError({
@@ -176,8 +220,15 @@ export const useWorkContextStore = defineStore('workContext', () => {
             }
         } catch (err) {
             if (seq !== loadSeq || isAbortError(err)) return
+            const presentation = describeApiError(err)
             version.value = null
-            error.value = describeApiError(err)
+            if (presentation.kind === 'not-found' && allowFallback) {
+                // 项目已被清理或地址写错：工作台回演示工作台（不显示红色错误页）。
+                missingProject.value = true
+            } else {
+                // 白底出图等显式版本场景：保留 404 结构化错误，不静默跳转。
+                error.value = presentation
+            }
         } finally {
             if (seq === loadSeq) {
                 loading.value = false
@@ -244,6 +295,8 @@ export const useWorkContextStore = defineStore('workContext', () => {
         ready,
         error,
         emptyReason,
+        missingProject,
+        notice,
         // 展示
         isJava,
         isLocal,

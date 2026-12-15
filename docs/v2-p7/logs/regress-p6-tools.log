@@ -1,0 +1,104 @@
+[PASS] Java 四期 profile 可读取（0/3/6/12 月，201 点）  [{"min":0,"mid":0},{"min":-1.613,"mid":-1.078},{"min":-2.714,"mid":-1.85},{"min":-3.431,"mid":-2.361}]
+[PASS] Java 虚拟孔复算（8 邻孔 / J707 186.95 m / 煤3-1 104.83-108.08 / 3.24）  J707 186.95
+[PASS] 工作台与远程桥就绪（1920）
+[PASS] 8 个正式地层对象加载完成  models=8
+[PASS] 版本统计基线已加载（全量 RESOURCE，182 孔 / 3268 段 / 8 对象）  {"strataObjects":8,"strataLayers":8,"boreholes":182,"segments":3268,"roadways":1,"workingFaces":1,"settlementFields":1,"explicitStratum":5,"implicitStratum":3,"otherStratum":0,"hashesComplete":8,"sharedGeometry":8,"unidentifiedStratum":0}
+[PASS] 三轴剖切底栏结果面板与阶梯图挂载
+[PASS] 轴切打开且封口管线就绪
+[PASS] X 轴工程位置 37428192.485 m → 封口 31 环 / 4811 三角 / 8 层  layers=8 loops=31 tris=4811 eng=37428192.485
+[PASS] X 轴右侧显示轴/保留侧/坐标/环数/三角数且阶梯点同步  {"axis":"X","applied":"37428192.485","layers":"8","loops":"31","tris":"4811","samples":1}
+[PASS] X 轴位置往返后平面相同且实点记录  Δconstant=0.00e+0 samples=2
+[PASS] Y 轴工程位置 4300064.085 m → 封口 25 环 / 5845 三角 / 8 层  layers=8 loops=25 tris=5845 eng=4300064.085
+[PASS] Y 轴右侧显示轴/保留侧/坐标/环数/三角数且阶梯点同步  {"axis":"Y","applied":"4300064.085","layers":"8","loops":"25","tris":"5845","samples":1}
+[PASS] Y 轴位置往返后平面相同且实点记录  Δconstant=0.00e+0 samples=2
+[PASS] Z 轴工程位置 1150.91 m → 封口 42 环 / 6005 三角 / 8 层  layers=8 loops=42 tris=6005 eng=1150.91
+[PASS] Z 轴右侧显示轴/保留侧/坐标/环数/三角数且阶梯点同步  {"axis":"Z","applied":"1150.910","layers":"8","loops":"42","tris":"6005","samples":1}
+[PASS] Z 轴位置往返后平面相同且实点记录  Δconstant=0.00e+0 samples=2
+[PASS] 构建中登记 pending 且不写 0（旧 applied 保留、目标点未提前落点）  {"building":true,"pendingEng":37428252.485,"appliedEng":37428192.485,"appliedLayers":8,"samples":2,"targetHasSample":false,"domDuring":{"building":"1","layers":"8","applied":"37428192.485"}}
+[PASS] 构建完成后才落实目标实点（层数/三角数 > 0）  {"building":false,"appliedEng":37428252.485,"appliedLayers":8,"appliedTris":4794,"samples":3}
+[PASS] 播放扫掠：滑块/播放共用目标线（sweep.current === clipHeight）且实点随构建增长  steps=1 current=200 playing=true
+[PASS] 点击实点：暂停播放并回切到该实点平面  {"click":{"eng":37429072.485,"playing":false},"after":{"playing":false,"targetEng":37429072.48500001,"appliedEng":37429072.48500001,"building":false}}
+[PASS] 封口关闭仅报位置：层数/环数/三角数为空、不写 0、不追加采样点  {"applied":{"eng":37428192.485,"layers":null},"dom":{"capEnabled":"0","layers":"","loops":"","tris":"","appliedEng":"37428192.485","samples":0,"side":"封口环数 / 三角数\n封口关闭 · 仅报位置\n位置实时上报，不写层数/三角数 0"}}
+[PASS] 封口关闭时移动目标仍仅报位置（工程坐标更新）  appliedEng=37428312.485
+[PASS] 重新开启封口后构建完成再写入读数与实点  {"samples":1,"applied":{"layers":8,"tris":4782}}
+[PASS] 切轴前存在实点
+[PASS] 切轴使旧采样失效并重算新轴  {"axis":"y","samples":1}
+[PASS] 改可见集合使旧采样失效并按新可见集合重建  samples 2 → 1 → 1
+[PASS] 改竖向倍率使旧采样失效并重建  samples 1 → 1 → 1
+[PASS] 轴切全程不调用竖直勘探线/虚拟孔 API  section+virtual=0 requests=0
+[PASS] 轴切不用三角数推算面积（无面积字段，明确标注）  阶梯点仅在 AxialCapManager 完成本次构建后写入；切轴、改可见集合或竖向倍率会使旧采样失效。 轴切不调用竖直勘探线 API，三角数不用于推算面积。
+[PASS] 沉陷能力就绪（Java 清单 + GPU 浮点纹理）
+[PASS] 沉陷右栏面板挂载
+[PASS] 开启后按有效 A/B（B—B′）自动取样当前期（stage=3, L01, samples=201）  {"layer":"L01","stageIndex":3,"stageLabel":"12 个月","lengthM":12800,"direction":"downward","directionLabel":"竖向向下（负值为下沉）","source":"Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。","dataKind":"simulated","minDzM":-3.4307775497436523,"maxAbsDzM":3.4307775497436523,"sampleCount":201,"firstS":0,"lastS":12800}
+[PASS] profile 请求参数正确（ax/ay/bx/by、stage 索引、layer、samples=201；当前期优先）  ax=37421672.485&ay=4300144.085&bx=37434472.485&by=4300144.085&stage=3&layer=L01&samples=201
+[PASS] 四期曲线按场哈希+线+层+期缓存（当前优先，空闲预取其余三期）  {"entries":4,"prefetch":3,"stages":[true,true,true,true]}
+[PASS] 缓存四期曲线与 Java 复算一致（min(points.dz) 与 s=6400 的 dz）  [{"min":0,"mid":0},{"min":-1.613,"mid":-1.078},{"min":-2.714,"mid":-1.85},{"min":-3.431,"mid":-2.361}]
+[PASS] 底栏左侧当前层/当前线 s–dz（向下为负），右侧月→全场最大 |dz|（非负）  {"dom":{"layer":"L01","min":"沿线最小 dz -3.431 m","chips":[{"index":"0","text":"0 月 0.000","on":false},{"index":"1","text":"3 月 1.823","on":false},{"index":"2","text":"6 月 3.084","on":false},{"index":"3","text":"12 月 3.906","on":true}]},"charts":{"leftYName":"dz (m, 向下为负)","leftXName":"沿线里程 s (m) · 向左为 A → 右为 B","leftCount":201,"leftMin":-3.4307775497436523,"rightYName":"|dz| (m)","rightXName":"月","rightValues":[0,1.822503685951233,3.0840868949890137,3.9059722423553467]}}
+[PASS] 沉陷声明常驻且月份标记与当前期同步  [{"index":"0","text":"0 月 0.000","on":false},{"index":"1","text":"3 月 1.823","on":false},{"index":"2","text":"6 月 3.084","on":false},{"index":"3","text":"12 月 3.906","on":true}]
+[PASS] 点月份（0 月）：暂停定位、缓存命中零新请求、GPU/右栏/曲线同步  {"stage":0,"hits":2,"total":4,"dom":{"active":"0","max":"0.000 m","current":"0 个月（采前）","panelMax":"0.000 m","profileStage":0},"appliedMaxDz":0}
+[PASS] 点月份（3 月）：沿线最小 dz -1.613 m / 全场最大 1.823 m 非负，缓存命中  {"stage":1,"min":-1.613,"dom":{"active":"1","max":"1.823 m","panelMax":"1.823 m"},"total":4}
+[PASS] 在月–最大 |dz| 图上点月份（6 月）暂停并定位  {"pixel":{"x":1368,"y":929},"stage":2,"min":-2.714}
+[PASS] 播放同步阶段标记、GPU 变形、右栏数值与曲线阶段  {"start":0,"during":{"stageIndex":1,"stageLabel":"3 个月","playing":true,"stageMax":1.822503685951233,"appliedMaxDz":14.580029487609863,"activeChip":"1","monthCurrent":"3 个月","panelMax":"1.823 m","profileStage":1}}
+[PASS] 播放中点击月份暂停并定位到该期  {"playing":false,"stage":3}
+[PASS] 倍率/颜色/基线对比只改显示（GPU 位移与着色），不重发 profile、不改缓存曲线  {"baseline":{"max":0,"cache":4},"after":{"max":31.247777938842773,"cache":4}}
+[PASS] 沉陷曲线沿线悬停：共享 s=6400、读数 dz≈-2.361 m、三维游标同步  {"pixel":{"x":779,"y":945},"hover":{"hoverS":6400,"origin":"chart","text":" s 6400.0 m · dz -2.361 m ","cursorVisible":true}}
+[PASS] 离开沉陷曲线后共享 s 清除  null
+[PASS] 三维悬停地层：与沉陷曲线共用里程 s（origin=scene3d）  {"modelPoint":{"x":969,"y":405},"state":{"hoverS":6492.769965052605,"origin":"scene3d","text":" s 6492.8 m · dz -2.472 m ","point":null}}
+[PASS] 新线请求未返回时无匹配曲线显示「本期采样中」（不显示旧线曲线）  {"profile":false,"loading":true,"overlay":"本期采样中…","overlayVisible":true,"requests":5}
+[PASS] 线停稳后自动取新线（2000 m）并按当前优先预取四期缓存  {"summary":{"lengthM":2000,"stage":3},"shortKeys":4,"prefetch":6}
+[PASS] 切回原线命中四期缓存（零新请求）  total 8 → 8
+[PASS] 勘探线会话就绪（8 对象 / 27 环 / 走廊 16 孔，沉陷保持开启）
+[PASS] 沉陷开启 + 选层 L06 可采样：结果区叠加单独标轴的当前期 s–dz 细条  {"state":"ready","layer":"L06","head":"沉陷 s–dz · 当前期\n12 个月 · L06\n独立轴 m · 模拟","stripRect":{"x":1209,"y":960,"width":360,"height":54,"top":960,"right":1569,"bottom":1014,"left":1209},"thickRect":{"x":541,"y":948,"width":1034,"height":70,"top":948,"right":1575,"bottom":1018,"left":541}}
+[PASS] 叠加细条不改地质环/厚度口径（L06 顶底厚仍来自 Java 原始剖面）  {"top":1110.18,"bottom":1107.006,"thick":3.1739,"full":2262880.19}
+[PASS] 拖动勘探线中不逐帧请求、细条显示最近匹配缓存或待采样（不标已算）  {"dragLock":true,"trendPoints":2,"strip":{"state":"cached","exact":"0","layer":"L06"},"profileRequests":9}
+[PASS] 拖动结束：细条恢复 ready 且只新增 1 条当前期 L06 请求  {"justEnded":{"state":"cached","exact":"0"},"strip":{"state":"ready","exact":"1","layer":"L06","stage":"3"},"added":1,"reqs":["ax=37421672.485&ay=4300169.085&bx=37434472.485&by=4300169.085&stage=3&layer=L06&samples=201"]}
+[PASS] 拖动叠加细条保留扫掠趋势与选层厚度  {"trendCard":true,"trendPoints":3,"thickness":3.184}
+[PASS] 关闭沉陷后结果区细条移除，勘探线剖面/厚度保持  {"strip":false,"profileCanvas":true,"thicknessCanvas":true,"readout":true,"settlementLegend":false}
+[PASS] 剖面页版本统计基线已加载（用于核对显隐/颜色/选择不改统计）  {"loaded":true,"boreholes":182}
+[PASS] 场景/剖面以版本内 objectCode 对齐 A.code（8 层一一对应）  {"sectionCodes":["C22","L01","L02","L06","L07","U04F1","U04F2","U04F3"],"map":{"L01":["35"],"L02":["36"],"U04F1":["37"],"U04F2":["38"],"U04F3":["39"],"C22":["40"],"L06":["41"],"L07":["42"]}}
+[PASS] 剖面图例悬停 → 同层高亮；移出恢复锁定层 L06  {"during":{"hoverCode":"L02","pinnedCode":"L06"},"after":{"hoverCode":null,"pinnedCode":"L06","highlighted":"L06"}}
+[PASS] 剖面图中同层悬停 → 高亮/共享 s；移出恢复锁定层 L06  {"anchor":{"s":4400,"thickness":4.847064457242823,"top":1105.5052920602932,"bottom":1100.6582276030504},"px":{"x":921,"y":907},"during":{"hoverCode":"L06","hoverS":4384.458077709612,"pinned":"L06","source":"2d","anchor":{"best":{"s":4400,"thickness":4.847064457242823,"top":1105.5052920602932,"bottom":1100.6582276030504},"x":921,"y":906}},"after":{"hoverCode":null,"hoverS":null,"pinned":"L06","highlighted":"L06"}}
+[PASS] 点击图例锁定选层，移出后恢复锁定目标  {"lock1":{"pinned":"L02","selected":"L02","highlighted":"L02"},"lock2":{"pinned":"L06","selected":"L06"}}
+[PASS] 三维场景地层悬停 → 同 objectCode 高亮；不伪造里程；移出恢复锁定  {"model":{"code":"L01"},"during":{"hoverCode":"L01","hoverS":null,"pinned":"L06","source":"3d"},"after":{"hoverCode":null,"hoverS":null,"pinned":"L06","highlighted":"L06"}}
+[PASS] 局部隐藏选中层 L06：去掉填充/系列、切下一可见相交层并提示  {"selected":"L01","pinned":"L01","notice":"图层 L06 已隐藏或不存在，已切换到 L01","fill":false,"series":{"ids":["L01","L02","U04F1","U04F2","U04F3","C22","L06","L07"],"subpaths":[1,2,8,7,5,2,0,1]}}
+[PASS] 局部开关只写剖面状态，不反写模型总开关；不重发剖面请求  {"modelVisSame":true,"repSame":true,"requests":0}
+[PASS] 继续隐藏当前层 → 再切到下一可见相交层并提示  {"fallback1":"L01","fallback2":{"selected":"L02","pinned":"L02","notice":"图层 L01 已隐藏或不存在，已切换到 L02","eff":{"L01":false,"L02":true,"U04F1":true,"U04F2":true,"U04F3":true,"C22":true,"L06":false,"L07":true}}}
+[PASS] 全部图层隐藏：提示选择图层，填充/系列/选层曲线与读数清空  {"selected":null,"notice":"全部图层已隐藏，请选择要显示的图层","status":"未选择图层","groups":"8/8","series":{"ids":["L01","L02","U04F1","U04F2","U04F3","C22","L06","L07"],"subpaths":[0,0,0,0,0,0,0,0]}}
+[PASS] 模型总开关隐藏 L06：与剖面局部取交集（填充/系列/选层回落、提示），局部开关保持 true  {"selected":"L01","eff":{"L01":true,"L02":true,"U04F1":true,"U04F2":true,"U04F3":true,"C22":true,"L06":false,"L07":true},"local":{"visible":true,"opacity":1},"notice":"图层 L06 已隐藏或不存在，已切换到 L01","fill":false}
+[PASS] 全剖面净面积标「全部对象」且不随显隐变化；统计与剖面请求不变  {"full":2262880.19,"note":"全剖面净面积：全部对象","reqDelta":0,"statsSame":true}
+[PASS] 模型表示类别总开关隐藏全部地层：剖面同层联动回落并提示，恢复后可用  {"selected":null,"notice":"全部图层已隐藏，请选择要显示的图层","eff":{"L01":false,"L02":false,"U04F1":false,"U04F2":false,"U04F3":false,"C22":false,"L06":false,"L07":false}}
+[PASS] 模型表示总开关隐藏 L06 同样与剖面取交集，局部状态不被反写  {"selected":"L01","notice":"图层 L06 已隐藏或不存在，已切换到 L01","effective":{"L01":true,"L02":true,"U04F1":true,"U04F2":true,"U04F3":true,"C22":true,"L06":false,"L07":true},"local":{"visible":true,"opacity":1}}
+[PASS] 选层暂未相交：保留 L06 选择并断线（厚度 null、无相交提示），不自动换层  {"selected":"L06","pinned":"L06","status":"no-hit","thickness":null,"statusText":"该层在此范围无相交"}
+[PASS] 颜色/透明度/悬停选择不重发剖面请求、不改版本统计与工程量  {"reqDelta":0,"readout":{"thick":3.173855251025998,"full":2262880.1877499926,"layer":"L06"},"statsSame":true,"color":"#336699","opacity":0.45}
+[PASS] 虚拟孔开启默认确认当前线中点并收到 8 邻孔响应
+[PASS] 虚拟孔请求 POST 传 modelVersionId、point、useResourceBoreholes=true  {"modelVersionId":"7","point":{"x":37428072.485,"y":4300144.085},"useResourceBoreholes":true}
+[PASS] 虚拟孔使用正式版本 7，最近 8 邻孔与 Java 一致  J707 186.95
+[PASS] 底栏深度向下分层柱：17 层（y 轴反向/深度向下），煤3-1 厚度 3.24 高亮  {"layers":17,"cats":17,"coal":3.24}
+[PASS] 邻孔距离条形图（8 邻孔、J707 186.95 m、条宽归一）与右侧顶底厚/追溯  {"rows":[{"code":"J707","distance":"186.95 m","barWidth":"11.868%","selected":false},{"code":"J607","distance":"937.47 m","barWidth":"59.5125%","selected":false}],"metrics":["104.83","108.08","3.24"],"trace":["excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9","modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707","algorithm:analysis_service.virtual_borehole@9bbdca6d"],"point":"取样点 · 确认点（剖面线中点）\nX\n37428072.485\nY\n4300144.085\n重新取样"}
+[PASS] 拖动/改动勘探线不自动请求虚拟孔  1 → 1
+[PASS] 修改工程 XY 未确认前不发请求
+[PASS] 工程 XY 确认后才发请求（点/版本/全量实孔参数正确）  {"modelVersionId":"7","point":{"x":37428172.485,"y":4300224.085},"useResourceBoreholes":true}
+[PASS] 三维场景点选确认后请求并落点（请求点 = 确认点）  {"point":{"x":37429057.90835774,"y":4299158.661642269},"body":{"x":37429057.90835774,"y":4299158.661642269}}
+[PASS] 选段（点分层柱/下拉）标亮对应深度并同步右侧顶/底/厚  {"via":"chart-click","selected":{"selected":"风积砂","top":"0","bottom":"42.17","metrics":["0.00","42.17","42.17"],"storeSelected":"风积砂","storeLayer":{"layerName":"风积砂","topDepthM":0,"bottomDepthM":42.17,"thicknessM":42.17,"colorHex":"#ead4aa","sampleCount":8,"contributingNeighborCount":8,"sources":[{"boreholeId":"138","segmentId":"1308","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET2:EV2"},{"boreholeId":"139","segmentId":"1329","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!EX2:EZ2"},{"boreholeId":"127","segmentId":"1100","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!DB2:DD2"},{"boreholeId":"150","segmentId":"1525","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!GP2:GR2"},{"boreholeId":"137","segmentId":"1289","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!EP2:ER2"},{"boreholeId":"128","segmentId":"1116","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!DF2:DH2"},{"boreholeId":"151","segmentId":"1541","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB2:HD2"},{"boreholeId":"126","segmentId":"1082","sourceRef":"excel:J301-J1309钻孔地层统计.xlsx#Sheet1!CX2:CZ2"}]}},"chartSelected":["风积砂"]}
+[PASS] 点邻孔（实孔未加载）：只标位置并明确说明，不伪造实孔高亮  {"selected":"J707","mark":{"code":"J707","status":"position-only","detail":"实孔 J707 未加载，仅在取样点标位置","position":null,"modelId":null},"marker":true,"rowSelected":true,"domMark":"邻孔 J707 · 实孔 J707 未加载，仅在取样点标位置"}
+[PASS] 实孔加载后点邻孔：标亮同源实孔 J707（标记/状态/DOM），取消后标记清除  {"loaded":1,"markerGone":false,"neighborLoaded":{"selected":"J707","mark":{"code":"J707","status":"loaded","detail":"已标亮同源实孔 J707","position":null,"modelId":"borehole:J707"},"marker":true,"domMark":"邻孔 J707 · 已标亮同源实孔 J707"}}
+[PASS] 邻孔为空明确显示（不静默省略），分层柱仍可用  {"neighborsEmpty":true,"emptyDom":"邻孔为空 / 无结果：该位置附近没有可用实孔（仅标取样点，不混入统计孔数）","neighborsText":"最近 0 邻孔 · 距离条形图（点击标记同源实孔）  邻孔为空 / 无结果：该位置附近没有可用实孔（仅标取样点，不混入统计孔数）","layers":17}
+[PASS] 无结果/失败明确显示（错误文案 + 尚无结果占位，不保留旧结果）  {"result":false,"error":"虚拟孔测试失败","errorDom":"虚拟孔测试失败","emptyDom":"","neighborsText":"最近 0 邻孔 · 距离条形图（点击标记同源实孔）\n尚无结果：请先确认取样点"}
+[PASS] 虚拟孔不混入统计孔数、不改版本统计（全量统计仍 182 孔 / 3268 段）  {"after":182,"segments":3268}
+[PASS] 测量未完成仅预览（第一点/预览线可见，不追加记录）  {"count":0,"pending":{"active":true,"point":[-5264.65960548242,1250.9070068846484,-5470.120363059934],"previewVisible":true}}
+[PASS] Esc 取消未完成拾取（预览清除、记录数不变）  {"count":0,"pending":{"active":false,"point":null,"previewVisible":false}}
+[PASS] 两点完成后底栏追加工程 XYZ 与距离 m（独立复算一致）  {"dist":6937.536808,"row":"01 37422807.825 / 4305614.205 / 1212.20 37428486.278 / 4301628.670 / 1222.11 6937.54 m ×","basis":"project"}
+[PASS] 显示倍率不参与工程距离（倍率 5× 后同记录距离不变）  6937.537 → 6937.537
+[PASS] 关闭测量工具保留已完成记录（重新开启仍在）  2 → 2
+[PASS] 点底栏记录：高亮对应三维线段（工程橙 → 高亮青），行选中  {"hl":"measure_1797352511678_1","tool":"measure_1797352511678_1","color":"#57def4","row":true}
+[PASS] 点右栏记录切换三维高亮到该线段  {"hl":"measure_1797352512467_2","tool":"measure_1797352512467_2"}
+[PASS] 删除记录列表与三维线段双边同步（记录/工具/行 DOM 同时移除）  {"count":1,"toolCount":1,"ids":["measure_1797352512467_2"],"rowIds":["measure_1797352512467_2"],"highlightedId":"measure_1797352512467_2","toolHighlightedId":"measure_1797352512467_2","highlight":{"id":"measure_1797352512467_2","lineColor":"#57def4","markerColor":"#57def4"}}
+[PASS] 清空记录双边同步（记录/三维工具/底栏行）  {"count":0,"toolCount":0,"rows":0}
+[PASS] 1280 三轴剖切：无横向溢出、底栏约 216 px、阶梯图与右侧读数不拥挤  {"dock":216,"canvas":{"w":442,"h":133},"side":[153,153],"wrapW":444}
+[PASS] 1280 沉陷阶段：无横向溢出、底栏约 216 px、双图与月份不拥挤  {"dock":216,"chart":{"w":444,"h":79},"timeline":{"w":232,"h":49},"left":445.515625,"right":234.484375}
+[PASS] 1280 虚拟孔：无横向溢出、底栏加高不拥挤、分层柱/邻孔/右侧读数完整  {"dock":384,"root":{"x":291,"y":429,"width":694,"height":326,"top":429,"right":985,"bottom":755,"left":291},"cols":[150,226.9375,307.0625],"scroll":[694,694]}
+[PASS] 1280 测量：无横向溢出、底栏记录卡片与右栏面板不拥挤  {"dock":216,"card":[692,692],"panel":266}
+[PASS] 1280 勘探线 + 沉陷细条：无溢出、主图/厚度/细条不拥挤且细条独立标轴  {"dock":216,"scene":482,"chart":{"w":704,"h":67},"thickH":60,"thickCanvas":{"w":704,"h":43},"strip":{"w":237,"h":31},"inside":true}
+[PASS] 两尺寸（1920×1080 / 1280×800）截图与布局证据齐全  1920-clip-panel.png, 1920-clip-samples.png, 1920-clip-final.png, 1920-settlement-profile.png, 1920-settlement-restored.png, 1920-section-settlement-strip.png, 1920-section-settlement-strip-dragged.png, 1920-section-linkage.png, 1920-virtual.png, 1920-measure.png, 1280-clip.png, 1280-settlement.png, 1280-virtual.png, 1280-measure.png, 1280-section-settlement-strip.png
+
+结果：102/102 通过

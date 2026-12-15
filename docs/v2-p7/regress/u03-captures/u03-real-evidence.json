@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-15T16:37:06.333Z",
+  "base": "http://localhost:5185",
+  "projectId": "7",
+  "versionId": "7",
+  "results": [
+    {
+      "name": "统计模块就绪且默认全量实测 8 / 8 / 182 / 3268",
+      "ok": true,
+      "detail": "{\"view\":\"mine\",\"source\":\"RESOURCE\",\"assets\":\"8\",\"layers\":\"8\",\"holes\":\"182\",\"segments\":\"3268\"}"
+    },
+    {
+      "name": "fig5-4 白底规范地址直开且 geomineCapture 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-4 clean=1 无控件且不挂调试桥",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"fig\":\"fig5-4\",\"controls\":0,\"debugBridge\":\"undefined\"}"
+    },
+    {
+      "name": "fig5-4 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-4_3d_section_v7_20261216.png\",\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"b3d1169e0fdd\"}"
+    },
+    {
+      "name": "fig5-5 白底规范地址直开且 geomineCapture 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-5 clean=1 无控件且不挂调试桥",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"fig\":\"fig5-5\",\"controls\":0,\"debugBridge\":\"undefined\"}"
+    },
+    {
+      "name": "fig5-5 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-5_measure_v7_20261216.png\",\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"6f761d12608f\"}"
+    },
+    {
+      "name": "fig5-6 白底规范地址直开且 geomineCapture 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-6 clean=1 无控件且不挂调试桥",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"fig\":\"fig5-6\",\"controls\":0,\"debugBridge\":\"undefined\"}"
+    },
+    {
+      "name": "fig5-6 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-6_BB_section_v7_20261216.png\",\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"8fde67fc1d84\"}"
+    },
+    {
+      "name": "fig5-7 白底规范地址直开且 geomineCapture 就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fig5-7 clean=1 无控件且不挂调试桥",
+      "ok": true,
+      "detail": "{\"clean\":\"1\",\"fig\":\"fig5-7\",\"controls\":0,\"debugBridge\":\"undefined\"}"
+    },
+    {
+      "name": "fig5-7 exportPng 返回 Blob/provenance，输出 3840×2160 且 SHA-256 对应",
+      "ok": true,
+      "detail": "{\"file\":\"fig5-7_virtual_borehole_v7_20261216.png\",\"size\":{\"width\":3840,\"height\":2160},\"hash\":\"260e0fa801ca\"}"
+    },
+    {
+      "name": "clean=0 只读图注截图完成且无控件",
+      "ok": true,
+      "detail": "{\"clean\":\"0\",\"caption\":true,\"controls\":0}"
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "exports": [
+    "fig5-4_3d_section_v7_20261216.png",
+    "fig5-4_3d_section_v7_20261216.provenance.json",
+    "fig5-5_measure_v7_20261216.png",
+    "fig5-5_measure_v7_20261216.provenance.json",
+    "fig5-6_BB_section_v7_20261216.png",
+    "fig5-6_BB_section_v7_20261216.provenance.json",
+    "fig5-7_virtual_borehole_v7_20261216.png",
+    "fig5-7_virtual_borehole_v7_20261216.provenance.json"
+  ]
+}

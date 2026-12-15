@@ -582,8 +582,26 @@ function applyFigureNotice() {
     }
 }
 
-// ==================== 结果区高度 ====================
+/** P7a：已清项目回演示首页、已清版本回活动版本的提示。 */
+function applyContextFallbackNotice() {
+    if (queryText(route.query.contextFallback) === 'missing-project') {
+        ElMessage.info('项目已不可用，已回到演示工作台')
+        const query: Record<string, any> = { ...route.query }
+        delete query.contextFallback
+        void router.replace({ query })
+    }
+}
 
+watch(
+    () => [route.query.contextFallback, context.notice] as const,
+    ([fallback, notice]) => {
+        if (fallback) applyContextFallbackNotice()
+        if (notice) ElMessage.warning(notice)
+    },
+    { immediate: true },
+)
+
+// ==================== 结果区高度 ====================
 // 方案 A：底栏只保留 2D 剖面 + 薄厚度条，默认高度 1920 约 256 px / 1280 约 216 px。
 const preferredSectionDockHeight = () => (window.innerWidth >= 1600 ? 256 : 216)
 const dockHeight = ref(preferredSectionDockHeight())
@@ -763,6 +781,7 @@ onMounted(() => {
     const unavailable = String(route.query.unavailable ?? '')
     if (unavailable === 'modeling') ElMessage.info('建模功能暂未开放')
     applyFigureNotice()
+    applyContextFallbackNotice()
 })
 
 onUnmounted(() => {

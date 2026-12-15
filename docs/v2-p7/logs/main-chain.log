@@ -1,0 +1,12 @@
+
+================ W7 LIVE E2E MAIN CHAIN ================
+  PASS  login ADMIN  |  userId=1 role=ADMIN
+  PASS  create project  |  id=8 revision=0
+  PASS  import 12-04 package  |  version=9 assets=8 holes=12 segments=268 reused=False took=1.61s
+  PASS  publish version  |  action=PUBLISH to=9 revision=2
+  PASS  section B-B'  |  objects=8 rings=27 length=12800.0m z=1041.00..1293.34 netArea=2262880.19m2
+  PASS  corridor +/-300m  |  holes=12 segments=268 absOffset=113.96..293.57m
+  PASS  virtual borehole midpoint  |  nearest=J707 186.95m  ú3-1=104.80/108.04/3.23m
+  PASS  bookmark save/read  |  id=84 version=9 retainedSide=LEFT listTotal=1
+  report: docs\v2-p7\logs\main_chain_report.json
+========================================================

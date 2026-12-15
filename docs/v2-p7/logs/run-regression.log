@@ -1,0 +1,43 @@
+[run] p1 -> tools/verify-p1-section-entry.mjs
+[done] p1 exit=0 elapsed=50.9s pass=81 fail=0 :: ALL PASS  81/81
+[run] p2-workbench -> tools/verify-v2-workbench.mjs
+[done] p2-workbench exit=0 elapsed=34.6s pass=76 fail=0 :: 结果：76/76 通过
+[run] p2-clip -> tools/verify-v2-clip.mjs
+[done] p2-clip exit=0 elapsed=20.5s pass=23 fail=0 :: 结果：23/23 通过
+[run] p2-measure -> tools/verify-v2-measure-virtual.mjs
+[done] p2-measure exit=0 elapsed=17.5s pass=34 fail=0 :: 结果：34/34 通过
+[run] p4-settlement -> tools/verify-settlement-formal.mjs
+[done] p4-settlement exit=0 elapsed=28s pass=40 fail=0 :: 合计 40 项，通过 40，失败 0
+[run] p5a -> tools/verify-v2-p5a.mjs
+[done] p5a exit=0 elapsed=31.4s pass=59 fail=0 :: 结果：59/59 通过
+[run] p5b -> tools/verify-java-assets.mjs
+[done] p5b exit=0 elapsed=57.7s pass=123 fail=0 :: 结果：123/123 通过
+[run] p5c -> tools/verify-v2-p5c.mjs
+[done] p5c exit=0 elapsed=33.5s pass=46 fail=0 :: P5-3a: 46/46 checks passed
+[run] p5d -> tools/verify-v2-p5d.mjs
+[done] p5d exit=0 elapsed=65.4s pass=62 fail=0 :: P5-3b: 62/62 checks passed
+[run] p6 -> tools/verify-v2-p6.mjs
+[done] p6 exit=0 elapsed=142.6s pass=62 fail=0 :: P6: 62/62 checks passed
+[run] p6a -> tools/verify-p6-data.mjs
+[done] p6a exit=0 elapsed=3.6s pass=43 fail=0 :: P6a 数据与基准：43/43 通过
+[run] p6-flow -> tools/verify-p6-flow.mjs
+[done] p6-flow exit=0 elapsed=16.3s pass=24 fail=0 :: ALL PASS  24/24
+[run] p6-linkage -> tools/verify-p6-linkage.mjs
+[done] p6-linkage exit=0 elapsed=130.4s pass=82 fail=0 :: ALL PASS  82/82
+[run] p6-tools -> tools/verify-p6-tools.mjs
+[done] p6-tools exit=0 elapsed=105.5s pass=102 fail=0 :: 结果：102/102 通过
+[run] u02 -> tools/verify-u02-context.mjs
+[done] u02 exit=0 elapsed=17.3s pass=25 fail=0 :: U02 上下文冒烟全部通过。
+[run] u03 -> tools/verify-u03-overview-thesis.mjs
+[done] u03 exit=0 elapsed=27.5s pass=14 fail=0 :: ===== U03(P6f) 冒烟：全部 PASS (14/14) =====
+[run] u03-capture -> tools/capture-u03-evidence.mjs
+[done] u03-capture exit=0 elapsed=46.5s pass=15 fail=0 :: ===== P6f 真实证据：全部 PASS (15/15) =====
+[run] ui5-capture -> tools/capture-phase2-ui5.mjs
+[done] ui5-capture exit=0 elapsed=47.2s pass=0 fail=0 :: [SHOT] 05-settlement-tool ← /workspace/7?mode=settlement&version=7 · hits=[] · __geomine=undefined
+[run] w405 -> tools/verify-w405-java-section.mjs
+[done] w405 exit=0 elapsed=8.6s pass=38 fail=0 :: 结果：38/38 通过
+[run] f1 -> tools/verify-section-fill.mjs
+[done] f1 exit=0 elapsed=10.1s pass=33 fail=0 :: 全部验证通过。
+[run] f3 -> tools/verify-f3-linkage-bookmark.mjs
+[done] f3 exit=0 elapsed=12s pass=53 fail=0 :: 全部验证通过。
+[summary] total=21 passed=21 failed=0 -> C:\Users\xinao\orca\workspaces\GeoMine3D\gemine3d-phase2-delivery\docs\v2-p7\regression-summary.json

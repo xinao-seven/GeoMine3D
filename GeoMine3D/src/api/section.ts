@@ -261,7 +261,7 @@ export function getSectionSourceInfo() {
         local: context.local,
         endpoint: java
             ? `POST ${JAVA_API_BASE}/projects/${context.projectId || '{p}'}/analysis/section`
-            : SECTION_FIXTURE_URL,
+            : (import.meta.env.DEV ? SECTION_FIXTURE_URL : '（交付构建不支持本地夹具）'),
     }
 }
 
@@ -269,6 +269,7 @@ export function getSectionSourceInfo() {
  * 拉取剖面结果（fixture 或 java，DTO 相同）。
  * 端点为任意 A/B 时：fixture 模式会明确拒绝，避免拿 B—B′ 的环冒充新剖面。
  * 夹具 fetch 也合并上下文信号，切项目/切版本时在途请求会被取消。
+ * P7a：交付静态构建不包含夹具路径，任何非 Java 数据源直接报错，不隐式回退。
  */
 export async function fetchSectionResult(
     request: SectionRequest = DEFAULT_SECTION_REQUEST,
@@ -279,6 +280,9 @@ export async function fetchSectionResult(
     }
     if (getSectionDataSource() === 'java') {
         return fetchJavaSectionResult(request, options.signal)
+    }
+    if (!import.meta.env.DEV) {
+        throw new Error('交付构建只接受 Java 数据源，本地夹具仅在开发环境可用')
     }
     if (!isDefaultSectionLine(request.a, request.b)) {
         throw new SectionLineUnsupportedError()

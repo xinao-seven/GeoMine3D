@@ -1,0 +1,3628 @@
+{
+  "startedAt": "2026-12-15T16:41:18.643Z",
+  "mode": "dev",
+  "base": "http://localhost:5185",
+  "pythonProxy": {
+    "base": "http://127.0.0.1:8000",
+    "reachable": false,
+    "error": "ECONNREFUSED"
+  },
+  "distAudit": {
+    "checked": false
+  },
+  "routes": [
+    {
+      "name": "root",
+      "requested": "/",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/"
+      }
+    },
+    {
+      "name": "projects",
+      "requested": "/projects",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/projects"
+      }
+    },
+    {
+      "name": "unknown-route",
+      "requested": "/no/such/legacy/path",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/no/such/legacy/path"
+      }
+    },
+    {
+      "name": "overview-to-stats",
+      "requested": "/overview/7?version=7",
+      "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n矿区概况\n全量实测 · 版本 7\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:41:26\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n工程原点 / m\nX 37428072.485 · Y 4300144.085 · Z 1149.659\n显示倍率\n20×\n目录哈希\n0f335cc82a03…\n孔快照哈希\n6dbdabd62f34…\n\n当前模型 7 · 全量实测来自版本 8\n\nRESOURCE TOTALS\n资源总数\n全量实测\n地层对象\n8个\n/assets · 过滤辅",
+      "requests": 13,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/overview/7?version=7"
+      }
+    },
+    {
+      "name": "modeling-disabled",
+      "requested": "/projects/7/modeling?version=7&job=123",
+      "url": "/workspace/7?version=7&unavailable=modeling",
+      "pathname": "/workspace/7",
+      "search": "?version=7&unavailable=modeling",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [
+        "建模功能暂未开放"
+      ],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/projects/7/modeling?version=7&job=123"
+      }
+    },
+    {
+      "name": "toolbox-section",
+      "requested": "/workspace/7?version=7&toolbox=section",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1167.17 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&toolbox=section"
+      }
+    },
+    {
+      "name": "toolbox-analysis",
+      "requested": "/workspace/7?version=7&toolbox=analysis",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1167.17 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&toolbox=analysis"
+      }
+    },
+    {
+      "name": "toolbox-measure",
+      "requested": "/workspace/7?version=7&toolbox=measure",
+      "url": "/workspace/7?version=7&mode=measure",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=measure",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&toolbox=measure"
+      }
+    },
+    {
+      "name": "toolbox-clip",
+      "requested": "/workspace/7?version=7&toolbox=clip",
+      "url": "/workspace/7?version=7&mode=clip",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=clip",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&toolbox=clip"
+      }
+    },
+    {
+      "name": "toolbox-settlement",
+      "requested": "/workspace/7?version=7&toolbox=settlement",
+      "url": "/workspace/7?version=7&mode=settlement",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=settlement",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&toolbox=settlement"
+      }
+    },
+    {
+      "name": "mode-bookmarks",
+      "requested": "/workspace/7?version=7&mode=bookmarks",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1167.17 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=bookmarks"
+      }
+    },
+    {
+      "name": "mode-virtual",
+      "requested": "/workspace/7?version=7&mode=virtual",
+      "url": "/workspace/7?version=7&mode=virtual",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=virtual",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n43.243 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "POST /v1/projects/7/analysis/virtual-borehole",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=virtual"
+      }
+    },
+    {
+      "name": "capture-legacy-param",
+      "requested": "/workspace/7?version=7&capture=fig5-6",
+      "url": "/thesis/7/fig5-6?version=7&clean=1",
+      "pathname": "/thesis/7/fig5-6",
+      "search": "?version=7&clean=1",
+      "source": "",
+      "geomine": "undefined",
+      "capture": "object",
+      "messages": [],
+      "bodyText": "图例\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）",
+      "requests": 7,
+      "javaRequestCount": 7,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&capture=fig5-6"
+      }
+    },
+    {
+      "name": "thesis-legacy-query",
+      "requested": "/thesis/7?fig=fig5-6&version=7",
+      "url": "/thesis/7/fig5-6?version=7&clean=1",
+      "pathname": "/thesis/7/fig5-6",
+      "search": "?version=7&clean=1",
+      "source": "",
+      "geomine": "undefined",
+      "capture": "object",
+      "messages": [],
+      "bodyText": "图例\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）",
+      "requests": 7,
+      "javaRequestCount": 7,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7?fig=fig5-6&version=7"
+      }
+    },
+    {
+      "name": "thesis-fig5-8-back-settlement",
+      "requested": "/thesis/7?fig=fig5-8&version=7",
+      "url": "/workspace/7?version=7&mode=settlement&figureFallback=settlement",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=settlement&figureFallback=settlement",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [
+        "旧图 5-8 预设已移除，已转到同版本沉陷对比"
+      ],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7?fig=fig5-8&version=7"
+      }
+    },
+    {
+      "name": "thesis-invalid-figure",
+      "requested": "/thesis/7/fig5-9?version=7",
+      "url": "/workspace/7?version=7&invalidFigure=fig5-9",
+      "pathname": "/workspace/7",
+      "search": "?version=7&invalidFigure=fig5-9",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [
+        "无效的图号「fig5-9」，已返回工作台"
+      ],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7/fig5-9?version=7"
+      }
+    },
+    {
+      "name": "thesis-missing-version",
+      "requested": "/thesis/7?fig=fig5-6",
+      "url": "/thesis/7/fig5-6?clean=1",
+      "pathname": "/thesis/7/fig5-6",
+      "search": "?clean=1",
+      "source": "",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "缺少版本参数\n白底出图必须显式指定 version，且不会自动取活动版本。请使用规范地址 /thesis/7/fig5-6?version={版本}&clean=1。",
+      "requests": 0,
+      "javaRequestCount": 0,
+      "javaEndpoints": [],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7?fig=fig5-6"
+      }
+    },
+    {
+      "name": "cleared-project-to-home",
+      "requested": "/workspace/999?version=999",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [
+        "项目已不可用，已回到演示工作台"
+      ],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 21,
+      "javaRequestCount": 21,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/999",
+        "GET /v1/projects/999/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/999/section-bookmarks",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/999?version=999"
+      }
+    },
+    {
+      "name": "cleared-version-to-active",
+      "requested": "/workspace/7?version=999999",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [
+        "版本 999999 已不可用，已回到活动版本 v1"
+      ],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/versions/999999",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=999999"
+      }
+    },
+    {
+      "name": "source-python-stripped",
+      "requested": "/workspace/7?version=7&source=python",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&source=python"
+      }
+    },
+    {
+      "name": "local-entry",
+      "requested": "/workspace/local",
+      "url": "/workspace/local",
+      "pathname": "/workspace/local",
+      "search": "",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n0 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n按需\n加载\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n1000 m\n透视\n8.192 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n0.00\nY\n0.00\nZ\n0.00 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 20×\nWEBGL\n0 层已载\n拖动旋转 · 滚轮缩放 · 点击对象可在右侧查看属性\nSCENE INFO\n场景可视化信息\nSELECTED OBJECT\n未选择对象\n在场景或资源树中点击对象查看属性\nCAMERA\n0.0 / 2000.0 / 6000.0\n观察点 0.0 / 0.0 / 0.0\nCOORDINATE\nX — Y — Z —\n工程原点 本地坐标（无工程原点）\nSCENE\n0 / 8 地层\n可见 0 · 竖向 20× · 背景开 · 网",
+      "requests": 6,
+      "javaRequestCount": 6,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/local"
+      }
+    },
+    {
+      "name": "version-switch-8-and-back",
+      "requested": "/workspace/7?version=8",
+      "url": "/workspace/7?version=8",
+      "pathname": "/workspace/7",
+      "search": "?version=8",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv2 · READY · 历史版本\n01\n模型\n02\n分析\n03\n统计\nv2\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v2 · READY · 历史版本\n锦界煤矿三维地质模型\nCRS G",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/8/visual-preferences/me",
+        "GET /v1/projects/7/versions/8/settlement-fields",
+        "GET /v1/projects/7/versions/8/assets",
+        "GET /v1/projects/7/versions/8/assets/43/file",
+        "GET /v1/projects/7/versions/8/assets/44/file",
+        "GET /v1/projects/7/versions/8/assets/45/file",
+        "GET /v1/projects/7/versions/8/assets/46/file",
+        "GET /v1/projects/7/versions/8/assets/47/file",
+        "GET /v1/projects/7/versions/8/assets/48/file",
+        "GET /v1/projects/7/versions/8/assets/49/file",
+        "GET /v1/projects/7/versions/8/assets/50/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=8"
+      }
+    },
+    {
+      "name": "version-switch-back-7",
+      "requested": "/workspace/7?version=7",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7"
+      }
+    },
+    {
+      "name": "dev-remote-bridge",
+      "requested": "/workspace/7?version=7&remote=1",
+      "url": "/workspace/7?version=7&remote=1",
+      "pathname": "/workspace/7",
+      "search": "?version=7&remote=1",
+      "source": "java",
+      "geomine": "object",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&remote=1"
+      }
+    },
+    {
+      "name": "1920x1080:workspace-model",
+      "requested": "/workspace/7?version=7",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7"
+      }
+    },
+    {
+      "name": "1920x1080:analysis-section",
+      "requested": "/workspace/7?version=7&mode=section",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1167.17 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=section"
+      }
+    },
+    {
+      "name": "1920x1080:analysis-clip",
+      "requested": "/workspace/7?version=7&mode=clip",
+      "url": "/workspace/7?version=7&mode=clip",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=clip",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=clip"
+      }
+    },
+    {
+      "name": "1920x1080:analysis-virtual",
+      "requested": "/workspace/7?version=7&mode=virtual",
+      "url": "/workspace/7?version=7&mode=virtual",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=virtual",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n43.243 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "POST /v1/projects/7/analysis/virtual-borehole",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=virtual"
+      }
+    },
+    {
+      "name": "1920x1080:analysis-measure",
+      "requested": "/workspace/7?version=7&mode=measure",
+      "url": "/workspace/7?version=7&mode=measure",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=measure",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=measure"
+      }
+    },
+    {
+      "name": "1920x1080:analysis-settlement",
+      "requested": "/workspace/7?version=7&mode=settlement",
+      "url": "/workspace/7?version=7&mode=settlement",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=settlement",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 16,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=settlement"
+      }
+    },
+    {
+      "name": "1920x1080:stats-mine",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n矿区概况\n全量实测 · 版本 7\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:08\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n工程原点 / m\nX 37428072.485 · Y 4300144.085 · Z 1149.659\n显示倍率\n20×\n目录哈希\n0f335cc82a03…\n孔快照哈希\n6dbdabd62f34…\n\n当前模型 7 · 全量实测来自版本 8\n\nRESOURCE TOTALS\n资源总数\n全量实测\n地层对象\n8个\n/assets · 过滤辅",
+      "requests": 13,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1920x1080:stats-holes",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n钻孔与层段\n182 孔 / 3268 段\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:09\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零厚）\n总进尺\n25399.53m\n有效孔深 182 孔 · 缺失 0 孔\n孔深均值 / 范围\n139.558m\n均值 · 42.35–287.70 m\n数据不全\n0孔\n缺 segments 的孔单列\nCOLLAR ELEVATION · 每孔 1 样本\n孔口高程分布\n有效 182\n缺失 0\n均值 1216.617 m\n范围 114",
+      "requests": 13,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1920x1080:stats-strata",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n地层模型\n8 对象 / 8 层\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:11\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产不计入\n地层对象\n8个\n过滤 roadway / workingFace 等辅助资产\n层位去重\n8层\n正式 layerCode → 目录名称 → 对象 code\n显式对象\n5个\nkind = explicit\n隐式对象\n3个\nkind = implicit\n其他对象\n0个\n其他 kind\n哈希齐备\n8/ 8\nrender + shell 均",
+      "requests": 13,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1920x1080:stats-engineering",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n工程与沉陷\n1 巷道 · 1 工作面\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:12\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxiliary-models\n工程模型\nroadway 资产 1 份\nworkingFace 资产 1 份\n巷道 roadway\n1份资产\n工作面 workingFace\n1份资产\nkind\tcode\tshiftM / m\tshiftApplied\nroadway\troadways\t0.321506 m\t是（true）\nworkingFac",
+      "requests": 13,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1920x1080:bookmark-restore",
+      "requested": "/workspace/7?version=7&mode=section",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n16.772 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1154.11 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 4",
+      "requests": 20,
+      "javaRequestCount": 20,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=section"
+      }
+    },
+    {
+      "name": "1920x1080:thesis-fig5-6",
+      "requested": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+      "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+      "pathname": "/thesis/7/fig5-6",
+      "search": "?version=7&clean=1&mode=section",
+      "source": "",
+      "geomine": "undefined",
+      "capture": "object",
+      "messages": [],
+      "bodyText": "图例\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）",
+      "requests": 7,
+      "javaRequestCount": 7,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7/fig5-6?version=7&clean=1&mode=section"
+      }
+    },
+    {
+      "name": "1280x800:workspace-model",
+      "requested": "/workspace/7?version=7",
+      "url": "/workspace/7?version=7",
+      "pathname": "/workspace/7",
+      "search": "?version=7",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7"
+      }
+    },
+    {
+      "name": "1280x800:analysis-section",
+      "requested": "/workspace/7?version=7&mode=section",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n25.159 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1158.57 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 20,
+      "javaRequestCount": 20,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=section"
+      }
+    },
+    {
+      "name": "1280x800:analysis-clip",
+      "requested": "/workspace/7?version=7&mode=clip",
+      "url": "/workspace/7?version=7&mode=clip",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=clip",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=clip"
+      }
+    },
+    {
+      "name": "1280x800:analysis-virtual",
+      "requested": "/workspace/7?version=7&mode=virtual",
+      "url": "/workspace/7?version=7&mode=virtual",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=virtual",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n82.051 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 19,
+      "javaRequestCount": 19,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "POST /v1/projects/7/analysis/virtual-borehole",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=virtual"
+      }
+    },
+    {
+      "name": "1280x800:analysis-measure",
+      "requested": "/workspace/7?version=7&mode=measure",
+      "url": "/workspace/7?version=7&mode=measure",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=measure",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=measure"
+      }
+    },
+    {
+      "name": "1280x800:analysis-settlement",
+      "requested": "/workspace/7?version=7&mode=settlement",
+      "url": "/workspace/7?version=7&mode=settlement",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=settlement",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+      "requests": 18,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=settlement"
+      }
+    },
+    {
+      "name": "1280x800:stats-mine",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n矿区概况\n全量实测 · 版本 7\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:27\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n工程原点 / m\nX 37428072.485 · Y 4300144.085 · Z 1149.659\n显示倍率\n20×\n目录哈希\n0f335cc82a03…\n孔快照哈希\n6dbdabd62f34…\n\n当前模型 7 · 全量实测来自版本 8\n\nRESOURCE TOTALS\n资源总数\n全量实测\n地层对象\n8个\n/assets · 过滤辅",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1280x800:stats-holes",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n钻孔与层段\n182 孔 / 3268 段\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:28\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零厚）\n总进尺\n25399.53m\n有效孔深 182 孔 · 缺失 0 孔\n孔深均值 / 范围\n139.558m\n均值 · 42.35–287.70 m\n数据不全\n0孔\n缺 segments 的孔单列\nCOLLAR ELEVATION · 每孔 1 样本\n孔口高程分布\n有效 182\n缺失 0\n均值 1216.617 m\n范围 114",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1280x800:stats-strata",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n地层模型\n8 对象 / 8 层\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:30\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产不计入\n地层对象\n8个\n过滤 roadway / workingFace 等辅助资产\n层位去重\n8层\n正式 layerCode → 目录名称 → 对象 code\n显式对象\n5个\nkind = explicit\n隐式对象\n3个\nkind = implicit\n其他对象\n0个\n其他 kind\n哈希齐备\n8/ 8\nrender + shell 均",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1280x800:stats-engineering",
+      "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n工程与沉陷\n1 巷道 · 1 工作面\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:31\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxiliary-models\n工程模型\nroadway 资产 1 份\nworkingFace 资产 1 份\n巷道 roadway\n1份资产\n工作面 workingFace\n1份资产\nkind\tcode\tshiftM / m\tshiftApplied\nroadway\troadways\t0.321506 m\t是（true）\nworkingFac",
+      "requests": 17,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE"
+      }
+    },
+    {
+      "name": "1280x800:bookmark-restore",
+      "requested": "/workspace/7?version=7&mode=section",
+      "url": "/workspace/7?version=7&mode=section",
+      "pathname": "/workspace/7",
+      "search": "?version=7&mode=section",
+      "source": "java",
+      "geomine": "undefined",
+      "capture": "undefined",
+      "messages": [],
+      "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n25.159 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1154.11 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 4",
+      "requests": 22,
+      "javaRequestCount": 22,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 1,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/workspace/7?version=7&mode=section"
+      }
+    },
+    {
+      "name": "1280x800:thesis-fig5-6",
+      "requested": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+      "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+      "pathname": "/thesis/7/fig5-6",
+      "search": "?version=7&clean=1&mode=section",
+      "source": "",
+      "geomine": "undefined",
+      "capture": "object",
+      "messages": [],
+      "bodyText": "图例\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）",
+      "requests": 7,
+      "javaRequestCount": 7,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes"
+      ],
+      "missingTraceHeaders": 0,
+      "missingTraceUrls": [],
+      "unansweredJavaRequests": 0,
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "webSockets": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ],
+      "consoleErrors": [],
+      "extra": {
+        "requested": "/thesis/7/fig5-6?version=7&clean=1&mode=section"
+      }
+    }
+  ],
+  "flow": [
+    {
+      "size": "1920x1080",
+      "steps": [
+        {
+          "name": "workspace-model",
+          "url": "/workspace/7?version=7",
+          "result": {
+            "name": "1920x1080:workspace-model",
+            "requested": "/workspace/7?version=7",
+            "url": "/workspace/7?version=7",
+            "pathname": "/workspace/7",
+            "search": "?version=7",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+            "requests": 16,
+            "javaRequestCount": 16,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "WEBGL\n8 层已载"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-section",
+          "url": "/workspace/7?version=7&mode=section",
+          "result": {
+            "name": "1920x1080:analysis-section",
+            "requested": "/workspace/7?version=7&mode=section",
+            "url": "/workspace/7?version=7&mode=section",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=section",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1167.17 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 18,
+            "javaRequestCount": 18,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=section"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "Java 正式版本分析\nA(37421672.485, 4300144.085) → B(37434472.485, 4300144.085) · 12800.00 m · ±300 m\n导出 PNG\n全屏读图\nSECTION OBJECTS\n风积砂层\n326,773\n土层\n219,799\n砂岩\n391,214\n粉砂岩"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-clip",
+          "url": "/workspace/7?version=7&mode=clip",
+          "result": {
+            "name": "1920x1080:analysis-clip",
+            "requested": "/workspace/7?version=7&mode=clip",
+            "url": "/workspace/7?version=7&mode=clip",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=clip",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 16,
+            "javaRequestCount": 16,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=clip"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-virtual",
+          "url": "/workspace/7?version=7&mode=virtual",
+          "result": {
+            "name": "1920x1080:analysis-virtual",
+            "requested": "/workspace/7?version=7&mode=virtual",
+            "url": "/workspace/7?version=7&mode=virtual",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=virtual",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n43.243 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 17,
+            "javaRequestCount": 17,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "POST /v1/projects/7/analysis/virtual-borehole",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=virtual"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "虚拟孔分层柱（深度向下）\n煤3-1 · 3.24 m\n深度 0 → 146.87 m · 选段 煤3-1\n最近 8 邻孔 · 距离条形图（点击标记同源实孔）\nJ707\n186.95 m\n最近\nJ607\n937.47 m\nJ807\n1086.40 m\nJ706\n1146.31 m\nJ608\n1230.04 m\nJ808\n"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-measure",
+          "url": "/workspace/7?version=7&mode=measure",
+          "result": {
+            "name": "1920x1080:analysis-measure",
+            "requested": "/workspace/7?version=7&mode=measure",
+            "url": "/workspace/7?version=7&mode=measure",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=measure",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 16,
+            "javaRequestCount": 16,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=measure"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-settlement",
+          "url": "/workspace/7?version=7&mode=settlement",
+          "result": {
+            "name": "1920x1080:analysis-settlement",
+            "requested": "/workspace/7?version=7&mode=settlement",
+            "url": "/workspace/7?version=7&mode=settlement",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=settlement",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 16,
+            "javaRequestCount": 16,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=settlement"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "2000 m\n透视\n35.556 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-mine",
+          "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+          "result": {
+            "name": "1920x1080:stats-mine",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n矿区概况\n全量实测 · 版本 7\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:08\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n工程原点 / m\nX 37428072.485 · Y 4300144.085 · Z 1149.659\n显示倍率\n20×\n目录哈希\n0f335cc82a03…\n孔快照哈希\n6dbdabd62f34…\n\n当前模型 7 · 全量实测来自版本 8\n\nRESOURCE TOTALS\n资源总数\n全量实测\n地层对象\n8个\n/assets · 过滤辅",
+            "requests": 13,
+            "javaRequestCount": 13,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "STATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:08\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-holes",
+          "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+          "result": {
+            "name": "1920x1080:stats-holes",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n钻孔与层段\n182 孔 / 3268 段\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:09\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零厚）\n总进尺\n25399.53m\n有效孔深 182 孔 · 缺失 0 孔\n孔深均值 / 范围\n139.558m\n均值 · 42.35–287.70 m\n数据不全\n0孔\n缺 segments 的孔单列\nCOLLAR ELEVATION · 每孔 1 样本\n孔口高程分布\n有效 182\n缺失 0\n均值 1216.617 m\n范围 114",
+            "requests": 13,
+            "javaRequestCount": 13,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "STATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:09\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-strata",
+          "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+          "result": {
+            "name": "1920x1080:stats-strata",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n地层模型\n8 对象 / 8 层\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:11\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产不计入\n地层对象\n8个\n过滤 roadway / workingFace 等辅助资产\n层位去重\n8层\n正式 layerCode → 目录名称 → 对象 code\n显式对象\n5个\nkind = explicit\n隐式对象\n3个\nkind = implicit\n其他对象\n0个\n其他 kind\n哈希齐备\n8/ 8\nrender + shell 均",
+            "requests": 13,
+            "javaRequestCount": 13,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "STATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:11\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-engineering",
+          "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+          "result": {
+            "name": "1920x1080:stats-engineering",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n工程与沉陷\n1 巷道 · 1 工作面\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:12\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxiliary-models\n工程模型\nroadway 资产 1 份\nworkingFace 资产 1 份\n巷道 roadway\n1份资产\n工作面 workingFace\n1份资产\nkind\tcode\tshiftM / m\tshiftApplied\nroadway\troadways\t0.321506 m\t是（true）\nworkingFac",
+            "requests": 13,
+            "javaRequestCount": 13,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1920,
+              "h": 1080
+            },
+            "text": "STATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:12\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxil"
+          },
+          "ok": true
+        },
+        {
+          "name": "bookmark-restore",
+          "result": {
+            "name": "1920x1080:bookmark-restore",
+            "requested": "/workspace/7?version=7&mode=section",
+            "url": "/workspace/7?version=7&mode=section",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=section",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n16.772 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1154.11 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 4",
+            "requests": 20,
+            "javaRequestCount": 20,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=section"
+            }
+          },
+          "bookmarkState": {
+            "count": 3,
+            "active": "W6 E2E 书签 2026-12-10T05:27:46\n9786.41 m · 右侧 · 40×",
+            "error": ""
+          }
+        },
+        {
+          "name": "thesis-fig5-6",
+          "ready": {
+            "ok": true,
+            "value": {
+              "projectId": "7",
+              "versionId": "7",
+              "figureId": "fig5-6",
+              "revision": 1
+            }
+          },
+          "exported": {
+            "file": "fig5-6_BB_section_v7_20261216.png",
+            "sha256": "3ed069273ec26a29334f63c8b48b8b4d42fb7d627ac200fecaa55364ed1f1b08",
+            "blobSize": 517286
+          },
+          "dom": {
+            "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+            "clean": "1",
+            "controls": 0,
+            "debugBridge": "undefined",
+            "overflowX": false
+          }
+        }
+      ]
+    },
+    {
+      "size": "1280x800",
+      "steps": [
+        {
+          "name": "workspace-model",
+          "url": "/workspace/7?version=7",
+          "result": {
+            "name": "1280x800:workspace-model",
+            "requested": "/workspace/7?version=7",
+            "url": "/workspace/7?version=7",
+            "pathname": "/workspace/7",
+            "search": "?version=7",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 模型\n资源与图层\n8 / 8 已载\n一键加载 · 1 组\n配置\n合并地层\n地层\n8/8\n加载\n◉\nL01\n风积砂层\n已载\n↻\n×\n◉\nL02\n土层\n已载\n↻\n×\n◉\nU04F1\n砂岩\n已载\n↻\n×\n◉\nU04F2\n粉砂岩\n已载\n↻\n×\n◉\nU04F3\n泥岩\n已载\n↻\n×\n◉\nC22\n局部煤2-2\n已载\n↻\n×\n◉\nL06\n煤3-1\n已载\n↻\n×\n◉\nL07\n下伏岩层（理论层）\n已载\n↻\n×\n钻孔\n按需\n加载\n巷道\n按需\n加载\n工作面\n按需\n加载\n远景减面 · LOD\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss",
+            "requests": 18,
+            "javaRequestCount": 18,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "WEBGL\n8 层已载"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-section",
+          "url": "/workspace/7?version=7&mode=section",
+          "result": {
+            "name": "1280x800:analysis-section",
+            "requested": "/workspace/7?version=7&mode=section",
+            "url": "/workspace/7?version=7&mode=section",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=section",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n25.159 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1158.57 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 20,
+            "javaRequestCount": 20,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=section"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "A(37421672.485, 4300144.085) → B(37431411.272, 4299179.810) · 9786.41 m · ±300 m\n导出 PNG\n全屏读图\nTHICKNESS s–厚度\nL02 土层\n512 站 · 无交 17 站 · 零厚 1 站\n选层 L02 土层\n里程 —\n顶/底 —"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-clip",
+          "url": "/workspace/7?version=7&mode=clip",
+          "result": {
+            "name": "1280x800:analysis-clip",
+            "requested": "/workspace/7?version=7&mode=clip",
+            "url": "/workspace/7?version=7&mode=clip",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=clip",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 18,
+            "javaRequestCount": 18,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=clip"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-virtual",
+          "url": "/workspace/7?version=7&mode=virtual",
+          "result": {
+            "name": "1280x800:analysis-virtual",
+            "requested": "/workspace/7?version=7&mode=virtual",
+            "url": "/workspace/7?version=7&mode=virtual",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=virtual",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n82.051 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 19,
+            "javaRequestCount": 19,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "POST /v1/projects/7/analysis/virtual-borehole",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=virtual"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "虚拟孔分层柱（深度向下）\n煤3-1 · 2.93 m\n深度 0 → 131.24 m · 选段 煤3-1\n最近 8 邻孔 · 距离条形图（点击标记同源实孔）\nJ807\n581.58 m\n最近\nJ907\n606.56 m\nJ806\n809.65 m\nJB51\n992.01 m\nJB42\n1005.81 m\nJB50\n10"
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-measure",
+          "url": "/workspace/7?version=7&mode=measure",
+          "result": {
+            "name": "1280x800:analysis-measure",
+            "requested": "/workspace/7?version=7&mode=measure",
+            "url": "/workspace/7?version=7&mode=measure",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=measure",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 18,
+            "javaRequestCount": 18,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=measure"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "analysis-settlement",
+          "url": "/workspace/7?version=7&mode=settlement",
+          "result": {
+            "name": "1280x800:analysis-settlement",
+            "requested": "/workspace/7?version=7&mode=settlement",
+            "url": "/workspace/7?version=7&mode=settlement",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=settlement",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 0 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 2",
+            "requests": 18,
+            "javaRequestCount": 18,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 0,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=settlement"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "5000 m\n透视\n53.333 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37428072.49\nY\n4300144.08\nZ\n1177.47 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · "
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-mine",
+          "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+          "result": {
+            "name": "1280x800:stats-mine",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n矿区概况\n全量实测 · 版本 7\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:27\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n工程原点 / m\nX 37428072.485 · Y 4300144.085 · Z 1149.659\n显示倍率\n20×\n目录哈希\n0f335cc82a03…\n孔快照哈希\n6dbdabd62f34…\n\n当前模型 7 · 全量实测来自版本 8\n\nRESOURCE TOTALS\n资源总数\n全量实测\n地层对象\n8个\n/assets · 过滤辅",
+            "requests": 17,
+            "javaRequestCount": 17,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "STATISTICS / MINE\n矿区概况\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:27\nMINE / VERSION\n矿区与版本\nREADY\n锦界煤矿三维地质模型\nGauss-Kruger · 竖向 20×\n项目 ID\n7\n版本 ID\n7\n版本号\n1\n状态\nREADY\n"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-holes",
+          "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+          "result": {
+            "name": "1280x800:stats-holes",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n钻孔与层段\n182 孔 / 3268 段\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:28\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零厚）\n总进尺\n25399.53m\n有效孔深 182 孔 · 缺失 0 孔\n孔深均值 / 范围\n139.558m\n均值 · 42.35–287.70 m\n数据不全\n0孔\n缺 segments 的孔单列\nCOLLAR ELEVATION · 每孔 1 样本\n孔口高程分布\n有效 182\n缺失 0\n均值 1216.617 m\n范围 114",
+            "requests": 17,
+            "javaRequestCount": 17,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "STATISTICS / HOLES\n钻孔与层段\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:28\nBOREHOLES / SEGMENTS\n钻孔与层段\n当前模型 7 · 全量实测来自版本 8\n钻孔数\n182孔\n全量实测 · RESOURCE\n层段数\n3268段\n全部层段（含零"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-strata",
+          "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+          "result": {
+            "name": "1280x800:stats-strata",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n地层模型\n8 对象 / 8 层\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:30\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产不计入\n地层对象\n8个\n过滤 roadway / workingFace 等辅助资产\n层位去重\n8层\n正式 layerCode → 目录名称 → 对象 code\n显式对象\n5个\nkind = explicit\n隐式对象\n3个\nkind = implicit\n其他对象\n0个\n其他 kind\n哈希齐备\n8/ 8\nrender + shell 均",
+            "requests": 17,
+            "javaRequestCount": 17,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "STATISTICS / STRATA\n地层模型\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:30\nSTRATA / CATALOG\n地层模型\n全部类型\nMODEL COMPOSITION · 经 domain/geology.ts 过滤\n模型构成\n/assets · 辅助资产"
+          },
+          "ok": true
+        },
+        {
+          "name": "stats-engineering",
+          "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+          "result": {
+            "name": "1280x800:stats-engineering",
+            "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 统计\n工程与沉陷\n1 巷道 · 1 工作面\n矿区概况\n项目版本 · 资源总数 · 孔位分布\n5\n钻孔与层段\n钻探规模 · 高程/层厚直方图 · 孔表\n182\n地层模型\n模型构成 · 分层目录与哈希\n8\n工程与沉陷\n巷道/工作面资产 · 模拟沉陷场\n3\nCURRENT SNAPSHOT\n全量实测 · 版本 7\n锦界煤矿三维地质模型 · 项目 7\n全量实测来源版本 8\nSTATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:31\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxiliary-models\n工程模型\nroadway 资产 1 份\nworkingFace 资产 1 份\n巷道 roadway\n1份资产\n工作面 workingFace\n1份资产\nkind\tcode\tshiftM / m\tshiftApplied\nroadway\troadways\t0.321506 m\t是（true）\nworkingFac",
+            "requests": 17,
+            "javaRequestCount": 17,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/boreholes",
+              "GET /v1/projects/7/versions/7/auxiliary-models"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE"
+            }
+          },
+          "state": {
+            "overflowX": false,
+            "viewport": {
+              "w": 1280,
+              "h": 800
+            },
+            "text": "STATISTICS / ENGINEERING\n工程与沉陷\n全量实测 · RESOURCE\n锦界煤矿三维地质模型 · 版本 7\n刷新 00:42:31\nENGINEERING / SETTLEMENT\n工程与沉陷\n只读元数据 · 不操作三维动画 · 不下载位移二进制\nAUXILIARY MODELS · /auxil"
+          },
+          "ok": true
+        },
+        {
+          "name": "bookmark-restore",
+          "result": {
+            "name": "1280x800:bookmark-restore",
+            "requested": "/workspace/7?version=7&mode=section",
+            "url": "/workspace/7?version=7&mode=section",
+            "pathname": "/workspace/7",
+            "search": "?version=7&mode=section",
+            "source": "java",
+            "geomine": "undefined",
+            "capture": "undefined",
+            "messages": [],
+            "bodyText": "G\nGEOMINE\nV2\nACTIVE PROJECT\n锦界煤矿三维地质模型\nv1 · READY · 活动\n01\n模型\n02\n分析\n03\n统计\nv1\nWORKBENCH / 分析\n分析任务\n5 项 · 1 项开启\n勘探线剖面\nB—B′ · 8 对象 / 27 环 · 走廊钻孔\n虚拟钻孔\nIDW 8 邻孔 · 煤3-1 顶底厚\n实时三轴剖切\nX / Y / Z 单活动平面 · 封口\n测距\n两点拾取 · 工程距离 · 记录\n沉陷对比\n0 / 3 / 6 / 12 月 · 竖向位移\n\n五个分析工具默认关闭。打开开关后才初始化资源并发起分析请求；关闭即释放。勘探线剖面与三轴剖切互斥。进入本模块不会自动开启任何工具。\n\n2000 m\n透视\n25.159 m/px\nN\nN · 工程 Y\nENGINEERING AXES\nX 东 · Y 北 · Z 高程\nX\nY\nZ\nX\n37426541.88\nY\n4299661.95\nZ\n1154.11 m\n网格\n1000 m\n映射：工程 X → Three X · 工程 Y → Three −Z · 工程 Z → Three Y\nSTRATA LEGEND\n收起\n风积砂层\n土层\n砂岩\n粉砂岩\n泥岩\n局部煤2-2\n煤3-1\n下伏岩层（理论层）\nSCENE / v1 · READY · 活动\n锦界煤矿三维地质模型\nCRS Gauss-Kruger · 竖向 4",
+            "requests": 22,
+            "javaRequestCount": 22,
+            "javaEndpoints": [
+              "POST /v1/auth/login",
+              "GET /v1/projects/7",
+              "GET /v1/projects/7/versions",
+              "GET /v1/projects",
+              "GET /v1/projects/7/section-bookmarks",
+              "POST /v1/projects/7/analysis/section",
+              "POST /v1/projects/7/analysis/section-boreholes",
+              "GET /v1/projects/7/versions/7/visual-preferences/me",
+              "GET /v1/projects/7/versions/7/settlement-fields",
+              "GET /v1/projects/7/versions/7/assets",
+              "GET /v1/projects/7/versions/7/assets/35/file",
+              "GET /v1/projects/7/versions/7/assets/36/file",
+              "GET /v1/projects/7/versions/7/assets/37/file",
+              "GET /v1/projects/7/versions/7/assets/38/file",
+              "GET /v1/projects/7/versions/7/assets/39/file",
+              "GET /v1/projects/7/versions/7/assets/40/file",
+              "GET /v1/projects/7/versions/7/assets/41/file",
+              "GET /v1/projects/7/versions/7/assets/42/file"
+            ],
+            "missingTraceHeaders": 0,
+            "missingTraceUrls": [],
+            "unansweredJavaRequests": 1,
+            "legacyBusinessRequests": [],
+            "oldWebSockets": [],
+            "webSockets": [
+              "ws://localhost:5185/?token=K2OTA9G_L5R3"
+            ],
+            "consoleErrors": [],
+            "extra": {
+              "requested": "/workspace/7?version=7&mode=section"
+            }
+          },
+          "bookmarkState": {
+            "count": 3,
+            "active": "W6 E2E 书签 2026-12-10T05:27:469786.41 m · 右侧 · 40×",
+            "error": ""
+          }
+        },
+        {
+          "name": "thesis-fig5-6",
+          "ready": {
+            "ok": true,
+            "value": {
+              "projectId": "7",
+              "versionId": "7",
+              "figureId": "fig5-6",
+              "revision": 1
+            }
+          },
+          "exported": {
+            "ok": false
+          },
+          "dom": {
+            "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+            "clean": "1",
+            "controls": 0,
+            "debugBridge": "undefined",
+            "overflowX": false
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Python 业务代理 8000 已关闭（连接被拒）",
+      "ok": true,
+      "detail": "ECONNREFUSED"
+    },
+    {
+      "name": "深链 root：/ → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 projects：/projects → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 unknown-route：/no/such/legacy/path → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 overview-to-stats：/overview/7?version=7 → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":13,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 modeling-disabled：/projects/7/modeling?version=7&job=123 → /workspace/7（提示含「建模功能暂未开放」）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&unavailable=modeling\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true,\"modelingRouteLoaded\":true},\"messages\":[\"建模功能暂未开放\"]}"
+    },
+    {
+      "name": "深链 toolbox-section：/workspace/7?version=7&toolbox=section → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=section\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":18,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 toolbox-analysis：/workspace/7?version=7&toolbox=analysis → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=section\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":18,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 toolbox-measure：/workspace/7?version=7&toolbox=measure → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=measure\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 toolbox-clip：/workspace/7?version=7&toolbox=clip → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=clip\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 toolbox-settlement：/workspace/7?version=7&toolbox=settlement → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=settlement\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 mode-bookmarks：/workspace/7?version=7&mode=bookmarks → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=section\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":18,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 mode-virtual：/workspace/7?version=7&mode=virtual → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=virtual\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":17,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 capture-legacy-param：/workspace/7?version=7&capture=fig5-6 → /thesis/7/fig5-6",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/thesis/7/fig5-6?version=7&clean=1\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":7,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 thesis-legacy-query：/thesis/7?fig=fig5-6&version=7 → /thesis/7/fig5-6",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/thesis/7/fig5-6?version=7&clean=1\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":7,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 thesis-fig5-8-back-settlement：/thesis/7?fig=fig5-8&version=7 → /workspace/7（提示含「旧图 5-8 预设已移除」）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&mode=settlement&figureFallback=settlement\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[\"旧图 5-8 预设已移除，已转到同版本沉陷对比\"]}"
+    },
+    {
+      "name": "深链 thesis-invalid-figure：/thesis/7/fig5-9?version=7 → /workspace/7（提示含「无效的图号」）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&invalidFigure=fig5-9\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[\"无效的图号「fig5-9」，已返回工作台\"]}"
+    },
+    {
+      "name": "深链 thesis-missing-version：/thesis/7?fig=fig5-6 → /thesis/7/fig5-6",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/thesis/7/fig5-6?clean=1\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":0,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true,\"error\":\"缺少版本参数\\n白底出图必须显式指定 version，且不会自动取活动版本。请使用规范地址 /thesis/7/fig5-6?version={版本}&clean=1。\",\"capture\":\"undefined\",\"javaCount\":0},\"messages\":[]}"
+    },
+    {
+      "name": "深链 cleared-project-to-home：/workspace/999?version=999 → /workspace/7（提示含「项目已不可用」）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":21,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[\"项目已不可用，已回到演示工作台\"]}"
+    },
+    {
+      "name": "深链 cleared-version-to-active：/workspace/7?version=999999 → /workspace/7（提示含「已回到活动版本」）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":17,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[\"版本 999999 已不可用，已回到活动版本 v1\"]}"
+    },
+    {
+      "name": "深链 source-python-stripped：/workspace/7?version=7&source=python → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 local-entry：/workspace/local → /workspace/local",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/local\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":6,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "深链 version-switch-8-and-back：/workspace/7?version=8 → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=8\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true,\"v8\":{\"version\":\"v2\",\"key\":\"java|7|8|7\"},\"v7\":{\"version\":\"v1\",\"key\":\"java|7|7|7\"},\"backJava\":16},\"messages\":[]}"
+    },
+    {
+      "name": "深链 dev-remote-bridge：/workspace/7?version=7&remote=1 → /workspace/7",
+      "ok": true,
+      "detail": "{\"ready\":true,\"url\":\"/workspace/7?version=7&remote=1\",\"queryOk\":true,\"absentOk\":true,\"messageOk\":true,\"java\":16,\"missingTrace\":0,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"extra\":{\"ok\":true},\"messages\":[]}"
+    },
+    {
+      "name": "[1920x1080] workspace-model 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7\",\"java\":16,\"missingTrace\":0,\"overflowX\":false,\"state\":\"WEBGL\\n8 层已载\"}"
+    },
+    {
+      "name": "[1920x1080] analysis-section 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=section\",\"java\":18,\"missingTrace\":0,\"overflowX\":false,\"state\":\"Java 正式版本分析\\nA(37421672.485, 4300144.085) → B(37434472.485, 4\"}"
+    },
+    {
+      "name": "[1920x1080] analysis-clip 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=clip\",\"java\":16,\"missingTrace\":0,\"overflowX\":false,\"state\":\"2000 m\\n透视\\n35.556 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1920x1080] analysis-virtual 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=virtual\",\"java\":17,\"missingTrace\":0,\"overflowX\":false,\"state\":\"虚拟孔分层柱（深度向下）\\n煤3-1 · 3.24 m\\n深度 0 → 146.87 m · 选段 煤3-1\\n最近 8 邻孔\"}"
+    },
+    {
+      "name": "[1920x1080] analysis-measure 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=measure\",\"java\":16,\"missingTrace\":0,\"overflowX\":false,\"state\":\"2000 m\\n透视\\n35.556 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1920x1080] analysis-settlement 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=settlement\",\"java\":16,\"missingTrace\":0,\"overflowX\":false,\"state\":\"2000 m\\n透视\\n35.556 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1920x1080] stats-mine 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE\",\"java\":13,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / MINE\\n矿区概况\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷新 \"}"
+    },
+    {
+      "name": "[1920x1080] stats-holes 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE\",\"java\":13,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / HOLES\\n钻孔与层段\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷\"}"
+    },
+    {
+      "name": "[1920x1080] stats-strata 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE\",\"java\":13,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / STRATA\\n地层模型\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷\"}"
+    },
+    {
+      "name": "[1920x1080] stats-engineering 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE\",\"java\":13,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / ENGINEERING\\n工程与沉陷\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · \"}"
+    },
+    {
+      "name": "[1920x1080] 书签列表加载并恢复首条，全程 Java-only",
+      "ok": true,
+      "detail": "{\"bookmarkState\":{\"count\":3,\"active\":\"W6 E2E 书签 2026-12-10T05:27:46\\n9786.41 m · 右侧 · 40×\",\"error\":\"\"},\"java\":20,\"legacy\":0}"
+    },
+    {
+      "name": "[1920x1080] 白底 fig5-6 规范 URL + 脚本 API ready/exportPng 成功，无入口/无旧请求",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}},\"exported\":{\"file\":\"fig5-6_BB_section_v7_20261216.png\",\"size\":517286,\"sha256\":\"3ed069273ec26a29334f63c8b48b8b4d42fb7d627ac200fecaa55364ed1f1b08\"},\"dom\":{\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\",\"clean\":\"1\",\"controls\":0,\"debugBridge\":\"undefined\",\"overflowX\":false},\"legacy\":0,\"missingTrace\":0}"
+    },
+    {
+      "name": "[1280x800] workspace-model 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7\",\"java\":18,\"missingTrace\":0,\"overflowX\":false,\"state\":\"WEBGL\\n8 层已载\"}"
+    },
+    {
+      "name": "[1280x800] analysis-section 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=section\",\"java\":20,\"missingTrace\":0,\"overflowX\":false,\"state\":\"A(37421672.485, 4300144.085) → B(37431411.272, 4299179.810) \"}"
+    },
+    {
+      "name": "[1280x800] analysis-clip 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=clip\",\"java\":18,\"missingTrace\":0,\"overflowX\":false,\"state\":\"5000 m\\n透视\\n53.333 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1280x800] analysis-virtual 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=virtual\",\"java\":19,\"missingTrace\":0,\"overflowX\":false,\"state\":\"虚拟孔分层柱（深度向下）\\n煤3-1 · 2.93 m\\n深度 0 → 131.24 m · 选段 煤3-1\\n最近 8 邻孔\"}"
+    },
+    {
+      "name": "[1280x800] analysis-measure 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=measure\",\"java\":18,\"missingTrace\":0,\"overflowX\":false,\"state\":\"5000 m\\n透视\\n53.333 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1280x800] analysis-settlement 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=settlement\",\"java\":18,\"missingTrace\":0,\"overflowX\":false,\"state\":\"5000 m\\n透视\\n53.333 m/px\\nN\\nN · 工程 Y\\nENGINEERING AXES\\nX 东 · Y 北 \"}"
+    },
+    {
+      "name": "[1280x800] stats-mine 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE\",\"java\":17,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / MINE\\n矿区概况\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷新 \"}"
+    },
+    {
+      "name": "[1280x800] stats-holes 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE\",\"java\":17,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / HOLES\\n钻孔与层段\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷\"}"
+    },
+    {
+      "name": "[1280x800] stats-strata 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE\",\"java\":17,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / STRATA\\n地层模型\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · 版本 7\\n刷\"}"
+    },
+    {
+      "name": "[1280x800] stats-engineering 就绪、无旧业务请求、有 Java trace/版本证据、无横向溢出",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE\",\"java\":17,\"missingTrace\":0,\"overflowX\":false,\"state\":\"STATISTICS / ENGINEERING\\n工程与沉陷\\n全量实测 · RESOURCE\\n锦界煤矿三维地质模型 · \"}"
+    },
+    {
+      "name": "[1280x800] 书签列表加载并恢复首条，全程 Java-only",
+      "ok": true,
+      "detail": "{\"bookmarkState\":{\"count\":3,\"active\":\"W6 E2E 书签 2026-12-10T05:27:469786.41 m · 右侧 · 40×\",\"error\":\"\"},\"java\":22,\"legacy\":0}"
+    },
+    {
+      "name": "[1280x800] 白底 fig5-6 规范 URL + 脚本 API ready 成功，无入口/无旧请求",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}},\"exported\":{\"ok\":false},\"dom\":{\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\",\"clean\":\"1\",\"controls\":0,\"debugBridge\":\"undefined\",\"overflowX\":false},\"legacy\":0,\"missingTrace\":0}"
+    },
+    {
+      "name": "全程零 /api Python、零 /static/models、零 /data、零旧 WS、零 fixture/v2-mock 请求",
+      "ok": true,
+      "detail": "{\"legacy\":0,\"oldWs\":0,\"businessWs\":[],\"hmrWs\":48}"
+    },
+    {
+      "name": "所有已返回的 /java-api/v1 响应带 Java trace 证据（X-Trace-Id）",
+      "ok": true,
+      "detail": "{\"allJava\":736,\"allMissingTrace\":0,\"unanswered\":7}"
+    }
+  ],
+  "console": [],
+  "networkSummary": {
+    "totalJavaRequests": 736,
+    "missingTraceHeaders": 0,
+    "unansweredJavaRequests": 7,
+    "legacyBusinessRequests": [],
+    "oldWebSockets": [],
+    "webSocketSummary": {
+      "total": 48,
+      "hmr": 48,
+      "business": [],
+      "urls": [
+        "ws://localhost:5185/?token=K2OTA9G_L5R3"
+      ]
+    }
+  },
+  "consoleErrors": [],
+  "finishedAt": "2026-12-15T16:43:35.021Z"
+}

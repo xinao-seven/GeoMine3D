@@ -23,7 +23,6 @@ import {
 } from './env'
 import { ApiError, describeApiError, isAbortError, toApiError } from './errors'
 import { combineSignals, getContextSignal, getWorkContext } from './workContext'
-import { isModelingMockEnabled, mockJavaFetch } from './modelingMock'
 import { recordJavaRequest } from '@/capture/requestLog'
 
 // 兼容首版导出：常量只是环境变量默认值，运行期请使用 workContext
@@ -41,11 +40,6 @@ let loginPromise: Promise<string> | null = null
 /** 登录取 JWT；并发调用共享同一次请求 */
 export async function javaLogin(): Promise<string> {
     if (accessToken) return accessToken
-    // mock 模式不需要真实登录；令牌只用于让界面进入 Java 上下文
-    if (isModelingMockEnabled()) {
-        accessToken = 'u04-mock-token'
-        return accessToken
-    }
     if (loginPromise) return loginPromise
     if (!JAVA_PASSWORD) {
         throw new Error(
@@ -95,13 +89,6 @@ export async function javaLogin(): Promise<string> {
  * 资产加载离开页面或切换版本时可以用它取消下载。
  */
 export async function javaFetch(path: string, init: RequestInit = {}): Promise<Response> {
-    // U04 mock 适配器：仅在显式开启（VITE_MODELING_MOCK=1 或 ?modeling=mock）时接管。
-    // 覆盖登录、项目/版本与建模任务接口，便于无 Java 后端时走完整交互；
-    // 未实现的路径返回 null，继续走真实 fetch，不会静默伪造其它业务数据。
-    if (isModelingMockEnabled()) {
-        const mocked = await mockJavaFetch(path, init)
-        if (mocked) return mocked
-    }
     // 上下文信号保证“切项目/切版本”能取消所有在途请求
     const signal = combineSignals(init.signal, getContextSignal())
     // FormData 必须让浏览器自己写 multipart boundary；手写 Content-Type 会丢 boundary

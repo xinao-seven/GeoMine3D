@@ -1,0 +1,90 @@
+{
+    "checkedAt":  "2026-12-16T00:23:44.7981740+08:00",
+    "projectRoot":  "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java",
+    "port":  18080,
+    "config":  {
+                   "ProjectRoot":  "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java",
+                   "Port":  18080,
+                   "JavaExe":  "C:\\Users\\xinao\\jdks\\temurin21\\jdk-21.0.12.1+1\\bin\\java.exe",
+                   "DockerExe":  "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+                   "Jar":  "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java\\target\\geomine3d-backend-0.1.0-W1.jar",
+                   "RunScript":  "C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java\\scripts\\delivery\\run-backend.ps1",
+                   "InstalledAt":  "2026-12-15T23:42:53.9094792+08:00",
+                   "InstalledBy":  "XINAO\\xinao"
+               },
+    "mode":  "scheduled-task",
+    "scheduledTask":  {
+                          "state":  "Running",
+                          "lastRunTime":  "\/Date(1797349362000)\/",
+                          "lastTaskResult":  267009
+                      },
+    "runKey":  false,
+    "guard":  {
+                  "pid":  7260,
+                  "commandLine":  "\"powershell.exe\" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java\\scripts\\delivery\\run-backend.ps1\"",
+                  "startedAt":  "\/Date(1797349374237)\/"
+              },
+    "backend":  {
+                    "pid":  28132,
+                    "name":  "java.exe",
+                    "commandLine":  "\"C:\\Users\\xinao\\jdks\\temurin21\\jdk-21.0.12.1+1\\bin\\java.exe\" -jar C:\\Users\\xinao\\orca\\workspaces\\GeoMine3D\\gemine3d-phase2-delivery\\backend-java\\target\\geomine3d-backend-0.1.0-W1.jar ",
+                    "startedAt":  "\/Date(1797349385255)\/"
+                },
+    "health":  {
+                   "readiness":  {
+                                     "status":  "UP",
+                                     "components":  {
+                                                        "db":  {
+                                                                   "status":  "UP",
+                                                                   "details":  {
+                                                                                   "database":  "MySQL",
+                                                                                   "validationQuery":  "isValid()"
+                                                                               }
+                                                               },
+                                                        "objectStore":  {
+                                                                            "status":  "UP"
+                                                                        },
+                                                        "readinessState":  {
+                                                                               "status":  "UP"
+                                                                           },
+                                                        "redis":  {
+                                                                      "status":  "UP",
+                                                                      "details":  {
+                                                                                      "version":  "7.4.12"
+                                                                                  }
+                                                                  },
+                                                        "schema":  {
+                                                                       "status":  "UP",
+                                                                       "details":  {
+                                                                                       "version":  "11",
+                                                                                       "description":  "visual preferences p54"
+                                                                                   }
+                                                                   }
+                                                    }
+                                 },
+                   "liveness":  {
+                                    "status":  "UP",
+                                    "components":  {
+                                                       "livenessState":  {
+                                                                             "status":  "UP"
+                                                                         }
+                                                   }
+                                },
+                   "httpReadiness":  200,
+                   "httpLiveness":  200
+               },
+    "docker":  [
+                   {
+                       "name":  "geomine3d-java-mysql",
+                       "status":  "running|healthy"
+                   },
+                   {
+                       "name":  "geomine3d-java-redis",
+                       "status":  "running|healthy"
+                   },
+                   {
+                       "name":  "geomine3d-java-minio",
+                       "status":  "running|healthy"
+                   }
+               ]
+}

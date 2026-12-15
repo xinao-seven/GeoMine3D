@@ -2,7 +2,6 @@ import * as THREE from 'three'
 
 import { installBridgeTelemetry } from './bridgeTelemetry'
 import { PickRaycaster } from './bvh'
-import { startRemoteBridgeClient } from './remoteBridgeClient'
 import { getContextKey, getWorkContext } from '@/api/workContext'
 import { DEBUG_UI_ENABLED } from '@/config/features'
 import { clipEngineeringToWorld, clipWorldToEngineering } from '@/stores/sceneStore'
@@ -13,9 +12,7 @@ import { clipEngineeringToWorld, clipWorldToEngineering } from '@/stores/sceneSt
  *
  * 安装条件（默认关闭）：URL 显式带 `?remote=1`，或构建时 `VITE_DEBUG_UI=1`。
  * 交付构建不安装，界面也不会出现任何调试面板。
- * 启用时还会通过 remoteBridgeClient 连接后端 WS 中继（/api/v1/remote/ws），
- * 使 MCP 服务（backend/mcp_server.py）能远程调用这些命令，见
- * docs/远程调试MCP指南.md。`eval` 逃生舱仅在 URL 显式带 ?remote=1 时放行。
+ * P7a 起不再连接后端 WS 中继（/api/v1/remote/ws），只在开发页面内暴露本地命令。
  *
  * 典型用法（浏览器控制台）：
  *   __geomine.setView({ azimuth: 45, elevation: 35, distanceFactor: 1.2 })
@@ -84,8 +81,11 @@ export interface RemoteControlOptions {
 }
 
 export function installRemoteControl(options: RemoteControlOptions): () => void {
+    // P7a：交付静态构建不打包/不安装任何调试桥（即使 URL 带 ?remote=1 或误配 VITE_DEBUG_UI）。
+    if (!import.meta.env.DEV) return () => {}
+
     const params = new URLSearchParams(window.location.search)
-    // 默认关闭：只有 URL 显式 ?remote=1，或构建时显式 VITE_DEBUG_UI=1 才安装。
+    // 默认关闭：只有 URL 显式 ?remote=1，或开发时显式 VITE_DEBUG_UI=1 才安装。
     // 交付界面不暴露 window.__geomine，验收/排障脚本按需开启。
     const explicitRemote = params.has('remote')
     const enabled = explicitRemote || DEBUG_UI_ENABLED
@@ -1498,19 +1498,10 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
     ;(window as any).__geomine = api
     console.info('[GeoMine3D] 远程控制桥已安装：window.__geomine')
 
-    // 桥接到后端中继，供 MCP 服务远程调用；返回清理函数随画布卸载。
+    // P7a：后端 WS 中继（/api/v1/remote/ws）已移除；window.__geomine 仅保留为本地开发调试桥。
     // 说明：window.__geomine 在版本切换的卸载/重挂间隙保留旧引用，避免过渡期脚本读取报错；
     // 白底路由不挂载 SceneCanvas，并在 ThesisCaptureView 挂载时主动清理该对象（P6f 不开放调试桥）。
-    return startRemoteBridgeClient({
-        api: api as unknown as Record<string, unknown>,
-        telemetry,
-        getProjectId: parseWorkspaceProjectId,
-        getAllowEval: () => explicitRemote,
-    })
+    return () => { /* 本地调试桥无网络连接需要清理 */ }
 }
 
-/** 从路由路径取 projectId（workspace/overview/thesis/modeling 共用），取不到时用 default */
-function parseWorkspaceProjectId(): string {
-    const match = /^\/(?:workspace|overview|thesis|projects)\/([^/?#]+)/.exec(window.location.pathname)
-    return match?.[1] ? decodeURIComponent(match[1]) : 'default'
-}
+

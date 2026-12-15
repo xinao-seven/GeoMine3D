@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { isFigureId, isThesisReturnMode } from '@/capture/presets'
-import { ENV_JAVA_PROJECT_ID, ENV_JAVA_VERSION_ID, ENV_SECTION_SOURCE } from '@/api/env'
-import { workspaceLink } from '@/router/links'
+import { deliveredHomePath, workspaceLink } from '@/router/links'
 
 /**
  * 第五章 V2 路由表：全站只剩「V2 工作台 + 白底出图」两种可见页面。
@@ -20,8 +19,8 @@ import { workspaceLink } from '@/router/links'
  * - `/workspace/local` 仅保留给开发/验收脚本直达。
  */
 
-/** 交付演示项目：唯一保留的正式项目（锦界煤矿三维地质模型）。 */
-const DELIVERED_DEMO_PROJECT_ID = '7'
+/** 交付静态构建：禁用开发夹具/调试桥深链，只保留 Java 正式工作台。 */
+const DELIVERY_BUILD = import.meta.env.PROD
 
 /**
  * 默认首屏工作台：
@@ -30,8 +29,7 @@ const DELIVERED_DEMO_PROJECT_ID = '7'
  * 注意：这里只服务“没有项目 ID 的首屏”，真实路由项目始终优先。
  */
 function defaultWorkspacePath(): string {
-    if (ENV_SECTION_SOURCE === 'fixture') return '/workspace/local'
-    return workspaceLink(ENV_JAVA_PROJECT_ID || DELIVERED_DEMO_PROJECT_ID, ENV_JAVA_VERSION_ID || null)
+    return deliveredHomePath()
 }
 
 function queryText(value: unknown): string {
@@ -145,10 +143,16 @@ function workspaceCaptureTarget(to: any): any | null {
  * 工作台入口参数归一化：
  * - `?capture=fig5-x` 转白底规范路由（兼容旧习惯；非法图号/旧 fig5-8 回工作台提示）；
  * - `?toolbox=section|analysis|measure|clip|settlement` 转为 `mode` 并删除 toolbox；
- * - `?mode=bookmarks/overview/stats` 转为 V2 任务/模块。
+ * - `?mode=bookmarks/overview/stats/virtual/measure` 转为 V2 任务/模块；
+ * - 交付构建拒绝 `/workspace/local`、`?source=python`、`?remote=1`；
  * 只做解析和跳转，不加载旧组件或旧数据源。
  */
 function normalizeWorkspaceQuery(to: any) {
+    // 交付静态构建不允许 `/workspace/local` 夹具入口：回演示项目并保留提示位。
+    if (DELIVERY_BUILD && String(to.params.projectId ?? '') === 'local') {
+        return defaultWorkspacePath()
+    }
+
     const captureTarget = workspaceCaptureTarget(to)
     if (captureTarget) return captureTarget
 
@@ -172,6 +176,12 @@ function normalizeWorkspaceQuery(to: any) {
     // 交付版不再接受 `?source=python`：统一落回 Java 上下文（夹具只由构建期开启）。
     if (queryText(query.source).toLowerCase() === 'python') {
         delete query.source
+        changed = true
+    }
+
+    // 交付构建不暴露远程调试桥：`?remote=1` 不能进入地址栏或网络请求。
+    if (DELIVERY_BUILD && query.remote !== undefined) {
+        delete query.remote
         changed = true
     }
 

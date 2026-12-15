@@ -12,6 +12,7 @@
 import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWorkContextStore } from '@/stores/workContextStore'
+import { deliveredHomePath } from '@/router/links'
 
 export interface UseProjectContextOptions {
     /** 是否把解析出的版本回写到 URL（默认 true） */
@@ -68,7 +69,21 @@ export function useProjectContext(options: UseProjectContextOptions = {}) {
             }
             // URL 回写 / 同版本重复导航：上下文未变且已经就绪或正在加载，不再重复请求
             if (!changed && (context.ready || context.loading)) return
-            await context.load()
+            // P7a：白底出图不静默回退版本；其余入口在显式版本已清/非 READY 时回活动版本。
+            await context.load(undefined, { fallbackToActive: !requireExplicitVersion })
+            // 项目已清/不存在：回演示工作台，而不是停留在红色错误页。
+            if (context.missingProject) {
+                const home = deliveredHomePath()
+                const [homePath, homeQuery] = home.split('?')
+                if (route.path !== homePath) {
+                    const params = new URLSearchParams(homeQuery)
+                    params.set('contextFallback', 'missing-project')
+                    // 释放 applying，让重定向后的路由 watcher 立即解析演示项目上下文。
+                    applying = false
+                    await router.replace(`${homePath}?${params.toString()}`)
+                }
+                return
+            }
             // 只给“真实 Java 项目”写版本；local 旧入口保持原有干净 URL
             if (syncUrl && context.isJava && context.versionId && projectId !== 'local') {
                 const current = queryText(route.query.version)

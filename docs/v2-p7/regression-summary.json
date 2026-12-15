@@ -1,0 +1,220 @@
+﻿{
+    "generatedAt":  "2026-12-16T00:38:25.6977600+08:00",
+    "base":  "http://localhost:5185",
+    "javaBase":  "http://127.0.0.1:18080",
+    "total":  21,
+    "passed":  21,
+    "failed":  0,
+    "results":  [
+                    {
+                        "key":  "p1",
+                        "script":  "tools/verify-p1-section-entry.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  50.9,
+                        "passLines":  81,
+                        "failLines":  0,
+                        "lastLine":  "ALL PASS  81/81",
+                        "log":  "docs/v2-p7/logs/regress-p1.log"
+                    },
+                    {
+                        "key":  "p2-workbench",
+                        "script":  "tools/verify-v2-workbench.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  34.6,
+                        "passLines":  76,
+                        "failLines":  0,
+                        "lastLine":  "结果：76/76 通过",
+                        "log":  "docs/v2-p7/logs/regress-p2-workbench.log"
+                    },
+                    {
+                        "key":  "p2-clip",
+                        "script":  "tools/verify-v2-clip.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  20.5,
+                        "passLines":  23,
+                        "failLines":  0,
+                        "lastLine":  "结果：23/23 通过",
+                        "log":  "docs/v2-p7/logs/regress-p2-clip.log"
+                    },
+                    {
+                        "key":  "p2-measure",
+                        "script":  "tools/verify-v2-measure-virtual.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  17.5,
+                        "passLines":  34,
+                        "failLines":  0,
+                        "lastLine":  "结果：34/34 通过",
+                        "log":  "docs/v2-p7/logs/regress-p2-measure.log"
+                    },
+                    {
+                        "key":  "p4-settlement",
+                        "script":  "tools/verify-settlement-formal.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  28,
+                        "passLines":  40,
+                        "failLines":  0,
+                        "lastLine":  "合计 40 项，通过 40，失败 0",
+                        "log":  "docs/v2-p7/logs/regress-p4-settlement.log"
+                    },
+                    {
+                        "key":  "p5a",
+                        "script":  "tools/verify-v2-p5a.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  31.4,
+                        "passLines":  59,
+                        "failLines":  0,
+                        "lastLine":  "结果：59/59 通过",
+                        "log":  "docs/v2-p7/logs/regress-p5a.log"
+                    },
+                    {
+                        "key":  "p5b",
+                        "script":  "tools/verify-java-assets.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  57.7,
+                        "passLines":  123,
+                        "failLines":  0,
+                        "lastLine":  "结果：123/123 通过",
+                        "log":  "docs/v2-p7/logs/regress-p5b.log"
+                    },
+                    {
+                        "key":  "p5c",
+                        "script":  "tools/verify-v2-p5c.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  33.5,
+                        "passLines":  46,
+                        "failLines":  0,
+                        "lastLine":  "P5-3a: 46/46 checks passed",
+                        "log":  "docs/v2-p7/logs/regress-p5c.log"
+                    },
+                    {
+                        "key":  "p5d",
+                        "script":  "tools/verify-v2-p5d.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  65.4,
+                        "passLines":  62,
+                        "failLines":  0,
+                        "lastLine":  "P5-3b: 62/62 checks passed",
+                        "log":  "docs/v2-p7/logs/regress-p5d.log"
+                    },
+                    {
+                        "key":  "p6",
+                        "script":  "tools/verify-v2-p6.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  142.6,
+                        "passLines":  62,
+                        "failLines":  0,
+                        "lastLine":  "P6: 62/62 checks passed",
+                        "log":  "docs/v2-p7/logs/regress-p6.log"
+                    },
+                    {
+                        "key":  "p6a",
+                        "script":  "tools/verify-p6-data.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  3.6,
+                        "passLines":  43,
+                        "failLines":  0,
+                        "lastLine":  "P6a 数据与基准：43/43 通过",
+                        "log":  "docs/v2-p7/logs/regress-p6a.log"
+                    },
+                    {
+                        "key":  "p6-flow",
+                        "script":  "tools/verify-p6-flow.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  16.3,
+                        "passLines":  24,
+                        "failLines":  0,
+                        "lastLine":  "ALL PASS  24/24",
+                        "log":  "docs/v2-p7/logs/regress-p6-flow.log"
+                    },
+                    {
+                        "key":  "p6-linkage",
+                        "script":  "tools/verify-p6-linkage.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  130.4,
+                        "passLines":  82,
+                        "failLines":  0,
+                        "lastLine":  "ALL PASS  82/82",
+                        "log":  "docs/v2-p7/logs/regress-p6-linkage.log"
+                    },
+                    {
+                        "key":  "p6-tools",
+                        "script":  "tools/verify-p6-tools.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  105.5,
+                        "passLines":  102,
+                        "failLines":  0,
+                        "lastLine":  "结果：102/102 通过",
+                        "log":  "docs/v2-p7/logs/regress-p6-tools.log"
+                    },
+                    {
+                        "key":  "u02",
+                        "script":  "tools/verify-u02-context.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  17.3,
+                        "passLines":  25,
+                        "failLines":  0,
+                        "lastLine":  "U02 上下文冒烟全部通过。",
+                        "log":  "docs/v2-p7/logs/regress-u02.log"
+                    },
+                    {
+                        "key":  "u03",
+                        "script":  "tools/verify-u03-overview-thesis.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  27.5,
+                        "passLines":  14,
+                        "failLines":  0,
+                        "lastLine":  "===== U03(P6f) 冒烟：全部 PASS (14/14) =====",
+                        "log":  "docs/v2-p7/logs/regress-u03.log"
+                    },
+                    {
+                        "key":  "u03-capture",
+                        "script":  "tools/capture-u03-evidence.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  46.5,
+                        "passLines":  15,
+                        "failLines":  0,
+                        "lastLine":  "===== P6f 真实证据：全部 PASS (15/15) =====",
+                        "log":  "docs/v2-p7/logs/regress-u03-capture.log"
+                    },
+                    {
+                        "key":  "ui5-capture",
+                        "script":  "tools/capture-phase2-ui5.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  47.2,
+                        "passLines":  0,
+                        "failLines":  0,
+                        "lastLine":  "[SHOT] 05-settlement-tool ← /workspace/7?mode=settlement\u0026version=7 · hits=[] · __geomine=undefined",
+                        "log":  "docs/v2-p7/logs/regress-ui5-capture.log"
+                    },
+                    {
+                        "key":  "w405",
+                        "script":  "tools/verify-w405-java-section.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  8.6,
+                        "passLines":  38,
+                        "failLines":  0,
+                        "lastLine":  "结果：38/38 通过",
+                        "log":  "docs/v2-p7/logs/regress-w405.log"
+                    },
+                    {
+                        "key":  "f1",
+                        "script":  "tools/verify-section-fill.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  10.1,
+                        "passLines":  33,
+                        "failLines":  0,
+                        "lastLine":  "全部验证通过。",
+                        "log":  "docs/v2-p7/logs/regress-f1.log"
+                    },
+                    {
+                        "key":  "f3",
+                        "script":  "tools/verify-f3-linkage-bookmark.mjs",
+                        "exitCode":  0,
+                        "elapsedSec":  12,
+                        "passLines":  53,
+                        "failLines":  0,
+                        "lastLine":  "全部验证通过。",
+                        "log":  "docs/v2-p7/logs/regress-f3.log"
+                    }
+                ]
+}

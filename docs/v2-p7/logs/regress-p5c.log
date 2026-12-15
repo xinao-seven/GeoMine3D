@@ -1,0 +1,69 @@
+[PASS] 工作台与远程桥就绪
+[PASS] 默认加载 8 个地层对象
+[PASS] 默认纯色：不显示标量图例  {"attribute":"off","ramp":"turbo","rangeMode":"auto","min":0,"max":0,"bins":0,"unit":""}
+[PASS] 默认关闭三维标签
+[PASS] 个人配置从 Java 读取且为默认纯色  revision=291
+[PASS] 设置模态框出现标量着色/透明度/图例/标签四组  显示与标签 | 背景与网格 | 显示 / 表示方式 | 标量着色 | 透明度映射 | 色带图例 | 三维标签 | 视图与投影 | 动画 | 特征角
+[PASS] 标量着色组包含属性/色带/范围/分级/单位控件  标量着色
+轨迹：preferences.scalarColoring；对象覆盖优先于类别
+作用目标
+Select
+着色属性
+高程 Z
+色带
+Turbo（蓝→绿→黄→红）
+数值范围
+自动
+锁定
+按当前已加载数据自动求范围（m）
+分级
+0 = 
+[PASS] 设置模态框点“锁定”即时写入草稿  locked
+[PASS] 高程着色写入 8 个地层顶点色  colored=8
+[PASS] 高程自动范围覆盖正式包标高  1040.999996777339–1313.9328352172804
+[PASS] 8 个对象代表色不全相同  [[0.1716,0.8831,0.7074],[0.1529,0.8416,0.7683],[0.2902,0.9699,0.5267],[0.2309,0.9415,0.599],[0.2123,0.9282,0.627],[0.1543,0.8461,0.7621],[0.2463,0.472,0.9651],[0.1357,0.0914,0.1067]]
+[PASS] 场景内出现标量色带图例（属性名/单位/范围）  SCALAR BAR
+高程 Z
+1041
+1177.47
+1313.93
+m
+范围自动
+连续
+范围自动跟随当前 m 数据
+[PASS] 切换为层厚着色：范围为正且随数据  53.36203193664564–203.8835830688478
+[PASS] 锁定范围生效：图例固定 1000–1200  1000–1200
+[PASS] 分级切换生效：5 档
+[PASS] 图例标注离散档位  SCALAR BAR 高程 Z 1000 1100 1200 m 范围锁定 5 级 范围锁定 1000–1200 m
+[PASS] 资源目录包含 8 个地层键  ["stratum:L01","stratum:L02","stratum:U04F1","stratum:U04F2","stratum:U04F3","stratum:C22","stratum:L06","stratum:L07"]
+[PASS] 对象覆盖写入 scalarColoring.objects 且不改变类别默认  category=elevation
+[PASS] 对象覆盖属性为埋深/plasma/0–500  {"attribute":"burialDepth","ramp":"plasma","rangeMode":"locked","min":0,"max":500,"bins":0,"unit":"m"}
+[PASS] 透明度映射写入 RGBA 顶点 alpha  [0.46433013677597046,0.47540953755378723,0.4312434196472168,0.4448127746582031,0.44990384578704834,0.4742649793624878,0.5464152693748474,0.6139858365058899]
+[PASS] 半透明材质关闭深度写入
+[PASS] 半透明地层按距离写 renderOrder（8 层各不相同）  [8,7,6,4,5,3,2,1]
+[PASS] 逐对象透明度仍生效（类别×对象乘积）  {"layerCode":"L01","itemSize":4,"vertexColors":true,"color":[0.7039,0.1819,0.5493],"alpha":0.46433013677597046,"materialOpacity":0.4,"transparent":true,"depthWrite":false,"renderOrder":8}
+[PASS] 选择 |dz| 后按需读取 Java 沉陷场  manifest=1
+[PASS] |dz| 自动范围最大约 3.906 m（12 月）  3.9059722423553467
+[PASS] 沉陷开启后 P4 接管：标量顶点色清空、标量图例隐藏  {"active":true,"colored":0}
+[PASS] 沉陷开启时悬停卡显示 |dz|  {"dz":-3.6682605743408203,"name":"风积砂层"}
+[PASS] 沉陷退出后标量 |dz| 着色与图例恢复  {"colored":8,"legend":true}
+[PASS] 悬停 2 个地层：对象名/工程坐标/层顶/层底/厚度齐全  {"name":"风积砂层","coord":{"x":37428125.13475515,"y":4300091.435244854,"z":1216.424832853921},"top":1313.9328352172804,"bottom":1110.0492521484327,"thickness":203.88358306884766}
+[PASS] 悬停卡使用 Element Plus 卡片且不拦截鼠标  地层 风积砂层 X 37428125.13 Y 4300091.44 Z 1216.42 m 层顶 1313.93 m 层底 1110.05 m 厚度 203.88 m |dz| 3.668 m 当前沉陷阶段 沉陷开启：|dz| 为当前阶段
+[PASS] 悬停卡不遮挡：左/上坐标已按边界避让  {"x":630,"y":359}
+[PASS] 按需加载一根钻孔
+[PASS] 悬停钻孔：层名、工程坐标、深度与厚度  {"name":"层 黄土 · L02","coord":{"x":37433012.304096,"y":4295007.960871964,"z":1194.757896992853},"top":1245.3700000000001,"bottom":1197.78,"thickness":47.59,"note":"深度 5.83–53.42 m"}
+[PASS] 三维标签最多显示 3 个（最大数量限制）  count=3
+[PASS] 放宽数量后标签增多且不超过 20  3 → 9
+[PASS] 距离裁剪生效：100 m 内无标签  count=0
+[PASS] 三维标签以 Element Plus tag 渲染层名/钻孔名  J001 | 风积砂层 | 土层 | 砂岩 | 泥岩 | 粉砂岩
+[PASS] 关闭标签后场景清零
+[PASS] 保存推进 revision 并写入 Java  revision=292
+[PASS] 保存请求命中 visual-preferences/me
+[PASS] Java 端可读回标量/标签/图例分组  {"enabled":true,"decimals":3,"position":"bottom-right"}
+[PASS] 非法标量属性由 Java 400 拒绝  400 标量着色/透明度/标签参数无效
+[PASS] 刷新后按账号+版本恢复标量着色  {"attribute":"elevation","ramp":"turbo","rangeMode":"locked","min":1000,"max":1200,"bins":5,"unit":"m"}
+[PASS] 刷新后恢复标签开关与最大数量  labels=2
+[PASS] 1280×800 无横向溢出且色带图例在视口内  {"overflowX":false,"legend":true,"legendRect":{"left":777,"right":985,"top":348,"bottom":457},"settings":false}
+[PASS] 验收结束恢复默认个人配置
+
+P5-3a: 46/46 checks passed
