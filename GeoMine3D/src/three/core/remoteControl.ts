@@ -70,6 +70,10 @@ export interface RemoteControlOptions {
     getAnimationStore?: () => any
     /** P6：工作台统计会话 store（验收读取聚合/分箱/错误状态） */
     getStatisticsStore?: () => any
+    /** P6b：统计占满中央区时场景 rAF 是否暂停 */
+    isRenderActive?: () => boolean
+    /** P6b：统计占满中央区时拾取/控制器是否暂停 */
+    isPickingEnabled?: () => boolean
     /** P5-3b：单帧截图钩子（P6 扫掠帧序列导出预留） */
     captureSweepFrame?: () => string | null
 }
@@ -321,6 +325,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 origin: store().coordinateOrigin,
                 verticalScale: store().verticalScale,
                 bvh: options.getBvhStats?.() ?? null,
+                rendering: options.isRenderActive?.() ?? true,
+                pickingEnabled: options.isPickingEnabled?.() ?? true,
             }
         },
 
@@ -619,6 +625,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
             get animationStore() { return options.getAnimationStore?.() },
             get analysisToolStore() { return options.getAnalysisToolStore?.() },
+            get statisticsStore() { return options.getStatisticsStore?.() },
         },
 
         /** 沉陷位移场对比控制（P4：0/3/6/12 月阶段 + 基线开关） */

@@ -1,10 +1,13 @@
 /**
- * 第五章 V2 · P6 验收：工作台统计 + 白底出图（fig5-4 ~ fig5-7）+ provenance + 帧序列。
+ * 第五章 V2 · P6 验收：P6b 四视图统计 + 白底出图（fig5-4 ~ fig5-7）+ provenance + 帧序列。
  *
  * 前置：Java 18080（project 7 / version 7 + version 8）与交付前端 5185 运行中
  *       （`npm run dev:java -- --port 5185 --strictPort`）。
  * 运行：node tools/verify-v2-p6.mjs
- * 产物：docs/v2-p6/（截图、exports PNG/provenance/manifest、p6-evidence.json）
+ * 产物：docs/v2-p6-redesign/p6-regression/（截图、exports PNG/provenance/manifest、p6-evidence.json）
+ *
+ * P6b 口径：统计默认 stat=mine / scope=RESOURCE（全量实测 182 孔 / 3268 段）；
+ * 冻结快照 12 / 268 需显式切换。四视图互斥渲染，旧节点随 v-if 卸载。
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -21,7 +24,7 @@ const PROJECT_ID = process.env.P6_PROJECT_ID || '7'
 const VERSION_ID = process.env.P6_VERSION_ID || '7'
 const OTHER_VERSION_ID = process.env.P6_OTHER_VERSION_ID || '8'
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = path.join(ROOT, 'docs', 'v2-p6')
+const OUT_DIR = process.env.P6_OUT_DIR || path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6-regression')
 const EXPORT_DIR = path.join(OUT_DIR, 'exports')
 const FRAME_DIR = path.join(OUT_DIR, 'frames')
 
@@ -106,34 +109,45 @@ async function javaGet(pathname) {
     return (await response.json()).data
 }
 function independentStats(assets, boreholes) {
-    const strata = assets.filter(asset => !['roadway', 'workingFace', 'working_face', 'auxiliary'].includes(String(asset.kind)))
-    const layers = new Set(strata.map(asset => asset.layerCode || asset.name || asset.code)).size
+    const nonGeo = new Set(['roadway', 'roadways', 'workingFace', 'working_face', 'workingFaces', 'working_faces', 'auxiliary', 'settlement', 'settlementfield', 'settlement_field'])
+    const strata = (assets ?? []).filter(asset => !nonGeo.has(String(asset.kind)))
+    const layers = new Set(strata.map(asset => asset.layerCode || asset.name || asset.code || `unidentified:${asset.id}`)).size
     let segments = 0
     const thickness = []
     let thicknessMissing = 0
-    for (const hole of boreholes) {
+    let negative = 0
+    let zero = 0
+    for (const hole of boreholes ?? []) {
         for (const seg of hole.segments ?? []) {
             segments += 1
-            const top = Number(seg.topDepthM)
-            const bottom = Number(seg.bottomDepthM)
-            if (Number.isFinite(top) && Number.isFinite(bottom)) thickness.push(bottom - top)
-            else thicknessMissing += 1
+            const top = seg.topDepthM === null || seg.topDepthM === undefined || seg.topDepthM === '' ? NaN : Number(seg.topDepthM)
+            const bottom = seg.bottomDepthM === null || seg.bottomDepthM === undefined || seg.bottomDepthM === '' ? NaN : Number(seg.bottomDepthM)
+            if (Number.isFinite(top) && Number.isFinite(bottom)) {
+                const diff = bottom - top
+                if (diff < 0) negative += 1
+                else {
+                    thickness.push(diff)
+                    if (diff === 0) zero += 1
+                }
+            } else thicknessMissing += 1
         }
     }
     const collar = []
     let collarMissing = 0
-    for (const hole of boreholes) {
-        const z = hole.collarZM === null || hole.collarZM === undefined ? NaN : Number(hole.collarZM)
+    for (const hole of boreholes ?? []) {
+        const z = hole.collarZM === null || hole.collarZM === undefined || hole.collarZM === '' ? NaN : Number(hole.collarZM)
         if (Number.isFinite(z)) collar.push(z)
         else collarMissing += 1
     }
     return {
         strataObjects: strata.length,
         strataLayers: layers,
-        boreholes: boreholes.length,
+        boreholes: (boreholes ?? []).length,
         segments,
         thicknessValid: thickness.length,
         thicknessMissing,
+        thicknessNegative: negative,
+        thicknessZero: zero,
         thicknessMin: thickness.length ? Math.min(...thickness) : null,
         thicknessMax: thickness.length ? Math.max(...thickness) : null,
         collarValid: collar.length,
@@ -283,6 +297,9 @@ const statsDomExpr = `(() => {
     const p = document.querySelector('[data-testid="statistics-panel"]')
     if (!p) return null
     return {
+        view: p.dataset.view,
+        title: document.querySelector('[data-testid="stat-view-title"]')?.textContent?.trim() || '',
+        activeNav: [...document.querySelectorAll('[data-testid="statistics-nav"] [aria-current="page"]')].map(el => el.dataset.stat).join(','),
         source: p.dataset.source,
         unit: p.dataset.unit,
         binCount: Number(p.dataset.binCount),
@@ -312,8 +329,10 @@ const statsDomExpr = `(() => {
         elevationMissingText: p.querySelector('[data-testid="stat-elevation-missing"]')?.textContent?.trim() || '',
         emptyThickness: Boolean(p.querySelector('[data-testid="stat-thickness-empty"]')),
         emptyElevation: Boolean(p.querySelector('[data-testid="stat-elevation-empty"]')),
+        emptyTable: Boolean(p.querySelector('[data-testid="holes-table-empty"]')),
         navItems: document.querySelectorAll('[data-testid="statistics-nav"] [data-nav]').length,
         controlsPresent: Boolean(document.querySelector('[data-testid="statistics-controls"]')),
+        controlsTitle: document.querySelector('[data-testid="stat-controls-title"]')?.textContent?.trim() || '',
     }
 })()`
 async function statsDom() {
@@ -387,57 +406,84 @@ try {
     await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: EXPORT_DIR })
     await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: EXPORT_DIR, eventsEnabled: true })
 
-    // ==================== 1. 工作台统计：真实数据 ====================
+    // ==================== 1. 工作台统计（P6b 四视图）：真实数据 ====================
     await setViewport(1920, 1080)
     await navigate(`${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&mode=statistics&remote=1`)
-    const statsReady = await waitStats(`p.dataset.assetsCount === '8' && p.dataset.boreholesCount === '12'`, 60000)
-    check('统计模块在 1920 加载真实版本快照', statsReady === 1)
+    const statsReady = await waitStats(`p.dataset.view === 'mine' && p.dataset.source === 'RESOURCE' && p.dataset.assetsCount === '8' && p.dataset.layersCount === '8' && p.dataset.boreholesCount === '182' && p.dataset.segmentsCount === '3268'`, 60000)
+    check('统计模块默认进入 1920 矿区概况（全量实测 RESOURCE）', statsReady === 1,
+        await evaluate('location.pathname + location.search'))
     const stats1920 = await statsDom()
-    check('统计模块 4 KPI = 8 / 8 / 12 / 268（与 Java 独立复算一致）',
-        stats1920 && stats1920.assets === String(expectedSnapshot.strataObjects)
-        && stats1920.layers === String(expectedSnapshot.strataLayers)
-        && stats1920.holes === String(expectedSnapshot.boreholes)
-        && stats1920.segments === String(expectedSnapshot.segments),
-        JSON.stringify(stats1920 && { a: stats1920.assets, l: stats1920.layers, h: stats1920.holes, s: stats1920.segments }))
-    check('两张直方图渲染且分箱总数 = 有效样本数（快照）',
-        stats1920 && stats1920.canvases >= 2
-        && stats1920.thicknessValid === expectedSnapshot.thicknessValid
-        && stats1920.thicknessMissing === expectedSnapshot.thicknessMissing
-        && stats1920.thicknessBinTotal === stats1920.thicknessValid
-        && stats1920.elevationValid === expectedSnapshot.collarValid
-        && stats1920.elevationMissing === expectedSnapshot.collarMissing
-        && stats1920.elevationBinTotal === stats1920.elevationValid,
-        JSON.stringify({
-            t: [stats1920?.thicknessValid, stats1920?.thicknessMissing, stats1920?.thicknessBinTotal],
-            e: [stats1920?.elevationValid, stats1920?.elevationMissing, stats1920?.elevationBinTotal],
-        }))
-    check('统计导航在左、单位/分箱/来源在右',
-        stats1920 && stats1920.navItems === 5 && stats1920.controlsPresent === true,
+    check('矿区概况 4 KPI = 8 / 8 / 182 / 3268（与 Java 全量独立复算一致）',
+        stats1920 && stats1920.view === 'mine' && stats1920.title === '矿区概况'
+        && stats1920.activeNav === 'mine' && stats1920.controlsTitle === '矿区与数据源'
+        && stats1920.assets === String(expectedResource.strataObjects)
+        && stats1920.layers === String(expectedResource.strataLayers)
+        && stats1920.holes === String(expectedResource.boreholes)
+        && stats1920.segments === String(expectedResource.segments),
+        JSON.stringify(stats1920 && { view: stats1920.view, title: stats1920.title, a: stats1920.assets, l: stats1920.layers, h: stats1920.holes, s: stats1920.segments }))
+    check('P6b 导航四项在左、来源/控制右栏、孔位散点渲染',
+        stats1920 && stats1920.navItems === 4 && stats1920.controlsPresent === true
+        && await evaluate(`Boolean(document.querySelector('[data-testid="mine-scatter-chart"] canvas'))`),
         JSON.stringify({ nav: stats1920?.navItems, controls: stats1920?.controlsPresent }))
-    await screenshot('01-stats-1920')
+    await screenshot('01-stats-mine-1920')
 
-    // 来源切到全量实测：182 / 3268 单独口径
-    await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
-            .find(el => el.textContent.includes('全量实测'))
-        ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
-        return Boolean(label)
-    })()`)
-    const resourceReady = await waitStats(`p.dataset.source === 'RESOURCE' && p.dataset.boreholesCount === '182'`, 30000)
+    // 进入「钻孔与层段」视图：两张直方图 + 孔表
+    await evaluate(`document.querySelector('[data-testid="stat-nav-holes"]')?.click(); 1`)
+    const holesReady = await waitStats(`p.dataset.view === 'holes' && p.dataset.source === 'RESOURCE' && p.dataset.boreholesCount === '182' && p.dataset.segmentsCount === '3268' && location.search.includes('stat=holes')`, 30000)
+    await sleep(300)
     const statsResource = await statsDom()
-    check('来源切换全量实测：182 孔 / 3268 段，分箱合计 = 有效样本',
-        resourceReady === 1 && statsResource
+    check('钻孔与层段视图（全量 RESOURCE）：182 孔 / 3268 段，分箱合计 = 有效样本',
+        holesReady === 1 && statsResource
+        && statsResource.view === 'holes' && statsResource.title === '钻孔与层段'
+        && statsResource.activeNav === 'holes' && statsResource.controlsTitle === '钻孔筛选与单位'
         && statsResource.holes === String(expectedResource.boreholes)
         && statsResource.segments === String(expectedResource.segments)
+        && statsResource.canvases >= 2
         && statsResource.thicknessValid === expectedResource.thicknessValid
+        && statsResource.thicknessMissing === expectedResource.thicknessMissing
         && statsResource.thicknessBinTotal === statsResource.thicknessValid
         && statsResource.elevationValid === expectedResource.collarValid
+        && statsResource.elevationMissing === expectedResource.collarMissing
         && statsResource.elevationBinTotal === statsResource.elevationValid,
-        JSON.stringify({ h: statsResource?.holes, s: statsResource?.segments, tv: statsResource?.thicknessValid, tbt: statsResource?.thicknessBinTotal }))
+        JSON.stringify({
+            view: statsResource?.view, h: statsResource?.holes, s: statsResource?.segments,
+            tv: statsResource?.thicknessValid, tbt: statsResource?.thicknessBinTotal,
+            ev: statsResource?.elevationValid, ebt: statsResource?.elevationBinTotal,
+            canvases: statsResource?.canvases,
+        }))
+    await screenshot('01b-stats-holes-1920')
 
-    // 单位/分箱可调
+    // 来源切到冻结快照：12 / 268 单独口径（不混用）
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
+            .find(el => el.textContent.includes('冻结快照'))
+        ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
+        return true
+    })()`)
+    const snapshotReady = await waitStats(`p.dataset.source === 'SNAPSHOT' && p.dataset.view === 'holes' && p.dataset.boreholesCount === '12' && p.dataset.segmentsCount === '268' && location.search.includes('scope=SNAPSHOT')`, 30000)
+    await sleep(250)
+    const statsSnapshot = await statsDom()
+    check('来源切换冻结快照：12 孔 / 268 段，分箱合计 = 有效样本，图/表同换源',
+        snapshotReady === 1 && statsSnapshot && statsSnapshot.view === 'holes'
+        && statsSnapshot.holes === String(expectedSnapshot.boreholes)
+        && statsSnapshot.segments === String(expectedSnapshot.segments)
+        && statsSnapshot.thicknessValid === expectedSnapshot.thicknessValid
+        && statsSnapshot.thicknessBinTotal === statsSnapshot.thicknessValid
+        && statsSnapshot.elevationValid === expectedSnapshot.collarValid
+        && statsSnapshot.elevationBinTotal === statsSnapshot.elevationValid
+        && statsSnapshot.canvases >= 2,
+        JSON.stringify({ h: statsSnapshot?.holes, s: statsSnapshot?.segments, tv: statsSnapshot?.thicknessValid, tbt: statsSnapshot?.thicknessBinTotal }))
+
+    // 切回全量，验证单位/分箱可调
+    await evaluate(`(() => {
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
+            .find(el => el.textContent.includes('全量实测'))
+        ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
+        return true
+    })()`)
+    await waitStats(`p.dataset.source === 'RESOURCE' && p.dataset.boreholesCount === '182' && location.search.includes('scope=RESOURCE')`, 30000)
+    await evaluate(`(() => {
+        const label = [...document.querySelectorAll('[data-testid="stat-unit-select"] .el-radio-button')]
             .find(el => el.textContent.includes('厘米'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
@@ -456,16 +502,16 @@ try {
     const adjusted = await statsDom()
     const cmBins = adjusted?.thicknessBins ?? []
     check('单位切 cm 且分箱 8→10；分箱重算合计仍等于有效样本',
-        adjusted?.unit === 'cm' && adjusted?.binCount === 10
+        adjusted?.unit === 'cm' && adjusted?.binCount === 10 && adjusted?.view === 'holes'
         && cmBins.length === 10
         && adjusted?.thicknessBinTotal === adjusted?.thicknessValid
         && adjusted?.elevationBinTotal === adjusted?.elevationValid
         && Math.abs(adjusted.thicknessMax - expectedResource.thicknessMax * 100) < 0.01
         && Math.abs(adjusted.elevationMax - expectedResource.collarMax * 100) < 0.01,
         JSON.stringify({ unit: adjusted?.unit, bins: adjusted?.binCount, lengths: cmBins.length, total: adjusted?.thicknessBinTotal }))
-    // 恢复 m / 8 箱 / 快照
+    // 恢复 m / 8 箱 / 冻结快照（供注入测试）
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
+        const label = [...document.querySelectorAll('[data-testid="stat-unit-select"] .el-radio-button')]
             .find(el => el.textContent.includes('米 (m)'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
@@ -481,12 +527,12 @@ try {
         await sleep(160)
     }
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
-            .find(el => el.textContent.includes('版本快照'))
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
+            .find(el => el.textContent.includes('冻结快照'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
     })()`)
-    await waitStats(`p.dataset.source === 'SNAPSHOT' && p.dataset.boreholesCount === '12' && p.dataset.unit === 'm' && p.dataset.binCount === '8'`, 30000)
+    await waitStats(`p.dataset.source === 'SNAPSHOT' && p.dataset.boreholesCount === '12' && p.dataset.unit === 'm' && p.dataset.binCount === '8' && location.search.includes('scope=SNAPSHOT')`, 30000)
 
     // ==================== 2. 统计注入：0/缺失/空/局部 5xx/慢响应/辅助资产 ====================
     await send('Fetch.enable', {
@@ -523,13 +569,13 @@ try {
     await evaluate(`document.querySelector('[data-testid="stat-refresh"]')?.click()`)
     await poll(`(() => { const p = document.querySelector('[data-testid="statistics-panel"]'); return p && p.dataset.loading !== '1' && p.dataset.boreholesCount === '0' && p.dataset.assetsCount === '0' ? 1 : 0 })()`, { timeout: 20000 })
     const emptyDom = await statsDom()
-    check('注入空数组：4 KPI 归零、有效/缺失/分箱均为 0，不崩溃',
+    check('注入空数组：4 KPI 归零、有效/缺失/分箱均为 0，空态显示且不崩溃',
         emptyDom?.assets === '0' && emptyDom?.layers === '0'
         && emptyDom?.holes === '0' && emptyDom?.segments === '0'
         && emptyDom?.thicknessValid === 0 && emptyDom?.thicknessMissing === 0 && emptyDom?.thicknessBinTotal === 0
         && emptyDom?.elevationValid === 0 && emptyDom?.elevationMissing === 0 && emptyDom?.elevationBinTotal === 0
-        && emptyDom?.emptyThickness === true && emptyDom?.emptyElevation === true,
-        JSON.stringify(emptyDom && { a: emptyDom.assets, h: emptyDom.holes, t: [emptyDom.thicknessValid, emptyDom.thicknessBinTotal] }))
+        && emptyDom?.emptyThickness === true && emptyDom?.emptyElevation === true && emptyDom?.emptyTable === true,
+        JSON.stringify(emptyDom && { a: emptyDom.assets, h: emptyDom.holes, t: [emptyDom.thicknessValid, emptyDom.thicknessBinTotal], emptyTable: emptyDom.emptyTable }))
 
     // 2.3 局部 5xx：资产 500 / 钻孔正常
     injectionMode = 'assets5xx'
@@ -557,8 +603,8 @@ try {
 
     // 2.5 慢响应：加载态可见，迟到旧响应不回填新来源
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
-            .find(el => el.textContent.includes('版本快照'))
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
+            .find(el => el.textContent.includes('冻结快照'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
     })()`)
@@ -569,12 +615,12 @@ try {
     const slowLoading = await evaluate(`document.querySelector('[data-testid="statistics-panel"]')?.dataset.loading`)
     // 慢响应在途时切到全量实测：RESOURCE 快速真实返回，旧 SNAPSHOT 迟到（1 孔）不得回填
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
             .find(el => el.textContent.includes('全量实测'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
     })()`)
-    await waitStats(`p.dataset.source === 'RESOURCE' && p.dataset.boreholesCount === '182'`, 30000)
+    await waitStats(`p.dataset.source === 'RESOURCE' && p.dataset.view === 'holes' && p.dataset.boreholesCount === '182' && location.search.includes('scope=RESOURCE')`, 30000)
     await sleep(2100)
     const staleDom = await statsDom()
     const slowInfo = await evaluateJson(`window.__geomine?.statistics?.info?.() ?? null`)
@@ -585,13 +631,14 @@ try {
         JSON.stringify({ slowLoading, source: staleDom?.source, holes: staleDom?.holes }))
 
     // 2.6 辅助资产不改变地质 KPI
+    injectionMode = 'auxiliaryAssets'
     await evaluate(`(() => {
-        const label = [...document.querySelectorAll('.stat-controls .el-radio-button')]
-            .find(el => el.textContent.includes('版本快照'))
+        const label = [...document.querySelectorAll('[data-testid="stat-source-select"] .el-radio-button')]
+            .find(el => el.textContent.includes('冻结快照'))
         ;(label?.querySelector('.el-radio-button__inner') || label)?.click()
         return true
     })()`)
-    await waitStats(`p.dataset.source === 'SNAPSHOT' && p.dataset.boreholesCount === '12'`, 30000)
+    await waitStats(`p.dataset.source === 'SNAPSHOT' && p.dataset.view === 'holes' && p.dataset.boreholesCount === '12' && location.search.includes('scope=SNAPSHOT')`, 30000)
     injectionMode = 'auxiliaryAssets'
     await evaluate(`document.querySelector('[data-testid="stat-refresh"]')?.click()`)
     await poll(`(() => { const p = document.querySelector('[data-testid="statistics-panel"]'); return p && p.dataset.loading !== '1' && p.dataset.assetsCount === '8' && p.dataset.layersCount === '8' ? 1 : 0 })()`, { timeout: 20000 })
@@ -614,21 +661,34 @@ try {
         && restoredStats?.holes === '12' && restoredStats?.segments === '268'
         && !restoredStats?.assetsError && !restoredStats?.boreholesError)
 
-    // 1280×800 统计布局
+    // 1280×800 统计布局（当前在 holes 视图）
     await setViewport(1280, 800)
     await sleep(700)
     const stats1280 = await evaluateJson(`(() => {
         const panel = document.querySelector('[data-testid="statistics-panel"]')
-        const rect = document.querySelector('.stat-controls')?.getBoundingClientRect()
+        const controls = document.querySelector('[data-testid="statistics-controls"]')
+        const rect = controls?.getBoundingClientRect()
+        const pr = panel?.getBoundingClientRect()
         return {
             overflowX: document.documentElement.scrollWidth > innerWidth,
-            kpis: panel?.querySelectorAll('.sp-kpi').length ?? 0,
+            view: panel?.dataset.view,
+            title: document.querySelector('[data-testid="stat-view-title"]')?.textContent?.trim() || '',
+            activeNav: document.querySelectorAll('[data-testid="statistics-nav"] [aria-current="page"]').length,
+            kpis: panel?.querySelectorAll('[data-testid="holes-kpi"] .kpi-card').length ?? 0,
             canvases: panel?.querySelectorAll('canvas').length ?? 0,
+            holeRows: panel?.querySelectorAll('[data-testid="hole-row"]').length ?? 0,
             controlsRight: rect ? rect.right <= innerWidth + 1 && rect.width > 100 : false,
+            controlsTitle: document.querySelector('[data-testid="stat-controls-title"]')?.textContent?.trim() || '',
+            panelHeight: pr?.height || 0,
+            sceneHidden: getComputedStyle(document.querySelector('[data-testid="scene-stage"]')).display === 'none',
         }
     })()`)
-    check('1280×800 统计无横向溢出、4 KPI 与 2 图可见、右列控制可用',
-        !stats1280.overflowX && stats1280.kpis === 4 && stats1280.canvases >= 2 && stats1280.controlsRight,
+    check('1280×800 统计无横向溢出、钻孔视图 5 KPI/2 图/孔表可见、右栏可用、场景隐藏',
+        !stats1280.overflowX && stats1280.view === 'holes' && stats1280.title === '钻孔与层段'
+        && stats1280.activeNav === 1 && stats1280.kpis === 5 && stats1280.canvases >= 2
+        && stats1280.holeRows === 12 && stats1280.controlsRight
+        && stats1280.controlsTitle === '钻孔筛选与单位'
+        && stats1280.panelHeight > 500 && stats1280.sceneHidden,
         JSON.stringify(stats1280))
     await screenshot('02-stats-1280')
     await setViewport(1920, 1080)

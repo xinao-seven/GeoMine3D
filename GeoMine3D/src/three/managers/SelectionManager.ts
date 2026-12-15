@@ -220,6 +220,11 @@ export class SelectionManager {
         }
     }
 
+    /** 当前是否可交互（点击与悬停均启用）；统计占满中央区时关闭并暂停拾取。 */
+    isInteractive() {
+        return this.enabled && this.hoverEnabled
+    }
+
     /** 透视/正交切换后更新射线相机，拾取/悬停与透视保持一致。 */
     setCamera(camera: THREE.Camera) {
         this.camera = camera

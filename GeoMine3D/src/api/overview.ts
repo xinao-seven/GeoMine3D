@@ -13,9 +13,11 @@ import {
     javaRequest,
     requireJavaProjectId,
     resolveJavaVersion,
+    type JavaProjectInfo,
     type JavaVersionInfo,
 } from './javaClient'
-import { listJavaAssets, type JavaAssetView } from './javaAssets'
+import { listAuxiliary, listJavaAssets, type Auxiliary, type JavaAssetView } from './javaAssets'
+import { listSettlementFields, type SettlementFieldSummary } from './settlement'
 
 /** 钻孔层段视图（BoreholeSegmentView，深度为自孔口向下的正米） */
 export interface JavaBoreholeSegment {
@@ -86,6 +88,83 @@ export async function loadOverviewSnapshot(signal?: AbortSignal): Promise<Overvi
         assets: assetList.assets,
         boreholes,
     }
+}
+
+// ==================== P6a 统计元数据（只读元数据与孔段，不下载 GLB/位移二进制） ====================
+
+/** 读取项目元数据（统计页每次刷新都重取，不使用会话缓存）。 */
+export async function fetchStatisticsProject(
+    projectId: string,
+    signal?: AbortSignal,
+): Promise<JavaProjectInfo> {
+    const project = await javaRequest<JavaProjectInfo>(`/projects/${projectId}`, { signal })
+    if (!project || typeof project !== 'object') {
+        throw new Error('Java 项目接口响应不是对象')
+    }
+    return project
+}
+
+/** 读取明确的 READY 版本元数据；非 READY 直接拒绝。 */
+export async function fetchStatisticsVersion(
+    projectId: string,
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<JavaVersionInfo> {
+    const version = await javaRequest<JavaVersionInfo>(
+        `/projects/${projectId}/versions/${versionId}`,
+        { signal },
+    )
+    if (!version || typeof version !== 'object') {
+        throw new Error('Java 版本接口响应不是对象')
+    }
+    if (version.state !== 'READY') {
+        throw new Error(`版本 ${version.id} 状态为 ${version.state}，统计只接受 READY 版本`)
+    }
+    return version
+}
+
+/** 读取指定版本地层资产清单（原始数组；空数组原样返回）。 */
+export async function fetchStatisticsAssets(
+    projectId: string,
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<JavaAssetView[]> {
+    const rows = await javaRequest<JavaAssetView[]>(
+        `/projects/${projectId}/versions/${versionId}/assets`,
+        { signal },
+    )
+    if (!Array.isArray(rows)) throw new Error('Java 资产接口响应不是数组')
+    return rows
+}
+
+/** 读取指定版本辅助工程模型（复用 javaAssets.listAuxiliary）。 */
+export async function fetchStatisticsAuxiliary(
+    projectId: string,
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<Auxiliary[]> {
+    const rows = await listAuxiliary(versionId, signal, projectId)
+    if (!Array.isArray(rows)) throw new Error('Java 辅助模型接口响应不是数组')
+    return rows
+}
+
+/** 读取指定版本沉陷场清单（复用 settlement.listSettlementFields，只取元数据）。 */
+export async function fetchStatisticsSettlementFields(
+    projectId: string,
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<SettlementFieldSummary[]> {
+    return listSettlementFields({ projectId, versionId }, signal)
+}
+
+/** 读取指定版本的钻孔与层段（统计页显式指定 scope 与项目）。 */
+export async function fetchStatisticsBoreholes(
+    projectId: string,
+    versionId: string,
+    scope: 'SNAPSHOT' | 'RESOURCE',
+    signal?: AbortSignal,
+): Promise<JavaBorehole[]> {
+    return listJavaBoreholes(versionId, signal, projectId, scope)
 }
 
 /** 读取指定版本的快照（论文出图 / 固定版本深链使用） */

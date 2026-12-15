@@ -127,8 +127,9 @@ export interface Auxiliary {
     shiftM: number
 }
 
-export function listAuxiliary(versionId: string, signal: AbortSignal) {
-    return javaRequest<Auxiliary[]>(`/projects/${requireJavaProjectId()}/versions/${versionId}/auxiliary-models`, { signal })
+export function listAuxiliary(versionId: string, signal?: AbortSignal, projectId?: string) {
+    const project = projectId || requireJavaProjectId()
+    return javaRequest<Auxiliary[]>(`/projects/${project}/versions/${versionId}/auxiliary-models`, { signal })
 }
 
 export function fetchAuxiliary(versionId: string, id: string, signal: AbortSignal) {

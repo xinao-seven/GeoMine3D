@@ -128,9 +128,9 @@
                 <StatisticsNav v-else class="left-body" />
             </aside>
 
-            <!-- 中央：三维场景 + 底部结果区 -->
-            <section class="stage">
-                <div class="scene">
+            <!-- 中央：三维场景 + 底部结果区；统计占据中央区时隐藏场景并暂停渲染/拾取 -->
+            <section class="stage" :class="{ 'is-stats': activeModule === 'stats' }">
+                <div v-show="activeModule !== 'stats'" class="scene" data-testid="scene-stage">
                     <SceneCanvas ref="sceneCanvasRef" />
                     <div class="scene-hud">
                         <span class="hud-kicker">SCENE / {{ context.versionSummary }}</span>
@@ -144,13 +144,17 @@
                     <div class="scene-hint">拖动旋转 · 滚轮缩放 · 点击对象可在右侧查看属性</div>
                 </div>
 
-                <div v-if="bottomVisible" class="splitter" role="separator" aria-orientation="horizontal"
-                    tabindex="0" aria-label="拖动调整结果区高度" @pointerdown="startDockResize">
-                    <span class="splitter-grip"></span>
-                </div>
+                <template v-if="activeModule !== 'stats'">
+                    <div v-if="bottomVisible" class="splitter" role="separator" aria-orientation="horizontal"
+                        tabindex="0" aria-label="拖动调整结果区高度" @pointerdown="startDockResize">
+                        <span class="splitter-grip"></span>
+                    </div>
 
-                <WorkbenchResultDock v-if="bottomVisible" :module="activeModule" class="results"
-                    @select-task="selectTask" />
+                    <WorkbenchResultDock v-if="bottomVisible" :module="activeModule" class="results"
+                        @select-task="selectTask" />
+                </template>
+
+                <StatisticsPanel v-else class="stats-central" />
             </section>
 
             <!-- 右列：按模块+任务切换 -->
@@ -200,6 +204,7 @@ import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
 import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
 import WorkspaceSettingsDialog from '@/components/workspace/WorkspaceSettingsDialog.vue'
 import StatisticsNav from '@/components/workspace/StatisticsNav.vue'
+import StatisticsPanel from '@/components/workspace/StatisticsPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
@@ -208,7 +213,7 @@ import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useAnalysisToolStore, type AnalysisToolId } from '@/stores/analysisToolStore'
 import { useVisualPreferencesStore } from '@/stores/visualPreferencesStore'
-import { useStatisticsStore } from '@/stores/statisticsStore'
+import { useStatisticsStore, type StatisticsSource, type StatisticsViewId } from '@/stores/statisticsStore'
 import { useProjectContext } from '@/composables/useProjectContext'
 import { useResourceStore } from '@/stores/resourceStore'
 import { CAPTURE_PRESETS, type FigureId } from '@/capture/presets'
@@ -278,14 +283,43 @@ const moduleLabel = computed(() => MODULES.find(item => item.id === activeModule
 const leftKicker = computed(() => `WORKBENCH / ${moduleLabel.value}`)
 const loadedStrataCount = computed(() => sceneStore.stratumLayers.length)
 const enabledToolCount = computed(() => TASKS.filter(item => isTaskEnabled(item.id)).length)
+const STAT_VIEWS: StatisticsViewId[] = ['mine', 'holes', 'strata', 'engineering']
+const STAT_VIEW_LABELS: Record<StatisticsViewId, string> = {
+    mine: '矿区概况', holes: '钻孔与层段', strata: '地层模型', engineering: '工程与沉陷',
+}
+function normalizeStatQuery(value: unknown): StatisticsViewId {
+    const text = queryText(value)
+    return STAT_VIEWS.includes(text as StatisticsViewId) ? text as StatisticsViewId : 'mine'
+}
+function normalizeScopeQuery(value: unknown): StatisticsSource {
+    return queryText(value).toUpperCase() === 'SNAPSHOT' ? 'SNAPSHOT' : 'RESOURCE'
+}
+const rememberedStats = new Map<string, StatisticsViewId>()
+let statsRouteSyncing = false
+function beginRouteStatsSync() {
+    statsRouteSyncing = true
+    void nextTick(() => { statsRouteSyncing = false })
+}
+function statsMemoryKey() {
+    return `${context.projectId || ''}|${context.versionId || ''}`
+}
+function rememberedStatView(): StatisticsViewId {
+    return rememberedStats.get(statsMemoryKey()) ?? 'mine'
+}
+
 const leftTitle = computed(() => {
     if (activeModule.value === 'analysis') return '分析任务'
-    if (activeModule.value === 'stats') return '版本统计'
+    if (activeModule.value === 'stats') return STAT_VIEW_LABELS[statistics.activeView]
     return '资源与图层'
 })
 const leftMeta = computed(() => {
     if (activeModule.value === 'analysis') return `5 项 · ${enabledToolCount.value} 项开启`
-    if (activeModule.value === 'stats') return `4 KPI · 2 图 · ${statistics.sourceLabel}`
+    if (activeModule.value === 'stats') {
+        if (statistics.activeView === 'holes') return `${statistics.kpis.boreholes ?? '—'} 孔 / ${statistics.kpis.segments ?? '—'} 段`
+        if (statistics.activeView === 'strata') return `${statistics.kpis.strataObjects ?? '—'} 对象 / ${statistics.kpis.strataLayers ?? '—'} 层`
+        if (statistics.activeView === 'engineering') return `${statistics.kpis.roadways ?? '—'} 巷道 · ${statistics.kpis.workingFaces ?? '—'} 工作面`
+        return `${statistics.sourceLabel} · 版本 ${statistics.version?.id || '—'}`
+    }
     return `${loadedStrataCount.value} / 8 已载`
 })
 const corridorSummary = computed(() => sectionStore.corridor
@@ -380,10 +414,20 @@ function selectTask(id: WorkspaceDock, sync = true) {
 
 function setModule(module: WorkspaceModule, sync = true) {
     const leavingAnalysis = activeModule.value === 'analysis' && module !== 'analysis'
+    if (activeModule.value === 'stats' && module !== 'stats') {
+        rememberedStats.set(statsMemoryKey(), statistics.activeView)
+    }
     activeModule.value = module
-    if (module === 'analysis') {
-        // 业主反馈：进入分析模块不自动开启任何工具。
-        if (!isToolTask(activeDock.value)) workspace.openDock('none')
+    if (module === 'stats') {
+        // 统计模块：显式链接优先，其次同版本记住的最近视图；缺省/非法归一 mine/RESOURCE。
+        beginRouteStatsSync()
+        const rawStat = queryText(route.query.stat)
+        const explicitStat = STAT_VIEWS.includes(rawStat as StatisticsViewId)
+            ? rawStat as StatisticsViewId
+            : null
+        statistics.setActiveView(explicitStat ?? rememberedStatView())
+        const targetScope = normalizeScopeQuery(route.query.scope)
+        if (statistics.source !== targetScope) void statistics.setSource(targetScope)
     } else if (leavingAnalysis) {
         // 离开分析模块：释放全部分析资源，模型/统计模块不携带任何分析结果。
         analysisTools.resetSession()
@@ -392,6 +436,7 @@ function setModule(module: WorkspaceModule, sync = true) {
         sectionStore.cancelPicking()
     }
     if (sync) syncModeQuery()
+    if (module === 'stats') void statistics.loadForContext()
 }
 
 /** 兼容入口：P1 脚本点击隐藏的 `.mode-seg` 按钮。 */
@@ -404,21 +449,45 @@ function setMode(mode: LegacyMode) {
     selectTask(mode === 'section' ? 'section' : mode === 'virtual' ? 'virtual' : 'records')
 }
 
-/** 任务/模块 → URL `mode`，保证刷新与分享可复现。 */
+/** 任务/模块 → URL：统计写 mode=statistics&stat=&scope=；离开统计清理 stat/scope。 */
 function syncModeQuery() {
     const query: Record<string, any> = { ...route.query }
     delete query.module
-    if (activeModule.value === 'stats') query.mode = 'statistics'
-    else if (activeModule.value === 'model') delete query.mode
-    else if (!isToolTask(activeDock.value)) delete query.mode
-    else query.mode = activeDock.value === 'records' ? 'measure' : activeDock.value
+    if (activeModule.value === 'stats') {
+        query.mode = 'statistics'
+        query.stat = statistics.activeView
+        query.scope = statistics.source
+    } else {
+        delete query.stat
+        delete query.scope
+        if (activeModule.value === 'model') delete query.mode
+        else if (!isToolTask(activeDock.value)) delete query.mode
+        else query.mode = activeDock.value === 'records' ? 'measure' : activeDock.value
+    }
     lastAppliedMode = String(query.mode ?? '')
     void router.replace({ query })
 }
 
+/** 从地址还原统计视图与来源；缺省/非法归一为 mine / RESOURCE 并规范化 URL。 */
+function applyStatsQueryFromRoute() {
+    beginRouteStatsSync()
+    const rawStat = queryText(route.query.stat)
+    const rawScope = queryText(route.query.scope)
+    const stat = normalizeStatQuery(rawStat)
+    const scope = normalizeScopeQuery(rawScope)
+    statistics.setActiveView(stat)
+    if (statistics.source !== scope) void statistics.setSource(scope)
+    if (rawStat !== stat || rawScope !== scope || queryText(route.query.mode) !== 'statistics') {
+        const query: Record<string, any> = { ...route.query, mode: 'statistics', stat, scope }
+        delete query.module
+        lastAppliedMode = 'statistics'
+        void router.replace({ query })
+    }
+}
+
 /**
- * `?mode=` / `?module=` 深链归一化：
- * - statistics → 统计模块；
+ * `?mode=` / `?module=` / `?stat=` / `?scope=` 深链归一化：
+ * - statistics → 统计模块（stat=mine|holes|strata|engineering，scope=RESOURCE|SNAPSHOT）；
  * - section/virtual/clip/measure/settlement → 分析任务；
  * - model → 模型模块。
  */
@@ -426,13 +495,24 @@ let lastAppliedMode = ''
 function applyModeQuery() {
     const rawMode = String(Array.isArray(route.query.mode) ? route.query.mode[0] : route.query.mode ?? '').trim()
     const rawModule = String(Array.isArray(route.query.module) ? route.query.module[0] : route.query.module ?? '').trim()
+    if (rawMode === 'statistics' || rawModule === 'statistics') {
+        if (activeModule.value !== 'stats') setModule('stats', false)
+        lastAppliedMode = 'statistics'
+        applyStatsQueryFromRoute()
+        if (context.ready && !statistics.loaded && !statistics.loading) void statistics.loadForContext()
+        return
+    }
     if (rawMode === lastAppliedMode) return
     lastAppliedMode = rawMode
 
-    if (rawMode === 'statistics' || rawModule === 'statistics') {
-        setModule('stats', false)
-        return
+    // 非统计模式：清理定位于统计视图的专用查询参数（离开统计清理）。
+    if (queryText(route.query.stat) || queryText(route.query.scope)) {
+        const cleaned: Record<string, any> = { ...route.query }
+        delete cleaned.stat
+        delete cleaned.scope
+        void router.replace({ query: cleaned })
     }
+
     if (rawMode === 'model' || rawModule === 'model') {
         setModule('model', false)
         return
@@ -457,6 +537,30 @@ function applyModeQuery() {
         setModule('analysis', false)
     }
 }
+
+// 统计视图/来源写回地址：视图切换 push（支持前进后退恢复），来源切换 replace。
+watch(() => statistics.activeView, (view) => {
+    if (!context.ready || activeModule.value !== 'stats' || statsRouteSyncing) return
+    if (queryText(route.query.mode) === 'statistics'
+        && queryText(route.query.stat) === view
+        && queryText(route.query.scope) === statistics.source) return
+    const query: Record<string, any> = {
+        ...route.query, mode: 'statistics', stat: view, scope: statistics.source,
+    }
+    delete query.module
+    lastAppliedMode = 'statistics'
+    void router.push({ query })
+})
+watch(() => statistics.source, (src) => {
+    if (!context.ready || activeModule.value !== 'stats' || statsRouteSyncing) return
+    if (queryText(route.query.mode) === 'statistics' && queryText(route.query.scope) === src) return
+    const query: Record<string, any> = {
+        ...route.query, mode: 'statistics', stat: statistics.activeView, scope: src,
+    }
+    delete query.module
+    lastAppliedMode = 'statistics'
+    void router.replace({ query })
+})
 
 // ==================== 顶栏项目 / 白底出图 ====================
 
@@ -528,11 +632,11 @@ function startDockResize(event: PointerEvent) {
 watch(activeDock, (dock) => {
     if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
 })
-watch(activeModule, (module) => {
-    if (module === 'stats') {
-        if (dockHeight.value < 360) dockHeight.value = 380
-        void statistics.loadForContext()
+watch(activeModule, (module, previous) => {
+    if (previous === 'stats' && module !== 'stats') {
+        rememberedStats.set(statsMemoryKey(), statistics.activeView)
     }
+    if (module === 'stats') void statistics.loadForContext()
 })
 
 // ==================== 工作上下文与资源释放 ====================
@@ -606,7 +710,7 @@ async function initWorkspaceContext() {
     // 首屏默认 8 地层：等 SceneCanvas 挂载后按当前上下文串行加载一次。
     await nextTick()
     if (token !== initSeq) return
-    if (context.isJava && !context.isLocal) void resources.group('stratum')
+    if (context.isJava && !context.isLocal && activeModule.value !== 'stats') void resources.group('stratum')
 }
 
 let initializedContextKey = ''
@@ -642,7 +746,7 @@ watch(
     { immediate: true },
 )
 
-watch(() => [route.query.mode, route.query.module] as const, () => {
+watch(() => [route.query.mode, route.query.module, route.query.stat, route.query.scope] as const, () => {
     if (context.ready) applyModeQuery()
 })
 
@@ -825,6 +929,7 @@ onUnmounted(() => {
 .splitter-grip { width: 46px; height: 2px; border-radius: 1px; background: #304760; transition: background .15s ease; }
 .splitter:hover .splitter-grip { background: #57def4; }
 .results { flex: 0 0 var(--dock-h, 300px); min-height: 0; overflow: hidden; border: 1px solid #1e3149; border-radius: 4px; }
+.stage.is-stats .stats-central { flex: 1; min-height: 0; }
 
 /* 状态栏 */
 .statusbar { display: flex; align-items: center; gap: 20px; padding: 0 12px; background: #0a111d; border-top: 1px solid #1e3149; color: #7c93ab; font: 8px Bahnschrift, sans-serif; letter-spacing: .08em; overflow: hidden; white-space: nowrap; }

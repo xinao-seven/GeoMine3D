@@ -273,6 +273,8 @@ import type { ModelLoadRequest } from '@/stores/sceneStore'
 const sceneStore = useSceneStore()
 const boreholeStore = useBoreholeStore()
 const workspaceStore = useWorkspaceStore()
+/** 统计模块占满中央区时隐藏并暂停后方场景绘制/拾取（保留 Canvas、相机与图层） */
+const statsVisible = computed(() => workspaceStore.activeModule === 'stats')
 const settlementStore = useSettlementStore()
 const animationStore = useAnimationStore()
 const statisticsStore = useStatisticsStore()
@@ -1113,6 +1115,33 @@ function stopAnimate() {
     if (!isAnimating) return
     isAnimating = false
     cancelAnimationFrame(animFrameId)
+}
+
+/** 统计视图占满中央区时暂停 rAF 绘制、控制器与拾取；退出后恢复尺寸与渲染。 */
+function applyStatsPause() {
+    if (!rendererManager || !controlsManager) return
+    if (statsVisible.value) {
+        stopAnimate()
+        controlsManager.controls.enabled = false
+        // 关闭点击与悬停拾取（SceneCanvas 隐藏后也不能残留已选/悬停或响应拾取）。
+        selectionManager?.setEnabled(false)
+        selectionManager?.setHoverEnabled(false)
+        hideHoverLabel()
+        workspaceStore.setCursorCoordinate(null)
+        return
+    }
+    controlsManager.controls.enabled = true
+    selectionManager?.setEnabled(!(toolState.value.measureEnabled || toolState.value.annotationEnabled || sectionStore.picking))
+    if (hoverLabelEnabled.value) selectionManager?.setHoverEnabled(true)
+    startAnimate()
+    void nextTick(() => {
+        if (!containerRef.value || statsVisible.value) return
+        const { width, height } = containerRef.value.getBoundingClientRect()
+        if (width > 1 && height > 1) {
+            rendererManager?.resize(width, height)
+            cameraManager?.updateAspect(width, height)
+        }
+    })
 }
 
 // ==================== Model Loading ====================
@@ -3625,7 +3654,7 @@ async function initScene() {
     syncToolRuntimeState()
     // P5-3b：个人配置里的投影模式在工具就绪后统一应用（初始默认透视无需切换）。
     applyProjectionMode(viewportSettings.value.projection)
-    startAnimate()
+    applyStatsPause()
     syncCameraInfo()
     // 恢复项目持久化标注（项目模式）
     void loadPersistedAnnotations()
@@ -3662,6 +3691,8 @@ async function initScene() {
         applyViewPreset: (preset: string) => applyViewPreset(preset as ViewPreset),
         getAnimationStore: () => animationStore,
         getStatisticsStore: () => statisticsStore,
+        isRenderActive: () => isAnimating,
+        isPickingEnabled: () => Boolean(controlsManager?.controls.enabled !== false && selectionManager?.isInteractive?.()),
         captureSweepFrame,
     })
 
@@ -4012,6 +4043,10 @@ watch(() => analysisToolStore.enabledState.section, async (enabled) => {
 })
 
 // 外部手工修改剖面线时，把扫掠零点跟随到新线，避免复位回到旧位置。
+watch(statsVisible, () => {
+    applyStatsPause()
+})
+
 watch(
     () => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y] as const,
     ([ax, ay, bx, by]) => {
@@ -4037,8 +4072,8 @@ onMounted(() => {
 })
 
 onActivated(() => {
-    startAnimate()
-    if (hoverLabelEnabled.value) {
+    if (!statsVisible.value) startAnimate()
+    if (hoverLabelEnabled.value && !statsVisible.value) {
         selectionManager?.setHoverEnabled(true)
     }
     if (!containerRef.value) return
