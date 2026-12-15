@@ -1,0 +1,741 @@
+{
+  "startedAt": "2026-12-15T15:04:34.784Z",
+  "base": "http://localhost:5185",
+  "pythonProxy": {
+    "base": "http://127.0.0.1:8000",
+    "reachable": false,
+    "error": "ECONNREFUSED"
+  },
+  "routes": [
+    {
+      "name": "workspace-model",
+      "url": "/workspace/7?version=7",
+      "ready": true,
+      "requestCount": 202,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "stat-mine",
+      "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+      "ready": true,
+      "requestCount": 199,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes?scope=RESOURCE": 200,
+        "GET /java-api/v1/projects/7/versions/7/auxiliary-models": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "stat-holes",
+      "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+      "ready": true,
+      "requestCount": 199,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes?scope=RESOURCE": 200,
+        "GET /java-api/v1/projects/7/versions/7/auxiliary-models": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "stat-strata",
+      "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+      "ready": true,
+      "requestCount": 199,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes?scope=RESOURCE": 200,
+        "GET /java-api/v1/projects/7/versions/7/auxiliary-models": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "stat-engineering",
+      "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+      "ready": true,
+      "requestCount": 199,
+      "javaRequestCount": 13,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/auxiliary-models"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes?scope=RESOURCE": 200,
+        "GET /java-api/v1/projects/7/versions/7/auxiliary-models": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "analysis-section",
+      "url": "/workspace/7?version=7&mode=section",
+      "ready": true,
+      "requestCount": 204,
+      "javaRequestCount": 18,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "POST /java-api/v1/projects/7/analysis/section": 200,
+        "POST /java-api/v1/projects/7/analysis/section-boreholes": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "analysis-virtual",
+      "url": "/workspace/7?version=7&mode=virtual",
+      "ready": true,
+      "requestCount": 203,
+      "javaRequestCount": 17,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "POST /v1/projects/7/analysis/virtual-borehole",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "POST /java-api/v1/projects/7/analysis/virtual-borehole": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "analysis-clip",
+      "url": "/workspace/7?version=7&mode=clip",
+      "ready": true,
+      "requestCount": 202,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "analysis-settlement",
+      "url": "/workspace/7?version=7&mode=settlement",
+      "ready": true,
+      "requestCount": 202,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "analysis-measure",
+      "url": "/workspace/7?version=7&mode=measure",
+      "ready": true,
+      "requestCount": 202,
+      "javaRequestCount": 16,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "GET /v1/projects",
+        "GET /v1/projects/7/section-bookmarks",
+        "GET /v1/projects/7/versions/7/visual-preferences/me",
+        "GET /v1/projects/7/versions/7/settlement-fields",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "GET /java-api/v1/projects?page=1&pageSize=50": 200,
+        "GET /java-api/v1/projects/7/section-bookmarks": 200,
+        "GET /java-api/v1/projects/7/versions/7/visual-preferences/me": 200,
+        "GET /java-api/v1/projects/7/versions/7/settlement-fields": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "thesis-fig5-4",
+      "url": "/thesis/7/fig5-4?version=7&clean=1&mode=section",
+      "ready": true,
+      "requestCount": 85,
+      "javaRequestCount": 14,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "POST /java-api/v1/projects/7/analysis/section": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "thesis-fig5-5",
+      "url": "/thesis/7/fig5-5?version=7&clean=1&mode=section",
+      "ready": true,
+      "requestCount": 85,
+      "javaRequestCount": 14,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "POST /java-api/v1/projects/7/analysis/section": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "thesis-fig5-6",
+      "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+      "ready": true,
+      "requestCount": 78,
+      "javaRequestCount": 7,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "POST /v1/projects/7/analysis/section-boreholes",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "POST /java-api/v1/projects/7/analysis/section": 200,
+        "POST /java-api/v1/projects/7/analysis/section-boreholes": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    },
+    {
+      "name": "thesis-fig5-7",
+      "url": "/thesis/7/fig5-7?version=7&clean=1&mode=section",
+      "ready": true,
+      "requestCount": 86,
+      "javaRequestCount": 15,
+      "javaEndpoints": [
+        "POST /v1/auth/login",
+        "GET /v1/projects/7",
+        "GET /v1/projects/7/versions",
+        "POST /v1/projects/7/analysis/section",
+        "GET /v1/projects/7/versions/7/assets",
+        "GET /v1/projects/7/versions/7/boreholes",
+        "GET /v1/projects/7/versions/7/assets/35/file",
+        "POST /v1/projects/7/analysis/virtual-borehole",
+        "GET /v1/projects/7/versions/7/assets/36/file",
+        "GET /v1/projects/7/versions/7/assets/37/file",
+        "GET /v1/projects/7/versions/7/assets/38/file",
+        "GET /v1/projects/7/versions/7/assets/39/file",
+        "GET /v1/projects/7/versions/7/assets/40/file",
+        "GET /v1/projects/7/versions/7/assets/41/file",
+        "GET /v1/projects/7/versions/7/assets/42/file"
+      ],
+      "legacyBusinessRequests": [],
+      "oldWebSockets": [],
+      "expectedJavaMatched": true,
+      "consoleErrors": [],
+      "statuses": {
+        "POST /java-api/v1/auth/login": 200,
+        "GET /java-api/v1/projects/7": 200,
+        "GET /java-api/v1/projects/7/versions": 200,
+        "POST /java-api/v1/projects/7/analysis/section": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets": 200,
+        "GET /java-api/v1/projects/7/versions/7/boreholes": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/35/file?variant=render": 200,
+        "POST /java-api/v1/projects/7/analysis/virtual-borehole": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/36/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/37/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/38/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/39/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/40/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/41/file?variant=render": 200,
+        "GET /java-api/v1/projects/7/versions/7/assets/42/file?variant=render": 200
+      },
+      "webSockets": [
+        "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Python 业务代理 8000 已关闭（连接被拒）",
+      "ok": true,
+      "detail": "ECONNREFUSED"
+    },
+    {
+      "name": "路由 workspace-model 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":16,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 stat-mine 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":13,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 stat-holes 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":13,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 stat-strata 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":13,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 stat-engineering 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":13,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 analysis-section 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":18,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 analysis-virtual 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":17,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 analysis-clip 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":16,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 analysis-settlement 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":16,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 analysis-measure 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":16,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 thesis-fig5-4 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":14,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 thesis-fig5-5 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":14,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 thesis-fig5-6 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":7,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "路由 thesis-fig5-7 就绪且仅走 Java /java-api（无 /api、/static、/data、旧 WS）",
+      "ok": true,
+      "detail": "{\"ready\":true,\"java\":15,\"expected\":true,\"legacy\":0,\"oldWs\":0,\"errors\":[],\"sample\":[\"POST /v1/auth/login\",\"GET /v1/projects/7\",\"GET /v1/projects/7/versions\"]}"
+    },
+    {
+      "name": "全流程（普通用户路由，无 ?remote=1）无旧业务请求与旧 WS（仅 Vite HMR 同源 WS）",
+      "ok": true,
+      "detail": "{\"legacy\":0,\"oldWs\":0,\"businessWs\":[],\"hmrWs\":14}"
+    }
+  ],
+  "console": [],
+  "webSocketSummary": {
+    "total": 14,
+    "hmrWebSockets": 14,
+    "businessWebSockets": [],
+    "urls": [
+      "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+    ]
+  },
+  "finishedAt": "2026-12-15T15:05:00.481Z"
+}

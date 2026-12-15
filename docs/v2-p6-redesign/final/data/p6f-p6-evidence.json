@@ -1,0 +1,1941 @@
+{
+  "generatedAt": "2026-12-15T15:10:23.253Z",
+  "base": "http://localhost:5185",
+  "java": "http://127.0.0.1:18080/api/v1",
+  "projectId": "7",
+  "versionId": "7",
+  "viewport": "1920x1080 / 1280x800",
+  "passed": 62,
+  "total": 62,
+  "failed": [],
+  "checks": [
+    {
+      "name": "Java 独立复算正式样本 4 KPI = 8 / 8 / 12 / 268",
+      "ok": true,
+      "detail": "{\"strataObjects\":8,\"strataLayers\":8,\"boreholes\":12,\"segments\":268,\"thicknessValid\":268,\"thicknessMissing\":0,\"thicknessNegative\":0,\"thicknessZero\":0,\"thicknessMin\":0.09999999999999432,\"thicknessMax\":73.5,\"collarValid\":12,\"collarMissing\":0,\"collarMin\":1174.67,\"collarMax\":1276.46}"
+    },
+    {
+      "name": "Java 全量实测口径独立复算 = 182 孔 / 3268 段（与快照分开）",
+      "ok": true,
+      "detail": "{\"holes\":182,\"segments\":3268}"
+    },
+    {
+      "name": "统计模块默认进入 1920 矿区概况（全量实测 RESOURCE）",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=statistics&remote=1&stat=mine&scope=RESOURCE"
+    },
+    {
+      "name": "矿区概况 4 KPI = 8 / 8 / 182 / 3268（与 Java 全量独立复算一致）",
+      "ok": true,
+      "detail": "{\"view\":\"mine\",\"title\":\"矿区概况\",\"a\":\"8\",\"l\":\"8\",\"h\":\"182\",\"s\":\"3268\"}"
+    },
+    {
+      "name": "P6b 导航四项在左、来源/控制右栏、孔位散点渲染",
+      "ok": true,
+      "detail": "{\"nav\":4,\"controls\":true}"
+    },
+    {
+      "name": "钻孔与层段视图（全量 RESOURCE）：182 孔 / 3268 段，分箱合计 = 有效样本",
+      "ok": true,
+      "detail": "{\"view\":\"holes\",\"h\":\"182\",\"s\":\"3268\",\"tv\":3268,\"tbt\":3268,\"ev\":182,\"ebt\":182,\"canvases\":2}"
+    },
+    {
+      "name": "来源切换冻结快照：12 孔 / 268 段，分箱合计 = 有效样本，图/表同换源",
+      "ok": true,
+      "detail": "{\"h\":\"12\",\"s\":\"268\",\"tv\":268,\"tbt\":268}"
+    },
+    {
+      "name": "单位切 cm 且分箱 8→10；分箱重算合计仍等于有效样本",
+      "ok": true,
+      "detail": "{\"unit\":\"cm\",\"bins\":10,\"lengths\":10,\"total\":3268}"
+    },
+    {
+      "name": "注入 0 与缺失：真实 0 入箱、缺失计数正确、分箱合计 = 有效样本",
+      "ok": true,
+      "detail": "{\"holes\":\"2\",\"segments\":\"3\",\"t\":[2,1,0,[{\"index\":0,\"start\":0,\"end\":1.25,\"startM\":0,\"endM\":1.25,\"label\":\"0.00–1.25\",\"count\":1},{\"index\":1,\"start\":1.25,\"end\":2.5,\"startM\":1.25,\"endM\":2.5,\"label\":\"1.25–2.50\",\"count\":0},{\"index\":2,\"start\":2.5,\"end\":3.75,\"startM\":2.5,\"endM\":3.75,\"label\":\"2.50–3.75\",\"count\":0},{\"index\":3,\"start\":3.75,\"end\":5,\"startM\":3.75,\"endM\":5,\"label\":\"3.75–5.00\",\"count\":0},{\"index\":4,\"start\":5,\"end\":6.25,\"startM\":5,\"endM\":6.25,\"label\":\"5.00–6.25\",\"count\":0},{\"index\":5,\"start\":6.25,\"end\":7.5,\"startM\":6.25,\"endM\":7.5,\"label\":\"6.25–7.50\",\"count\":0},{\"index\":6,\"start\":7.5,\"end\":8.75,\"startM\":7.5,\"endM\":8.75,\"label\":\"7.50–8.75\",\"count\":0},{\"index\":7,\"start\":8.75,\"end\":10,\"startM\":8.75,\"endM\":10,\"label\":\"8.75–10.00\",\"count\":1}]],\"e\":[1,1,0,0]}"
+    },
+    {
+      "name": "注入空数组：4 KPI 归零、有效/缺失/分箱均为 0，空态显示且不崩溃",
+      "ok": true,
+      "detail": "{\"a\":\"0\",\"h\":\"0\",\"t\":[0,0],\"emptyTable\":true}"
+    },
+    {
+      "name": "局部 5xx（资产失败）：地层 KPI 显示缺失，钻孔/图表仍按真实快照呈现",
+      "ok": true,
+      "detail": "{\"a\":\"\",\"h\":\"12\",\"err\":true}"
+    },
+    {
+      "name": "局部 5xx（钻孔失败）：孔/层段显示缺失，地层 KPI 仍为 8/8 且显示错误",
+      "ok": true,
+      "detail": "{\"a\":\"8\",\"h\":\"\",\"err\":true}"
+    },
+    {
+      "name": "慢响应加载态可见；切来源后迟到旧快照（1 孔）未回填",
+      "ok": true,
+      "detail": "{\"slowLoading\":\"1\",\"source\":\"RESOURCE\",\"holes\":\"182\"}"
+    },
+    {
+      "name": "辅助资产（巷道/工作面）不改变地层对象/地层数 KPI",
+      "ok": true,
+      "detail": "{\"assets\":\"8\",\"layers\":\"8\",\"strataRows\":8}"
+    },
+    {
+      "name": "注入结束恢复真实 Java 统计（8 / 8 / 12 / 268）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×800 统计无横向溢出、钻孔视图 5 KPI/2 图/孔表可见、右栏可用、场景隐藏",
+      "ok": true,
+      "detail": "{\"overflowX\":false,\"view\":\"holes\",\"title\":\"钻孔与层段\",\"activeNav\":1,\"kpis\":5,\"canvases\":2,\"holeRows\":12,\"controlsRight\":true,\"controlsTitle\":\"钻孔筛选与单位\",\"panelHeight\":706,\"sceneHidden\":true}"
+    },
+    {
+      "name": "工作台剖面与 fig5-6 同口径：工作台发两路 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "1/1"
+    },
+    {
+      "name": "工作台全站无白底入口/链接/预加载（含设置、右键、隐藏 DOM 与移动布局）",
+      "ok": true,
+      "detail": "{\"before\":{\"matches\":[],\"links\":0,\"hidden\":0,\"bodyMatch\":false},\"settings\":{\"matches\":[],\"links\":0,\"hidden\":0,\"bodyMatch\":false},\"contextMenu\":{\"matches\":[],\"links\":0,\"hidden\":0,\"bodyMatch\":false},\"dialogOpen\":true,\"preloaded\":[],\"hiddenModes\":[\"浏览\",\"剖面\",\"虚拟孔\",\"测量\"],\"overflowX\":false,\"captureApiOnWorkspace\":\"undefined\"}"
+    },
+    {
+      "name": "普通分析 PNG/帧导出仍在原工具且不跳白底",
+      "ok": true,
+      "detail": "{\"found\":true,\"before\":\"/workspace/7?version=7&mode=section&remote=1\",\"after\":\"/workspace/7?version=7&mode=section&remote=1\",\"captureApi\":\"undefined\",\"frameHook\":true,\"ordinaryAfter\":\"/workspace/7?version=7&mode=section&remote=1\"}"
+    },
+    {
+      "name": "fig5-4 规范 URL 直开：ready() 返回锁定 project/version/figure/revision",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-4\",\"revision\":1}},\"url\":\"/thesis/7/fig5-4?version=7&clean=1&mode=section\"}"
+    },
+    {
+      "name": "fig5-4 clean=1 纯白固定构图无控件、预览 1920×1080 且不挂调试桥",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-4?version=7&clean=1&mode=section\",\"clean\":\"1\",\"figureId\":\"fig5-4\",\"ready\":\"1\",\"previewSize\":\"1920x1080\",\"canvasW\":1920,\"canvasH\":1080,\"canvasBg\":\"rgb(255, 255, 255)\",\"pageBg\":\"rgb(255, 255, 255)\",\"controls\":0,\"debugBridge\":\"undefined\",\"captureApi\":\"object\",\"chartCanvas\":false,\"stageCanvas\":true,\"overlayText\":\"\",\"virtualInset\":\"\",\"legendCount\":8,\"overflowX\":false}"
+    },
+    {
+      "name": "fig5-4 exportPng 返回 Blob/provenance，PNG 3840×2160 四角纯白不透明且哈希对应",
+      "ok": true,
+      "detail": "{\"ok\":true,\"sha\":\"b3d1169e0fdd106c\",\"provSha\":\"b3d1169e0fdd106c\",\"info\":{\"width\":3840,\"height\":2160,\"mode\":\"RGBA\",\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"alphaMin\":255,\"colors\":987,\"whiteRatio\":0.5183256172839507,\"sha256\":\"b3d1169e0fdd106cf71c66a48396b478da9d53f63bc207c5bbb3714ae94fd9e3\"},\"size\":1263123,\"provSize\":1263123}"
+    },
+    {
+      "name": "fig5-4 provenance 完整（机位/投影/原点/请求脱敏/分析摘要/包哈希/全量孔来源）与图号口径",
+      "ok": true,
+      "detail": "{\"core\":{\"fig\":\"fig5-4\",\"origin\":{\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20,\"source\":\"version.originM\"},\"requests\":14,\"section\":{\"modelVersionId\":\"7\",\"algorithmVersion\":\"frozen-python-section-v1\",\"objectCount\":8,\"ringCount\":27,\"netAreaM2\":2262880.1877499926,\"lengthM\":12800,\"corridorHalfWidthM\":300,\"zRangeM\":[1041,1293.34],\"skipped\":[]},\"borehole\":{\"scope\":\"RESOURCE\",\"sourceVersionId\":\"unknown\"}},\"figure\":{\"camera\":{\"type\":\"perspective\",\"projection\":\"perspective\",\"aspect\":1.7777777777777777,\"position\":[0,3999.8157931859123,9660.130767743416],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"projection\":{\"type\":\"perspective\",\"aspect\":1.7777777777777777,\"previewWidth\":1920,\"previewHeight\":1080,\"outputWidth\":3840,\"outputHeight\":2160}},\"figureProvOk\":true,\"network\":{\"section\":1,\"corridor\":0}}"
+    },
+    {
+      "name": "fig5-5 规范 URL 直开：ready() 返回锁定 project/version/figure/revision",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-5\",\"revision\":1}},\"url\":\"/thesis/7/fig5-5?version=7&clean=1&mode=section\"}"
+    },
+    {
+      "name": "fig5-5 clean=1 纯白固定构图无控件、预览 1920×1080 且不挂调试桥",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-5?version=7&clean=1&mode=section\",\"clean\":\"1\",\"figureId\":\"fig5-5\",\"ready\":\"1\",\"previewSize\":\"1920x1080\",\"canvasW\":1920,\"canvasH\":1080,\"canvasBg\":\"rgb(255, 255, 255)\",\"pageBg\":\"rgb(255, 255, 255)\",\"controls\":0,\"debugBridge\":\"undefined\",\"captureApi\":\"object\",\"chartCanvas\":false,\"stageCanvas\":true,\"overlayText\":\"P1P2 D = 8242.045 m\",\"virtualInset\":\"\",\"legendCount\":8,\"overflowX\":false}"
+    },
+    {
+      "name": "fig5-5 exportPng 返回 Blob/provenance，PNG 3840×2160 四角纯白不透明且哈希对应",
+      "ok": true,
+      "detail": "{\"ok\":true,\"sha\":\"6f761d12608fec69\",\"provSha\":\"6f761d12608fec69\",\"info\":{\"width\":3840,\"height\":2160,\"mode\":\"RGBA\",\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"alphaMin\":255,\"colors\":1068,\"whiteRatio\":0.5183256172839507,\"sha256\":\"6f761d12608fec6992199c4f8e172cbca93cf9931a8f80f27197a6c7b1ae4d84\"},\"size\":1287699,\"provSize\":1287699}"
+    },
+    {
+      "name": "fig5-5 provenance 完整（机位/投影/原点/请求脱敏/分析摘要/包哈希/全量孔来源）与图号口径",
+      "ok": true,
+      "detail": "{\"core\":{\"fig\":\"fig5-5\",\"origin\":{\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20,\"source\":\"version.originM\"},\"requests\":14,\"section\":{\"modelVersionId\":\"7\",\"algorithmVersion\":\"frozen-python-section-v1\",\"objectCount\":8,\"ringCount\":27,\"netAreaM2\":2262880.1877499926,\"lengthM\":12800,\"corridorHalfWidthM\":300,\"zRangeM\":[1041,1293.34],\"skipped\":[]},\"borehole\":{\"scope\":\"RESOURCE\",\"sourceVersionId\":\"unknown\"}},\"figure\":{\"camera\":{\"type\":\"perspective\",\"projection\":\"perspective\",\"aspect\":1.7777777777777777,\"position\":[0,3999.8157931859123,9660.130767743416],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"projection\":{\"type\":\"perspective\",\"aspect\":1.7777777777777777,\"previewWidth\":1920,\"previewHeight\":1080,\"outputWidth\":3840,\"outputHeight\":2160},\"measure\":\"8242.045 m\"},\"figureProvOk\":true,\"network\":{\"section\":1,\"corridor\":0}}"
+    },
+    {
+      "name": "fig5-6 规范 URL 直开：ready() 返回锁定 project/version/figure/revision",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}},\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\"}"
+    },
+    {
+      "name": "fig5-6 clean=1 纯白固定构图无控件、预览 1920×1080 且不挂调试桥",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\",\"clean\":\"1\",\"figureId\":\"fig5-6\",\"ready\":\"1\",\"previewSize\":\"1920x1080\",\"canvasW\":1920,\"canvasH\":1080,\"canvasBg\":\"rgb(255, 255, 255)\",\"pageBg\":\"rgb(255, 255, 255)\",\"controls\":0,\"debugBridge\":\"undefined\",\"captureApi\":\"object\",\"chartCanvas\":true,\"stageCanvas\":false,\"overlayText\":\"\",\"virtualInset\":\"\",\"legendCount\":8,\"overflowX\":false}"
+    },
+    {
+      "name": "fig5-6 exportPng 返回 Blob/provenance，PNG 3840×2160 四角纯白不透明且哈希对应",
+      "ok": true,
+      "detail": "{\"ok\":true,\"sha\":\"8fde67fc1d84e9b3\",\"provSha\":\"8fde67fc1d84e9b3\",\"info\":{\"width\":3840,\"height\":2160,\"mode\":\"RGBA\",\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"alphaMin\":255,\"colors\":1238,\"whiteRatio\":0.35088734567901236,\"sha256\":\"8fde67fc1d84e9b3b246cbe1048e569195da606816636063489ae9b2c37c5fef\"},\"size\":581747,\"provSize\":581747}"
+    },
+    {
+      "name": "fig5-6 provenance 完整（机位/投影/原点/请求脱敏/分析摘要/包哈希/全量孔来源）与图号口径",
+      "ok": true,
+      "detail": "{\"core\":{\"fig\":\"fig5-6\",\"origin\":{\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20,\"source\":\"version.originM\"},\"requests\":7,\"section\":{\"modelVersionId\":\"7\",\"algorithmVersion\":\"frozen-python-section-v1\",\"objectCount\":8,\"ringCount\":27,\"netAreaM2\":2262880.1877499926,\"lengthM\":12800,\"corridorHalfWidthM\":300,\"zRangeM\":[1041,1293.34],\"skipped\":[]},\"borehole\":{\"scope\":\"RESOURCE\",\"sourceVersionId\":\"unknown\"}},\"figure\":{\"camera\":null,\"projection\":{\"type\":\"2d\",\"aspect\":1.7777777777777777,\"previewWidth\":1920,\"previewHeight\":1080,\"outputWidth\":3840,\"outputHeight\":2160},\"corridor\":{\"modelVersionId\":\"7\",\"holeCount\":16,\"segmentCount\":305,\"corridorHalfWidthM\":300}},\"figureProvOk\":true,\"network\":{\"section\":1,\"corridor\":1}}"
+    },
+    {
+      "name": "fig5-7 规范 URL 直开：ready() 返回锁定 project/version/figure/revision",
+      "ok": true,
+      "detail": "{\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-7\",\"revision\":1}},\"url\":\"/thesis/7/fig5-7?version=7&clean=1&mode=section\"}"
+    },
+    {
+      "name": "fig5-7 clean=1 纯白固定构图无控件、预览 1920×1080 且不挂调试桥",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-7?version=7&clean=1&mode=section\",\"clean\":\"1\",\"figureId\":\"fig5-7\",\"ready\":\"1\",\"previewSize\":\"1920x1080\",\"canvasW\":1920,\"canvasH\":1080,\"canvasBg\":\"rgb(255, 255, 255)\",\"pageBg\":\"rgb(255, 255, 255)\",\"controls\":0,\"debugBridge\":\"undefined\",\"captureApi\":\"object\",\"chartCanvas\":false,\"stageCanvas\":true,\"overlayText\":\"取样点 · 剖面中点\",\"virtualInset\":\"虚拟钻孔 · 剖面中点\\n版本 7 · 17 层 · X 37428072.485 / Y 4300144.085\\n最近 J707 186.95 m\\n煤3-1 顶/底/厚 104.83 / 108.08 / 3.24 m\",\"legendCount\":8,\"overflowX\":false}"
+    },
+    {
+      "name": "fig5-7 exportPng 返回 Blob/provenance，PNG 3840×2160 四角纯白不透明且哈希对应",
+      "ok": true,
+      "detail": "{\"ok\":true,\"sha\":\"260e0fa801ca9672\",\"provSha\":\"260e0fa801ca9672\",\"info\":{\"width\":3840,\"height\":2160,\"mode\":\"RGBA\",\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"alphaMin\":255,\"colors\":1142,\"whiteRatio\":0.5210262345679012,\"sha256\":\"260e0fa801ca96723fca22ef3aa3d29023fb06087c2b1dd42499e4860ecbe365\"},\"size\":1259064,\"provSize\":1259064}"
+    },
+    {
+      "name": "fig5-7 provenance 完整（机位/投影/原点/请求脱敏/分析摘要/包哈希/全量孔来源）与图号口径",
+      "ok": true,
+      "detail": "{\"core\":{\"fig\":\"fig5-7\",\"origin\":{\"x\":37428072.48500001,\"y\":4300144.084999999,\"z\":1149.6585127075148,\"displayZScale\":20,\"source\":\"version.originM\"},\"requests\":15,\"section\":{\"modelVersionId\":\"7\",\"algorithmVersion\":\"frozen-python-section-v1\",\"objectCount\":8,\"ringCount\":27,\"netAreaM2\":2262880.1877499926,\"lengthM\":12800,\"corridorHalfWidthM\":300,\"zRangeM\":[1041,1293.34],\"skipped\":[]},\"borehole\":{\"scope\":\"RESOURCE\",\"sourceVersionId\":\"unknown\"}},\"figure\":{\"camera\":{\"type\":\"perspective\",\"projection\":\"perspective\",\"aspect\":1.7777777777777777,\"position\":[0,3999.8157931859123,9660.130767743416],\"target\":[0,556.1580657958984,0],\"fov\":45,\"near\":1,\"far\":500000},\"projection\":{\"type\":\"perspective\",\"aspect\":1.7777777777777777,\"previewWidth\":1920,\"previewHeight\":1080,\"outputWidth\":3840,\"outputHeight\":2160},\"virtual\":{\"modelVersionId\":\"7\",\"layerCount\":17,\"usedNeighbors\":8,\"nearestDistanceM\":186.95,\"coal31\":{\"topDepthM\":104.83,\"bottomDepthM\":108.08,\"thicknessM\":3.24}}},\"figureProvOk\":{\"topDepthM\":104.83,\"bottomDepthM\":108.08,\"thicknessM\":3.24},\"network\":{\"section\":1,\"corridor\":0}}"
+    },
+    {
+      "name": "clean=0 仅显示只读图注与状态、无控件，图注不在导出画布内",
+      "ok": true,
+      "detail": "{\"clean\":\"0\",\"ready\":\"1\",\"canvasBg\":\"rgb(255, 255, 255)\",\"hasCaption\":true,\"captionText\":\"图5-6 · 二维剖面（B—B′）\\n图注（仅界面显示，不导出）：同版本 B—B′ 环剖面 + 走廊实测钻孔（与工作台同一双请求快照口径）。\\n复用 P1 的 /analysis/section 与 /analysis/section-boreholes 两接口，同一冻结快照；横轴沿线距离、纵轴真实标高。\\n状态：就绪\\n项目 7 · 版本 7\",\"statusText\":\"状态：就绪\",\"controls\":0,\"captionInsideCanvas\":false,\"overflowX\":false}"
+    },
+    {
+      "name": "clean=0 导出仍得到无图注的 3840×2160 白底 PNG（与 clean=1 同构图同哈希）",
+      "ok": true,
+      "detail": "{\"hash\":\"8fde67fc1d84e9b3\",\"clean1\":\"8fde67fc1d84e9b3\"}"
+    },
+    {
+      "name": "旧 /thesis/7?fig=fig5-6&version=7 规范化跳转到规范地址并可导出",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-6?version=7&clean=1\",\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}}}"
+    },
+    {
+      "name": "旧 /workspace/7?version=7&capture=fig5-6 规范化跳转到规范地址并可导出",
+      "ok": true,
+      "detail": "{\"url\":\"/thesis/7/fig5-6?version=7&clean=1\",\"ready\":{\"ok\":true,\"value\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":1}}}"
+    },
+    {
+      "name": "旧 fig5-8 回同版本沉陷工具且不创建导出对象",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=settlement&figureFallback=settlement\",\"capture\":\"undefined\",\"text\":true}"
+    },
+    {
+      "name": "非法图号回工作台明确提示且不创建导出对象",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&invalidFigure=fig5-9\",\"capture\":\"undefined\",\"thesisPage\":false}"
+    },
+    {
+      "name": "缺版本明确报错且不静默取活动版本（无 Java 请求、无导出对象）",
+      "ok": true,
+      "detail": "{\"text\":\"缺少版本参数\\n白底出图必须显式指定 version，且不会自动取活动版本。请使用规范地址 /thesis/7/fig5-6?version={版本}&clean=1。\",\"capture\":\"undefined\",\"url\":\"/thesis/7/fig5-6?clean=1\",\"javaRequests\":[]}"
+    },
+    {
+      "name": "非法参数 clean=2 明确报错且不创建导出对象",
+      "ok": true,
+      "detail": "{\"text\":\"参数不合法\\nclean 参数只接受 0 或 1，收到「2」。\",\"capture\":\"undefined\"}"
+    },
+    {
+      "name": "非法参数 mode=evil 明确报错（mode 只决定 Esc 返回白名单，不作任意跳转）",
+      "ok": true,
+      "detail": "{\"text\":\"参数不合法\\nmode 参数「evil」不在返回白名单（section、clip、virtual、measure、settlement、statistics）内。\",\"capture\":\"undefined\"}"
+    },
+    {
+      "name": "AUTH_401 阻止出图并明确原因（页面 + ready/exportPng 均拒绝）",
+      "ok": true,
+      "detail": "{\"auth\":\"auth401\",\"state\":{\"errorCode\":\"AUTH_401\",\"text\":\"登录已失效（401）\\n当前请求未携带有效令牌，无法读取 Java 数据。请刷新页面重新登录后再试。（注入 401） traceId inject-401\\ntraceId inject-401\",\"capture\":\"object\",\"ready\":{\"ok\":false,\"code\":\"AUTH_401\",\"message\":\"当前请求未携带有效令牌，无法读取 Java 数据。请刷新页面重新登录后再试。（注入 401） traceId inject-401\"},\"exported\":{\"ok\":false,\"code\":\"AUTH_401\",\"message\":\"当前请求未携带有效令牌，无法读取 Java 数据。请刷新页面重新登录后再试。（注入 401） traceId inject-401\"}}}"
+    },
+    {
+      "name": "FORBIDDEN_403 阻止出图并明确原因（页面 + ready/exportPng 均拒绝）",
+      "ok": true,
+      "detail": "{\"auth\":\"auth403\",\"state\":{\"errorCode\":\"FORBIDDEN_403\",\"text\":\"无权限（403）\\n当前账号无权访问该项目、版本或执行该操作。请申请权限或切换到有权限的项目。（注入 403） traceId inject-403\\ntraceId inject-403\",\"capture\":\"object\",\"ready\":{\"ok\":false,\"code\":\"FORBIDDEN_403\",\"message\":\"当前账号无权访问该项目、版本或执行该操作。请申请权限或切换到有权限的项目。（注入 403） traceId inject-403\"},\"exported\":{\"ok\":false,\"code\":\"FORBIDDEN_403\",\"message\":\"当前账号无权访问该项目、版本或执行该操作。请申请权限或切换到有权限的项目。（注入 403） traceId inject-403\"}}}"
+    },
+    {
+      "name": "NOT_FOUND_404 阻止出图并明确原因（页面 + ready/exportPng 均拒绝）",
+      "ok": true,
+      "detail": "{\"auth\":\"auth404\",\"state\":{\"errorCode\":\"NOT_FOUND_404\",\"text\":\"未找到（404）\\n项目、版本或对象不存在，也可能无权查看。请确认链接中的项目与版本后重试。（注入 404） traceId inject-404\\ntraceId inject-404\",\"capture\":\"object\",\"ready\":{\"ok\":false,\"code\":\"NOT_FOUND_404\",\"message\":\"项目、版本或对象不存在，也可能无权查看。请确认链接中的项目与版本后重试。（注入 404） traceId inject-404\"},\"exported\":{\"ok\":false,\"code\":\"NOT_FOUND_404\",\"message\":\"项目、版本或对象不存在，也可能无权查看。请确认链接中的项目与版本后重试。（注入 404） traceId inject-404\"}}}"
+    },
+    {
+      "name": "BUSINESS_ERROR 阻止出图并明确原因（页面 + ready/exportPng 均拒绝）",
+      "ok": true,
+      "detail": "{\"auth\":\"business\",\"state\":{\"errorCode\":\"BUSINESS_ERROR\",\"text\":\"状态冲突（409）\\n状态冲突（409）：数据当前状态不允许本次操作（例如版本尚未 READY）。请刷新版本状态后重试。（注入业务错误（资产读取被拒绝）） traceId inject-business\",\"capture\":\"object\",\"ready\":{\"ok\":false,\"code\":\"BUSINESS_ERROR\",\"message\":\"状态冲突（409）：数据当前状态不允许本次操作（例如版本尚未 READY）。请刷新版本状态后重试。（注入业务错误（资产读取被拒绝）） traceId inject-business\"},\"exported\":{\"ok\":false,\"code\":\"BUSINESS_ERROR\",\"message\":\"状态冲突（409）：数据当前状态不允许本次操作（例如版本尚未 READY）。请刷新版本状态后重试。（注入业务错误（资产读取被拒绝）） traceId inject-business\"}}}"
+    },
+    {
+      "name": "并发导出被拒绝（CONCURRENT_EXPORT），原导出正常结束",
+      "ok": true,
+      "detail": "{\"info\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-4\",\"revision\":1},\"firstResult\":{\"ok\":true,\"file\":\"fig5-4_3d_section_v7_20261215.png\"},\"second\":{\"ok\":false,\"code\":\"CONCURRENT_EXPORT\",\"message\":\"已有导出正在进行，拒绝并发导出\"}}"
+    },
+    {
+      "name": "切路由取消旧导出，路由变化后旧 revision 失效（STALE_REVISION）",
+      "ok": true,
+      "detail": "{\"cancelScenario\":{\"info\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-4\",\"revision\":1},\"oldExport\":{\"ok\":false,\"code\":\"CANCELLED\",\"message\":\"路由变化，导出已取消\"},\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\"},\"newRevisionInfo\":{\"info\":{\"projectId\":\"7\",\"versionId\":\"7\",\"figureId\":\"fig5-6\",\"revision\":2},\"stale\":{\"ok\":false,\"code\":\"STALE_REVISION\",\"message\":\"revision 1 已失效（当前 2），请重新 await ready()\"},\"url\":\"/thesis/7/fig5-6?version=7&clean=1&mode=section\"}}"
+    },
+    {
+      "name": "离开白底路由注销 window.geomineCapture（不残留导出对象）",
+      "ok": true,
+      "detail": "{\"capture\":\"undefined\",\"debug\":\"undefined\",\"path\":\"/workspace/7\"}"
+    },
+    {
+      "name": "Esc 返回同项目同版本白名单 mode=clip（恢复剖切工具）",
+      "ok": true,
+      "detail": "/workspace/7?version=7&mode=clip"
+    },
+    {
+      "name": "Esc 无 mode 时回同项目同版本默认模型视图",
+      "ok": true,
+      "detail": "/workspace/7?version=7"
+    },
+    {
+      "name": "1280×800 白底 clean=1 无横向溢出、1920×1080 逻辑预览适配视口且无控件",
+      "ok": true,
+      "detail": "{\"overflowX\":false,\"fitInside\":true,\"canvasLogical\":\"1920x1080\",\"controls\":0,\"clean\":\"1\"}"
+    },
+    {
+      "name": "1280×800 白底 clean=0 图注在视口内且无横向溢出",
+      "ok": true,
+      "detail": "{\"overflowX\":false,\"fitInside\":true,\"captionInView\":true,\"controls\":0}"
+    },
+    {
+      "name": "剖切扫掠帧导出：4 帧同步捕获、manifest 实际参数/快照键/哈希且恢复位置游标播放状态",
+      "ok": true,
+      "detail": "{\"result\":{\"supported\":true,\"status\":\"ok\",\"n\":4},\"pngs\":[\"p6f-clip_f000_f00.png\",\"p6f-clip_f001_f01.png\",\"p6f-clip_f002_f02.png\",\"p6f-clip_f003_f03.png\"],\"restored\":{\"applied\":true,\"position\":-1518.1315063476573,\"cursorS\":3200,\"playing\":false,\"reason\":\"restored\"},\"before\":{\"sweep\":{\"target\":\"clip\",\"playing\":false,\"start\":-2173.170318603517,\"end\":-1518.1315063476573,\"step\":218.34627075195326,\"current\":-1518.1315063476573,\"resetValue\":3285.486450195314,\"originalA\":null,\"originalB\":null,\"resetSeq\":0,\"lastStepAt\":0,\"steps\":0},\"cursorS\":3200},\"after\":{\"sweep\":{\"target\":\"clip\",\"playing\":false,\"start\":-2173.170318603517,\"end\":-1518.1315063476573,\"step\":218.34627075195326,\"current\":-1518.1315063476573,\"resetValue\":3285.486450195314,\"originalA\":null,\"originalB\":null,\"resetSeq\":0,\"lastStepAt\":0,\"steps\":0},\"cursorS\":3200,\"path\":\"/workspace/7?version=7&remote=1\",\"captureApi\":\"undefined\"},\"manifest\":[{\"i\":0,\"key\":\"clip|y|1|-2173.170319|build:2|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:\",\"cap\":2},{\"i\":1,\"key\":\"clip|y|1|-1954.824048|build:3|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:\",\"cap\":3},{\"i\":2,\"key\":\"clip|y|1|-1736.477777|build:4|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:\",\"cap\":4},{\"i\":3,\"key\":\"clip|y|1|-1518.131506|build:5|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:\",\"cap\":5}]}"
+    },
+    {
+      "name": "沉陷阶段帧导出：4 阶段同步捕获、manifest 实际参数/快照键/哈希且恢复阶段与播放状态",
+      "ok": true,
+      "detail": "{\"settleOn\":1,\"pngs\":[\"p6f-settle_f000_t00m.png\",\"p6f-settle_f001_t03m.png\",\"p6f-settle_f002_t06m.png\",\"p6f-settle_f003_t12m.png\"],\"result\":{\"supported\":true,\"status\":\"ok\",\"n\":4},\"restored\":{\"applied\":true,\"stageIndex\":3,\"playing\":true,\"baselineCompare\":false,\"cursorS\":3200,\"reason\":\"restored\"},\"before\":{\"stage\":3,\"playing\":true},\"after\":{\"stage\":3,\"playing\":true},\"manifest\":[{\"time\":0,\"key\":\"settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:0\",\"stage\":0},{\"time\":3,\"key\":\"settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:1\",\"stage\":1},{\"time\":6,\"key\":\"settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:2\",\"stage\":2},{\"time\":12,\"key\":\"settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:3\",\"stage\":3}]}"
+    },
+    {
+      "name": "慢帧剖面扫掠：延迟响应下按目标剖面快照/填充完成捕获并恢复位置与游标",
+      "ok": true,
+      "detail": "{\"pngs\":[\"p6f-slow_f000_f00.png\",\"p6f-slow_f001_f01.png\",\"p6f-slow_f002_f02.png\"],\"result\":{\"supported\":true,\"status\":\"ok\",\"n\":3},\"restored\":{\"applied\":true,\"position\":0,\"cursorS\":6400,\"playing\":false,\"reason\":\"restored\"},\"manifest\":[{\"i\":0,\"key\":\"7|{\\\"modelVersionId\\\":\\\"7\\\",\\\"a\\\":{\\\"x\\\":37421672.485,\\\"y\\\":4300144.085},\\\"b\\\":{\\\"x\\\":37434472.485,\\\"y\\\":4300144.085},\\\"corridorHalfWidthM\\\":300,\\\"useResourceBoreholes\\\":true}\",\"applied\":4},{\"i\":1,\"key\":\"7|{\\\"modelVersionId\\\":\\\"7\\\",\\\"a\\\":{\\\"x\\\":37421672.485,\\\"y\\\":4300174.085},\\\"b\\\":{\\\"x\\\":37434472.485,\\\"y\\\":4300174.085},\\\"corridorHalfWidthM\\\":300,\\\"useResourceBoreholes\\\":true}\",\"applied\":5},{\"i\":2,\"key\":\"7|{\\\"modelVersionId\\\":\\\"7\\\",\\\"a\\\":{\\\"x\\\":37421672.485,\\\"y\\\":4300204.085},\\\"b\\\":{\\\"x\\\":37434472.485,\\\"y\\\":4300204.085},\\\"corridorHalfWidthM\\\":300,\\\"useResourceBoreholes\\\":true}\",\"applied\":6}]}"
+    },
+    {
+      "name": "帧超时标失败且不补旧帧：无哈希/文件、manifest 记录失败帧，恢复位置与游标",
+      "ok": true,
+      "detail": "{\"result\":{\"supported\":false,\"status\":\"failed\",\"failedFrameIndex\":0,\"error\":\"剖面填充 400.00m 等待超时（300 ms）\",\"restored\":{\"applied\":true,\"position\":400,\"cursorS\":6400,\"playing\":false,\"reason\":\"restored\"}},\"frames\":[{\"frameIndex\":0,\"time\":342,\"timeUnit\":\"ms\",\"label\":\"section offset=400.00m\",\"file\":\"\",\"width\":0,\"height\":0,\"sha256\":\"\",\"params\":{\"target\":\"section\",\"value\":400,\"start\":400,\"end\":460,\"step\":30,\"frameValueIndex\":0,\"playing\":false,\"snapshotKey\":\"\"},\"snapshotKey\":\"\",\"status\":\"failed\",\"error\":\"剖面填充 400.00m 等待超时（300 ms）\",\"capturedAt\":\"2026-12-15T15:10:21.170Z\"}],\"files\":[],\"before\":{\"sweep\":{\"target\":\"section\",\"playing\":false,\"start\":400,\"end\":460,\"step\":30,\"current\":400,\"resetValue\":0,\"originalA\":{\"x\":37421672.485,\"y\":4300144.085},\"originalB\":{\"x\":37434472.485,\"y\":4300144.085},\"resetSeq\":0,\"lastStepAt\":0,\"steps\":0},\"cursorS\":6400},\"after\":{\"sweep\":{\"target\":\"section\",\"playing\":false,\"start\":400,\"end\":460,\"step\":30,\"current\":400,\"resetValue\":0,\"originalA\":{\"x\":37421672.485,\"y\":4300144.085},\"originalB\":{\"x\":37434472.485,\"y\":4300144.085},\"resetSeq\":0,\"lastStepAt\":0,\"steps\":0},\"cursorS\":6400}}"
+    },
+    {
+      "name": "切版本取消帧导出并丢弃恢复动作（不把旧会话状态写回新版本）",
+      "ok": true,
+      "detail": "{\"before\":{\"version\":\"7\",\"sweep\":400},\"switched\":{\"versionId\":\"8\",\"error\":null},\"exported\":{\"supported\":false,\"cancelled\":true,\"error\":\"帧导出已取消（上下文切换或离开页面）\",\"restored\":{\"applied\":false,\"discarded\":true,\"reason\":\"context-changed-or-unmounted\"}}}"
+    },
+    {
+      "name": "统计与白底流程只请求 Java /java-api，无 Python 业务代理/静态模型请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面无未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "independentStats": {
+    "snapshot": {
+      "strataObjects": 8,
+      "strataLayers": 8,
+      "boreholes": 12,
+      "segments": 268,
+      "thicknessValid": 268,
+      "thicknessMissing": 0,
+      "thicknessNegative": 0,
+      "thicknessZero": 0,
+      "thicknessMin": 0.09999999999999432,
+      "thicknessMax": 73.5,
+      "collarValid": 12,
+      "collarMissing": 0,
+      "collarMin": 1174.67,
+      "collarMax": 1276.46
+    },
+    "resource": {
+      "strataObjects": 8,
+      "strataLayers": 8,
+      "boreholes": 182,
+      "segments": 3268,
+      "thicknessValid": 3268,
+      "thicknessMissing": 0,
+      "thicknessNegative": 0,
+      "thicknessZero": 4,
+      "thicknessMin": 0,
+      "thicknessMax": 107.01,
+      "collarValid": 182,
+      "collarMissing": 0,
+      "collarMin": 1145.66,
+      "collarMax": 1303.7
+    }
+  },
+  "provenance": {
+    "fig5-4": {
+      "figureId": "fig5-4",
+      "output": {
+        "file": "fig5-4_3d_section_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "b3d1169e0fdd106cf71c66a48396b478da9d53f63bc207c5bbb3714ae94fd9e3",
+        "byteLength": 1263123
+      },
+      "camera": {
+        "type": "perspective",
+        "projection": "perspective",
+        "aspect": 1.7777777777777777,
+        "position": [
+          0,
+          3999.8157931859123,
+          9660.130767743416
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "algorithmVersion": "frozen-python-section-v1",
+        "requestBody": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        },
+        "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+        "objects": 8,
+        "rings": 27,
+        "netAreaM2": 2262880.1877499926
+      },
+      "measure": null,
+      "virtualBorehole": null,
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "exportedAt": "2026-12-15T15:08:33.200Z"
+    },
+    "fig5-5": {
+      "figureId": "fig5-5",
+      "output": {
+        "file": "fig5-5_measure_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "6f761d12608fec6992199c4f8e172cbca93cf9931a8f80f27197a6c7b1ae4d84",
+        "byteLength": 1287699
+      },
+      "camera": {
+        "type": "perspective",
+        "projection": "perspective",
+        "aspect": 1.7777777777777777,
+        "position": [
+          0,
+          3999.8157931859123,
+          9660.130767743416
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "algorithmVersion": "frozen-python-section-v1",
+        "requestBody": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        },
+        "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+        "objects": 8,
+        "rings": 27,
+        "netAreaM2": 2262880.1877499926
+      },
+      "measure": {
+        "p1": {
+          "x": 37422090.05,
+          "y": 4304909.24,
+          "z": 1203.95
+        },
+        "p2": {
+          "x": 37428985.95,
+          "y": 4300395.08,
+          "z": 1219.24
+        },
+        "distanceM": 8242.045322599455,
+        "displayDistanceM": 8247.70216215908,
+        "distanceText": "8242.045 m",
+        "method": "engineeringDistance(p1, p2) = sqrt((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)",
+        "unit": "m",
+        "displayZScale": 20,
+        "source": "docs/java-backend/FIG5_MEASURE_VIRTUAL_BOREHOLE.md §2.2 固定取证点",
+        "note": "displayDistanceM 仅作 20× 显示对照，不进入工程距离与图注标注"
+      },
+      "virtualBorehole": null,
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "exportedAt": "2026-12-15T15:08:49.088Z"
+    },
+    "fig5-6": {
+      "figureId": "fig5-6",
+      "output": {
+        "file": "fig5-6_BB_section_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "8fde67fc1d84e9b3b246cbe1048e569195da606816636063489ae9b2c37c5fef",
+        "byteLength": 581747
+      },
+      "camera": null,
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "algorithmVersion": "frozen-python-section-v1",
+        "requestBody": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        },
+        "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+        "dualRequest": true,
+        "requests": [
+          "/projects/7/analysis/section",
+          "/projects/7/analysis/section-boreholes"
+        ],
+        "objects": 8,
+        "rings": 27,
+        "netAreaM2": 2262880.1877499926,
+        "corridor": {
+          "holeCount": 16,
+          "segmentCount": 305,
+          "algorithmVersion": "corridor-projection-v1",
+          "holes": [
+            "J1307",
+            "JB60",
+            "JB58",
+            "J1207",
+            "JB57",
+            "JB56",
+            "J1107",
+            "J907",
+            "J807",
+            "J707",
+            "J607",
+            "J507",
+            "J407",
+            "J307",
+            "J207",
+            "J107"
+          ]
+        }
+      },
+      "measure": null,
+      "virtualBorehole": null,
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "exportedAt": "2026-12-15T15:08:52.195Z"
+    },
+    "fig5-7": {
+      "figureId": "fig5-7",
+      "output": {
+        "file": "fig5-7_virtual_borehole_v7_20261215.png",
+        "width": 3840,
+        "height": 2160,
+        "previewWidth": 1920,
+        "previewHeight": 1080,
+        "dpr": 2,
+        "supersample": 2,
+        "background": "#FFFFFF",
+        "format": "PNG",
+        "sha256": "260e0fa801ca96723fca22ef3aa3d29023fb06087c2b1dd42499e4860ecbe365",
+        "byteLength": 1259064
+      },
+      "camera": {
+        "type": "perspective",
+        "projection": "perspective",
+        "aspect": 1.7777777777777777,
+        "position": [
+          0,
+          3999.8157931859123,
+          9660.130767743416
+        ],
+        "target": [
+          0,
+          556.1580657958984,
+          0
+        ],
+        "fov": 45,
+        "near": 1,
+        "far": 500000
+      },
+      "displayZScale": 20,
+      "visibleLayers": [
+        "风积砂层",
+        "土层",
+        "砂岩",
+        "粉砂岩",
+        "泥岩",
+        "局部煤2-2",
+        "煤3-1",
+        "下伏岩层（理论层）"
+      ],
+      "section": {
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "keepSide": "north",
+        "modelVersionId": "7",
+        "useResourceBoreholes": true,
+        "algorithmVersion": "frozen-python-section-v1",
+        "requestBody": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        },
+        "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+        "objects": 8,
+        "rings": 27,
+        "netAreaM2": 2262880.1877499926
+      },
+      "measure": null,
+      "virtualBorehole": {
+        "modelVersionId": "7",
+        "point": {
+          "x": 37428072.485,
+          "y": 4300144.085
+        },
+        "neighbors": [
+          {
+            "code": "J707",
+            "distanceM": 186.95,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707"
+          },
+          {
+            "code": "J607",
+            "distanceM": 937.47,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J607"
+          },
+          {
+            "code": "J807",
+            "distanceM": 1086.4,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J807"
+          },
+          {
+            "code": "J706",
+            "distanceM": 1146.31,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J706"
+          },
+          {
+            "code": "J608",
+            "distanceM": 1230.04,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J608"
+          },
+          {
+            "code": "J808",
+            "distanceM": 1385.23,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J808"
+          },
+          {
+            "code": "J606",
+            "distanceM": 1443.22,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J606"
+          },
+          {
+            "code": "J806",
+            "distanceM": 1575.25,
+            "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J806"
+          }
+        ],
+        "usedNeighbors": 8,
+        "nearestDistanceM": 186.95,
+        "layerCount": 17,
+        "layers": [
+          {
+            "layerName": "风积砂",
+            "topDepthM": 0,
+            "bottomDepthM": 23.46,
+            "thicknessM": 23.46,
+            "sampleCount": 8,
+            "contributingNeighborCount": 8
+          },
+          {
+            "layerName": "黄土",
+            "topDepthM": 21.39,
+            "bottomDepthM": 40.84,
+            "thicknessM": 19.45,
+            "sampleCount": 6,
+            "contributingNeighborCount": 6
+          },
+          {
+            "layerName": "粗粒砂岩",
+            "topDepthM": 44.02,
+            "bottomDepthM": 69.33,
+            "thicknessM": 25.31,
+            "sampleCount": 6,
+            "contributingNeighborCount": 6
+          },
+          {
+            "layerName": "砾岩",
+            "topDepthM": 68.18,
+            "bottomDepthM": 68.73,
+            "thicknessM": 0.55,
+            "sampleCount": 4,
+            "contributingNeighborCount": 4
+          },
+          {
+            "layerName": "粉砂岩",
+            "topDepthM": 105.5,
+            "bottomDepthM": 116.29,
+            "thicknessM": 10.79,
+            "sampleCount": 43,
+            "contributingNeighborCount": 8
+          },
+          {
+            "layerName": "细粒砂岩",
+            "topDepthM": 109.04,
+            "bottomDepthM": 115.84,
+            "thicknessM": 6.79,
+            "sampleCount": 37,
+            "contributingNeighborCount": 8
+          },
+          {
+            "layerName": "煤3-1",
+            "topDepthM": 104.83,
+            "bottomDepthM": 108.08,
+            "thicknessM": 3.24,
+            "sampleCount": 8,
+            "contributingNeighborCount": 8
+          },
+          {
+            "layerName": "中粒砂岩",
+            "topDepthM": 81.48,
+            "bottomDepthM": 92.27,
+            "thicknessM": 10.79,
+            "sampleCount": 11,
+            "contributingNeighborCount": 7
+          },
+          {
+            "layerName": "2-2煤",
+            "topDepthM": 67.89,
+            "bottomDepthM": 68.54,
+            "thicknessM": 0.65,
+            "sampleCount": 1,
+            "contributingNeighborCount": 1
+          },
+          {
+            "layerName": "泥岩",
+            "topDepthM": 105.17,
+            "bottomDepthM": 106.35,
+            "thicknessM": 1.17,
+            "sampleCount": 13,
+            "contributingNeighborCount": 5
+          },
+          {
+            "layerName": "砂质泥岩",
+            "topDepthM": 82.95,
+            "bottomDepthM": 84.77,
+            "thicknessM": 1.82,
+            "sampleCount": 3,
+            "contributingNeighborCount": 1
+          },
+          {
+            "layerName": "且粒砂岩",
+            "topDepthM": 59.24,
+            "bottomDepthM": 66.28,
+            "thicknessM": 7.04,
+            "sampleCount": 1,
+            "contributingNeighborCount": 1
+          },
+          {
+            "layerName": "煤2-2",
+            "topDepthM": 74.41,
+            "bottomDepthM": 75.68,
+            "thicknessM": 1.27,
+            "sampleCount": 2,
+            "contributingNeighborCount": 2
+          },
+          {
+            "layerName": "煤",
+            "topDepthM": 146.64,
+            "bottomDepthM": 146.87,
+            "thicknessM": 0.23,
+            "sampleCount": 2,
+            "contributingNeighborCount": 2
+          },
+          {
+            "layerName": "炭质泥岩",
+            "topDepthM": 120.58,
+            "bottomDepthM": 120.88,
+            "thicknessM": 0.3,
+            "sampleCount": 3,
+            "contributingNeighborCount": 3
+          },
+          {
+            "layerName": "盼砂质泥岩",
+            "topDepthM": 93.24,
+            "bottomDepthM": 95.74,
+            "thicknessM": 2.5,
+            "sampleCount": 1,
+            "contributingNeighborCount": 1
+          },
+          {
+            "layerName": "粉砂质泥岩",
+            "topDepthM": 102.91,
+            "bottomDepthM": 104.74,
+            "thicknessM": 1.83,
+            "sampleCount": 1,
+            "contributingNeighborCount": 1
+          }
+        ],
+        "coal31": {
+          "topDepthM": 104.83,
+          "bottomDepthM": 108.08,
+          "thicknessM": 3.24
+        },
+        "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+        "requestBody": {
+          "modelVersionId": "7",
+          "point": {
+            "x": 37428072.485,
+            "y": 4300144.085
+          },
+          "useResourceBoreholes": true
+        },
+        "responseSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca",
+        "boreholeInput": {
+          "scope": "RESOURCE",
+          "sourceVersionId": "unknown",
+          "responseSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca"
+        },
+        "source": "POST /analysis/virtual-borehole"
+      },
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "exportedAt": "2026-12-15T15:09:07.279Z"
+    }
+  },
+  "frames": {
+    "sweep": {
+      "kind": "frame-sequence",
+      "mode": "sweep",
+      "target": "clip",
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-15T15:10:02.407Z",
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "projectId": "7",
+      "versionId": "7",
+      "prefix": "p6f-clip",
+      "frameCount": 4,
+      "status": "ok",
+      "failedFrameIndex": null,
+      "frameTimeoutMs": 15000,
+      "restored": {
+        "applied": true,
+        "position": -1518.1315063476573,
+        "cursorS": 3200,
+        "playing": false,
+        "reason": "restored"
+      },
+      "frames": [
+        {
+          "frameIndex": 0,
+          "time": 348,
+          "timeUnit": "ms",
+          "label": "clip Y=-2173.17",
+          "file": "p6f-clip_f000_f00.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "ce830ce84f492c48140266a6cafe747fb68f907d5b551d53c40a1a776f2ac526",
+          "params": {
+            "target": "clip",
+            "value": -2173.170318603517,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 0,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1040.999996777339,
+            "keepLower": true,
+            "clipEnabled": true,
+            "worldPosition": -2173.170318603517,
+            "engPosition": 1040.999996777339,
+            "buildId": 2,
+            "built": true,
+            "layerCount": 1,
+            "loopCount": 1,
+            "triangleCount": 275,
+            "capEnabled": true,
+            "capBuildId": 2,
+            "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+            "verticalScale": 20,
+            "snapshotKey": "clip|y|1|-2173.170319|build:2|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+          },
+          "snapshotKey": "clip|y|1|-2173.170319|build:2|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:09:59.752Z"
+        },
+        {
+          "frameIndex": 1,
+          "time": 916,
+          "timeUnit": "ms",
+          "label": "clip Y=-1954.82",
+          "file": "p6f-clip_f001_f01.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "98d88b3b0324577d464368809b68c1fa41d8e8e482be894bd9540bfecc170d2a",
+          "params": {
+            "target": "clip",
+            "value": -1954.8240478515638,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 1,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1051.9173103149367,
+            "keepLower": true,
+            "clipEnabled": true,
+            "worldPosition": -1954.8240478515638,
+            "engPosition": 1051.9173103149367,
+            "buildId": 3,
+            "built": true,
+            "layerCount": 3,
+            "loopCount": 3,
+            "triangleCount": 579,
+            "capEnabled": true,
+            "capBuildId": 3,
+            "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+            "verticalScale": 20,
+            "snapshotKey": "clip|y|1|-1954.824048|build:3|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+          },
+          "snapshotKey": "clip|y|1|-1954.824048|build:3|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:00.323Z"
+        },
+        {
+          "frameIndex": 2,
+          "time": 1501,
+          "timeUnit": "ms",
+          "label": "clip Y=-1736.48",
+          "file": "p6f-clip_f002_f02.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "5f169722a099fd8c74f00972cd38dbeee96bc05d93a3bc88ea7107cf7f9d2577",
+          "params": {
+            "target": "clip",
+            "value": -1736.4777770996104,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 2,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1062.8346238525342,
+            "keepLower": true,
+            "clipEnabled": true,
+            "worldPosition": -1736.4777770996104,
+            "engPosition": 1062.8346238525342,
+            "buildId": 4,
+            "built": true,
+            "layerCount": 5,
+            "loopCount": 8,
+            "triangleCount": 990,
+            "capEnabled": true,
+            "capBuildId": 4,
+            "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+            "verticalScale": 20,
+            "snapshotKey": "clip|y|1|-1736.477777|build:4|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+          },
+          "snapshotKey": "clip|y|1|-1736.477777|build:4|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:00.910Z"
+        },
+        {
+          "frameIndex": 3,
+          "time": 2062,
+          "timeUnit": "ms",
+          "label": "clip Y=-1518.13",
+          "file": "p6f-clip_f003_f03.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "41ac299d9eb5ce3230d9549d661773ceebb71806c1a8c35b361daf4d99b2f40c",
+          "params": {
+            "target": "clip",
+            "value": -1518.1315063476573,
+            "start": -2173.170318603517,
+            "end": -1518.1315063476573,
+            "step": 218.34627075195326,
+            "frameValueIndex": 3,
+            "playing": false,
+            "axis": "y",
+            "engineeringValue": 1073.7519373901318,
+            "keepLower": true,
+            "clipEnabled": true,
+            "worldPosition": -1518.1315063476573,
+            "engPosition": 1073.7519373901318,
+            "buildId": 5,
+            "built": true,
+            "layerCount": 5,
+            "loopCount": 8,
+            "triangleCount": 1212,
+            "capEnabled": true,
+            "capBuildId": 5,
+            "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+            "verticalScale": 20,
+            "snapshotKey": "clip|y|1|-1518.131506|build:5|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+          },
+          "snapshotKey": "clip|y|1|-1518.131506|build:5|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:01.468Z"
+        }
+      ],
+      "note": "扫掠动画帧序列（clip）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。"
+    },
+    "settlement": {
+      "kind": "frame-sequence",
+      "mode": "settlement",
+      "target": "settlement-stage",
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-15T15:10:09.302Z",
+      "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+      "projectId": "7",
+      "versionId": "7",
+      "prefix": "p6f-settle",
+      "frameCount": 4,
+      "status": "ok",
+      "failedFrameIndex": null,
+      "frameTimeoutMs": 15000,
+      "restored": {
+        "applied": true,
+        "stageIndex": 3,
+        "playing": true,
+        "baselineCompare": false,
+        "cursorS": 3200,
+        "reason": "restored"
+      },
+      "frames": [
+        {
+          "frameIndex": 0,
+          "time": 0,
+          "timeUnit": "months",
+          "label": "t=0月",
+          "file": "p6f-settle_f000_t00m.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "9afd6322b093722627da141dc21339e6297fad0d7abeb5210087eb275e75fd43",
+          "params": {
+            "stageIndex": 0,
+            "months": 0,
+            "stageLabel": "0 个月（采前）",
+            "maxSubsidenceM": 0,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+            "appliedStageIndex": 0,
+            "boundVertices": 344047,
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:0"
+          },
+          "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:0",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:07.201Z"
+        },
+        {
+          "frameIndex": 1,
+          "time": 3,
+          "timeUnit": "months",
+          "label": "t=3月",
+          "file": "p6f-settle_f001_t03m.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "152bf9b2dd42f66fe4bc04883208688b560bff8d21202969b743c0ce4a658175",
+          "params": {
+            "stageIndex": 1,
+            "months": 3,
+            "stageLabel": "3 个月",
+            "maxSubsidenceM": 1.822503685951233,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+            "appliedStageIndex": 1,
+            "boundVertices": 344047,
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:1"
+          },
+          "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:1",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:07.554Z"
+        },
+        {
+          "frameIndex": 2,
+          "time": 6,
+          "timeUnit": "months",
+          "label": "t=6月",
+          "file": "p6f-settle_f002_t06m.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "8b487d06d23dd7b251c1f4f26271ccac15a062e9c2a727599985ff30666634c2",
+          "params": {
+            "stageIndex": 2,
+            "months": 6,
+            "stageLabel": "6 个月",
+            "maxSubsidenceM": 3.0840868949890137,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+            "appliedStageIndex": 2,
+            "boundVertices": 344047,
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:2"
+          },
+          "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:2",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:07.909Z"
+        },
+        {
+          "frameIndex": 3,
+          "time": 12,
+          "timeUnit": "months",
+          "label": "t=12月",
+          "file": "p6f-settle_f003_t12m.png",
+          "width": 1228,
+          "height": 720,
+          "sha256": "5c6fe9fa0258b32ca28bca7ef636f654228b0fb7f6c80af7451425fc24772ef8",
+          "params": {
+            "stageIndex": 3,
+            "months": 12,
+            "stageLabel": "12 个月",
+            "maxSubsidenceM": 3.9059722423553467,
+            "exaggeration": 8,
+            "colorMode": "dz",
+            "baselineCompare": false,
+            "fieldId": "1",
+            "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+            "boundLayers": 8,
+            "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+            "appliedStageIndex": 3,
+            "boundVertices": 344047,
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:3"
+          },
+          "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:3",
+          "status": "ok",
+          "capturedAt": "2026-12-15T15:10:08.268Z"
+        }
+      ],
+      "note": "沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；逐帧等待 GPU 阶段与渲染完成后捕获，超时标失败不补旧帧。"
+    }
+  },
+  "p6f": {
+    "exports": {
+      "fig5-4": {
+        "file": "fig5-4_3d_section_v7_20261215.png",
+        "provenanceFile": "fig5-4_3d_section_v7_20261215.provenance.json",
+        "sha256": "b3d1169e0fdd106cf71c66a48396b478da9d53f63bc207c5bbb3714ae94fd9e3",
+        "provenanceShaMatch": true
+      },
+      "fig5-5": {
+        "file": "fig5-5_measure_v7_20261215.png",
+        "provenanceFile": "fig5-5_measure_v7_20261215.provenance.json",
+        "sha256": "6f761d12608fec6992199c4f8e172cbca93cf9931a8f80f27197a6c7b1ae4d84",
+        "provenanceShaMatch": true
+      },
+      "fig5-6": {
+        "file": "fig5-6_BB_section_v7_20261215.png",
+        "provenanceFile": "fig5-6_BB_section_v7_20261215.provenance.json",
+        "sha256": "8fde67fc1d84e9b3b246cbe1048e569195da606816636063489ae9b2c37c5fef",
+        "provenanceShaMatch": true
+      },
+      "fig5-7": {
+        "file": "fig5-7_virtual_borehole_v7_20261215.png",
+        "provenanceFile": "fig5-7_virtual_borehole_v7_20261215.provenance.json",
+        "sha256": "260e0fa801ca96723fca22ef3aa3d29023fb06087c2b1dd42499e4860ecbe365",
+        "provenanceShaMatch": true
+      }
+    },
+    "frames": {
+      "clip": {
+        "kind": "frame-sequence",
+        "mode": "sweep",
+        "target": "clip",
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-15T15:10:02.407Z",
+        "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+        "projectId": "7",
+        "versionId": "7",
+        "prefix": "p6f-clip",
+        "frameCount": 4,
+        "status": "ok",
+        "failedFrameIndex": null,
+        "frameTimeoutMs": 15000,
+        "restored": {
+          "applied": true,
+          "position": -1518.1315063476573,
+          "cursorS": 3200,
+          "playing": false,
+          "reason": "restored"
+        },
+        "frames": [
+          {
+            "frameIndex": 0,
+            "time": 348,
+            "timeUnit": "ms",
+            "label": "clip Y=-2173.17",
+            "file": "p6f-clip_f000_f00.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "ce830ce84f492c48140266a6cafe747fb68f907d5b551d53c40a1a776f2ac526",
+            "params": {
+              "target": "clip",
+              "value": -2173.170318603517,
+              "start": -2173.170318603517,
+              "end": -1518.1315063476573,
+              "step": 218.34627075195326,
+              "frameValueIndex": 0,
+              "playing": false,
+              "axis": "y",
+              "engineeringValue": 1040.999996777339,
+              "keepLower": true,
+              "clipEnabled": true,
+              "worldPosition": -2173.170318603517,
+              "engPosition": 1040.999996777339,
+              "buildId": 2,
+              "built": true,
+              "layerCount": 1,
+              "loopCount": 1,
+              "triangleCount": 275,
+              "capEnabled": true,
+              "capBuildId": 2,
+              "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+              "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+              "verticalScale": 20,
+              "snapshotKey": "clip|y|1|-2173.170319|build:2|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+            },
+            "snapshotKey": "clip|y|1|-2173.170319|build:2|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:09:59.752Z"
+          },
+          {
+            "frameIndex": 1,
+            "time": 916,
+            "timeUnit": "ms",
+            "label": "clip Y=-1954.82",
+            "file": "p6f-clip_f001_f01.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "98d88b3b0324577d464368809b68c1fa41d8e8e482be894bd9540bfecc170d2a",
+            "params": {
+              "target": "clip",
+              "value": -1954.8240478515638,
+              "start": -2173.170318603517,
+              "end": -1518.1315063476573,
+              "step": 218.34627075195326,
+              "frameValueIndex": 1,
+              "playing": false,
+              "axis": "y",
+              "engineeringValue": 1051.9173103149367,
+              "keepLower": true,
+              "clipEnabled": true,
+              "worldPosition": -1954.8240478515638,
+              "engPosition": 1051.9173103149367,
+              "buildId": 3,
+              "built": true,
+              "layerCount": 3,
+              "loopCount": 3,
+              "triangleCount": 579,
+              "capEnabled": true,
+              "capBuildId": 3,
+              "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+              "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+              "verticalScale": 20,
+              "snapshotKey": "clip|y|1|-1954.824048|build:3|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+            },
+            "snapshotKey": "clip|y|1|-1954.824048|build:3|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:00.323Z"
+          },
+          {
+            "frameIndex": 2,
+            "time": 1501,
+            "timeUnit": "ms",
+            "label": "clip Y=-1736.48",
+            "file": "p6f-clip_f002_f02.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "5f169722a099fd8c74f00972cd38dbeee96bc05d93a3bc88ea7107cf7f9d2577",
+            "params": {
+              "target": "clip",
+              "value": -1736.4777770996104,
+              "start": -2173.170318603517,
+              "end": -1518.1315063476573,
+              "step": 218.34627075195326,
+              "frameValueIndex": 2,
+              "playing": false,
+              "axis": "y",
+              "engineeringValue": 1062.8346238525342,
+              "keepLower": true,
+              "clipEnabled": true,
+              "worldPosition": -1736.4777770996104,
+              "engPosition": 1062.8346238525342,
+              "buildId": 4,
+              "built": true,
+              "layerCount": 5,
+              "loopCount": 8,
+              "triangleCount": 990,
+              "capEnabled": true,
+              "capBuildId": 4,
+              "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+              "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+              "verticalScale": 20,
+              "snapshotKey": "clip|y|1|-1736.477777|build:4|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+            },
+            "snapshotKey": "clip|y|1|-1736.477777|build:4|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:00.910Z"
+          },
+          {
+            "frameIndex": 3,
+            "time": 2062,
+            "timeUnit": "ms",
+            "label": "clip Y=-1518.13",
+            "file": "p6f-clip_f003_f03.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "41ac299d9eb5ce3230d9549d661773ceebb71806c1a8c35b361daf4d99b2f40c",
+            "params": {
+              "target": "clip",
+              "value": -1518.1315063476573,
+              "start": -2173.170318603517,
+              "end": -1518.1315063476573,
+              "step": 218.34627075195326,
+              "frameValueIndex": 3,
+              "playing": false,
+              "axis": "y",
+              "engineeringValue": 1073.7519373901318,
+              "keepLower": true,
+              "clipEnabled": true,
+              "worldPosition": -1518.1315063476573,
+              "engPosition": 1073.7519373901318,
+              "buildId": 5,
+              "built": true,
+              "layerCount": 5,
+              "loopCount": 8,
+              "triangleCount": 1212,
+              "capEnabled": true,
+              "capBuildId": 5,
+              "visibilitySignature": "layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+              "originSignature": "37428072.48500001,4300144.084999999,1149.6585127075148",
+              "verticalScale": 20,
+              "snapshotKey": "clip|y|1|-1518.131506|build:5|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:"
+            },
+            "snapshotKey": "clip|y|1|-1518.131506|build:5|vis:layer:1|m:35:1:35::0:1|m:36:1:36::0:1|m:37:1:37::0:1|m:38:1:38::0:1|m:39:1:39::0:1|m:40:1:40::0:1|m:41:1:41::0:1|m:42:1:42::0:1|style-cat:1|style-obj:",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:01.468Z"
+          }
+        ],
+        "note": "扫掠动画帧序列（clip）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。"
+      },
+      "settlement": {
+        "kind": "frame-sequence",
+        "mode": "settlement",
+        "target": "settlement-stage",
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-15T15:10:09.302Z",
+        "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+        "projectId": "7",
+        "versionId": "7",
+        "prefix": "p6f-settle",
+        "frameCount": 4,
+        "status": "ok",
+        "failedFrameIndex": null,
+        "frameTimeoutMs": 15000,
+        "restored": {
+          "applied": true,
+          "stageIndex": 3,
+          "playing": true,
+          "baselineCompare": false,
+          "cursorS": 3200,
+          "reason": "restored"
+        },
+        "frames": [
+          {
+            "frameIndex": 0,
+            "time": 0,
+            "timeUnit": "months",
+            "label": "t=0月",
+            "file": "p6f-settle_f000_t00m.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "9afd6322b093722627da141dc21339e6297fad0d7abeb5210087eb275e75fd43",
+            "params": {
+              "stageIndex": 0,
+              "months": 0,
+              "stageLabel": "0 个月（采前）",
+              "maxSubsidenceM": 0,
+              "exaggeration": 8,
+              "colorMode": "dz",
+              "baselineCompare": false,
+              "fieldId": "1",
+              "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+              "boundLayers": 8,
+              "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+              "appliedStageIndex": 0,
+              "boundVertices": 344047,
+              "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:0"
+            },
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:0",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:07.201Z"
+          },
+          {
+            "frameIndex": 1,
+            "time": 3,
+            "timeUnit": "months",
+            "label": "t=3月",
+            "file": "p6f-settle_f001_t03m.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "152bf9b2dd42f66fe4bc04883208688b560bff8d21202969b743c0ce4a658175",
+            "params": {
+              "stageIndex": 1,
+              "months": 3,
+              "stageLabel": "3 个月",
+              "maxSubsidenceM": 1.822503685951233,
+              "exaggeration": 8,
+              "colorMode": "dz",
+              "baselineCompare": false,
+              "fieldId": "1",
+              "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+              "boundLayers": 8,
+              "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+              "appliedStageIndex": 1,
+              "boundVertices": 344047,
+              "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:1"
+            },
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:1",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:07.554Z"
+          },
+          {
+            "frameIndex": 2,
+            "time": 6,
+            "timeUnit": "months",
+            "label": "t=6月",
+            "file": "p6f-settle_f002_t06m.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "8b487d06d23dd7b251c1f4f26271ccac15a062e9c2a727599985ff30666634c2",
+            "params": {
+              "stageIndex": 2,
+              "months": 6,
+              "stageLabel": "6 个月",
+              "maxSubsidenceM": 3.0840868949890137,
+              "exaggeration": 8,
+              "colorMode": "dz",
+              "baselineCompare": false,
+              "fieldId": "1",
+              "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+              "boundLayers": 8,
+              "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+              "appliedStageIndex": 2,
+              "boundVertices": 344047,
+              "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:2"
+            },
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:2",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:07.909Z"
+          },
+          {
+            "frameIndex": 3,
+            "time": 12,
+            "timeUnit": "months",
+            "label": "t=12月",
+            "file": "p6f-settle_f003_t12m.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "5c6fe9fa0258b32ca28bca7ef636f654228b0fb7f6c80af7451425fc24772ef8",
+            "params": {
+              "stageIndex": 3,
+              "months": 12,
+              "stageLabel": "12 个月",
+              "maxSubsidenceM": 3.9059722423553467,
+              "exaggeration": 8,
+              "colorMode": "dz",
+              "baselineCompare": false,
+              "fieldId": "1",
+              "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+              "boundLayers": 8,
+              "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+              "appliedStageIndex": 3,
+              "boundVertices": 344047,
+              "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:3"
+            },
+            "snapshotKey": "settlement|1|413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418|stage:3",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:08.268Z"
+          }
+        ],
+        "note": "沉陷阶段动画 0/3/6/12 月（模拟数据 · 非实测）；逐帧等待 GPU 阶段与渲染完成后捕获，超时标失败不补旧帧。"
+      },
+      "slow": {
+        "kind": "frame-sequence",
+        "mode": "sweep",
+        "target": "section",
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-15T15:10:17.883Z",
+        "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+        "projectId": "7",
+        "versionId": "7",
+        "prefix": "p6f-slow",
+        "frameCount": 3,
+        "status": "ok",
+        "failedFrameIndex": null,
+        "frameTimeoutMs": 8000,
+        "restored": {
+          "applied": true,
+          "position": 0,
+          "cursorS": 6400,
+          "playing": false,
+          "reason": "restored"
+        },
+        "frames": [
+          {
+            "frameIndex": 0,
+            "time": 85,
+            "timeUnit": "ms",
+            "label": "section offset=0.00m",
+            "file": "p6f-slow_f000_f00.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "9d76ba2662b475031be04dc2724d97012521c92f370ff603645042183bbcdc31",
+            "params": {
+              "target": "section",
+              "value": 0,
+              "start": 0,
+              "end": 60,
+              "step": 30,
+              "frameValueIndex": 0,
+              "playing": false,
+              "offsetM": 0,
+              "originalA": {
+                "x": 37421672.485,
+                "y": 4300144.085
+              },
+              "originalB": {
+                "x": 37434472.485,
+                "y": 4300144.085
+              },
+              "line": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300144.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300144.085
+                }
+              },
+              "resultLine": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300144.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300144.085
+                }
+              },
+              "targetSeq": 4,
+              "appliedSeq": 4,
+              "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "modelVersionId": "7",
+              "algorithmVersion": "frozen-python-section-v1",
+              "objectCount": 8,
+              "ringCount": 27,
+              "netAreaM2": 2262880.1877499926,
+              "fillBuilt": true,
+              "fillTriangles": 5084,
+              "sectionStale": false,
+              "sessionEpoch": 3,
+              "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+            },
+            "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:14.134Z"
+          },
+          {
+            "frameIndex": 1,
+            "time": 1510,
+            "timeUnit": "ms",
+            "label": "section offset=30.00m",
+            "file": "p6f-slow_f001_f01.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "1d899dec112a6c31d2c3a41b8bf4c8d82460b2417b19b9f734cc7acc0066d837",
+            "params": {
+              "target": "section",
+              "value": 30,
+              "start": 0,
+              "end": 60,
+              "step": 30,
+              "frameValueIndex": 1,
+              "playing": false,
+              "offsetM": 30,
+              "originalA": {
+                "x": 37421672.485,
+                "y": 4300144.085
+              },
+              "originalB": {
+                "x": 37434472.485,
+                "y": 4300144.085
+              },
+              "line": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300174.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300174.085
+                }
+              },
+              "resultLine": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300174.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300174.085
+                }
+              },
+              "targetSeq": 5,
+              "appliedSeq": 5,
+              "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "modelVersionId": "7",
+              "algorithmVersion": "frozen-python-section-v1",
+              "objectCount": 8,
+              "ringCount": 30,
+              "netAreaM2": 2266672.795649999,
+              "fillBuilt": true,
+              "fillTriangles": 5812,
+              "sectionStale": false,
+              "sessionEpoch": 3,
+              "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+            },
+            "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300174.085},\"b\":{\"x\":37434472.485,\"y\":4300174.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:15.685Z"
+          },
+          {
+            "frameIndex": 2,
+            "time": 2986,
+            "timeUnit": "ms",
+            "label": "section offset=60.00m",
+            "file": "p6f-slow_f002_f02.png",
+            "width": 1228,
+            "height": 720,
+            "sha256": "07132045e14864023c1de64228f1188cb7c94be5fcc5f586b57815fd074a464a",
+            "params": {
+              "target": "section",
+              "value": 60,
+              "start": 0,
+              "end": 60,
+              "step": 30,
+              "frameValueIndex": 2,
+              "playing": false,
+              "offsetM": 60,
+              "originalA": {
+                "x": 37421672.485,
+                "y": 4300144.085
+              },
+              "originalB": {
+                "x": 37434472.485,
+                "y": 4300144.085
+              },
+              "line": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300204.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300204.085
+                }
+              },
+              "resultLine": {
+                "a": {
+                  "x": 37421672.485,
+                  "y": 4300204.085
+                },
+                "b": {
+                  "x": 37434472.485,
+                  "y": 4300204.085
+                }
+              },
+              "targetSeq": 6,
+              "appliedSeq": 6,
+              "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+              "modelVersionId": "7",
+              "algorithmVersion": "frozen-python-section-v1",
+              "objectCount": 8,
+              "ringCount": 31,
+              "netAreaM2": 2270458.6458500023,
+              "fillBuilt": true,
+              "fillTriangles": 5918,
+              "sectionStale": false,
+              "sessionEpoch": 3,
+              "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}"
+            },
+            "snapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300204.085},\"b\":{\"x\":37434472.485,\"y\":4300204.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+            "status": "ok",
+            "capturedAt": "2026-12-15T15:10:17.185Z"
+          }
+        ],
+        "note": "扫掠动画帧序列（section）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。"
+      },
+      "timeout": {
+        "kind": "frame-sequence",
+        "mode": "sweep",
+        "target": "section",
+        "schemaVersion": 1,
+        "generatedAt": "2026-12-15T15:10:21.170Z",
+        "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+        "projectId": "7",
+        "versionId": "7",
+        "prefix": "p6f-timeout",
+        "frameCount": 1,
+        "status": "failed",
+        "failedFrameIndex": 0,
+        "error": "剖面填充 400.00m 等待超时（300 ms）",
+        "frameTimeoutMs": 300,
+        "restored": {
+          "applied": true,
+          "position": 400,
+          "cursorS": 6400,
+          "playing": false,
+          "reason": "restored"
+        },
+        "frames": [
+          {
+            "frameIndex": 0,
+            "time": 342,
+            "timeUnit": "ms",
+            "label": "section offset=400.00m",
+            "file": "",
+            "width": 0,
+            "height": 0,
+            "sha256": "",
+            "params": {
+              "target": "section",
+              "value": 400,
+              "start": 400,
+              "end": 460,
+              "step": 30,
+              "frameValueIndex": 0,
+              "playing": false,
+              "snapshotKey": ""
+            },
+            "snapshotKey": "",
+            "status": "failed",
+            "error": "剖面填充 400.00m 等待超时（300 ms）",
+            "capturedAt": "2026-12-15T15:10:21.170Z"
+          }
+        ],
+        "note": "扫掠动画帧序列（section）；逐帧等待目标填充/封口与渲染完成后捕获，超时标失败不补旧帧；已恢复导出前状态。"
+      },
+      "switchCancelled": {
+        "supported": false,
+        "cancelled": true,
+        "restored": {
+          "applied": false,
+          "discarded": true,
+          "reason": "context-changed-or-unmounted"
+        }
+      }
+    },
+    "errors": {},
+    "redirects": {},
+    "auth": {
+      "auth401": {
+        "errorCode": "AUTH_401",
+        "readyCode": "AUTH_401",
+        "expect": "登录已失效（401）"
+      },
+      "auth403": {
+        "errorCode": "FORBIDDEN_403",
+        "readyCode": "FORBIDDEN_403",
+        "expect": "无权限（403）"
+      },
+      "auth404": {
+        "errorCode": "NOT_FOUND_404",
+        "readyCode": "NOT_FOUND_404",
+        "expect": "未找到（404）"
+      },
+      "business": {
+        "errorCode": "BUSINESS_ERROR",
+        "readyCode": "BUSINESS_ERROR",
+        "expect": "注入业务错误"
+      }
+    }
+  },
+  "exportedFiles": {
+    "figures": [
+      "fig5-4_3d_section_v7_20261215.png",
+      "fig5-4_3d_section_v7_20261215.provenance.json",
+      "fig5-5_measure_v7_20261215.png",
+      "fig5-5_measure_v7_20261215.provenance.json",
+      "fig5-6_BB_section_v7_20261215.png",
+      "fig5-6_BB_section_v7_20261215.provenance.json",
+      "fig5-7_virtual_borehole_v7_20261215.png",
+      "fig5-7_virtual_borehole_v7_20261215.provenance.json"
+    ],
+    "frames": [
+      "p6f-clip_f000_f00.png",
+      "p6f-clip_f001_f01.png",
+      "p6f-clip_f002_f02.png",
+      "p6f-clip_f003_f03.png",
+      "p6f-clip_manifest.json",
+      "p6f-settle_f000_t00m.png",
+      "p6f-settle_f001_t03m.png",
+      "p6f-settle_f002_t06m.png",
+      "p6f-settle_f003_t12m.png",
+      "p6f-settle_manifest.json",
+      "p6f-slow_f000_f00.png",
+      "p6f-slow_f001_f01.png",
+      "p6f-slow_f002_f02.png",
+      "p6f-slow_manifest.json"
+    ]
+  },
+  "network": {
+    "sectionRequests": 16,
+    "corridorRequests": 12,
+    "virtualRequests": 1,
+    "pythonBusinessRequests": 0
+  }
+}

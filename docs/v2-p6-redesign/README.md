@@ -459,4 +459,23 @@ cd ../backend-java && mvn test
 ```
 
 P6f 已完成（白底去入口、规范 URL/脚本 API 与帧导出同步）：见 [p6f/README.md](p6f/README.md)。
-未完成（留给下一批）：P6g（集成与交付门槛、总回归）。
+
+---
+
+# P6 返工第四批：P6g 集成与交付门槛（2026-12-15）
+
+交付门槛证据、全量回归与验收说明统一归档在 [final/README.md](final/README.md)（数据对账与哈希自检见
+[final/reconciliation.json](final/reconciliation.json)、[final/hashes.json](final/hashes.json)）。
+
+- **自动化**：`verify-p6-delivery-evidence.mjs` **74/74**；前端构建通过；Java `mvn test` 258 项 / 255 通过 / 0 失败 / 3 跳过；
+  P6a 43/43、P6b 工作台 76/76、P6 62/62、P6c/P6d 82/82（首跑 ECharts tooltip 控制台偶发 81/82 已留档，重跑 82/82）、
+  P6e 102/102、U02 25/25、U03 14/14、真实证据 15/15、P1 81/81、P2 轴切 23/23、测距虚拟孔 34/34、P4 40/40、
+  P5A 59/59、P5B 123/123、P5C 46/46、P5D 62/62；夹具单列：W405 38/38、F1 33/33、F3 53/53（临时服务已停止）；
+  新增 `verify-p6-flow.mjs`（§3 连续操作流程，1920/1280 两档）**24/24**、`verify-p6-java-only.mjs`
+  （关 Python 代理下 14 条普通路由零旧业务请求/零旧 WS）**16/16**。
+- **真实缺陷修复**：切统计再返回时 `SelectionManager.setEnabled(false)` 触发 `onSelect(null)` 会清空锁定层（L06 回落 L01、
+  读数由 3.258 m 变 23.005 m）；改为程序性暂停静默保留选中/锁定状态（`SelectionManager.ts` + `SceneCanvas.vue`），
+  修复后相关回归与 §3 流程全过。
+- **交付门槛**：双尺寸关键帧/流程截图与统计四视图（`final/keyframes/`、`final/flow/`）、数据对账 JSON、请求序号与延迟日志及
+  性能分位、四图 PNG+provenance 与帧序列+manifest 哈希复核、失败项与复现命令清单、自动化/业主走查分列均已登记于
+  [final/README.md](final/README.md)。业主走查待执行；P7 旧路径/数据未删除。

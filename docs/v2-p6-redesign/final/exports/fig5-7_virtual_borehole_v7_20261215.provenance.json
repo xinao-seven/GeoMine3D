@@ -1,0 +1,583 @@
+{
+  "figureId": "fig5-7",
+  "projectId": "7",
+  "versionId": "7",
+  "source": "java",
+  "exportedAt": "2026-12-15T15:09:07.279Z",
+  "appCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+  "buildCommit": "96a3ba34a75a93be6298ea46771cca7be975af18",
+  "output": {
+    "file": "fig5-7_virtual_borehole_v7_20261215.png",
+    "width": 3840,
+    "height": 2160,
+    "previewWidth": 1920,
+    "previewHeight": 1080,
+    "dpr": 2,
+    "supersample": 2,
+    "background": "#FFFFFF",
+    "format": "PNG",
+    "sha256": "260e0fa801ca96723fca22ef3aa3d29023fb06087c2b1dd42499e4860ecbe365",
+    "byteLength": 1259064
+  },
+  "camera": {
+    "type": "perspective",
+    "projection": "perspective",
+    "aspect": 1.7777777777777777,
+    "position": [
+      0,
+      3999.8157931859123,
+      9660.130767743416
+    ],
+    "target": [
+      0,
+      556.1580657958984,
+      0
+    ],
+    "fov": 45,
+    "near": 1,
+    "far": 500000
+  },
+  "projection": {
+    "type": "perspective",
+    "aspect": 1.7777777777777777,
+    "previewWidth": 1920,
+    "previewHeight": 1080,
+    "outputWidth": 3840,
+    "outputHeight": 2160
+  },
+  "origin": {
+    "x": 37428072.48500001,
+    "y": 4300144.084999999,
+    "z": 1149.6585127075148,
+    "displayZScale": 20,
+    "source": "version.originM"
+  },
+  "displayZScale": 20,
+  "visibleLayers": [
+    "风积砂层",
+    "土层",
+    "砂岩",
+    "粉砂岩",
+    "泥岩",
+    "局部煤2-2",
+    "煤3-1",
+    "下伏岩层（理论层）"
+  ],
+  "visibleObjects": [
+    "L01:风积砂层",
+    "L02:土层",
+    "U04F1:砂岩",
+    "U04F2:粉砂岩",
+    "U04F3:泥岩",
+    "C22:局部煤2-2",
+    "L06:煤3-1",
+    "L07:下伏岩层（理论层）"
+  ],
+  "dataSources": [
+    "GET /api/v1/projects/7/versions/7/assets",
+    "GET /api/v1/projects/7/versions/7/boreholes",
+    "POST /api/v1/projects/7/analysis/section",
+    "POST /api/v1/projects/7/analysis/virtual-borehole"
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "clientPath": "/java-api/v1/auth/login",
+      "params": {
+        "redacted": true
+      },
+      "redacted": [
+        "credentials"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7",
+      "clientPath": "/java-api/v1/projects/7",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions",
+      "clientPath": "/java-api/v1/projects/7/versions",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/7/analysis/section",
+      "clientPath": "/java-api/v1/projects/7/analysis/section",
+      "params": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      },
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/boreholes",
+      "clientPath": "/java-api/v1/projects/7/versions/7/boreholes",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/35/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/7/analysis/virtual-borehole",
+      "clientPath": "/java-api/v1/projects/7/analysis/virtual-borehole",
+      "params": {
+        "modelVersionId": "7",
+        "point": {
+          "x": 37428072.485,
+          "y": 4300144.085
+        },
+        "useResourceBoreholes": true
+      },
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/36/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/37/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/38/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/39/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/40/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/41/file?variant=render",
+      "params": null,
+      "redacted": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "clientPath": "/java-api/v1/projects/7/versions/7/assets/42/file?variant=render",
+      "params": null,
+      "redacted": []
+    }
+  ],
+  "analysis": {
+    "section": {
+      "endpoint": "POST /api/v1/projects/7/analysis/section",
+      "algorithmVersion": "frozen-python-section-v1",
+      "request": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      },
+      "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+      "resultSummary": {
+        "modelVersionId": "7",
+        "algorithmVersion": "frozen-python-section-v1",
+        "objectCount": 8,
+        "ringCount": 27,
+        "netAreaM2": 2262880.1877499926,
+        "lengthM": 12800,
+        "corridorHalfWidthM": 300,
+        "zRangeM": [
+          1041,
+          1293.34
+        ],
+        "skipped": []
+      }
+    },
+    "corridor": null,
+    "virtualBorehole": {
+      "endpoint": "POST /api/v1/projects/7/analysis/virtual-borehole",
+      "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+      "request": {
+        "modelVersionId": "7",
+        "point": {
+          "x": 37428072.485,
+          "y": 4300144.085
+        },
+        "useResourceBoreholes": true
+      },
+      "responseSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca",
+      "resultSummary": {
+        "modelVersionId": "7",
+        "layerCount": 17,
+        "usedNeighbors": 8,
+        "nearestDistanceM": 186.95,
+        "coal31": {
+          "topDepthM": 104.83,
+          "bottomDepthM": 108.08,
+          "thicknessM": 3.24
+        }
+      },
+      "sourceRefs": {
+        "count": 158,
+        "sample": [
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET10:EV10",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET11:EV11",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET12:EV12",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET13:EV13",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET14:EV14",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET15:EV15",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET16:EV16",
+          "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET17:EV17"
+        ],
+        "sha256": "a39463d52063f2b076b0f0aa8ef6cd35778b74ddcc52c3ab4f8752ab556ec549"
+      }
+    },
+    "measure": null
+  },
+  "boreholeInput": {
+    "scope": "RESOURCE",
+    "useResourceBoreholes": true,
+    "requestedVersionId": "7",
+    "sourceVersionId": "unknown",
+    "sourceVersionNote": "响应未携带全量孔来源版本，按 unknown 记录，不按项目号推断",
+    "responses": {
+      "sectionSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+      "corridorSha256": null,
+      "virtualBoreholeSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca"
+    },
+    "corridorSourceRefs": null,
+    "virtualSourceRefs": {
+      "count": 158,
+      "sample": [
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET10:EV10",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET11:EV11",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET12:EV12",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET13:EV13",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET14:EV14",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET15:EV15",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET16:EV16",
+        "excel:J301-J1309钻孔地层统计.xlsx#Sheet1!ET17:EV17"
+      ],
+      "sha256": "a39463d52063f2b076b0f0aa8ef6cd35778b74ddcc52c3ab4f8752ab556ec549"
+    },
+    "frozenBoreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "note": "版本冻结 boreholeSnapshotSha256 仅证明版本原生快照，不能证明全量 RESOURCE 输入；全量响应摘要与来源引用另列。"
+  },
+  "section": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300,
+    "keepSide": "north",
+    "modelVersionId": "7",
+    "useResourceBoreholes": true,
+    "algorithmVersion": "frozen-python-section-v1",
+    "requestBody": {
+      "modelVersionId": "7",
+      "a": {
+        "x": 37421672.485,
+        "y": 4300144.085
+      },
+      "b": {
+        "x": 37434472.485,
+        "y": 4300144.085
+      },
+      "corridorHalfWidthM": 300,
+      "useResourceBoreholes": true
+    },
+    "responseSha256": "e0231b397e0ed1a3a47e6ecca1904d7478217a3e8ebe913f8cd5dca8e2044c29",
+    "objects": 8,
+    "rings": 27,
+    "netAreaM2": 2262880.1877499926
+  },
+  "virtualBorehole": {
+    "modelVersionId": "7",
+    "point": {
+      "x": 37428072.485,
+      "y": 4300144.085
+    },
+    "neighbors": [
+      {
+        "code": "J707",
+        "distanceM": 186.95,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707"
+      },
+      {
+        "code": "J607",
+        "distanceM": 937.47,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J607"
+      },
+      {
+        "code": "J807",
+        "distanceM": 1086.4,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J807"
+      },
+      {
+        "code": "J706",
+        "distanceM": 1146.31,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J706"
+      },
+      {
+        "code": "J608",
+        "distanceM": 1230.04,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J608"
+      },
+      {
+        "code": "J808",
+        "distanceM": 1385.23,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J808"
+      },
+      {
+        "code": "J606",
+        "distanceM": 1443.22,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J606"
+      },
+      {
+        "code": "J806",
+        "distanceM": 1575.25,
+        "sourceRef": "modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J806"
+      }
+    ],
+    "usedNeighbors": 8,
+    "nearestDistanceM": 186.95,
+    "layerCount": 17,
+    "layers": [
+      {
+        "layerName": "风积砂",
+        "topDepthM": 0,
+        "bottomDepthM": 23.46,
+        "thicknessM": 23.46,
+        "sampleCount": 8,
+        "contributingNeighborCount": 8
+      },
+      {
+        "layerName": "黄土",
+        "topDepthM": 21.39,
+        "bottomDepthM": 40.84,
+        "thicknessM": 19.45,
+        "sampleCount": 6,
+        "contributingNeighborCount": 6
+      },
+      {
+        "layerName": "粗粒砂岩",
+        "topDepthM": 44.02,
+        "bottomDepthM": 69.33,
+        "thicknessM": 25.31,
+        "sampleCount": 6,
+        "contributingNeighborCount": 6
+      },
+      {
+        "layerName": "砾岩",
+        "topDepthM": 68.18,
+        "bottomDepthM": 68.73,
+        "thicknessM": 0.55,
+        "sampleCount": 4,
+        "contributingNeighborCount": 4
+      },
+      {
+        "layerName": "粉砂岩",
+        "topDepthM": 105.5,
+        "bottomDepthM": 116.29,
+        "thicknessM": 10.79,
+        "sampleCount": 43,
+        "contributingNeighborCount": 8
+      },
+      {
+        "layerName": "细粒砂岩",
+        "topDepthM": 109.04,
+        "bottomDepthM": 115.84,
+        "thicknessM": 6.79,
+        "sampleCount": 37,
+        "contributingNeighborCount": 8
+      },
+      {
+        "layerName": "煤3-1",
+        "topDepthM": 104.83,
+        "bottomDepthM": 108.08,
+        "thicknessM": 3.24,
+        "sampleCount": 8,
+        "contributingNeighborCount": 8
+      },
+      {
+        "layerName": "中粒砂岩",
+        "topDepthM": 81.48,
+        "bottomDepthM": 92.27,
+        "thicknessM": 10.79,
+        "sampleCount": 11,
+        "contributingNeighborCount": 7
+      },
+      {
+        "layerName": "2-2煤",
+        "topDepthM": 67.89,
+        "bottomDepthM": 68.54,
+        "thicknessM": 0.65,
+        "sampleCount": 1,
+        "contributingNeighborCount": 1
+      },
+      {
+        "layerName": "泥岩",
+        "topDepthM": 105.17,
+        "bottomDepthM": 106.35,
+        "thicknessM": 1.17,
+        "sampleCount": 13,
+        "contributingNeighborCount": 5
+      },
+      {
+        "layerName": "砂质泥岩",
+        "topDepthM": 82.95,
+        "bottomDepthM": 84.77,
+        "thicknessM": 1.82,
+        "sampleCount": 3,
+        "contributingNeighborCount": 1
+      },
+      {
+        "layerName": "且粒砂岩",
+        "topDepthM": 59.24,
+        "bottomDepthM": 66.28,
+        "thicknessM": 7.04,
+        "sampleCount": 1,
+        "contributingNeighborCount": 1
+      },
+      {
+        "layerName": "煤2-2",
+        "topDepthM": 74.41,
+        "bottomDepthM": 75.68,
+        "thicknessM": 1.27,
+        "sampleCount": 2,
+        "contributingNeighborCount": 2
+      },
+      {
+        "layerName": "煤",
+        "topDepthM": 146.64,
+        "bottomDepthM": 146.87,
+        "thicknessM": 0.23,
+        "sampleCount": 2,
+        "contributingNeighborCount": 2
+      },
+      {
+        "layerName": "炭质泥岩",
+        "topDepthM": 120.58,
+        "bottomDepthM": 120.88,
+        "thicknessM": 0.3,
+        "sampleCount": 3,
+        "contributingNeighborCount": 3
+      },
+      {
+        "layerName": "盼砂质泥岩",
+        "topDepthM": 93.24,
+        "bottomDepthM": 95.74,
+        "thicknessM": 2.5,
+        "sampleCount": 1,
+        "contributingNeighborCount": 1
+      },
+      {
+        "layerName": "粉砂质泥岩",
+        "topDepthM": 102.91,
+        "bottomDepthM": 104.74,
+        "thicknessM": 1.83,
+        "sampleCount": 1,
+        "contributingNeighborCount": 1
+      }
+    ],
+    "coal31": {
+      "topDepthM": 104.83,
+      "bottomDepthM": 108.08,
+      "thicknessM": 3.24
+    },
+    "algorithmVersion": "analysis_service.virtual_borehole@9bbdca6d",
+    "requestBody": {
+      "modelVersionId": "7",
+      "point": {
+        "x": 37428072.485,
+        "y": 4300144.085
+      },
+      "useResourceBoreholes": true
+    },
+    "responseSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca",
+    "boreholeInput": {
+      "scope": "RESOURCE",
+      "sourceVersionId": "unknown",
+      "responseSha256": "c3a180964428ce2fb735157479ecfcd14e1215ba63212772e79c20112c3890ca"
+    },
+    "source": "POST /analysis/virtual-borehole"
+  },
+  "measure": null,
+  "package": {
+    "versionId": "7",
+    "label": "hybrid_five_unit_gpr_engineering_20261204",
+    "state": "READY",
+    "crsKey": "Gauss-Kruger",
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "snapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "displayZScale": 20,
+    "originM": {
+      "x": 37428072.48500001,
+      "y": 4300144.084999999,
+      "z": 1149.6585127075148
+    },
+    "sealedAt": "2026-12-09T16:53:37.602901Z"
+  },
+  "chart": null,
+  "legend": {
+    "position": "bottom-right",
+    "items": 8,
+    "fontPx": 12
+  },
+  "notes": "虚拟孔经 POST /analysis/virtual-borehole 取当前版本结果；层段数量/颜色取 Java 响应，煤3-1 读数随同一版本实测口径。"
+}

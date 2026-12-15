@@ -1,0 +1,1897 @@
+{
+  "generatedAt": "2026-12-15T15:21:16.445Z",
+  "baselineVersion": "P6 方案 §5（2026-12-15，Java 项目 7 / 版本 7）",
+  "logs": {
+    "p6-data": {
+      "label": "P6a 数据与基准",
+      "passed": 43,
+      "expected": 43,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-data.log"
+    },
+    "workbench": {
+      "label": "P6b 工作台/四视图（同时为 P2 工作台）",
+      "passed": 76,
+      "expected": 76,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-workbench-rerun.log"
+    },
+    "p2-workbench-first": {
+      "label": "P2 工作台（P6g 首跑）",
+      "passed": 76,
+      "expected": 76,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-workbench.log"
+    },
+    "p6": {
+      "label": "P6 回归（统计/白底/帧导出）",
+      "passed": 62,
+      "expected": 62,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-rerun.log"
+    },
+    "p6-linkage": {
+      "label": "P6c/P6d 联动 + 性能分位",
+      "passed": 82,
+      "expected": 82,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-linkage-rerun.log"
+    },
+    "p6-tools": {
+      "label": "P6e 其余工具",
+      "passed": 102,
+      "expected": 102,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-tools-rerun.log"
+    },
+    "u02": {
+      "label": "U02 上下文/路由",
+      "passed": 25,
+      "expected": 25,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-u02.log"
+    },
+    "u03": {
+      "label": "U03 总览/白底",
+      "passed": 14,
+      "expected": 14,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-u03.log"
+    },
+    "capture-u03": {
+      "label": "U03 真实证据",
+      "passed": 15,
+      "expected": 15,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/capture-u03.log"
+    },
+    "p1": {
+      "label": "P1 勘探线",
+      "passed": 81,
+      "expected": 81,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p1.log"
+    },
+    "p2-clip": {
+      "label": "P2 三轴剖切",
+      "passed": 23,
+      "expected": 23,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p2-clip.log"
+    },
+    "p2-measure": {
+      "label": "P2 测距/虚拟孔",
+      "passed": 34,
+      "expected": 34,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p2-measure.log"
+    },
+    "p4": {
+      "label": "P4 沉陷正式场",
+      "passed": 40,
+      "expected": 40,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p4-settlement.log"
+    },
+    "p5a": {
+      "label": "P5A 设置/工具开关",
+      "passed": 59,
+      "expected": 59,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5a.log"
+    },
+    "p5b": {
+      "label": "P5B 资源/钻孔口径",
+      "passed": 123,
+      "expected": 123,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5b.log"
+    },
+    "p5c": {
+      "label": "P5C 标量着色/标签",
+      "passed": 46,
+      "expected": 46,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5c.log"
+    },
+    "p5d": {
+      "label": "P5D 视图/投影/动画",
+      "passed": 62,
+      "expected": 62,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5d.log"
+    },
+    "w405": {
+      "label": "W405 Java 剖面（临时 5178 fixture）",
+      "passed": 38,
+      "expected": 38,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-w405.log"
+    },
+    "f1": {
+      "label": "F1 剖面填充（临时 5173 fixture）",
+      "passed": 33,
+      "expected": 33,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-f1.log"
+    },
+    "f3": {
+      "label": "F3 3D/2D 联动 + 书签（临时 5173 fixture）",
+      "passed": 53,
+      "expected": 53,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-f3.log"
+    },
+    "flow": {
+      "label": "P6g §3 连续操作流程",
+      "passed": 24,
+      "expected": 24,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/verify-p6-flow.log"
+    },
+    "java-only": {
+      "label": "P6g 关 Python 代理 Java 主链路审计",
+      "passed": 16,
+      "expected": 16,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/verify-p6-java-only.log"
+    }
+  },
+  "reconciliation": {
+    "identity": {
+      "project": {
+        "id": "7",
+        "name": "锦界煤矿三维地质模型",
+        "activeVersionId": "7",
+        "crsKey": "Gauss-Kruger"
+      },
+      "version": {
+        "id": "7",
+        "versionNo": 1,
+        "state": "READY",
+        "crsKey": "Gauss-Kruger",
+        "originM": {
+          "x": 37428072.48500001,
+          "y": 4300144.084999999,
+          "z": 1149.6585127075148
+        },
+        "displayZScale": 20,
+        "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+        "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+        "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+      }
+    },
+    "assets": {
+      "objects": 8,
+      "layers": 8,
+      "kindCount": {
+        "explicit": 5,
+        "implicit": 3,
+        "other": 0
+      },
+      "hashesComplete": 8,
+      "sharedGeometry": 8,
+      "unidentified": 0,
+      "catalog": [
+        {
+          "code": "L01",
+          "name": "风积砂层",
+          "kind": "explicit",
+          "layerIndex": 1
+        },
+        {
+          "code": "L02",
+          "name": "土层",
+          "kind": "explicit",
+          "layerIndex": 2
+        },
+        {
+          "code": "U04F1",
+          "name": "砂岩",
+          "kind": "implicit",
+          "layerIndex": 3
+        },
+        {
+          "code": "U04F2",
+          "name": "粉砂岩",
+          "kind": "implicit",
+          "layerIndex": 4
+        },
+        {
+          "code": "U04F3",
+          "name": "泥岩",
+          "kind": "implicit",
+          "layerIndex": 5
+        },
+        {
+          "code": "C22",
+          "name": "局部煤2-2",
+          "kind": "explicit",
+          "layerIndex": 6
+        },
+        {
+          "code": "L06",
+          "name": "煤3-1",
+          "kind": "explicit",
+          "layerIndex": 7
+        },
+        {
+          "code": "L07",
+          "name": "下伏岩层（理论层）",
+          "kind": "explicit",
+          "layerIndex": 8
+        }
+      ]
+    },
+    "auxiliary": {
+      "total": 2,
+      "roadways": [
+        {
+          "id": "1",
+          "kind": "roadway",
+          "code": "roadways",
+          "shiftM": 0.321506,
+          "shiftApplied": true
+        }
+      ],
+      "workingFaces": [
+        {
+          "id": "2",
+          "kind": "workingFace",
+          "code": "working_faces",
+          "shiftM": 0.321506,
+          "shiftApplied": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "kind": "roadway",
+          "code": "roadways",
+          "shiftM": 0.321506,
+          "shiftApplied": true
+        },
+        {
+          "id": "2",
+          "kind": "workingFace",
+          "code": "working_faces",
+          "shiftM": 0.321506,
+          "shiftApplied": true
+        }
+      ]
+    },
+    "settlementField": {
+      "id": "1",
+      "fieldName": "formal_8obj_pim_v1",
+      "dataKind": "simulated",
+      "layerCount": 8,
+      "vertexCount": 344047,
+      "stageCount": 4,
+      "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+      "peakM": 3.905972,
+      "stages": [
+        {
+          "months": 0,
+          "maxSubsidenceM": 0,
+          "affectedVertices": 0
+        },
+        {
+          "months": 3,
+          "maxSubsidenceM": 1.823,
+          "affectedVertices": 195512
+        },
+        {
+          "months": 6,
+          "maxSubsidenceM": 3.084,
+          "affectedVertices": 206014
+        },
+        {
+          "months": 12,
+          "maxSubsidenceM": 3.906,
+          "affectedVertices": 209513
+        }
+      ]
+    },
+    "resource": {
+      "holes": 182,
+      "segments": 3268,
+      "sourceVersions": [
+        "8"
+      ],
+      "depth": {
+        "valid": 182,
+        "missing": 0,
+        "sum": 25399.53,
+        "mean": 139.558,
+        "min": 42.35,
+        "max": 287.7
+      },
+      "collar": {
+        "valid": 182,
+        "missing": 0,
+        "min": 1145.66,
+        "max": 1303.7,
+        "mean": 1216.617,
+        "bins": [
+          11,
+          23,
+          39,
+          35,
+          35,
+          23,
+          10,
+          6
+        ]
+      },
+      "thickness": {
+        "valid": 3268,
+        "missing": 0,
+        "negative": 0,
+        "zero": 4,
+        "min": 0,
+        "max": 107.01,
+        "mean": 7.772,
+        "bins": [
+          2746,
+          329,
+          100,
+          36,
+          31,
+          16,
+          8,
+          2
+        ]
+      },
+      "xy": {
+        "valid": 182,
+        "missing": 0,
+        "xMin": 37421984,
+        "xMax": 37434160.97,
+        "yMin": 4293968.24,
+        "yMax": 4306319.93
+      }
+    },
+    "snapshot": {
+      "holes": 12,
+      "segments": 268,
+      "sourceVersions": [
+        "7"
+      ],
+      "depth": {
+        "valid": 12,
+        "missing": 0,
+        "sum": 1871.32,
+        "mean": 155.943,
+        "min": 91.03,
+        "max": 242.8
+      },
+      "collar": {
+        "valid": 12,
+        "missing": 0,
+        "min": 1174.67,
+        "max": 1276.46,
+        "mean": 1216.891,
+        "bins": [
+          3,
+          0,
+          2,
+          3,
+          1,
+          2,
+          0,
+          1
+        ]
+      },
+      "thickness": {
+        "valid": 268,
+        "missing": 0,
+        "negative": 0,
+        "zero": 0,
+        "min": 0.1,
+        "max": 73.5,
+        "mean": 6.983,
+        "bins": [
+          207,
+          37,
+          11,
+          5,
+          2,
+          4,
+          1,
+          1
+        ]
+      },
+      "xy": {
+        "valid": 12,
+        "missing": 0,
+        "xMin": 37422006.16,
+        "xMax": 37433998.83,
+        "yMin": 4299950.74,
+        "yMax": 4300437.65
+      }
+    },
+    "sectionLines": [
+      {
+        "d": 0,
+        "objectCount": 8,
+        "ringCount": 27,
+        "corridor": {
+          "holeCount": 16,
+          "segmentCount": 305
+        },
+        "fullNetAreaM2": 2262880.188,
+        "l06NetAreaM2": 42698,
+        "l06TopM": 1110.18,
+        "l06BottomM": 1107.006,
+        "l06ThicknessM": 3.174,
+        "body": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300144.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300144.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        }
+      },
+      {
+        "d": 200,
+        "objectCount": 8,
+        "ringCount": 23,
+        "corridor": {
+          "holeCount": 2,
+          "segmentCount": 32
+        },
+        "fullNetAreaM2": 2288227.958,
+        "l06NetAreaM2": 43349,
+        "l06TopM": 1108.188,
+        "l06BottomM": 1104.929,
+        "l06ThicknessM": 3.258,
+        "body": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300344.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300344.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        }
+      },
+      {
+        "d": 400,
+        "objectCount": 8,
+        "ringCount": 23,
+        "corridor": {
+          "holeCount": 2,
+          "segmentCount": 32
+        },
+        "fullNetAreaM2": 2315931.905,
+        "l06NetAreaM2": 43927,
+        "l06TopM": 1107.454,
+        "l06BottomM": 1104.114,
+        "l06ThicknessM": 3.34,
+        "body": {
+          "modelVersionId": "7",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300544.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300544.085
+          },
+          "corridorHalfWidthM": 300,
+          "useResourceBoreholes": true
+        }
+      }
+    ],
+    "performance": {
+      "method": "松手延迟在每个 ~4.5s 连续拖动段结束时采样并轮询至双路 appliedRing/appliedCorridor 与目标 d 一致；响应→图表绘制用 ring fetch resolve 到下一个 ECharts rendered 事件（含游标局部 markLine 更新）；帧间隔取 rAF 相邻时间差。",
+      "thresholds": {
+        "inputToTargetP95Ms": 50,
+        "inputToCursorP95Ms": 50,
+        "frameIntervalP95Ms": 33,
+        "responseToChartP95Ms": 100,
+        "releaseToFinalP95Ms": 800,
+        "continuousGroupsPerSecond": 7,
+        "trendPoints": 256,
+        "cacheEntries": 8,
+        "cacheBytes": 33554432
+      },
+      "overall": {
+        "inputP95": 2.2,
+        "inputP50": 1.6,
+        "inputMax": 3.3,
+        "cursorP95": 1,
+        "cursorP50": 0.8,
+        "frameP95": 30,
+        "frameP50": 10,
+        "frameMax": 49.9,
+        "renderP95": 43.8,
+        "renderP50": 21.7,
+        "releaseP95": 115.2,
+        "releaseP50": 92.7,
+        "releaseMax": 121.5,
+        "samples": {
+          "input": 2182,
+          "cursor": 126,
+          "frame": 6584,
+          "render": 593,
+          "release": 21
+        },
+        "maxContinuousGroupsPerSecond": 7,
+        "maxAllGroupsPerSecond": 8,
+        "maxActiveRings": 1,
+        "maxActiveCorridors": 1,
+        "maxTrendPoints": 256,
+        "maxCacheEntries": 8,
+        "maxCacheBytes": 788480
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "durationSeconds": 30,
+          "inputSamples": 754,
+          "cursorSamples": 42,
+          "releaseSamples": 7,
+          "releaseTimeout": 0,
+          "bursts": 7,
+          "groups": 199,
+          "corridors": 199,
+          "frameSamples": 2322,
+          "inputP95": 2.2,
+          "cursorP95": 0.9,
+          "frameP95": 20.1,
+          "renderP95": 40.2,
+          "releaseP95": 103.5,
+          "continuousGroupsPerSecond": 7,
+          "allGroupsPerSecond": 7,
+          "maxActiveRings": 1,
+          "maxActiveCorridors": 1,
+          "trendPoints": 206,
+          "cache": {
+            "entries": 8,
+            "bytes": 788432,
+            "hits": 5,
+            "misses": 236,
+            "limitEntries": 8,
+            "limitBytes": 33554432
+          },
+          "finalAppliedD": 226.20000000018626,
+          "finalTargetD": 226.20000000018626
+        },
+        {
+          "round": 2,
+          "durationSeconds": 30,
+          "inputSamples": 713,
+          "cursorSamples": 42,
+          "releaseSamples": 7,
+          "releaseTimeout": 0,
+          "bursts": 7,
+          "groups": 197,
+          "corridors": 197,
+          "frameSamples": 2144,
+          "inputP95": 2.2,
+          "cursorP95": 1,
+          "frameP95": 30,
+          "renderP95": 42.7,
+          "releaseP95": 121.5,
+          "continuousGroupsPerSecond": 7,
+          "allGroupsPerSecond": 7,
+          "maxActiveRings": 1,
+          "maxActiveCorridors": 1,
+          "trendPoints": 256,
+          "cache": {
+            "entries": 8,
+            "bytes": 694624,
+            "hits": 5,
+            "misses": 433,
+            "limitEntries": 8,
+            "limitBytes": 33554432
+          },
+          "finalAppliedD": 213.90000000037253,
+          "finalTargetD": 213.90000000037253
+        },
+        {
+          "round": 3,
+          "durationSeconds": 30,
+          "inputSamples": 715,
+          "cursorSamples": 42,
+          "releaseSamples": 7,
+          "releaseTimeout": 0,
+          "bursts": 7,
+          "groups": 198,
+          "corridors": 198,
+          "frameSamples": 2118,
+          "inputP95": 2.1,
+          "cursorP95": 1.1,
+          "frameP95": 30,
+          "renderP95": 47.1,
+          "releaseP95": 115.2,
+          "continuousGroupsPerSecond": 7,
+          "allGroupsPerSecond": 8,
+          "maxActiveRings": 1,
+          "maxActiveCorridors": 1,
+          "trendPoints": 256,
+          "cache": {
+            "entries": 8,
+            "bytes": 788480,
+            "hits": 5,
+            "misses": 631,
+            "limitEntries": 8,
+            "limitBytes": 33554432
+          },
+          "finalAppliedD": 214.5,
+          "finalTargetD": 214.5
+        }
+      ],
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "cores": 12,
+        "devicePixelRatio": 1,
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "glRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "network": "localhost（同机 Java 18080 + Vite 5185；性能分位为本机延迟）",
+        "buildNote": "vite dev 5185 (--mode java)",
+        "chromeMode": "headless + 硬件 GPU (ANGLE)"
+      }
+    },
+    "requests": {
+      "file": "docs/v2-p6-redesign/final/data/p6cd-requests.json",
+      "total": 1188,
+      "keys": [
+        "round",
+        "kind",
+        "d",
+        "modelVersionId",
+        "status",
+        "aborted",
+        "failed",
+        "startedAt",
+        "durationMs",
+        "fulfilledAt"
+      ],
+      "kinds": {
+        "ring": 594,
+        "corridor": 594
+      },
+      "statusCounts": {
+        "ok200": 1187,
+        "aborted": 1,
+        "failed": 0
+      },
+      "allSettled": true,
+      "sequenceNote": "数组顺序即请求发出顺序；参考 P6c/P6d 联动证据 requestInfo.issued/applied 序号与 flow 证据窗口内 seq 1..N。",
+      "latencyMs": {
+        "count": 1188,
+        "p50": 26.1,
+        "p95": 74.5,
+        "p99": 81.5,
+        "max": 87.8
+      },
+      "byKind": {
+        "ring": {
+          "count": 594,
+          "p50": 32.1,
+          "p95": 78,
+          "max": 87.8
+        },
+        "corridor": {
+          "count": 594,
+          "p50": 21.3,
+          "p95": 35,
+          "max": 65.6
+        }
+      }
+    },
+    "clip": [
+      {
+        "axis": "x",
+        "engPosition": 37428192.485,
+        "layerCount": 8,
+        "loopCount": 31,
+        "triangleCount": 4811,
+        "buildId": 3
+      },
+      {
+        "axis": "y",
+        "engPosition": 4300064.085,
+        "layerCount": 8,
+        "loopCount": 25,
+        "triangleCount": 5845,
+        "buildId": 8
+      },
+      {
+        "axis": "z",
+        "engPosition": 1150.91,
+        "layerCount": 8,
+        "loopCount": 42,
+        "triangleCount": 6005,
+        "buildId": 13
+      }
+    ],
+    "settlementProfiles": [
+      {
+        "stage": 0,
+        "months": 0,
+        "minDzM": 0,
+        "midDzAt6400M": 0,
+        "points": 201
+      },
+      {
+        "stage": 1,
+        "months": 3,
+        "minDzM": -1.613,
+        "midDzAt6400M": -1.078,
+        "points": 201
+      },
+      {
+        "stage": 2,
+        "months": 6,
+        "minDzM": -2.714,
+        "midDzAt6400M": -1.85,
+        "points": 201
+      },
+      {
+        "stage": 3,
+        "months": 9,
+        "minDzM": -3.431,
+        "midDzAt6400M": -2.361,
+        "points": 201
+      }
+    ],
+    "virtualBorehole": {
+      "neighbors": 8,
+      "nearest": {
+        "code": "J707",
+        "distanceM": 186.95
+      },
+      "coal": {
+        "layerName": "煤3-1",
+        "topDepthM": 104.83,
+        "bottomDepthM": 108.08,
+        "thicknessM": 3.24
+      }
+    },
+    "measure": {
+      "engineeringDistanceM": 6937.537,
+      "independentM": 6937.537,
+      "records": 2,
+      "scaleStableDistanceM": 6937.537
+    },
+    "views": {
+      "mine": "矿区概况",
+      "holes": "钻孔与层段",
+      "strata": "地层模型",
+      "engineering": "工程与沉陷"
+    },
+    "exports": {
+      "fig5_4": {
+        "section": {
+          "objects": 8,
+          "rings": 27,
+          "netAreaM2": 2262880.188
+        },
+        "output": {
+          "file": "fig5-4_3d_section_v7_20261215.png",
+          "width": 3840,
+          "height": 2160,
+          "previewWidth": 1920,
+          "previewHeight": 1080,
+          "dpr": 2,
+          "supersample": 2,
+          "background": "#FFFFFF",
+          "format": "PNG",
+          "sha256": "b3d1169e0fdd106cf71c66a48396b478da9d53f63bc207c5bbb3714ae94fd9e3",
+          "byteLength": 1263123
+        }
+      },
+      "fig5_5": {
+        "measure": {
+          "p1": {
+            "x": 37422090.05,
+            "y": 4304909.24,
+            "z": 1203.95
+          },
+          "p2": {
+            "x": 37428985.95,
+            "y": 4300395.08,
+            "z": 1219.24
+          },
+          "distanceM": 8242.045,
+          "displayDistanceM": 8247.702,
+          "distanceText": "8242.045 m"
+        }
+      },
+      "fig5_6": {
+        "section": {
+          "objects": 8,
+          "rings": 27,
+          "netAreaM2": 2262880.188,
+          "corridor": {
+            "holeCount": 16,
+            "segmentCount": 305
+          }
+        }
+      },
+      "fig5_7": {
+        "virtual": {
+          "layerCount": 17,
+          "usedNeighbors": 8,
+          "nearestDistanceM": 186.95,
+          "coal": {
+            "layerName": "煤3-1",
+            "topDepthM": 104.83,
+            "bottomDepthM": 108.08,
+            "thicknessM": 3.24
+          }
+        }
+      },
+      "boreholeInput": {
+        "fig5-4": {
+          "scope": "RESOURCE",
+          "requestedVersionId": "7",
+          "sourceVersionId": "unknown",
+          "frozenBoreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+          "notes": "版本冻结 boreholeSnapshotSha256 仅证明版本原生快照，不能证明全量 RESOURCE 输入；全量响应摘要与来源引用另列。"
+        },
+        "fig5-5": {
+          "scope": "RESOURCE",
+          "requestedVersionId": "7",
+          "sourceVersionId": "unknown",
+          "frozenBoreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+          "notes": "版本冻结 boreholeSnapshotSha256 仅证明版本原生快照，不能证明全量 RESOURCE 输入；全量响应摘要与来源引用另列。"
+        },
+        "fig5-6": {
+          "scope": "RESOURCE",
+          "requestedVersionId": "7",
+          "sourceVersionId": "unknown",
+          "frozenBoreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+          "notes": "版本冻结 boreholeSnapshotSha256 仅证明版本原生快照，不能证明全量 RESOURCE 输入；全量响应摘要与来源引用另列。"
+        },
+        "fig5-7": {
+          "scope": "RESOURCE",
+          "requestedVersionId": "7",
+          "sourceVersionId": "unknown",
+          "frozenBoreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+          "notes": "版本冻结 boreholeSnapshotSha256 仅证明版本原生快照，不能证明全量 RESOURCE 输入；全量响应摘要与来源引用另列。"
+        }
+      }
+    },
+    "frames": {
+      "p6f-clip": {
+        "manifest": "docs/v2-p6-redesign/final/frames/p6f-clip_manifest.json",
+        "status": "ok",
+        "frameCount": 4,
+        "restored": {
+          "applied": true,
+          "position": -1518.1315063476573,
+          "cursorS": 3200,
+          "playing": false,
+          "reason": "restored"
+        },
+        "allHashesMatch": true,
+        "frames": [
+          {
+            "file": "p6f-clip_f000_f00.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-clip_f001_f01.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-clip_f002_f02.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-clip_f003_f03.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          }
+        ]
+      },
+      "p6f-settle": {
+        "manifest": "docs/v2-p6-redesign/final/frames/p6f-settle_manifest.json",
+        "status": "ok",
+        "frameCount": 4,
+        "restored": {
+          "applied": true,
+          "stageIndex": 3,
+          "playing": true,
+          "baselineCompare": false,
+          "cursorS": 3200,
+          "reason": "restored"
+        },
+        "allHashesMatch": true,
+        "frames": [
+          {
+            "file": "p6f-settle_f000_t00m.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-settle_f001_t03m.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-settle_f002_t06m.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-settle_f003_t12m.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          }
+        ]
+      },
+      "p6f-slow": {
+        "manifest": "docs/v2-p6-redesign/final/frames/p6f-slow_manifest.json",
+        "status": "ok",
+        "frameCount": 3,
+        "restored": {
+          "applied": true,
+          "position": 0,
+          "cursorS": 6400,
+          "playing": false,
+          "reason": "restored"
+        },
+        "allHashesMatch": true,
+        "frames": [
+          {
+            "file": "p6f-slow_f000_f00.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-slow_f001_f01.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          },
+          {
+            "file": "p6f-slow_f002_f02.png",
+            "width": 1228,
+            "height": 720,
+            "ok": true
+          }
+        ]
+      }
+    },
+    "continuousFlow": {
+      "checks": 24,
+      "passed": 24,
+      "steps": [
+        {
+          "step": "1920-init",
+          "phase": "setup",
+          "action": "进入工作台并打开勘探线、锁定 L06 / s=6400"
+        },
+        {
+          "step": "1920-drag-d200",
+          "phase": "drag",
+          "action": "拖动整条 A—B 线北移 +200 m"
+        },
+        {
+          "step": "1920-pin-card",
+          "phase": "pin-card",
+          "action": "点击固定按钮让扫掠趋势卡片常显"
+        },
+        {
+          "step": "1920-play",
+          "phase": "play",
+          "action": "真实点击“播放扫掠”按钮"
+        },
+        {
+          "step": "1920-pause",
+          "phase": "pause",
+          "action": "再次点击按钮暂停；等待 900 ms 确认无后台推进"
+        },
+        {
+          "step": "1920-switch-virtual",
+          "phase": "switch-tool",
+          "action": "不离开分析模块开启“虚拟钻孔”工具（换工具）"
+        },
+        {
+          "step": "1920-back-section",
+          "phase": "switch-tool-back",
+          "action": "点击任务项切回“勘探线剖面”"
+        },
+        {
+          "step": "1920-virtual-off",
+          "phase": "tool-off",
+          "action": "关闭虚拟钻孔工具（仍在分析模块）"
+        },
+        {
+          "step": "1920-stats",
+          "phase": "switch-stats",
+          "action": "切到“统计”模块并停留 900 ms"
+        },
+        {
+          "step": "1920-return-analysis",
+          "phase": "return",
+          "action": "返回“分析”模块并停留 600 ms"
+        },
+        {
+          "step": "1280-init",
+          "phase": "setup",
+          "action": "切到 1280×800，保留当前会话状态"
+        },
+        {
+          "step": "1280-drag-d600",
+          "phase": "drag",
+          "action": "1280 下拖动整线至 +600 m"
+        },
+        {
+          "step": "1280-play",
+          "phase": "play",
+          "action": "1280 下真实点击播放扫掠"
+        },
+        {
+          "step": "1280-pause",
+          "phase": "pause",
+          "action": "1280 下暂停；等待 900 ms 确认无后台推进"
+        },
+        {
+          "step": "1280-switch-virtual",
+          "phase": "switch-tool",
+          "action": "1280 下换工具（虚拟钻孔）"
+        },
+        {
+          "step": "1280-back-section",
+          "phase": "switch-tool-back",
+          "action": "1280 下切回勘探线剖面"
+        },
+        {
+          "step": "1280-stats",
+          "phase": "switch-stats",
+          "action": "1280 下切到统计模块并停留 900 ms"
+        },
+        {
+          "step": "1280-return-analysis",
+          "phase": "return",
+          "action": "1280 下返回分析模块并停留 550 ms"
+        }
+      ],
+      "requestSummary": {
+        "totalCalls": 22,
+        "sectionCalls": 14,
+        "latencyMs": {
+          "p50": 17.6,
+          "p95": 50.7,
+          "max": 50.7,
+          "count": 14
+        },
+        "firstSeq": 1,
+        "lastSeq": 22
+      },
+      "networkAudit": {
+        "totalRequests": 234,
+        "webSockets": [
+          "ws://localhost:5185/?token=QQtyMqs4o0ZA",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7"
+        ],
+        "debugBridgeWebSockets": [
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7",
+          "ws://localhost:5185/api/v1/remote/ws?projectId=7"
+        ],
+        "legacyBusinessRequests": [],
+        "legacyWebSockets": [],
+        "note": "自动化脚本以 ?remote=1 开启 window.__geomine 调试桥，会尝试连接旧 MCP 中继 WS（Python 代理关闭时连接被拒）；普通用户路由审计见 java-only-audit.json（无 remote=1，零 WS）。"
+      },
+      "screenshots": [
+        "docs/v2-p6-redesign/final/flow/1920-flow-01-drag-d200.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-02-playing.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-03-paused.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-04-virtual.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-05-back-section.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-06-stats.png",
+        "docs/v2-p6-redesign/final/flow/1920-flow-07-return.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-01-init.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-02-drag-d600.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-03-playing.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-04-paused.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-05-virtual.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-06-back-section.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-07-stats.png",
+        "docs/v2-p6-redesign/final/flow/1280-flow-08-return.png"
+      ],
+      "source": "docs/v2-p6-redesign/final/continuous-flow.json"
+    },
+    "javaOnlyAudit": {
+      "pythonProxy": {
+        "base": "http://127.0.0.1:8000",
+        "reachable": false,
+        "error": "ECONNREFUSED"
+      },
+      "routes": [
+        {
+          "name": "workspace-model",
+          "url": "/workspace/7?version=7",
+          "ready": true,
+          "javaRequests": 16,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "stat-mine",
+          "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+          "ready": true,
+          "javaRequests": 13,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "stat-holes",
+          "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+          "ready": true,
+          "javaRequests": 13,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "stat-strata",
+          "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+          "ready": true,
+          "javaRequests": 13,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "stat-engineering",
+          "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+          "ready": true,
+          "javaRequests": 13,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "analysis-section",
+          "url": "/workspace/7?version=7&mode=section",
+          "ready": true,
+          "javaRequests": 18,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "analysis-virtual",
+          "url": "/workspace/7?version=7&mode=virtual",
+          "ready": true,
+          "javaRequests": 17,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "analysis-clip",
+          "url": "/workspace/7?version=7&mode=clip",
+          "ready": true,
+          "javaRequests": 16,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "analysis-settlement",
+          "url": "/workspace/7?version=7&mode=settlement",
+          "ready": true,
+          "javaRequests": 16,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "analysis-measure",
+          "url": "/workspace/7?version=7&mode=measure",
+          "ready": true,
+          "javaRequests": 16,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "thesis-fig5-4",
+          "url": "/thesis/7/fig5-4?version=7&clean=1&mode=section",
+          "ready": true,
+          "javaRequests": 14,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "thesis-fig5-5",
+          "url": "/thesis/7/fig5-5?version=7&clean=1&mode=section",
+          "ready": true,
+          "javaRequests": 14,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "thesis-fig5-6",
+          "url": "/thesis/7/fig5-6?version=7&clean=1&mode=section",
+          "ready": true,
+          "javaRequests": 7,
+          "legacy": 0,
+          "oldWs": 0
+        },
+        {
+          "name": "thesis-fig5-7",
+          "url": "/thesis/7/fig5-7?version=7&clean=1&mode=section",
+          "ready": true,
+          "javaRequests": 15,
+          "legacy": 0,
+          "oldWs": 0
+        }
+      ],
+      "totalJavaRequests": 201,
+      "webSocketSummary": {
+        "total": 14,
+        "hmrWebSockets": 14,
+        "businessWebSockets": [],
+        "urls": [
+          "ws://localhost:5185/?token=QQtyMqs4o0ZA"
+        ]
+      },
+      "source": "docs/v2-p6-redesign/final/java-only-audit.json"
+    }
+  },
+  "exports": {},
+  "frames": {},
+  "evidenceChecks": {},
+  "automatedRegression": [
+    {
+      "suite": "P6a 数据与基准",
+      "passed": 43,
+      "total": 43,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-data.log"
+    },
+    {
+      "suite": "P6b 工作台/四视图（同时为 P2 工作台）",
+      "passed": 76,
+      "total": 76,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-workbench-rerun.log"
+    },
+    {
+      "suite": "P2 工作台（P6g 首跑）",
+      "passed": 76,
+      "total": 76,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-workbench.log"
+    },
+    {
+      "suite": "P6 回归（统计/白底/帧导出）",
+      "passed": 62,
+      "total": 62,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-rerun.log"
+    },
+    {
+      "suite": "P6c/P6d 联动 + 性能分位",
+      "passed": 82,
+      "total": 82,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-linkage-rerun.log"
+    },
+    {
+      "suite": "P6e 其余工具",
+      "passed": 102,
+      "total": 102,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-tools-rerun.log"
+    },
+    {
+      "suite": "U02 上下文/路由",
+      "passed": 25,
+      "total": 25,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-u02.log"
+    },
+    {
+      "suite": "U03 总览/白底",
+      "passed": 14,
+      "total": 14,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-u03.log"
+    },
+    {
+      "suite": "U03 真实证据",
+      "passed": 15,
+      "total": 15,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/capture-u03.log"
+    },
+    {
+      "suite": "P1 勘探线",
+      "passed": 81,
+      "total": 81,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p1.log"
+    },
+    {
+      "suite": "P2 三轴剖切",
+      "passed": 23,
+      "total": 23,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p2-clip.log"
+    },
+    {
+      "suite": "P2 测距/虚拟孔",
+      "passed": 34,
+      "total": 34,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p2-measure.log"
+    },
+    {
+      "suite": "P4 沉陷正式场",
+      "passed": 40,
+      "total": 40,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p4-settlement.log"
+    },
+    {
+      "suite": "P5A 设置/工具开关",
+      "passed": 59,
+      "total": 59,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5a.log"
+    },
+    {
+      "suite": "P5B 资源/钻孔口径",
+      "passed": 123,
+      "total": 123,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5b.log"
+    },
+    {
+      "suite": "P5C 标量着色/标签",
+      "passed": 46,
+      "total": 46,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5c.log"
+    },
+    {
+      "suite": "P5D 视图/投影/动画",
+      "passed": 62,
+      "total": 62,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/regress-p5d.log"
+    },
+    {
+      "suite": "W405 Java 剖面（临时 5178 fixture）",
+      "passed": 38,
+      "total": 38,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-w405.log"
+    },
+    {
+      "suite": "F1 剖面填充（临时 5173 fixture）",
+      "passed": 33,
+      "total": 33,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-f1.log"
+    },
+    {
+      "suite": "F3 3D/2D 联动 + 书签（临时 5173 fixture）",
+      "passed": 53,
+      "total": 53,
+      "failed": 0,
+      "fixture": true,
+      "log": "docs/v2-p6-redesign/final/logs/regress-f3.log"
+    },
+    {
+      "suite": "P6g §3 连续操作流程",
+      "passed": 24,
+      "total": 24,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/verify-p6-flow.log"
+    },
+    {
+      "suite": "P6g 关 Python 代理 Java 主链路审计",
+      "passed": 16,
+      "total": 16,
+      "failed": 0,
+      "fixture": false,
+      "log": "docs/v2-p6-redesign/final/logs/verify-p6-java-only.log"
+    }
+  ],
+  "failures": [],
+  "recordedFlakes": [
+    {
+      "suite": "P6c/P6d 联动（verify-p6-linkage.mjs）",
+      "run": "首跑 81/82，唯一失败：全程无未捕获异常 / 运行时控制台错误（ECharts TooltipView._showOrMove 在图表销毁瞬间设置 innerHTML 的 TypeError）",
+      "log": "docs/v2-p6-redesign/final/logs/regress-p6-linkage-run1-console-flake.log",
+      "rerun": "regress-p6-linkage-run2.log / regress-p6-linkage-rerun.log 82/82，无未捕获异常",
+      "repro": "node tools/verify-p6-linkage.mjs",
+      "note": "已知 ECharts tooltip 控制台偶发（非业务断言失败）；保留首跑记录，不改写结果。"
+    }
+  ],
+  "outstandingFailures": [],
+  "ownerWalkthrough": {
+    "status": "待业主走查（P6g 仅完成自动化与交付门槛证据；走查记录由业主确认后补登）",
+    "items": []
+  },
+  "javaTests": {
+    "total": 258,
+    "passed": 255,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "log": "docs/v2-p6-redesign/final/logs/java-tests.log"
+  },
+  "checks": [
+    {
+      "name": "前端构建 npm run build 通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Java mvn test：258 项 / 255 通过 / 0 失败 / 3 跳过",
+      "ok": true,
+      "detail": "Tests run: 258, Failures: 0, Errors: 0, Skipped: 3"
+    },
+    {
+      "name": "P6a 数据与基准：43/43",
+      "ok": true,
+      "detail": "PASS=43 FAIL=0 · regress-p6-data.log"
+    },
+    {
+      "name": "P6b 工作台/四视图（同时为 P2 工作台）：76/76",
+      "ok": true,
+      "detail": "PASS=76 FAIL=0 · regress-workbench-rerun.log"
+    },
+    {
+      "name": "P2 工作台（P6g 首跑）：76/76",
+      "ok": true,
+      "detail": "PASS=76 FAIL=0 · regress-workbench.log"
+    },
+    {
+      "name": "P6 回归（统计/白底/帧导出）：62/62",
+      "ok": true,
+      "detail": "PASS=62 FAIL=0 · regress-p6-rerun.log"
+    },
+    {
+      "name": "P6c/P6d 联动 + 性能分位：82/82",
+      "ok": true,
+      "detail": "PASS=82 FAIL=0 · regress-p6-linkage-rerun.log"
+    },
+    {
+      "name": "P6e 其余工具：102/102",
+      "ok": true,
+      "detail": "PASS=102 FAIL=0 · regress-p6-tools-rerun.log"
+    },
+    {
+      "name": "U02 上下文/路由：25/25",
+      "ok": true,
+      "detail": "PASS=25 FAIL=0 · regress-u02.log"
+    },
+    {
+      "name": "U03 总览/白底：14/14",
+      "ok": true,
+      "detail": "PASS=14 FAIL=0 · regress-u03.log"
+    },
+    {
+      "name": "U03 真实证据：15/15",
+      "ok": true,
+      "detail": "PASS=15 FAIL=0 · capture-u03.log"
+    },
+    {
+      "name": "P1 勘探线：81/81",
+      "ok": true,
+      "detail": "PASS=81 FAIL=0 · regress-p1.log"
+    },
+    {
+      "name": "P2 三轴剖切：23/23",
+      "ok": true,
+      "detail": "PASS=23 FAIL=0 · regress-p2-clip.log"
+    },
+    {
+      "name": "P2 测距/虚拟孔：34/34",
+      "ok": true,
+      "detail": "PASS=34 FAIL=0 · regress-p2-measure.log"
+    },
+    {
+      "name": "P4 沉陷正式场：40/40",
+      "ok": true,
+      "detail": "PASS=40 FAIL=0 · regress-p4-settlement.log"
+    },
+    {
+      "name": "P5A 设置/工具开关：59/59",
+      "ok": true,
+      "detail": "PASS=59 FAIL=0 · regress-p5a.log"
+    },
+    {
+      "name": "P5B 资源/钻孔口径：123/123",
+      "ok": true,
+      "detail": "PASS=123 FAIL=0 · regress-p5b.log"
+    },
+    {
+      "name": "P5C 标量着色/标签：46/46",
+      "ok": true,
+      "detail": "PASS=46 FAIL=0 · regress-p5c.log"
+    },
+    {
+      "name": "P5D 视图/投影/动画：62/62",
+      "ok": true,
+      "detail": "PASS=62 FAIL=0 · regress-p5d.log"
+    },
+    {
+      "name": "W405 Java 剖面（临时 5178 fixture）：38/38",
+      "ok": true,
+      "detail": "PASS=38 FAIL=0 · regress-w405.log"
+    },
+    {
+      "name": "F1 剖面填充（临时 5173 fixture）：33/33",
+      "ok": true,
+      "detail": "PASS=33 FAIL=0 · regress-f1.log"
+    },
+    {
+      "name": "F3 3D/2D 联动 + 书签（临时 5173 fixture）：53/53",
+      "ok": true,
+      "detail": "PASS=53 FAIL=0 · regress-f3.log"
+    },
+    {
+      "name": "P6g §3 连续操作流程：24/24",
+      "ok": true,
+      "detail": "PASS=24 FAIL=0 · verify-p6-flow.log"
+    },
+    {
+      "name": "P6g 关 Python 代理 Java 主链路审计：16/16",
+      "ok": true,
+      "detail": "PASS=16 FAIL=0 · verify-p6-java-only.log"
+    },
+    {
+      "name": "已保留 P6c/P6d 首跑 ECharts tooltip 控制台偶发记录（81/82）并在重跑取证通过（82/82）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6a 对账脚本 43/43 通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.1 身份：锦界煤矿三维地质模型 / activeVersionId=7 / 版本 7 READY / Gauss-Kruger / 原点与 20×",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.1 哈希前缀：catalog 0f335cc82a03 / packageManifest ebb32e1c6e93 / boreholeSnapshot 6dbdabd62f34",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.1 地层资产：8 对象 / 8 层，显式 5 / 隐式 3 / 其他 0，哈希齐备 8/8，sharedGeometry 8，未识别 0",
+      "ok": true,
+      "detail": "{\"objects\":8,\"layers\":8,\"kinds\":{\"explicit\":5,\"implicit\":3,\"other\":0}}"
+    },
+    {
+      "name": "§5.1 工程资产：2 份（roadway/roadways 1、workingFace/working_faces 1），shiftM=0.321506，shiftApplied=true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.1 沉陷场：1 场 formal_8obj_pim_v1 simulated / 8 层 / 344047 顶点 / 4 期 / 峰值 3.905972 m / dataSha 前缀 413309872fdd",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.2 全量 RESOURCE：182 孔 / 3268 段（来源版本 8），进尺 25399.53 m（均值 139.558），高程/厚度 8 箱与零厚 4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.2 冻结 SNAPSHOT：12 孔 / 268 段（来源版本 7），进尺 1871.32 m（均值 155.943），高程/厚度 8 箱",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.2 页面与独立复算一致：全量 182/3268、冻结 12/268、分箱一致、来源版 8 / 7 分开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.3 剖线 d=0：8/27 环、走廊 16/305、全剖面 2262880.188 m²、L06 42698 m²、厚 3.174 m",
+      "ok": true,
+      "detail": "{\"d\":0,\"rings\":27,\"holes\":16,\"l06\":42698,\"thick\":3.1739}"
+    },
+    {
+      "name": "§5.3 剖线 d=200：8/23 环、走廊 2/32、全剖面 2288227.958 m²、L06 43349 m²、厚 3.258 m",
+      "ok": true,
+      "detail": "{\"d\":200,\"rings\":23,\"holes\":2,\"l06\":43349,\"thick\":3.2585}"
+    },
+    {
+      "name": "§5.3 剖线 d=400：8/23 环、走廊 2/32、全剖面 2315931.905 m²、L06 43927 m²、厚 3.34 m",
+      "ok": true,
+      "detail": "{\"d\":400,\"rings\":23,\"holes\":2,\"l06\":43927,\"thick\":3.3397}"
+    },
+    {
+      "name": "P6c/P6d 联动证据 82/82 且截图为 1920/1280 双尺寸",
+      "ok": true,
+      "detail": "docs/v2-p6-redesign/p6cd-layout/1920-layout-default.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d0.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d200.png, docs/v2-p6-redesign/p6cd-layout/1920-l06-s6400-d400.png, docs/v2-p6-redesign/p6cd-layout/1920-trend-click-d400.png, docs/v2-p6-redesign/p6cd-layout/1280-l06-s6400-d200.png"
+    },
+    {
+      "name": "P6c/P6d 性能分位（3×30 s）全部达标（输入/游标≤50、帧≤33、绘制≤100、松手≤800 ms、≤7组/s、单组在途）",
+      "ok": true,
+      "detail": "{\"inputP95\":2.2,\"cursorP95\":1,\"frameP95\":30,\"renderP95\":43.8,\"releaseP95\":115.2,\"continuousGroupsPerSecond\":7,\"active\":[1,1],\"trendPoints\":256,\"cache\":[8,788480]}"
+    },
+    {
+      "name": "P6c/P6d 请求序号与延迟日志完整（1188 条：200/主动取消，含 ring/corridor 耗时）",
+      "ok": true,
+      "detail": "{\"total\":1188,\"kinds\":{\"ring\":594,\"corridor\":594},\"status\":{\"ok200\":1187,\"aborted\":1,\"failed\":0},\"p50\":26.1,\"p95\":74.5}"
+    },
+    {
+      "name": "§5.3 轴切 X：工程 37428192.485 m 交 8 层，31 环 / 4811 三角",
+      "ok": true,
+      "detail": "{\"eng\":37428192.485,\"layers\":8,\"loops\":31,\"tris\":4811}"
+    },
+    {
+      "name": "§5.3 轴切 Y：工程 4300064.085 m 交 8 层，25 环 / 5845 三角",
+      "ok": true,
+      "detail": "{\"eng\":4300064.085,\"layers\":8,\"loops\":25,\"tris\":5845}"
+    },
+    {
+      "name": "§5.3 轴切 Z：工程 1150.91 m 交 8 层，42 环 / 6005 三角",
+      "ok": true,
+      "detail": "{\"eng\":1150.91,\"layers\":8,\"loops\":42,\"tris\":6005}"
+    },
+    {
+      "name": "§5.3 沉陷 L01 沿线剖面期 0：min dz 0 m，s=6400 处 0 m（201 点）",
+      "ok": true,
+      "detail": "{\"min\":0,\"mid\":0}"
+    },
+    {
+      "name": "§5.3 沉陷 L01 沿线剖面期 1：min dz -1.613 m，s=6400 处 -1.078 m（201 点）",
+      "ok": true,
+      "detail": "{\"min\":-1.613,\"mid\":-1.078}"
+    },
+    {
+      "name": "§5.3 沉陷 L01 沿线剖面期 2：min dz -2.714 m，s=6400 处 -1.85 m（201 点）",
+      "ok": true,
+      "detail": "{\"min\":-2.714,\"mid\":-1.85}"
+    },
+    {
+      "name": "§5.3 沉陷 L01 沿线剖面期 3：min dz -3.431 m，s=6400 处 -2.361 m（201 点）",
+      "ok": true,
+      "detail": "{\"min\":-3.431,\"mid\":-2.361}"
+    },
+    {
+      "name": "§5.3 虚拟孔（中点）：8 邻孔 / 最近 J707 186.95 m；煤3-1 顶 104.83 / 底 108.08 / 厚 3.24 m",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6e 测量：记录工程距离与独立复算一致（显示倍率不参与距离）",
+      "ok": true,
+      "detail": "{\"engineering\":6937.537,\"independent\":6937.537,\"scaleStableDist\":6937.537}"
+    },
+    {
+      "name": "P6e 证据 102/102 且双尺寸截图齐全",
+      "ok": true,
+      "detail": "1920-clip-panel.png, 1920-clip-samples.png, 1920-clip-final.png, 1920-settlement-profile.png, 1920-settlement-restored.png, 1920-section-settlement-strip.png, 1920-section-settlement-strip-dragged.png, 1920-section-linkage.png, 1920-virtual.png, 1920-measure.png, 1280-clip.png, 1280-settlement.png, 1280-virtual.png, 1280-measure.png, 1280-section-settlement-strip.png"
+    },
+    {
+      "name": "P6b 工作台/四视图证据 76/76，1920/1280 双尺寸四视图快照齐全",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6f 证据 62/62 且无 Python 业务请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6f 独立统计与 §5.2 全量/冻结一致（182/3268、12/268）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "导出 fig5-4：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据",
+      "ok": true,
+      "detail": "{\"sha256\":\"b3d1169e0fdd106c\",\"bytes\":1263123,\"alphaMin\":255,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"buildCommit\":\"96a3ba34a75a\"}"
+    },
+    {
+      "name": "导出 fig5-5：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据",
+      "ok": true,
+      "detail": "{\"sha256\":\"6f761d12608fec69\",\"bytes\":1287699,\"alphaMin\":255,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"buildCommit\":\"96a3ba34a75a\"}"
+    },
+    {
+      "name": "导出 fig5-6：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据",
+      "ok": true,
+      "detail": "{\"sha256\":\"8fde67fc1d84e9b3\",\"bytes\":581747,\"alphaMin\":255,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"buildCommit\":\"96a3ba34a75a\"}"
+    },
+    {
+      "name": "导出 fig5-7：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据",
+      "ok": true,
+      "detail": "{\"sha256\":\"260e0fa801ca9672\",\"bytes\":1259064,\"alphaMin\":255,\"corners\":[[255,255,255],[255,255,255],[255,255,255],[255,255,255]],\"buildCommit\":\"96a3ba34a75a\"}"
+    },
+    {
+      "name": "四图 provenance 均记录 figureId/projectId/versionId/buildCommit/requests/analysis/输出哈希",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.3 fig5-4 固定 B—B′：8 对象 / 27 环 / 净面积 2262880.188 m²",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.3 fig5-5 固定两点测距 = 8242.045 m（工程距离，不随 20× 显示倍率）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.3 fig5-6 同线 2D 环 + 走廊：8/27 环、16/305 孔段、净面积 2262880.188 m²",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "§5.3 fig5-7 中点虚拟孔：17 层 / 8 邻孔 / J707 186.95 m，煤3-1 顶 104.83 / 底 108.08 / 厚 3.24 m",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clean=0 导出与 clean=1 图哈希一致（页面只读图注不进入 PNG）",
+      "ok": true,
+      "detail": "fig5-6_BB_section_v7_20261215.png 8fde67fc1d84e9b3"
+    },
+    {
+      "name": "帧序列 p6f-clip：4 帧，manifest 哈希与 PNG 一致，恢复状态记录完整",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"frames\":4,\"restored\":\"restored\"}"
+    },
+    {
+      "name": "帧序列 p6f-settle：4 帧，manifest 哈希与 PNG 一致，恢复状态记录完整",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"frames\":4,\"restored\":\"restored\"}"
+    },
+    {
+      "name": "帧序列 p6f-slow：3 帧，manifest 哈希与 PNG 一致，恢复状态记录完整",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"frames\":3,\"restored\":\"restored\"}"
+    },
+    {
+      "name": "帧导出三类（剖切/沉陷/慢帧剖面）manifest 与 PNG 哈希复核完成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "关键帧覆盖 1920×1080 与 1280×800 两档（剖面双轴/扫掠趋势/实际读数/工具状态 + 统计四视图）",
+      "ok": true,
+      "detail": "24 张"
+    },
+    {
+      "name": "§3 连续操作流程自动化 24/24：不离开分析完成拖动/播放/暂停/换工具/切统计再返回，两尺寸无横向溢出",
+      "ok": true,
+      "detail": "{\"checks\":24,\"steps\":18,\"requests\":{\"totalCalls\":22,\"sectionCalls\":14,\"latencyMs\":{\"p50\":17.6,\"p95\":50.7,\"max\":50.7,\"count\":14},\"firstSeq\":1,\"lastSeq\":22}}"
+    },
+    {
+      "name": "§3 流程请求序号与延迟记录已存档（seq 1..N 连续）",
+      "ok": true,
+      "detail": "{\"totalCalls\":22,\"sectionCalls\":14,\"latencyMs\":{\"p50\":17.6,\"p95\":50.7,\"max\":50.7,\"count\":14},\"firstSeq\":1,\"lastSeq\":22}"
+    },
+    {
+      "name": "§3 流程中无 Python 旧业务请求（/api、/static/models、/data）",
+      "ok": true,
+      "detail": "{\"legacy\":0,\"debugBridgeWs\":4}"
+    },
+    {
+      "name": "关 Python 业务代理（8000 拒连）下普通用户路由全走 Java：14 路由零旧业务请求、零旧 WS、Java 请求非零",
+      "ok": true,
+      "detail": "{\"proxy\":{\"base\":\"http://127.0.0.1:8000\",\"reachable\":false,\"error\":\"ECONNREFUSED\"},\"routes\":14,\"java\":201,\"legacy\":0}"
+    },
+    {
+      "name": "夹具结果单列（W405 临时 5178 / F1/F3 临时 5173 fixture 服务，已停止）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "自动化通过与业主走查分别登记（本轮仅自动化；业主走查待执行）",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 74,
+  "total": 74,
+  "failed": [],
+  "automatedSummary": {
+    "status": "PASS",
+    "passed": 74,
+    "total": 74,
+    "note": "自动化通过（业主走查未执行，单列于 ownerWalkthrough）"
+  },
+  "hashVerification": {
+    "exportsAllMatch": true,
+    "framesAllMatch": true,
+    "keyframesAllMatch": true,
+    "flowAllMatch": true
+  }
+}
