@@ -1,0 +1,83 @@
+[PASS] 工作台与三维桥就绪  http://localhost:5185/workspace/7?version=7&remote=1
+[PASS] Java 上下文无错误闸门  ready
+[PASS] 点击可见「剖面」模式按钮
+[PASS] 底部面板切到「勘探线剖面」页签  勘探线剖面
+[PASS] 1920 剖面面板就绪  ok
+[PASS] 1920 环数据 8 对象 / 27 环  8 / 27
+[PASS] 1920 走廊 16 孔 / 305 层段  16 / 305
+[PASS] 1920 线长 12800 m / 半宽 300 m  12800 m / ±300 m
+[PASS] 1920 端点与 Golden 一致  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 1920 三维填充面已构建  8 对象 / 27 环 / 5084 三角
+[PASS] 1920 图表 DOM 数字与响应一致  8/27/16/305
+[PASS] 1920 剖面 canvas 有实际尺寸  1002×228
+[PASS] 1920 剖面图有实际绘制内容  非透明像素 88603
+[PASS] 1920 首屏 截获环 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section
+[PASS] 1920 首屏 截获走廊 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes
+[PASS] 1920 首屏 两条 POST 请求体逐字节相同
+[PASS] 1920 首屏 两条 POST 均为 200  200 / 200
+[PASS] 1920 首屏 请求版本 = 7  7
+[PASS] 1920 首屏 请求端点 = 精确 B—B′  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 1920 首屏 请求半宽 = 300 m  300
+[PASS] 1920 无横向溢出
+[PASS] 1920 右侧 A/B/半宽输入可用  播放扫掠 / 复位 / 导出帧序列 / 重算剖面 / 重新选两点 / 取样虚拟孔
+[PASS] 「重新选两点」进入取点状态
+[PASS] 取消选点还原指针
+[PASS] 真实两点选线提交完整 A/B 并触发两条 Java 请求  A(37426265.62, 4296747.34) B(37431989.86, 4304247.33)
+[PASS] 两点选线结果 200 且面板/填充面跟随  ok
+[PASS] 真实拖动端点 B 后请求跟随新端点  B(37431443.98, 4298439.46)
+[PASS] 拖动末帧结果与当前线一致  {"resultB":{"x":37431443.97532862,"y":4298439.455677024},"lineB":{"x":37431443.97532862,"y":4298439.455677024},"reason":"drag-end"}
+[PASS] 工程坐标+半宽编辑触发两条新请求
+[PASS] 半宽 350 截获环 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section
+[PASS] 半宽 350 截获走廊 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes
+[PASS] 半宽 350 两条 POST 请求体逐字节相同
+[PASS] 半宽 350 两条 POST 均为 200  200 / 200
+[PASS] 半宽 350 请求版本 = 7  7
+[PASS] 半宽 350 请求端点 = 精确 B—B′  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 半宽 350 请求半宽 = 350 m  350
+[PASS] 半宽可来回编辑并回到 300
+[PASS] 恢复半宽 300 截获环 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section
+[PASS] 恢复半宽 300 截获走廊 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes
+[PASS] 恢复半宽 300 两条 POST 请求体逐字节相同
+[PASS] 恢复半宽 300 两条 POST 均为 200  200 / 200
+[PASS] 恢复半宽 300 请求版本 = 7  7
+[PASS] 恢复半宽 300 请求端点 = 精确 B—B′  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 恢复半宽 300 请求半宽 = 300 m  300
+[PASS] 翻保留侧只改本地裁切  RIGHT
+[PASS] 关闭 3D 填充开关释放网格
+[PASS] 重新开启 3D 填充可用
+[PASS] 全屏读图生效并放大图表  1002×228 → 1662×1014
+[PASS] 全屏返回同屏
+[PASS] 1920 PNG 导出可解码  2004×456 · 208086 bytes
+[PASS] 1920 PNG 含环/孔与坐标轴像素  非背景像素 913824 · 颜色 231
+[PASS] 面板保存两条不同线（Java 书签）  3 → 5
+[PASS] 书签 A 恢复 Golden 端点  {"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"}
+[PASS] 书签 B 恢复第二条线  {"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300244.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"}
+[PASS] 删除 A 只移除目标
+[PASS] 清理两条临时书签
+[PASS] 工作台与三维桥就绪  http://localhost:5185/workspace/7?version=7&remote=1
+[PASS] Java 上下文无错误闸门  ready
+[PASS] 点击可见「剖面」模式按钮
+[PASS] 底部面板切到「勘探线剖面」页签  勘探线剖面
+[PASS] 1280 剖面面板就绪  ok
+[PASS] 1280 环数据 8 对象 / 27 环  8 / 27
+[PASS] 1280 走廊 16 孔 / 305 层段  16 / 305
+[PASS] 1280 线长 12800 m / 半宽 300 m  12800 m / ±300 m
+[PASS] 1280 端点与 Golden 一致  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 1280 三维填充面已构建  8 对象 / 27 环 / 5084 三角
+[PASS] 1280 图表 DOM 数字与响应一致  8/27/16/305
+[PASS] 1280 剖面 canvas 有实际尺寸  414×226
+[PASS] 1280 剖面图有实际绘制内容  非透明像素 33651
+[PASS] 1280 首屏 截获环 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section
+[PASS] 1280 首屏 截获走廊 POST  http://localhost:5185/java-api/v1/projects/7/analysis/section-boreholes
+[PASS] 1280 首屏 两条 POST 请求体逐字节相同
+[PASS] 1280 首屏 两条 POST 均为 200  200 / 200
+[PASS] 1280 首屏 请求版本 = 7  7
+[PASS] 1280 首屏 请求端点 = 精确 B—B′  A(37421672.485, 4300144.085) B(37434472.485, 4300144.085)
+[PASS] 1280 首屏 请求半宽 = 300 m  300
+[PASS] 1280 无横向溢出
+[PASS] 1280 剖面 canvas 有尺寸  414×226
+[PASS] 1280 右侧控制可滚动到并点击  ok
+[PASS] 1280 全屏读图可进入
+[PASS] 1280 PNG 导出可解码  828×452 · 117203 bytes
+
+ALL PASS  81/81

@@ -1,0 +1,36 @@
+[PASS] Java 期望值：8 邻孔与煤3-1 数值可读取  8 / 104.83
+[PASS] 剖面同版本 8 对象 / 27 环  8 / 27
+[PASS] 中点打开虚拟孔并收到 8 邻孔响应
+[PASS] 取样点 = B—B′ 剖面中点  37428072.485, 4300144.085
+[PASS] 虚拟孔使用正式版本 7  7
+[PASS] 最近 8 邻孔与 Java 响应逐项一致  J707:186.95 J607:937.47 J807:1086.4 J706:1146.31 J608:1230.04 J808:1385.23 J606:1443.22 J806:1575.25
+[PASS] 煤3-1 顶/底/厚 = 104.83 / 108.08 / 3.24  104.83 / 108.08 / 3.24
+[PASS] 保留源引用与实际样本数  samples=8 neighbors=8 sources=8
+[PASS] 算法版本带 virtual_borehole 标识  analysis_service.virtual_borehole@9bbdca6d
+[PASS] 面板显示煤3-1 三项数值  104.83 / 108.08 / 3.24
+[PASS] 面板列出 8 邻孔且最近 J707 186.95 m  J707:186.95 m J607:937.47 m J807:1086.40 m J706:1146.31 m J608:1230.04 m J808:1385.23 m J606:1443.22 m J806:1575.25 m
+[PASS] 面板显示来源追溯（excel + algorithm）  excel:J301-J1309钻孔地层统计.xlsx#Sheet1!HB9:HD9 | modeling-input:6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259:location:J707 | algorithm:analysis_service.virtual_borehole@9bbdca6d
+[PASS] 右栏标注取样来源为剖面线中点  来源：剖面线中点 · 版本 7
+[PASS] 层段柱状图层数 = Java 响应  17 / 17
+[PASS] 柱状图煤3-1 厚度 = 3.24  煤3-1=3.24
+[PASS] 工程 XY 取样发送预期点与版本  37428172.485, 4300224.085 / v7
+[PASS] 工程 XY 输入发起新请求
+[PASS] 右栏标注取样来源为工程 XY 输入  来源：工程 XY 输入 · 版本 7
+[PASS] 场景点选进入拾取态  cursor=crosshair
+[PASS] 场景点选发送工程点并落最后一个结果  37429038.626, 4299177.944
+[PASS] Esc 取消场景点选
+[PASS] 快速换点只落最后一个结果  point=37428172.485 issued=7 dropped=0 aborted=3
+[PASS] 空层段有明确状态  1 个层段在该点无有效样本或厚度为 0： 空层样本
+[PASS] 两点拾取完成  943,220 → 980,260
+[PASS] 工程距离由工程坐标独立计算  read=7002.705299 independent=7002.705299
+[PASS] 端点带工程 XYZ 与基准  basis=project
+[PASS] 显示倍率改变后同工程点距离稳定  7002.705 m
+[PASS] Esc 取消未完成拾取  1 → 1
+[PASS] 逐条删除生效  1 → 0
+[PASS] 测距对象切「模型」保活  1 → 1
+[PASS] 测距对象切「统计」保活  1 → 1
+[PASS] 测距对象切「分析」保活  1 → 1
+[PASS] 清空记录生效
+[PASS] 切版本销毁旧测距会话
+
+结果：34/34 通过
