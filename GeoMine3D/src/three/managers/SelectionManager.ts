@@ -189,11 +189,15 @@ export class SelectionManager {
     }
 
     // 启停选择能力，关闭时会清空当前选中状态。
-    setEnabled(enabled: boolean) {
+    setEnabled(enabled: boolean, silent = false) {
         this.enabled = enabled
         if (!enabled) {
-            this.highlightManager.select(null)
-            this.onSelect(null)
+            // 程序性暂停拾取（如切统计隐藏场景）不应清空业务选中/锁定状态；
+            // 仅真实点击空白处才通过 _onClick 触发 onSelect(null)。
+            if (!silent) {
+                this.highlightManager.select(null)
+                this.onSelect(null)
+            }
             if (this.hoveredObject) {
                 this.hoveredObject = null
                 this.hoveredInstanceId = undefined

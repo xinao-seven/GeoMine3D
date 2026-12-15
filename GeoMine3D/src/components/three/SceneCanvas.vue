@@ -1724,8 +1724,9 @@ function applyStatsPause() {
     if (statsVisible.value) {
         stopAnimate()
         controlsManager.controls.enabled = false
-        // 关闭点击与悬停拾取（SceneCanvas 隐藏后也不能残留已选/悬停或响应拾取）。
-        selectionManager?.setEnabled(false)
+        // 关闭点击与悬停拾取（SceneCanvas 隐藏后也不能残留已选/悬停或响应拾取）；
+        // silent=true 保留会话选中层/锁定与读数，切回分析时原样恢复。
+        selectionManager?.setEnabled(false, true)
         selectionManager?.setHoverEnabled(false)
         hideHoverLabel()
         workspaceStore.setCursorCoordinate(null)
