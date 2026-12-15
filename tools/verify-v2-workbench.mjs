@@ -1168,14 +1168,15 @@ try {
     check('剖切任务右栏挂载', clipPanel === 1)
     await screenshot('04-clip-task')
 
-    // 真实路由项目优先于部署默认：不存在的项目必须显式报错，不能回填演示项目 7。
+    // P7a：已清/不存在项目不再停在红色错误页，而是回到演示工作台并提示原因；
+    // 路由项目仍优先解析（先请求 999999 得到 404，再显式回退，不静默拼接项目 7）。
     await send('Page.navigate', { url: `${BASE}/workspace/999999?version=${VERSION_ID}` })
     const routePriority = await poll(`(() => {
         const page = document.querySelector('[data-testid="workspace-page"]')
-        const gate = document.querySelector('.context-gate')?.innerText || ''
-        return page && page.dataset.contextKey.includes('999999') && gate ? 1 : 0
-    })()`, { timeout: 20000 })
-    check('真实路由项目优先于部署默认（不存在项目显式报错）', routePriority === 1,
+        return location.pathname === '/workspace/7' && location.search.includes('version=7')
+            && page && page.dataset.contextKey.includes('|7|') ? 1 : 0
+    })()`, { timeout: 30000 })
+    check('真实路由项目优先解析（不存在项目 404 → 显式回演示工作台）', routePriority === 1,
         await evaluate('location.pathname + location.search'))
 
     // ==================== 5. 慢版本响应不回填 ====================

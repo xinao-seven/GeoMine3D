@@ -11,7 +11,7 @@
  *       完整响应体另存 .w405/browser-section-response.json（临时目录）。
  */
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -208,8 +208,10 @@ try {
         areaDiffs.map(item => `${item.code}:${item.diff.toFixed(2)}`).join(' '))
 
     // ---------- 全精度顶点：浏览器 store vs 论文夹具（修复前为 0.01 m 口径） ----------
+    // P7a：交付服务不再提供 /fixtures 静态夹具；直接从仓库读取论文 Golden 夹具用于精度比对。
+    const fixtureJson = readFileSync(path.join(ROOT, 'GeoMine3D', 'public', 'fixtures', 'section-bb-prime.json'), 'utf8')
     const precisionJson = await evaluate(`(async () => {
-        const fixture = await (await fetch('/fixtures/section-bb-prime.json')).json()
+        const fixture = JSON.parse(${JSON.stringify(fixtureJson)})
         const result = __geomine.handles.sectionStore.result
         const fm = Object.fromEntries(fixture.objects.map(o => [o.objectCode, o]))
         let maxFullVsGolden = 0, maxRoundedVsGolden = 0, maxFullVsRounded = 0

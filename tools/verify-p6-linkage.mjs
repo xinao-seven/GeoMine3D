@@ -289,6 +289,9 @@ const INSTALL_FETCH = `(() => {
             const res = await window.__p6OrigFetch(input, init)
             call.status = res.status
             call.fulfilledAt = performance.now()
+            if (kind === 'ring' && res.ok) {
+                try { res.clone().json().then(body => { const payload = body && body.data ? body.data : body; if (payload && Array.isArray(payload.objects)) window.__p6LastRing = payload }).catch(() => {}) } catch {}
+            }
             return res
         } catch (err) {
             if (err && err.name === 'AbortError') call.aborted = true
@@ -1211,7 +1214,9 @@ try {
     const providerAbortedBefore = await evaluate(`__geomine.section.requestInfo().aborted`)
     await evaluate(`(async () => {
         window.__p6ProviderCalls = []
-        if (!window.__p6Fixture) window.__p6Fixture = await (await window.__p6OrigFetch('/fixtures/section-bb-prime.json')).json()
+        // P7a：交付服务不再提供 /fixtures 静态夹具；乱序测试复用本次真实 Java 剖面响应作为 200 负载。
+        if (!window.__p6Fixture) window.__p6Fixture = window.__p6LastRing
+        if (!window.__p6Fixture || !Array.isArray(window.__p6Fixture.objects)) throw new Error('P6 out-of-order fixture unavailable: no real Java ring response captured')
         __geomine.section.setProvider(async (req, opts) => {
             const fixture = window.__p6Fixture
             const a = { x: req.a.x, y: req.a.y }

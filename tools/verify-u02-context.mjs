@@ -240,7 +240,10 @@ try {
     await navigate(`${BASE}/workspace/403?version=${VERSION_ID}&source=java`)
     check('403 显示“无权限（403）”', await poll(`document.body.innerText.includes('无权限（403）') ? 1 : 0`, { timeout: 20000 }) === 1)
     await navigate(`${BASE}/workspace/404?version=${VERSION_ID}&source=java`)
-    check('404 显示“未找到（404）”', await poll(`document.body.innerText.includes('未找到（404）') ? 1 : 0`, { timeout: 20000 }) === 1)
+    // P7a：已清/不存在项目不再停在 404 错误页，而是回演示工作台并提示。
+    check(`项目不存在（404）回演示工作台（/workspace/7?version=7）`,
+        await poll(`location.pathname === '/workspace/7' && location.search.includes('version=7') && document.querySelector('[data-testid="workspace-page"]') && !document.querySelector('.context-gate') ? 1 : 0`, { timeout: 30000 }) === 1,
+        await evaluate('location.pathname + location.search'))
     await navigate(`${BASE}/workspace/401?version=${VERSION_ID}&source=java`)
     check('401 显示“登录已失效（401）”', await poll(`document.body.innerText.includes('登录已失效（401）') ? 1 : 0`, { timeout: 20000 }) === 1)
     await send('Fetch.disable')
