@@ -52,6 +52,8 @@ export interface RemoteControlOptions {
     getBvhStats?: () => { liveGeometries: number; liveTriangles: number }
     /** 工作上下文 store（U02 版本切换冒烟/远程演示用） */
     getWorkContextStore?: () => any
+    /** 工作台模块/底栏 store（P6d 布局验收切换任务用） */
+    getWorkspaceStore?: () => any
     /** P5-3a：标量着色管理器（图例/顶点色/透明度映射取证） */
     getScalarManager?: () => any
     /** P5-3a：三维标签当前投影结果 */
@@ -629,6 +631,7 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get analysisToolStore() { return options.getAnalysisToolStore?.() },
             get analysisLinkStore() { return options.getAnalysisLinkStore?.() },
             get workContextStore() { return options.getWorkContextStore?.() },
+            get workspaceStore() { return options.getWorkspaceStore?.() },
             get statisticsStore() { return options.getStatisticsStore?.() },
         },
 
@@ -1101,6 +1104,42 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 if (!store) return { error: 'analysisLink store not ready' }
                 store.selectTrendPoint(Number(d), origin)
                 return api.link.state()
+            },
+            /** P6d 方案 A：浮动扫掠趋势卡片状态与显隐控制（自动出现/固定/收起/展开） */
+            card() {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                return JSON.parse(JSON.stringify(store.sessionState.trendCard))
+            },
+            pinCard(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.toggleTrendCardPin(origin)
+                return api.link.card()
+            },
+            collapseCard(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.collapseTrendCard(origin)
+                return api.link.card()
+            },
+            expandCard(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.expandTrendCard(origin)
+                return api.link.card()
+            },
+            showCard(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.showTrendCard(origin)
+                return api.link.card()
+            },
+            resetCardPos() {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.setTrendCardPos(null, null)
+                return api.link.card()
             },
             sampleAt(s: number, code?: string | null) {
                 const store = options.getAnalysisLinkStore?.()

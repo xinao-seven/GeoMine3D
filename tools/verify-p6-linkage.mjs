@@ -1,10 +1,11 @@
 /**
  * P6c + P6d 验收：同屏状态与调度 + 勘探线双轴（s 剖面/厚度，d 扫掠趋势）。
+ * P6d 布局调整（方案 A）：底栏只保留 2D 剖面 + 薄厚度条；扫掠趋势改为 3D 视口右上角浮动卡片。
  *
  * 前置：Java 18080（project 7 / version 7）+ 交付前端 5185（--mode java --remote=1）运行中。
  * 运行：node tools/verify-p6-linkage.mjs
- * 产物：docs/v2-p6-redesign/p6cd/p6cd-evidence.json + 关键帧截图（1920/1280）。
- */
+ * 产物：docs/v2-p6-redesign/p6cd-layout/p6cd-evidence.json + 关键帧截图（1920/1280）。
+ ****************************************************************/
 import { spawn, execSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -12,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6cd')
+const OUT_DIR = path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6cd-layout')
 const CHROME = process.env.P6C_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const CDP_PORT = Number(process.env.P6C_CDP_PORT || 9382)
 const BASE = process.env.P6C_BASE || 'http://localhost:5185'
@@ -337,22 +338,61 @@ const MEASURE_LAYOUT = `(() => {
         const el = document.querySelector(selector)
         if (!el) return null
         const r = el.getBoundingClientRect()
-        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom) }
+        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom), right: Math.round(r.right) }
     }
     const canvasOf = selector => {
         const el = document.querySelector(selector + ' canvas')
         if (!el) return null
         return { w: el.width, h: el.height }
     }
+    const overlap = (a, b) => Boolean(a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y)
+    const card = q('.sweep-trend')
+    const scene = q('.scene')
+    const rightPanel = q('.right-panel')
+    const dock = q('.results')
+    const cardData = document.querySelector('.sweep-trend')
+    const trendLayer = document.querySelector('.sweep-trend-layer')
+    const currentEl = document.querySelector('[data-testid="trend-current-value"]')
+    const targetEl = document.querySelector('[data-testid="trend-target-applied"]')
+    const outsideHit = scene ? document.elementFromPoint(scene.x + 40, scene.y + 80) : null
+    const cardEl = cardData
+    const insideHit = cardEl ? (() => {
+        const r = cardEl.getBoundingClientRect()
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    })() : null
     return {
+        hitOutsideCard: Boolean(outsideHit && cardEl && !cardEl.contains(outsideHit)),
+        outsideHitTag: outsideHit ? outsideHit.tagName : '',
+        hitInsideCard: Boolean(insideHit && cardEl && cardEl.contains(insideHit)),
         vw: innerWidth, vh: innerHeight,
         overflowX: document.documentElement.scrollWidth > innerWidth,
-        dock: q('.results'), profile: q('.section-profile'), chart: q('.profile-chart'),
-        chartCanvas: canvasOf('.profile-chart'), thickness: q('.thickness-chart'),
-        thicknessCanvas: canvasOf('.thickness-chart'), trend: q('.sweep-trend'),
+        dock, profile: q('.section-profile'), profileBody: q('.profile-body'), mainColumn: q('.main-column'),
+        chart: q('.profile-chart'), chartCanvas: canvasOf('.profile-chart'),
+        thicknessPanel: q('.thickness-panel'), thickness: q('.thickness-chart'),
+        thicknessCanvas: canvasOf('.thickness-chart'),
+        trend: card, trendTag: q('.sweep-trend-tag'), tagText: document.querySelector('.sweep-trend-tag')?.textContent?.trim() || '',
         trendCanvas: canvasOf('.sweep-trend-chart'), trendBox: q('.sweep-trend-chart'),
-        readout: q('.profile-readout'), scene: q('.scene'), aside: q('.object-list'),
-        profileHasBothAxes: Boolean(document.querySelector('.profile-chart canvas') && document.querySelector('.sweep-trend-chart canvas') && document.querySelector('.thickness-chart canvas')),
+        trendInScene: Boolean(document.querySelector('.scene .sweep-trend')),
+        trendInDock: Boolean(document.querySelector('.results .sweep-trend')),
+        trendLayer: q('.sweep-trend-layer'),
+        trendLayerPointerEvents: trendLayer ? getComputedStyle(trendLayer).pointerEvents : null,
+        cardInScene: Boolean(card && scene && card.x >= scene.x && card.y >= scene.y && card.right <= scene.right + 1 && card.bottom <= scene.bottom + 1),
+        cardOverlapsRightPanel: overlap(card, rightPanel),
+        cardOverlapsDock: overlap(card, dock),
+        cardOverlapsChart: overlap(card, q('.profile-chart')),
+        cardRightGap: card && scene ? scene.right - card.right : null,
+        cardTopGap: card && scene ? card.y - scene.y : null,
+        cardData: cardData ? {
+            pointCount: Number(cardData.dataset.pointCount), metric: cardData.dataset.metric,
+            layer: cardData.dataset.layer, appliedD: cardData.dataset.appliedD, targetD: cardData.dataset.targetD,
+            pinned: cardData.dataset.pinned, cardState: cardData.dataset.cardState,
+        } : null,
+        currentText: currentEl?.textContent || '',
+        targetAppliedText: targetEl?.textContent || '',
+        readout: q('.profile-readout'), scene, aside: q('.object-list'), rightPanel, splitter: q('.splitter'),
+        bottomHasProfileAndThickness: Boolean(document.querySelector('.results .profile-chart canvas') && document.querySelector('.results .thickness-chart canvas')),
+        bottomHasTrend: Boolean(document.querySelector('.results .sweep-trend') || document.querySelector('.results .sweep-trend-tag')),
+        profileHasBothAxes: Boolean(document.querySelector('.profile-chart canvas') && document.querySelector('.thickness-chart canvas')),
     }
 })()`
 
@@ -448,20 +488,177 @@ try {
     check('可见入口进入勘探线剖面，环/走廊双路同快照就绪', clickedMode === true && sectionReady === 1,
         JSON.stringify(await evaluateJson('(() => { const i = __geomine.section.info(); return { obj: i.objectCount, rings: i.ringCount, holes: i.corridor?.holeCount, paired: Boolean(i.pairedSnapshotKey) } })()')))
 
-    // ---------- 2) 1920 布局 ----------
+    // ---------- 2) 1920 布局（方案 A：底栏只保留 2D 剖面 + 薄厚度条；趋势为浮动卡片） ----------
     const layout1920 = await evaluateJson(MEASURE_LAYOUT)
     evidence.layout['1920'] = layout1920
-    check('1920 底栏约 340 px', layout1920.dock && near(layout1920.dock.h, 340, 2), `dock=${layout1920.dock?.h}`)
-    check('1920 主图:趋势约 2:1 且双轴同屏',
-        layout1920.profileHasBothAxes && layout1920.chart && layout1920.trend
-        && (layout1920.chart.w / layout1920.trend.w) >= 1.7 && (layout1920.chart.w / layout1920.trend.w) <= 2.35,
-        `chart=${layout1920.chart?.w} trend=${layout1920.trend?.w} ratio=${round(layout1920.chart.w / layout1920.trend.w, 2)}`)
-    check('1920 剖面画布有实际尺寸、读数条固定、无横向溢出',
-        layout1920.chartCanvas.w > 200 && layout1920.chartCanvas.h > 60
-        && layout1920.trendCanvas.w > 150 && layout1920.trendCanvas.h > 70
+    check('1920 底栏约 256 px（方案 A：250–260 px）', layout1920.dock && layout1920.dock.h >= 250 && layout1920.dock.h <= 260, `dock=${layout1920.dock?.h}`)
+    check('1920 底栏只保留 2D 剖面 + 薄厚度条，主图占满宽度且共用 s 轴',
+        layout1920.bottomHasProfileAndThickness && !layout1920.bottomHasTrend && layout1920.profileHasBothAxes
+        && layout1920.chart && layout1920.thicknessPanel && layout1920.thickness
+        && layout1920.chart.w >= layout1920.dock.w * 0.8
+        && layout1920.thickness.w >= layout1920.chart.w * 0.9
+        && layout1920.thicknessPanel.h >= 58 && layout1920.thicknessPanel.h <= 76,
+        JSON.stringify({ chartW: layout1920.chart?.w, dockW: layout1920.dock?.w, thicknessPanelH: layout1920.thicknessPanel?.h, thicknessW: layout1920.thickness?.w, bottomHasTrend: layout1920.bottomHasTrend }))
+    check('1920 剖面/厚度画布有实际尺寸、读数条固定、无横向溢出',
+        layout1920.chartCanvas.w > 800 && layout1920.chartCanvas.h > 60
+        && layout1920.thicknessCanvas.w > 800 && layout1920.thicknessCanvas.h > 30
         && layout1920.readout && near(layout1920.readout.bottom, layout1920.dock.bottom, 10)
         && !layout1920.overflowX && layout1920.scene.h >= 300,
-        JSON.stringify({ profile: layout1920.chartCanvas, trend: layout1920.trendCanvas, readout: layout1920.readout?.h, scene: layout1920.scene?.h }))
+        JSON.stringify({ profile: layout1920.chartCanvas, thickness: layout1920.thicknessCanvas, readoutH: layout1920.readout?.h, sceneH: layout1920.scene?.h }))
+    check('1920 初始不显示浮动扫掠卡片（仅拖动整线/播放扫掠/扫掠定位触发）',
+        !layout1920.trend && !layout1920.trendTag && !layout1920.bottomHasTrend && !layout1920.trendInDock,
+        JSON.stringify({ trend: Boolean(layout1920.trend), tag: Boolean(layout1920.trendTag) }))
+    evidence.screenshots.push(await screenshot('1920-layout-default'))
+
+    // ---------- 2b) 拖动整线 → 浮动卡片自动出现；固定/收起/标签再展开/拖动 ----------
+    const dragGolden = `__geomine.link.dragLine(${JSON.stringify(GOLDEN.a)}, ${JSON.stringify(GOLDEN.b)}, `
+    await evaluate(`${dragGolden}'drag', 'drag')`)
+    await poll(`document.querySelector('.scene .sweep-trend') ? 1 : 0`, { timeout: 5000 })
+    await sleep(200)
+    const layoutCard0 = await evaluateJson(MEASURE_LAYOUT)
+    evidence.layout['1920-card'] = layoutCard0
+    await evaluate(`${dragGolden}'end', 'drag')`)
+    await poll(`(() => {
+        const sec = __geomine.section.info(); const st = __geomine.link.state()
+        return (!sec.loading && st.applied && Math.abs(st.applied.position) < 1e-3) ? 1 : 0
+    })()`, { timeout: 12000 })
+    check('拖动整线自动出现浮动趋势卡片（3D 视口右上角，约 300×180 px，不在底栏）',
+        Boolean(layoutCard0.trend) && layoutCard0.trendInScene && !layoutCard0.trendInDock
+        && near(layoutCard0.trend.w, 300, 4) && near(layoutCard0.trend.h, 180, 4)
+        && layoutCard0.cardInScene
+        && layoutCard0.cardRightGap >= 0 && layoutCard0.cardRightGap <= 24
+        && layoutCard0.cardTopGap >= 0 && layoutCard0.cardTopGap <= 60
+        && layoutCard0.trendCanvas && layoutCard0.trendCanvas.w > 180 && layoutCard0.trendCanvas.h > 70
+        && layoutCard0.currentText.includes('选层净面积')
+        && layoutCard0.targetAppliedText.includes('目标') && layoutCard0.targetAppliedText.includes('已算'),
+        JSON.stringify({ card: layoutCard0.trend, canvas: layoutCard0.trendCanvas, rightGap: layoutCard0.cardRightGap, topGap: layoutCard0.cardTopGap, current: layoutCard0.currentText }))
+    check('浮动卡片不遮右栏与底栏主图；layer pointer-events:none，事件只在卡片上',
+        !layoutCard0.cardOverlapsRightPanel && !layoutCard0.cardOverlapsDock && !layoutCard0.cardOverlapsChart
+        && layoutCard0.trendLayerPointerEvents === 'none'
+        && layoutCard0.hitOutsideCard && layoutCard0.hitInsideCard,
+        JSON.stringify({ overlapsRight: layoutCard0.cardOverlapsRightPanel, overlapsDock: layoutCard0.cardOverlapsDock, overlapsChart: layoutCard0.cardOverlapsChart, layerPE: layoutCard0.trendLayerPointerEvents, hitOutsideCard: layoutCard0.hitOutsideCard, outsideTag: layoutCard0.outsideHitTag, hitInsideCard: layoutCard0.hitInsideCard }))
+    // 固定常显
+    await evaluate(`document.querySelector('[data-testid="trend-card-pin"]')?.click()`)
+    await sleep(150)
+    const pinnedCard = await evaluateJson(`(() => ({
+        exists: Boolean(document.querySelector('.sweep-trend')),
+        pinnedAttr: document.querySelector('.sweep-trend')?.dataset.pinned || '',
+        state: __geomine.link.card(),
+    }))()`)
+    check('卡片固定常显：点击固定后 data-pinned=1 / store pinned=true',
+        pinnedCard.exists && pinnedCard.pinnedAttr === '1' && pinnedCard.state.pinned === true
+        && pinnedCard.state.visible === true && pinnedCard.state.collapsed === false,
+        JSON.stringify(pinnedCard))
+    // 主动收起为小标签
+    await evaluate(`document.querySelector('[data-testid="trend-card-collapse"]')?.click()`)
+    await sleep(200)
+    const collapsedCard = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        tagText: document.querySelector('.sweep-trend-tag')?.textContent?.trim() || '',
+        state: __geomine.link.card(),
+    }))()`)
+    check('主动收起：卡片收成小标签「扫掠趋势」',
+        !collapsedCard.card && collapsedCard.tag && collapsedCard.tagText.includes('扫掠趋势')
+        && collapsedCard.state.collapsed === true && collapsedCard.state.tagVisible === true,
+        JSON.stringify(collapsedCard))
+    // 主动收起后再次拖动整线：不自动弹开
+    await evaluate(`${dragGolden}'drag', 'drag')`)
+    await sleep(150)
+    await evaluate(`${dragGolden}'end', 'drag')`)
+    await sleep(250)
+    const collapsedAgainCard = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        tagText: document.querySelector('.sweep-trend-tag')?.textContent?.trim() || '',
+        state: __geomine.link.card(),
+    }))()`)
+    check('主动收起后拖动整线不自动弹开（保持小标签）',
+        !collapsedAgainCard.card && collapsedAgainCard.tag && collapsedAgainCard.tagText.includes('扫掠趋势')
+        && collapsedAgainCard.state.collapsed === true,
+        JSON.stringify(collapsedAgainCard))
+    // 点标签再展开
+    await evaluate(`document.querySelector('.sweep-trend-tag')?.click()`)
+    await sleep(250)
+    const expandedCard = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        state: __geomine.link.card(),
+        chart: Boolean(document.querySelector('.sweep-trend-chart canvas')),
+    }))()`)
+    check('点击小标签再展开扫掠趋势卡片（保持固定状态与图表画布）',
+        expandedCard.card && !expandedCard.tag && expandedCard.state.collapsed === false
+        && expandedCard.state.visible === true && expandedCard.state.pinned === true && expandedCard.chart,
+        JSON.stringify(expandedCard))
+    // 卡片可拖动位置（限制在 3D 视口内，不遮底栏主图）
+    const dragCardResult = await evaluateJson(`(() => {
+        const header = document.querySelector('.sweep-trend .st-head')
+        const card = document.querySelector('.sweep-trend')
+        if (!header || !card) return { moved: false }
+        const r = card.getBoundingClientRect()
+        const x0 = r.left + 26, y0 = r.top + 12
+        header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x0, clientY: y0, pointerId: 11, button: 0 }))
+        window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x0 - 140, clientY: y0 + 64, pointerId: 11 }))
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x0 - 140, clientY: y0 + 64, pointerId: 11 }))
+        return { moved: true }
+    })()`)
+    await sleep(250)
+    const draggedLayout = await evaluateJson(MEASURE_LAYOUT)
+    const draggedCard = await evaluateJson('__geomine.link.card()')
+    check('卡片可拖动位置，且始终限制在 3D 视口内、不遮右栏与底栏主图',
+        dragCardResult.moved && Boolean(draggedCard.position.left) && draggedCard.position.left !== null
+        && draggedLayout.trend.x < layoutCard0.trend.x && draggedLayout.trend.y > layoutCard0.trend.y
+        && draggedLayout.cardInScene && !draggedLayout.cardOverlapsRightPanel
+        && !draggedLayout.cardOverlapsDock && !draggedLayout.cardOverlapsChart,
+        JSON.stringify({ from: { x: layoutCard0.trend.x, y: layoutCard0.trend.y }, to: { x: draggedLayout.trend?.x, y: draggedLayout.trend?.y }, pos: draggedCard.position }))
+    await evaluate(`__geomine.link.resetCardPos()`)
+    await sleep(150)
+    // 切工具：固定常显保留并在回来时显示；未固定自动态清除，回来不自动弹
+    await evaluate(`__geomine.handles.workspaceStore.openDock('virtual')`)
+    await sleep(300)
+    const cardAwayPinned = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')), tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        dock: __geomine.handles.workspaceStore.activeDock, cardState: __geomine.link.card(),
+    }))()`)
+    await evaluate(`__geomine.handles.workspaceStore.openDock('section')`)
+    await poll(`(() => { const c = document.querySelector('.profile-chart canvas'); return c && c.width > 100 && c.height > 40 ? 1 : 0 })()`, { timeout: 10000 })
+    await sleep(400)
+    const cardBackPinned = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')), tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        dock: __geomine.handles.workspaceStore.activeDock, cardState: __geomine.link.card(),
+        chart: Boolean(document.querySelector('.sweep-trend-chart canvas')),
+    }))()`)
+    check('切工具隐藏卡片并按原联动规则保留状态：固定常显卡片回来仍显示',
+        cardAwayPinned.dock === 'virtual' && !cardAwayPinned.card && !cardAwayPinned.tag
+        && cardAwayPinned.cardState.pinned === true
+        && cardBackPinned.dock === 'section' && cardBackPinned.card && cardBackPinned.cardState.pinned === true
+        && cardBackPinned.chart,
+        JSON.stringify({ away: cardAwayPinned, back: cardBackPinned }))
+    await evaluate(`document.querySelector('[data-testid="trend-card-pin"]')?.click()`)
+    await sleep(150)
+    await evaluate(`__geomine.handles.workspaceStore.openDock('virtual')`)
+    await sleep(250)
+    await evaluate(`__geomine.handles.workspaceStore.openDock('section')`)
+    await poll(`(() => { const c = document.querySelector('.profile-chart canvas'); return c && c.width > 100 && c.height > 40 ? 1 : 0 })()`, { timeout: 10000 })
+    await sleep(350)
+    const cardBackUnpinned = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')), tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        cardState: __geomine.link.card(),
+    }))()`)
+    check('未固定卡片切工具再回来不自动弹出（需重新拖动整线或播放）',
+        !cardBackUnpinned.card && !cardBackUnpinned.tag
+        && cardBackUnpinned.cardState.pinned === false && cardBackUnpinned.cardState.autoShown === false,
+        JSON.stringify(cardBackUnpinned))
+    await evaluate(`${dragGolden}'drag', 'drag')`)
+    await sleep(150)
+    await evaluate(`${dragGolden}'end', 'drag')`)
+    await poll(`document.querySelector('.scene .sweep-trend') ? 1 : 0`, { timeout: 5000 })
+    await poll(`(() => {
+        const sec = __geomine.section.info(); const st = __geomine.link.state()
+        return (!sec.loading && st.applied && Math.abs(st.applied.position) < 1e-3) ? 1 : 0
+    })()`, { timeout: 12000 })
+    await evaluate(`document.querySelector('[data-testid="trend-card-pin"]')?.click()`)
+    await sleep(150)
 
     // ---------- 3) 选层 + 精确游标读数 ----------
     await evaluate(`__geomine.link.pin('L06', 'remote')`)
@@ -473,7 +670,12 @@ try {
         s: document.querySelector('[data-testid="profile-readout-s"]')?.textContent || '',
         thickness: document.querySelector('[data-testid="profile-readout-thickness"]')?.textContent || '',
         topBottom: document.querySelector('[data-testid="profile-readout-top-bottom"]')?.textContent || '',
-        inspectorThickness: document.querySelector('[data-testid="readout-thickness"]')?.textContent || '',
+        applied: document.querySelector('[data-testid="profile-readout-applied-d"]')?.textContent || '',
+        target: document.querySelector('[data-testid="profile-readout-target-d"]')?.textContent || '',
+        duplicateReadoutIds: ['readout-s', 'readout-top', 'readout-bottom', 'readout-thickness', 'readout-applied-d', 'readout-target-d']
+            .filter(id => Boolean(document.querySelector('[data-testid="' + id + '"]'))),
+        readoutStatus: document.querySelector('[data-testid="readout-status"]')?.textContent || '',
+        rightPanelText: document.querySelector('.right-panel')?.innerText || '',
     }))()`)
     const exp0 = evidence.javaExpected[0]
     check('L06 / s=6400 首点读数与 Java 独立复算一致（厚 3.174 / 顶 1110.180 / 底 1107.006）',
@@ -483,9 +685,13 @@ try {
         && near(readout0.layerNetAreaM2, exp0.l06NetAreaM2, 0.5)
         && near(readout0.fullNetAreaM2, exp0.fullNetAreaM2, 0.5) && readout0.holeCount === exp0.holeCount,
         JSON.stringify({ thick: round(readout0.thicknessM, 4), top: round(readout0.topM, 3), bottom: round(readout0.bottomM, 3), l06: round(readout0.layerNetAreaM2, 1), full: round(readout0.fullNetAreaM2, 2), holes: readout0.holeCount }))
-    check('读数条 DOM 与 store 一致（L06 / 6400.00 / 3.174 m）',
+    check('读数条 DOM 与 store 一致（L06 / 6400.00 / 3.174 m），右栏去重不重复数值',
         domReadout0.layer.includes('L06') && domReadout0.s.includes('6400.00') && domReadout0.thickness.includes('3.174')
-        && domReadout0.inspectorThickness.includes('3.174'),
+        && domReadout0.topBottom.includes('1110.180') && domReadout0.topBottom.includes('1107.006')
+        && domReadout0.applied.trim() === '0 m' && domReadout0.target.trim() === '0 m'
+        && domReadout0.duplicateReadoutIds.length === 0
+        && domReadout0.readoutStatus.includes('已算') && domReadout0.readoutStatus.includes('有走廊')
+        && !domReadout0.rightPanelText.includes('6400.00') && !domReadout0.rightPanelText.includes('3.174'),
         JSON.stringify(domReadout0))
     evidence.screenshots.push(await screenshot('1920-l06-s6400-d0'))
 
@@ -544,6 +750,23 @@ try {
         && trendAfterSweep.summary.latest && near(trendAfterSweep.summary.latest.value, 43927, 0.5)
         && trendAfterSweep.summary.appliedD === 400,
         JSON.stringify(trendAfterSweep.points.map(p => ({ d: p.d, l06: round(p.layers?.L06?.netAreaM2, 1), full: round(p.fullNetAreaM2, 2), holes: p.holeCount }))))
+    const cardAfterSweep = await evaluateJson(`(() => {
+        const el = document.querySelector('.sweep-trend')
+        return {
+            exists: Boolean(el),
+            current: document.querySelector('[data-testid="trend-current-value"]')?.textContent || '',
+            targetApplied: document.querySelector('[data-testid="trend-target-applied"]')?.textContent || '',
+            pointCount: document.querySelector('[data-testid="trend-point-count"]')?.textContent || '',
+            data: el ? { ...el.dataset } : null,
+        }
+    })()`)
+    check('浮动卡片当前 d/面积与目标/已算读数同步（d=+400 / 选层净面积 43,927.00 m²，3 点）',
+        cardAfterSweep.exists && cardAfterSweep.current.includes('d +400 m')
+        && cardAfterSweep.current.includes('选层净面积') && cardAfterSweep.current.includes('43,927.00 m²')
+        && cardAfterSweep.targetApplied.includes('目标 +400') && cardAfterSweep.targetApplied.includes('已算 +400')
+        && cardAfterSweep.pointCount.includes('点 3')
+        && cardAfterSweep.data?.targetD === '+400' && cardAfterSweep.data?.appliedD === '+400',
+        JSON.stringify(cardAfterSweep))
 
     // ---------- 5) 反扫复用缓存（不重发网络） ----------
     const hitsBefore = await evaluate(`__geomine.handles.sectionStore.cacheStats.hits`)
@@ -1153,6 +1376,68 @@ try {
         && near(reopenedState.state.baseLine.a.y, GOLDEN.a.y, 1e-6)
         && reopenedState.trend.pointCount === 1 && near(reopenedState.trend.appliedD ?? NaN, 0, 1e-3),
         JSON.stringify({ epoch: reopenedState.sec.sessionEpoch, base: reopenedState.state.baseLine, trend: { points: reopenedState.trend.pointCount, appliedD: reopenedState.trend.appliedD } }))
+    const reopenedCard = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        tag: Boolean(document.querySelector('.sweep-trend-tag')),
+        cardState: __geomine.link.card(),
+    }))()`)
+    check('重新开启工具：浮动卡片回到初始隐藏/未固定状态',
+        !reopenedCard.card && !reopenedCard.tag && reopenedCard.cardState.visible === false
+        && reopenedCard.cardState.pinned === false && reopenedCard.cardState.collapsed === false,
+        JSON.stringify(reopenedCard))
+    // 播放扫掠 → 浮动卡片自动出现；卡片暂停/复位按钮可用
+    await evaluate(`__geomine.animation.setSweep({ start: 0, end: 3000, step: 100 })`)
+    await evaluate(`__geomine.handles.animationStore.sweep.current = 0`)
+    await evaluate(`__geomine.link.play('remote')`)
+    await poll(`document.querySelector('.scene .sweep-trend') && __geomine.animation.sweep().playing && __geomine.animation.sweep().steps >= 1 ? 1 : 0`, { timeout: 6000 })
+    const cardAfterPlay = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        cardState: __geomine.link.card(),
+        playing: __geomine.animation.sweep().playing,
+        currentText: document.querySelector('[data-testid="trend-current-value"]')?.textContent || '',
+    }))()`)
+    check('播放扫掠自动出现浮动趋势卡片（自动态）',
+        cardAfterPlay.card && cardAfterPlay.cardState.visible === true
+        && cardAfterPlay.cardState.autoShown === true && cardAfterPlay.cardState.pinned === false
+        && cardAfterPlay.playing === true,
+        JSON.stringify(cardAfterPlay))
+    await evaluate(`document.querySelector('[data-testid="trend-card-pause"]')?.click()`)
+    await poll(`(() => {
+        const st = __geomine.link.state(); const sec = __geomine.section.info()
+        return (!__geomine.animation.sweep().playing && !sec.loading && st.applied
+            && Math.abs(st.applied.position - st.target.position) < 1e-3) ? 1 : 0
+    })()`, { timeout: 10000 })
+    const cardPaused = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        playing: __geomine.animation.sweep().playing,
+        applied: __geomine.link.state().applied,
+        target: __geomine.link.state().target,
+    }))()`)
+    check('浮动卡片暂停按钮：暂停播放、最终目标落定且卡片保留',
+        cardPaused.card && cardPaused.playing === false
+        && cardPaused.applied && cardPaused.target
+        && Math.abs(cardPaused.applied.position - cardPaused.target.position) < 1e-3,
+        JSON.stringify({ card: cardPaused.card, playing: cardPaused.playing, applied: cardPaused.applied?.position, target: cardPaused.target?.position }))
+    await evaluate(`document.querySelector('[data-testid="trend-card-reset"]')?.click()`)
+    await poll(`(() => {
+        const line = __geomine.section.info().line
+        const sec = __geomine.section.info(); const st = __geomine.link.state()
+        return (!sec.loading && Math.abs(line.a.x - ${GOLDEN.a.x}) < 1e-6 && Math.abs(line.a.y - ${GOLDEN.a.y}) < 1e-6
+            && Math.abs(line.b.x - ${GOLDEN.b.x}) < 1e-6 && Math.abs(line.b.y - ${GOLDEN.b.y}) < 1e-6
+            && st.applied && Math.abs(st.applied.position) < 1e-3) ? 1 : 0
+    })()`, { timeout: 15000 })
+    const cardReset = await evaluateJson(`(() => ({
+        card: Boolean(document.querySelector('.sweep-trend')),
+        playing: __geomine.animation.sweep().playing,
+        line: __geomine.section.info().line,
+        cardState: __geomine.link.card(),
+    }))()`)
+    check('浮动卡片复位按钮：回到基准 A/B 且卡片保留',
+        cardReset.card && cardReset.playing === false
+        && near(cardReset.line.a.x, GOLDEN.a.x, 1e-6) && near(cardReset.line.a.y, GOLDEN.a.y, 1e-6)
+        && near(cardReset.line.b.x, GOLDEN.b.x, 1e-6) && near(cardReset.line.b.y, GOLDEN.b.y, 1e-6)
+        && cardReset.cardState.visible === true,
+        JSON.stringify({ card: cardReset.card, playing: cardReset.playing, line: cardReset.line, cardState: cardReset.cardState }))
 
     // ---------- 17) 跨版本：旧版本在途请求取消/旧代次不得回写 ----------
     await evaluate(`__geomine.link.pin('L06', 'remote')`)
@@ -1161,7 +1446,8 @@ try {
     await evaluate(`__p6Net.delayMs = 600`)
     const versionEpochBefore = await evaluate(`__geomine.section.info().sessionEpoch`)
     const versionNetStart = (await netSummary()).length
-    await evaluate(`__geomine.link.setSweep(100, 'remote')`)
+    // 用未访问过的偏移（避免命中前序播放/复位用例留下的环缓存）确保在途双路可被切版本取消
+    await evaluate(`__geomine.link.setSweep(137, 'remote')`)
     await poll(`(() => (__p6Net.calls || []).slice(${versionNetStart}).some(c => c.kind === 'ring') ? 1 : 0)()`, { timeout: 4000 })
     const switched = await evaluateAwaitJson(`(async () => {
         const trigger = document.querySelector('.vs-trigger')
@@ -1184,6 +1470,8 @@ try {
         const tr = __geomine.link.trend()
         return {
             sec, state: st, summary: tr.summary, points: tr.points.map(p => ({ d: p.d, modelVersionId: p.modelVersionId })),
+            card: Boolean(document.querySelector('.sweep-trend')), tag: Boolean(document.querySelector('.sweep-trend-tag')),
+            cardState: __geomine.link.card(),
             calls: __p6Net.calls.slice(${versionNetStart}).map(c => ({ kind: c.kind, body: c.body, aborted: c.aborted, status: c.status })),
         }
     })()`)
@@ -1193,8 +1481,11 @@ try {
         && versionState.sec.sessionEpoch > versionEpochBefore
         && versionState.calls.some(c => c.body && String(c.body.modelVersionId) === '7' && c.aborted === true)
         && versionState.points.every(p => p.modelVersionId === '8' || p.modelVersionId === '')
-        && versionState.state.baseLine && versionState.state.tool === 'section',
-        JSON.stringify({ switched: switched.text, epochBefore: versionEpochBefore, epochAfter: versionState.sec.sessionEpoch, modelVersionId: versionState.sec.modelVersionId, points: versionState.points, calls: versionState.calls.map(c => ({ v: c.body?.modelVersionId, aborted: c.aborted, status: c.status })) }))
+        && versionState.state.baseLine && versionState.state.tool === 'section'
+        && !versionState.card && !versionState.tag
+        && versionState.cardState.pinned === false && versionState.cardState.collapsed === false
+        && versionState.cardState.visible === false,
+        JSON.stringify({ switched: switched.text, epochBefore: versionEpochBefore, epochAfter: versionState.sec.sessionEpoch, modelVersionId: versionState.sec.modelVersionId, points: versionState.points, card: versionState.card, cardState: versionState.cardState, calls: versionState.calls.map(c => ({ v: c.body?.modelVersionId, aborted: c.aborted, status: c.status })) }))
     await evaluate(`__p6Net.delayMs = 0`)
     // 切回版本 7
     const switchedBack = await evaluateAwaitJson(`(async () => {
@@ -1656,21 +1947,37 @@ try {
     const layout1280 = await evaluateJson(MEASURE_LAYOUT)
     evidence.layout['1280'] = layout1280
     check('1280×800 工作台与剖面就绪、无横向溢出', bridge1280 === 1 && section1280 === 1 && !layout1280.overflowX)
-    check('1280 底栏约 280 px、三维可视高度 ≥300 px、双轴同屏',
-        layout1280.dock && near(layout1280.dock.h, 280, 3)
+    check('1280 底栏约 216 px（方案 A：210–220 px）、三维可视高度 ≥300 px、只保留 2D 剖面 + 薄厚度条',
+        layout1280.dock && layout1280.dock.h >= 210 && layout1280.dock.h <= 220
         && layout1280.scene && layout1280.scene.h >= 300
-        && layout1280.profileHasBothAxes
+        && layout1280.profileHasBothAxes && layout1280.bottomHasProfileAndThickness && !layout1280.bottomHasTrend
         && layout1280.readout && near(layout1280.readout.bottom, layout1280.dock.bottom, 10),
-        JSON.stringify({ dock: layout1280.dock?.h, scene: layout1280.scene?.h, readout: layout1280.readout?.h }))
-    check('1280 主图 ≥440 px、趋势 ≥220 px、主图:趋势约 2:1',
-        layout1280.chartCanvas && layout1280.chartCanvas.w >= 440
-        && layout1280.trendCanvas && layout1280.trendCanvas.w >= 220
-        && (layout1280.chart?.w / layout1280.trend?.w) >= 1.7 && (layout1280.chart?.w / layout1280.trend?.w) <= 2.35,
-        JSON.stringify({ chartCanvas: layout1280.chartCanvas, trendCanvas: layout1280.trendCanvas, ratio: round(layout1280.chart.w / layout1280.trend.w, 2) }))
+        JSON.stringify({ dock: layout1280.dock?.h, scene: layout1280.scene?.h, readoutH: layout1280.readout?.h, bottomHasTrend: layout1280.bottomHasTrend }))
+    check('1280 主图占满宽度 ≥650 px、厚度条约 60 px、画布有实际尺寸',
+        layout1280.chartCanvas && layout1280.chartCanvas.w >= 650 && layout1280.chartCanvas.h > 60
+        && layout1280.thicknessPanel && layout1280.thicknessPanel.h >= 56 && layout1280.thicknessPanel.h <= 72
+        && layout1280.thicknessCanvas && layout1280.thicknessCanvas.w >= 650
+        && layout1280.chart.w >= layout1280.dock.w * 0.85
+        && layout1280.thickness.w >= layout1280.chart.w * 0.9,
+        JSON.stringify({ chartCanvas: layout1280.chartCanvas, thicknessPanelH: layout1280.thicknessPanel?.h, thicknessCanvas: layout1280.thicknessCanvas, chartW: layout1280.chart?.w }))
+    check('1280 初始不显示浮动卡片',
+        !layout1280.trend && !layout1280.trendTag && !layout1280.bottomHasTrend,
+        JSON.stringify({ trend: Boolean(layout1280.trend), tag: Boolean(layout1280.trendTag) }))
     await evaluate(`__geomine.link.pin('L06', 'remote')`)
     await evaluate(`__geomine.link.seek(${S_PROBE}, 'remote')`)
     await setSweepAndWait(200)
     await sleep(300)
+    const layout1280Card = await evaluateJson(MEASURE_LAYOUT)
+    evidence.layout['1280-card'] = layout1280Card
+    check('1280 浮动卡片自动出现：约 300×180 px、锚在 3D 视口右上角、不遮右栏与底栏主图',
+        Boolean(layout1280Card.trend) && near(layout1280Card.trend.w, 300, 4) && near(layout1280Card.trend.h, 180, 4)
+        && layout1280Card.trendInScene && !layout1280Card.trendInDock && layout1280Card.cardInScene
+        && !layout1280Card.cardOverlapsRightPanel && !layout1280Card.cardOverlapsDock && !layout1280Card.cardOverlapsChart
+        && layout1280Card.trendLayerPointerEvents === 'none'
+        && layout1280Card.trendCanvas && layout1280Card.trendCanvas.w > 150 && layout1280Card.trendCanvas.h > 70
+        && layout1280Card.currentText.includes('d +200 m') && layout1280Card.currentText.includes('43,349.00 m²')
+        && layout1280Card.targetAppliedText.includes('目标 +200') && layout1280Card.targetAppliedText.includes('已算 +200'),
+        JSON.stringify({ card: layout1280Card.trend, canvas: layout1280Card.trendCanvas, overlaps: [layout1280Card.cardOverlapsRightPanel, layout1280Card.cardOverlapsDock, layout1280Card.cardOverlapsChart], current: layout1280Card.currentText }))
     const readout1280 = await evaluateJson('__geomine.link.readout()')
     check('1280 同屏读数（L06 / s=6400 / d=+200 / 厚 3.258 m）',
         readout1280.layerCode === 'L06' && near(readout1280.thicknessM, 3.258, 0.002)
@@ -1696,6 +2003,8 @@ try {
         rendering: __geomine.info().rendering,
         statsPanel: Boolean(document.querySelector('[data-testid="statistics-panel"]')),
         sceneDisplay: getComputedStyle(document.querySelector('.scene')).display,
+        card: Boolean(document.querySelector('.sweep-trend')),
+        cardState: __geomine.link.card(),
         calls: __p6Net.calls.length,
     }))()`)
     await sleep(900)
@@ -1718,6 +2027,8 @@ try {
         playing: __geomine.animation.sweep().playing,
         sweepCurrent: __geomine.animation.sweep().current,
         rendering: __geomine.info().rendering,
+        card: Boolean(document.querySelector('.sweep-trend')),
+        cardState: __geomine.link.card(),
         calls: __p6Net.calls.length,
     }))()`)
     evidence.scheduling.statsSwitch = { statsSwitch, statsAfter, resumed }
@@ -1732,8 +2043,11 @@ try {
     check('切回分析模块：同屏结果保留位置且不自动续播',
         backToAnalysis === true && resumed.section === true && resumed.sec.enabled === true
         && resumed.playing === false && resumed.sweepCurrent === statsSwitch.sweepCurrent
-        && resumed.calls === statsSwitch.calls && resumed.rendering === true,
-        JSON.stringify({ section: resumed.section, playing: resumed.playing, current: round(resumed.sweepCurrent, 2), enabled: resumed.sec.enabled, calls: `${statsSwitch.calls}->${resumed.calls}` }))
+        && resumed.calls === statsSwitch.calls && resumed.rendering === true
+        && statsSwitch.card === false && resumed.card === true
+        && resumed.cardState.collapsed === statsSwitch.cardState.collapsed
+        && resumed.cardState.pinned === statsSwitch.cardState.pinned,
+        JSON.stringify({ section: resumed.section, playing: resumed.playing, current: round(resumed.sweepCurrent, 2), enabled: resumed.sec.enabled, card: `${statsSwitch.card}->${resumed.card}`, cardState: resumed.cardState, calls: `${statsSwitch.calls}->${resumed.calls}` }))
 
     // ---------- 21) 控制台异常检查 ----------
     const runtimeErrors = consoleLogs.filter(line => line.startsWith('EX:') || /Uncaught|TypeError|ReferenceError|RangeError/.test(line))

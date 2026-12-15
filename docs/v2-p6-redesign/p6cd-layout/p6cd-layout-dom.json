@@ -1,0 +1,764 @@
+{
+  "commit": "9ec05a815419ceefaa7cba8189bfb0ee44a70370",
+  "base": "http://localhost:5185",
+  "layout": {
+    "1280": {
+      "hitOutsideCard": false,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": false,
+      "vw": 1280,
+      "vh": 800,
+      "overflowX": false,
+      "dock": {
+        "x": 278,
+        "y": 550,
+        "w": 720,
+        "h": 216,
+        "bottom": 766,
+        "right": 998
+      },
+      "profile": {
+        "x": 279,
+        "y": 587,
+        "w": 718,
+        "h": 178,
+        "bottom": 765,
+        "right": 997
+      },
+      "profileBody": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "mainColumn": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "chart": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 69,
+        "bottom": 680,
+        "right": 991
+      },
+      "chartCanvas": {
+        "w": 704,
+        "h": 67
+      },
+      "thicknessPanel": {
+        "x": 285,
+        "y": 683,
+        "w": 706,
+        "h": 60,
+        "bottom": 743,
+        "right": 991
+      },
+      "thickness": {
+        "x": 286,
+        "y": 699,
+        "w": 704,
+        "h": 43,
+        "bottom": 742,
+        "right": 990
+      },
+      "thicknessCanvas": {
+        "w": 704,
+        "h": 43
+      },
+      "trend": null,
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": null,
+      "trendBox": null,
+      "trendInScene": false,
+      "trendInDock": false,
+      "trendLayer": null,
+      "trendLayerPointerEvents": null,
+      "cardInScene": false,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": null,
+      "cardTopGap": null,
+      "cardData": null,
+      "currentText": "",
+      "targetAppliedText": "",
+      "readout": {
+        "x": 285,
+        "y": 745,
+        "w": 706,
+        "h": 18,
+        "bottom": 763,
+        "right": 991
+      },
+      "scene": {
+        "x": 278,
+        "y": 60,
+        "w": 720,
+        "h": 482,
+        "bottom": 542,
+        "right": 998
+      },
+      "aside": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "rightPanel": {
+        "x": 1004,
+        "y": 60,
+        "w": 268,
+        "h": 706,
+        "bottom": 766,
+        "right": 1272
+      },
+      "splitter": {
+        "x": 278,
+        "y": 542,
+        "w": 720,
+        "h": 8,
+        "bottom": 550,
+        "right": 998
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1920": {
+      "hitOutsideCard": false,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": false,
+      "vw": 1920,
+      "vh": 1080,
+      "overflowX": false,
+      "dock": {
+        "x": 354,
+        "y": 790,
+        "w": 1230,
+        "h": 256,
+        "bottom": 1046,
+        "right": 1584
+      },
+      "profile": {
+        "x": 355,
+        "y": 827,
+        "w": 1228,
+        "h": 218,
+        "bottom": 1045,
+        "right": 1583
+      },
+      "profileBody": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "mainColumn": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "chart": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 87,
+        "bottom": 944,
+        "right": 1575
+      },
+      "chartCanvas": {
+        "w": 1032,
+        "h": 85
+      },
+      "thicknessPanel": {
+        "x": 541,
+        "y": 948,
+        "w": 1034,
+        "h": 70,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "thickness": {
+        "x": 542,
+        "y": 965,
+        "w": 1032,
+        "h": 52,
+        "bottom": 1017,
+        "right": 1574
+      },
+      "thicknessCanvas": {
+        "w": 1032,
+        "h": 52
+      },
+      "trend": null,
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": null,
+      "trendBox": null,
+      "trendInScene": false,
+      "trendInDock": false,
+      "trendLayer": null,
+      "trendLayerPointerEvents": null,
+      "cardInScene": false,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": null,
+      "cardTopGap": null,
+      "cardData": null,
+      "currentText": "",
+      "targetAppliedText": "",
+      "readout": {
+        "x": 363,
+        "y": 1022,
+        "w": 1212,
+        "h": 20,
+        "bottom": 1042,
+        "right": 1575
+      },
+      "scene": {
+        "x": 354,
+        "y": 60,
+        "w": 1230,
+        "h": 722,
+        "bottom": 782,
+        "right": 1584
+      },
+      "aside": {
+        "x": 363,
+        "y": 857,
+        "w": 168,
+        "h": 161,
+        "bottom": 1018,
+        "right": 531
+      },
+      "rightPanel": {
+        "x": 1592,
+        "y": 60,
+        "w": 320,
+        "h": 986,
+        "bottom": 1046,
+        "right": 1912
+      },
+      "splitter": {
+        "x": 354,
+        "y": 782,
+        "w": 1230,
+        "h": 8,
+        "bottom": 790,
+        "right": 1584
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1920-card": {
+      "hitOutsideCard": true,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": true,
+      "vw": 1920,
+      "vh": 1080,
+      "overflowX": false,
+      "dock": {
+        "x": 354,
+        "y": 790,
+        "w": 1230,
+        "h": 256,
+        "bottom": 1046,
+        "right": 1584
+      },
+      "profile": {
+        "x": 355,
+        "y": 827,
+        "w": 1228,
+        "h": 218,
+        "bottom": 1045,
+        "right": 1583
+      },
+      "profileBody": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "mainColumn": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "chart": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 87,
+        "bottom": 944,
+        "right": 1575
+      },
+      "chartCanvas": {
+        "w": 1032,
+        "h": 85
+      },
+      "thicknessPanel": {
+        "x": 541,
+        "y": 948,
+        "w": 1034,
+        "h": 70,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "thickness": {
+        "x": 542,
+        "y": 965,
+        "w": 1032,
+        "h": 52,
+        "bottom": 1017,
+        "right": 1574
+      },
+      "thicknessCanvas": {
+        "w": 1032,
+        "h": 52
+      },
+      "trend": {
+        "x": 1271,
+        "y": 101,
+        "w": 300,
+        "h": 180,
+        "bottom": 281,
+        "right": 1571
+      },
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": {
+        "w": 284,
+        "h": 121
+      },
+      "trendBox": {
+        "x": 1279,
+        "y": 133,
+        "w": 284,
+        "h": 121,
+        "bottom": 254,
+        "right": 1563
+      },
+      "trendInScene": true,
+      "trendInDock": false,
+      "trendLayer": {
+        "x": 355,
+        "y": 61,
+        "w": 1228,
+        "h": 720,
+        "bottom": 781,
+        "right": 1583
+      },
+      "trendLayerPointerEvents": "none",
+      "cardInScene": true,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": 13,
+      "cardTopGap": 41,
+      "cardData": {
+        "pointCount": 1,
+        "metric": "layer",
+        "layer": "L01",
+        "appliedD": "0",
+        "targetD": "0",
+        "pinned": "0",
+        "cardState": "auto"
+      },
+      "currentText": "d 0 m · 选层净面积 326,773.00 m²",
+      "targetAppliedText": "目标 0 · 已算 0",
+      "readout": {
+        "x": 363,
+        "y": 1022,
+        "w": 1212,
+        "h": 20,
+        "bottom": 1042,
+        "right": 1575
+      },
+      "scene": {
+        "x": 354,
+        "y": 60,
+        "w": 1230,
+        "h": 722,
+        "bottom": 782,
+        "right": 1584
+      },
+      "aside": {
+        "x": 363,
+        "y": 857,
+        "w": 168,
+        "h": 161,
+        "bottom": 1018,
+        "right": 531
+      },
+      "rightPanel": {
+        "x": 1592,
+        "y": 60,
+        "w": 320,
+        "h": 986,
+        "bottom": 1046,
+        "right": 1912
+      },
+      "splitter": {
+        "x": 354,
+        "y": 782,
+        "w": 1230,
+        "h": 8,
+        "bottom": 790,
+        "right": 1584
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1280-card": {
+      "hitOutsideCard": true,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": true,
+      "vw": 1280,
+      "vh": 800,
+      "overflowX": false,
+      "dock": {
+        "x": 278,
+        "y": 550,
+        "w": 720,
+        "h": 216,
+        "bottom": 766,
+        "right": 998
+      },
+      "profile": {
+        "x": 279,
+        "y": 587,
+        "w": 718,
+        "h": 178,
+        "bottom": 765,
+        "right": 997
+      },
+      "profileBody": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "mainColumn": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "chart": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 69,
+        "bottom": 680,
+        "right": 991
+      },
+      "chartCanvas": {
+        "w": 704,
+        "h": 67
+      },
+      "thicknessPanel": {
+        "x": 285,
+        "y": 683,
+        "w": 706,
+        "h": 60,
+        "bottom": 743,
+        "right": 991
+      },
+      "thickness": {
+        "x": 286,
+        "y": 699,
+        "w": 704,
+        "h": 43,
+        "bottom": 742,
+        "right": 990
+      },
+      "thicknessCanvas": {
+        "w": 704,
+        "h": 43
+      },
+      "trend": {
+        "x": 685,
+        "y": 101,
+        "w": 300,
+        "h": 180,
+        "bottom": 281,
+        "right": 985
+      },
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": {
+        "w": 284,
+        "h": 121
+      },
+      "trendBox": {
+        "x": 693,
+        "y": 133,
+        "w": 284,
+        "h": 121,
+        "bottom": 254,
+        "right": 977
+      },
+      "trendInScene": true,
+      "trendInDock": false,
+      "trendLayer": {
+        "x": 279,
+        "y": 61,
+        "w": 718,
+        "h": 480,
+        "bottom": 541,
+        "right": 997
+      },
+      "trendLayerPointerEvents": "none",
+      "cardInScene": true,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": 13,
+      "cardTopGap": 41,
+      "cardData": {
+        "pointCount": 2,
+        "metric": "layer",
+        "layer": "L06",
+        "appliedD": "+200",
+        "targetD": "+200",
+        "pinned": "0",
+        "cardState": "auto"
+      },
+      "currentText": "d +200 m · 选层净面积 43,349.00 m²",
+      "targetAppliedText": "目标 +200 · 已算 +200",
+      "readout": {
+        "x": 285,
+        "y": 745,
+        "w": 706,
+        "h": 18,
+        "bottom": 763,
+        "right": 991
+      },
+      "scene": {
+        "x": 278,
+        "y": 60,
+        "w": 720,
+        "h": 482,
+        "bottom": 542,
+        "right": 998
+      },
+      "aside": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "rightPanel": {
+        "x": 1004,
+        "y": 60,
+        "w": 268,
+        "h": 706,
+        "bottom": 766,
+        "right": 1272
+      },
+      "splitter": {
+        "x": 278,
+        "y": 542,
+        "w": 720,
+        "h": 8,
+        "bottom": 550,
+        "right": 998
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    }
+  },
+  "screenshots": [
+    "docs/v2-p6-redesign/p6cd/1920-layout-default.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d0.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d200.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d400.png",
+    "docs/v2-p6-redesign/p6cd/1920-trend-click-d400.png",
+    "docs/v2-p6-redesign/p6cd/1280-l06-s6400-d200.png"
+  ],
+  "cardAndLayoutChecks": [
+    {
+      "name": "1920 底栏约 256 px（方案 A：250–260 px）",
+      "ok": true,
+      "detail": "dock=256"
+    },
+    {
+      "name": "1920 底栏只保留 2D 剖面 + 薄厚度条，主图占满宽度且共用 s 轴",
+      "ok": true,
+      "detail": "{\"chartW\":1034,\"dockW\":1230,\"thicknessPanelH\":70,\"thicknessW\":1032,\"bottomHasTrend\":false}"
+    },
+    {
+      "name": "1920 初始不显示浮动扫掠卡片（仅拖动整线/播放扫掠/扫掠定位触发）",
+      "ok": true,
+      "detail": "{\"trend\":false,\"tag\":false}"
+    },
+    {
+      "name": "拖动整线自动出现浮动趋势卡片（3D 视口右上角，约 300×180 px，不在底栏）",
+      "ok": true,
+      "detail": "{\"card\":{\"x\":1271,\"y\":101,\"w\":300,\"h\":180,\"bottom\":281,\"right\":1571},\"canvas\":{\"w\":284,\"h\":121},\"rightGap\":13,\"topGap\":41,\"current\":\"d 0 m · 选层净面积 326,773.00 m²\"}"
+    },
+    {
+      "name": "浮动卡片不遮右栏与底栏主图；layer pointer-events:none，事件只在卡片上",
+      "ok": true,
+      "detail": "{\"overlapsRight\":false,\"overlapsDock\":false,\"overlapsChart\":false,\"layerPE\":\"none\",\"hitOutsideCard\":true,\"outsideTag\":\"CANVAS\",\"hitInsideCard\":true}"
+    },
+    {
+      "name": "卡片固定常显：点击固定后 data-pinned=1 / store pinned=true",
+      "ok": true,
+      "detail": "{\"exists\":true,\"pinnedAttr\":\"1\",\"state\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "主动收起：卡片收成小标签「扫掠趋势」",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":true,\"tagText\":\"扫掠趋势\",\"state\":{\"pinned\":true,\"collapsed\":true,\"autoShown\":true,\"visible\":false,\"tagVisible\":true,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "点击小标签再展开扫掠趋势卡片（保持固定状态与图表画布）",
+      "ok": true,
+      "detail": "{\"card\":true,\"tag\":false,\"state\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"chart\":true}"
+    },
+    {
+      "name": "卡片可拖动位置，且始终限制在 3D 视口内、不遮右栏与底栏主图",
+      "ok": true,
+      "detail": "{\"from\":{\"x\":1271,\"y\":101},\"to\":{\"x\":1131,\"y\":165},\"pos\":{\"left\":776,\"top\":104}}"
+    },
+    {
+      "name": "切工具隐藏卡片并按原联动规则保留状态：固定常显卡片回来仍显示",
+      "ok": true,
+      "detail": "{\"away\":{\"card\":false,\"tag\":false,\"dock\":\"virtual\",\"cardState\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}},\"back\":{\"card\":true,\"tag\":false,\"dock\":\"section\",\"cardState\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"chart\":true}}"
+    },
+    {
+      "name": "未固定卡片切工具再回来不自动弹出（需重新拖动整线或播放）",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":false,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":false,\"visible\":false,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "读数条 DOM 与 store 一致（L06 / 6400.00 / 3.174 m），右栏去重不重复数值",
+      "ok": true,
+      "detail": "{\"layer\":\"L06 煤3-1\",\"s\":\"6400.00 m\",\"thickness\":\"3.174 m\",\"topBottom\":\"1110.180 / 1107.006 m\",\"applied\":\"0 m\",\"target\":\"0 m\",\"duplicateReadoutIds\":[],\"readoutStatus\":\"已算 · 有走廊\",\"rightPanelText\":\"CONTEXT\\n属性检查器\\n分析参数 · 勘探线 B—B′\\n端点 A · 工程坐标\\nX\\nY\\n端点 B · 工程坐标\\nX\\nY\\n走廊半宽 / m\\n保留侧\\n保留左侧\\n保留右侧\\n三维显示\\n拖拽端点\\n线长\\n12800.000 m\\n竖向显示\\n20× · 不进入计算\\n结果来源\\n版本分析接口\\n剖面对象 / 环\\n8 / 27\\n走廊钻孔 / 层段\\n16 / 305\\n同屏读数 · 沿线 S / 扫掠 D\\n选层\\nL06 煤3-1\\n剖面状态\\n已算 · 有走廊\\n里程 s、顶底厚、已算/目标偏移与走廊孔段数见底栏读数条；浮动卡片显示扫掠 d–净面积趋势。\\n剖面扫掠动画\\n起始 / m\\n结束 / m\\n步长 / m\\n播放扫掠\\n复位\\n导出帧序列\\n扫掠偏移 / m\\n0.00\\n沿垂直剖面线方向平移整条 A—B 线（工程米），节流刷新剖面环与三维填充面；复位恢复最初 A/B。\\n重算剖面\\n重新选两点\\n取样虚拟孔\"}"
+    },
+    {
+      "name": "浮动卡片当前 d/面积与目标/已算读数同步（d=+400 / 选层净面积 43,927.00 m²，3 点）",
+      "ok": true,
+      "detail": "{\"exists\":true,\"current\":\"d +400 m · 选层净面积 43,927.00 m²\",\"targetApplied\":\"目标 +400 · 已算 +400\",\"pointCount\":\"点 3 / 有效 3\",\"data\":{\"v-125cbcf9\":\"\",\"pointCount\":\"3\",\"metric\":\"layer\",\"layer\":\"L06\",\"seriesKey\":\"3|37421672.485,4300144.085,37434472.485,4300144.085,300\",\"appliedD\":\"+400\",\"targetD\":\"+400\",\"points\":\"0.00:42698.000|200.00:43349.000|400.00:43927.000\",\"pinned\":\"1\",\"cardState\":\"pinned\",\"testid\":\"sweep-trend-card\"}}"
+    },
+    {
+      "name": "重新开启工具：浮动卡片回到初始隐藏/未固定状态",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":false,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":false,\"visible\":false,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "播放扫掠自动出现浮动趋势卡片（自动态）",
+      "ok": true,
+      "detail": "{\"card\":true,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"playing\":true,\"currentText\":\"d 0 m · 选层净面积 326,773.00 m²\"}"
+    },
+    {
+      "name": "浮动卡片暂停按钮：暂停播放、最终目标落定且卡片保留",
+      "ok": true,
+      "detail": "{\"card\":true,\"playing\":false,\"applied\":100,\"target\":100}"
+    },
+    {
+      "name": "浮动卡片复位按钮：回到基准 A/B 且卡片保留",
+      "ok": true,
+      "detail": "{\"card\":true,\"playing\":false,\"line\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"retainedSide\":\"LEFT\"},\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "1280 底栏约 216 px（方案 A：210–220 px）、三维可视高度 ≥300 px、只保留 2D 剖面 + 薄厚度条",
+      "ok": true,
+      "detail": "{\"dock\":216,\"scene\":482,\"readoutH\":18,\"bottomHasTrend\":false}"
+    },
+    {
+      "name": "1280 主图占满宽度 ≥650 px、厚度条约 60 px、画布有实际尺寸",
+      "ok": true,
+      "detail": "{\"chartCanvas\":{\"w\":704,\"h\":67},\"thicknessPanelH\":60,\"thicknessCanvas\":{\"w\":704,\"h\":43},\"chartW\":706}"
+    },
+    {
+      "name": "1280 初始不显示浮动卡片",
+      "ok": true,
+      "detail": "{\"trend\":false,\"tag\":false}"
+    },
+    {
+      "name": "1280 浮动卡片自动出现：约 300×180 px、锚在 3D 视口右上角、不遮右栏与底栏主图",
+      "ok": true,
+      "detail": "{\"card\":{\"x\":685,\"y\":101,\"w\":300,\"h\":180,\"bottom\":281,\"right\":985},\"canvas\":{\"w\":284,\"h\":121},\"overlaps\":[false,false,false],\"current\":\"d +200 m · 选层净面积 43,349.00 m²\"}"
+    },
+    {
+      "name": "1280 同屏读数（L06 / s=6400 / d=+200 / 厚 3.258 m）",
+      "ok": true,
+      "detail": "{\"thick\":3.2585,\"l06\":43349,\"holes\":2}"
+    },
+    {
+      "name": "切统计：暂停播放、隐藏并暂停场景渲染，无后台推进（位置不变/无新请求）",
+      "ok": true,
+      "detail": "{\"playing\":\"false->false\",\"rendering\":\"false->false\",\"current\":\"200->200\",\"calls\":\"2->2\"}"
+    },
+    {
+      "name": "切回分析模块：同屏结果保留位置且不自动续播",
+      "ok": true,
+      "detail": "{\"section\":true,\"playing\":false,\"current\":200,\"enabled\":true,\"card\":\"false->true\",\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"calls\":\"2->2\"}"
+    }
+  ],
+  "performance": {
+    "inputP95": 2,
+    "inputP50": 1.5,
+    "inputMax": 3.1,
+    "cursorP95": 1,
+    "cursorP50": 0.7,
+    "frameP95": 32.5,
+    "frameP50": 11,
+    "frameMax": 44.1,
+    "renderP95": 37.8,
+    "renderP50": 5.7,
+    "releaseP95": 119,
+    "releaseP50": 74.1,
+    "releaseMax": 181.6,
+    "samples": {
+      "input": 2262,
+      "cursor": 126,
+      "frame": 6406,
+      "render": 591,
+      "release": 21
+    },
+    "maxContinuousGroupsPerSecond": 7,
+    "maxAllGroupsPerSecond": 8,
+    "maxActiveRings": 1,
+    "maxActiveCorridors": 1,
+    "maxTrendPoints": 256,
+    "maxCacheEntries": 8,
+    "maxCacheBytes": 788960,
+    "method": "松手延迟在每个 ~4.5s 连续拖动段结束时采样并轮询至双路 appliedRing/appliedCorridor 与目标 d 一致；响应→图表绘制用 ring fetch resolve 到下一个 ECharts rendered 事件（含游标局部 markLine 更新）；帧间隔取 rAF 相邻时间差。"
+  },
+  "totalChecks": 82,
+  "failed": 0
+}

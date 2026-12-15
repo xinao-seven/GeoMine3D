@@ -166,6 +166,21 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         pausedReason: '',
     })
 
+    /**
+     * 浮动扫掠趋势卡片（方案 A）：
+     * - autoShown：拖动整线/播放扫掠/扫掠定位时自动出现；
+     * - pinned：固定常显（切工具回来/未触发时仍显示）；
+     * - collapsed：主动收起为小标签，之后自动触发不再弹开，点标签再展开；
+     * - position：相对 3D 视口右上角的拖拽位置（null = 默认锚定）。
+     */
+    const trendCardPinned = ref(false)
+    const trendCardCollapsed = ref(false)
+    const trendCardAutoShown = ref(false)
+    const trendCardPos = ref<{ left: number | null; top: number | null }>({ left: null, top: null })
+    const trendCardVisible = computed(() => tool.value === 'section' && !trendCardCollapsed.value
+        && (trendCardPinned.value || trendCardAutoShown.value))
+    const trendCardTagVisible = computed(() => tool.value === 'section' && trendCardCollapsed.value)
+
     /** 提示信息（游标截断、图层隐藏切换、基准重置等），界面与测试读取 */
     const notice = ref('')
     const dragLock = ref(false)
@@ -606,6 +621,10 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         dragLock.value = false
         restoring.value = false
         trendMetric.value = 'layer'
+        trendCardPinned.value = false
+        trendCardCollapsed.value = false
+        trendCardAutoShown.value = false
+        trendCardPos.value = { left: null, top: null }
         lastOriginValues = new Map()
         ringLatencyMs = 0
         corridorLatencyMs = 0
@@ -650,6 +669,10 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         dragLock.value = false
         restoring.value = false
         trendMetric.value = 'layer'
+        trendCardPinned.value = false
+        trendCardCollapsed.value = false
+        trendCardAutoShown.value = false
+        trendCardPos.value = { left: null, top: null }
         lastOriginValues = new Map()
         setBase(spec, 'session-start', origin)
         sectionStore.markLineNotified()
@@ -767,6 +790,50 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         return true
     }
 
+    // ==================== 浮动趋势卡片显隐 / 固定 / 收起 ====================
+
+    /** 拖动整线 / 播放扫掠 / 扫掠定位时自动出现；主动收起后不自动弹开 */
+    function showTrendCard(reason = '') {
+        if (tool.value !== 'section') return false
+        if (trendCardCollapsed.value) return false
+        if (trendCardPinned.value || trendCardAutoShown.value) return false
+        trendCardAutoShown.value = true
+        recordEvent('trend-card-show', 'system', reason)
+        return true
+    }
+
+    function toggleTrendCardPin(origin: LinkOrigin = 'ui') {
+        if (tool.value !== 'section') return false
+        trendCardPinned.value = !trendCardPinned.value
+        recordEvent(trendCardPinned.value ? 'trend-card-pin' : 'trend-card-unpin', origin)
+        return trendCardPinned.value
+    }
+
+    /** 主动收起为小标签「扫掠趋势」：保留状态，后续自动触发不弹开 */
+    function collapseTrendCard(origin: LinkOrigin = 'ui') {
+        if (tool.value !== 'section') return false
+        if (trendCardCollapsed.value) return false
+        trendCardCollapsed.value = true
+        recordEvent('trend-card-collapse', origin)
+        return true
+    }
+
+    /** 点小标签再展开（即使未固定也保持可见直到再次收起） */
+    function expandTrendCard(origin: LinkOrigin = 'ui') {
+        if (tool.value !== 'section') return false
+        if (!trendCardCollapsed.value) return false
+        trendCardCollapsed.value = false
+        trendCardAutoShown.value = true
+        recordEvent('trend-card-expand', origin)
+        return true
+    }
+
+    function setTrendCardPos(left: number | null, top: number | null) {
+        const safeLeft = left == null || !Number.isFinite(left) ? null : Math.round(left)
+        const safeTop = top == null || !Number.isFinite(top) ? null : Math.round(top)
+        trendCardPos.value = { left: safeLeft, top: safeTop }
+    }
+
     // ==================== 游标 / 图表交互 ====================
 
     function seek(s: number, origin: LinkOrigin = 'chart') {
@@ -810,6 +877,8 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
 
     function dragLine(a: SectionPoint2, b: SectionPoint2, phase: 'drag' | 'end', origin: LinkOrigin = 'drag') {
         if (tool.value !== 'section') return false
+        // 拖动整线（含远程/三维手柄）自动出现趋势卡片；主动收起（collapsed）时不弹
+        if (origin !== 'sweep') showTrendCard('drag')
         if (phase === 'drag' && origin !== 'sweep') {
             if (!dragLock.value) {
                 dragLock.value = true
@@ -836,6 +905,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
     function sweepLine(a: SectionPoint2, b: SectionPoint2, immediate = false) {
         if (tool.value !== 'section') return false
         ensureDockExpanded()
+        showTrendCard('sweep')
         runWithOrigin('sweep', () => sectionStore.updateLine(a, b, immediate, immediate ? 'sweep-end' : 'sweep'))
         return true
     }
@@ -846,6 +916,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         if (!base) return false
         if (origin !== 'sweep' && animationStore.sweep.playing) animationStore.setPlaying(false)
         ensureDockExpanded()
+        showTrendCard('sweep')
         const line = offsetLine(base.a, base.b, d)
         if (animationStore.sweep.target === 'section' && !animationStore.sweep.playing) {
             animationStore.setCurrent(d)
@@ -859,6 +930,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         if (tool.value !== 'section' || !baseLine.value) return false
         ensureDockExpanded()
         if (animationStore.sweep.target !== 'section') return false
+        showTrendCard('play')
         animationStore.setSectionOrigin(baseLine.value.a, baseLine.value.b)
         animationStore.setPlaying(true)
         recordEvent('play', origin, animationStore.sweep.playing ? 'playing' : 'blocked')
@@ -949,7 +1021,11 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
     })
 
     watch(() => workspaceStore.activeDock, (dock) => {
-        if (dock !== 'section' && tool.value === 'section') pauseForUser('tool-change')
+        if (dock !== 'section' && tool.value === 'section') {
+            pauseForUser('tool-change')
+            // 切到其它工具：未固定的自动显示隐藏（回来需重新拖动/播放或点固定）；固定常显保留
+            if (!trendCardPinned.value) trendCardAutoShown.value = false
+        }
     })
 
     // 仅监听图层编码/显隐签名（避免对 result 环顶点做深度遍历）
@@ -1106,6 +1182,14 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         displayLayerCode: displayLayerCode.value,
         trendMetric: trendMetric.value,
         trendPointCount: trendPoints.value.length,
+        trendCard: {
+            pinned: trendCardPinned.value,
+            collapsed: trendCardCollapsed.value,
+            autoShown: trendCardAutoShown.value,
+            visible: trendCardVisible.value,
+            tagVisible: trendCardTagVisible.value,
+            position: { ...trendCardPos.value },
+        },
         seriesKey: seriesKey.value,
         dragLock: dragLock.value,
         restoring: restoring.value,
@@ -1145,6 +1229,12 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         trendStatus,
         readout,
         notice,
+        trendCardPinned,
+        trendCardCollapsed,
+        trendCardAutoShown,
+        trendCardPos,
+        trendCardVisible,
+        trendCardTagVisible,
         dragLock,
         restoring,
         stale,
@@ -1168,6 +1258,11 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         hover,
         pin,
         setMetric,
+        showTrendCard,
+        toggleTrendCardPin,
+        collapseTrendCard,
+        expandTrendCard,
+        setTrendCardPos,
         selectTrendPoint,
         sampleAt,
         readoutAt,

@@ -142,6 +142,8 @@
                         <span class="scene-chip">{{ loadedStrataCount }} 层已载</span>
                     </div>
                     <div class="scene-hint">拖动旋转 · 滚轮缩放 · 点击对象可在右侧查看属性</div>
+                    <!-- 浮动扫掠趋势卡片（P6d 方案 A）：锚定 3D 视口右上角，独立于底栏 -->
+                    <SweepTrend />
                 </div>
 
                 <template v-if="activeModule !== 'stats'">
@@ -202,6 +204,7 @@ import VersionSelector from '@/components/common/VersionSelector.vue'
 import StatePanel from '@/components/common/StatePanel.vue'
 import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
 import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
+import SweepTrend from '@/components/workspace/SweepTrend.vue'
 import WorkspaceSettingsDialog from '@/components/workspace/WorkspaceSettingsDialog.vue'
 import StatisticsNav from '@/components/workspace/StatisticsNav.vue'
 import StatisticsPanel from '@/components/workspace/StatisticsPanel.vue'
@@ -600,15 +603,16 @@ function applyFigureNotice() {
 
 // ==================== 结果区高度 ====================
 
-const preferredSectionDockHeight = () => (window.innerWidth >= 1600 ? 340 : 280)
+// 方案 A：底栏只保留 2D 剖面 + 薄厚度条，默认高度 1920 约 256 px / 1280 约 216 px。
+const preferredSectionDockHeight = () => (window.innerWidth >= 1600 ? 256 : 216)
 const dockHeight = ref(preferredSectionDockHeight())
 let dockDragStartY = 0
 let dockDragStartHeight = 0
 let dockUserResized = false
 
 function clampDockHeight(value: number) {
-    const max = Math.max(260, Math.round(window.innerHeight * 0.62))
-    return Math.min(max, Math.max(200, Math.round(value)))
+    const max = Math.max(220, Math.round(window.innerHeight * 0.62))
+    return Math.min(max, Math.max(190, Math.round(value)))
 }
 
 function startDockResize(event: PointerEvent) {
@@ -632,7 +636,7 @@ function startDockResize(event: PointerEvent) {
 }
 
 // 虚拟孔需要更高的底部结果区（邻孔 + 柱状图），切任务时自动加高。
-// 勘探线剖面（P6d）按 §3.1：1920 约 340 px、1280 约 280 px（用户拖过隔板则尊重手动高度）。
+// 勘探线剖面（方案 A）：1920 约 256 px、1280 约 216 px（用户拖过隔板则尊重手动高度）。
 watch(activeDock, (dock) => {
     if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
     if (dock === 'section' && !dockUserResized) {

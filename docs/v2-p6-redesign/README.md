@@ -248,3 +248,101 @@ cd ../backend-java && mvn test
 ```
 
 未完成（留给下一批）：P6e（三轴/沉陷/虚拟孔/测量的同屏双轴与反向操作）。
+
+---
+
+# P6d 布局调整（方案 A）：底栏减负 + 3D 视口浮动扫掠趋势卡片（2026-12-15）
+
+分支：`xinao-seven/gemine3d-phase2-delivery`（基线 `9ec05a8`）
+范围：仅 P6d 布局与相关验收脚本/证据；P6c/P6d 联动语义、数据口径、沉陷算法与建模均不变。
+
+## 1. 交付内容
+
+- `GeoWorkspaceView.vue`：底栏默认高度 1920≈256 px（250–260）/ 1280≈216 px（210–220）；
+  浮动趋势卡片挂载在 `.scene`（3D 视口）内，天然不遮挡右栏。
+- `SectionProfileChart.vue`：
+  - 底栏只保留 2D 剖面（当前剖面 s–高程 + 孔柱）与紧贴其下、共用 s 轴的薄厚度条
+    （1920 70 px / 1280 60 px）；`SweepTrend` 移出底栏，主图占满底栏宽度（1920 约 1034 px /
+    1280 约 706 px），沿用既有 `.profile-chart` 序列口径与点击/高亮。
+  - 主图高度 <140 px 时使用紧凑 ECharts 网格（隐藏轴名、收紧边距），全屏读图恢复完整轴名与边距。
+  - 底栏读数条保留 选层 / 里程 s / 顶底 / 合计厚 / 分段 / 已算与目标偏移 / 走廊孔段 / 提示。
+- `SweepTrend.vue`：改为 3D 视口右上角浮动卡片（约 300×180 px，深色半透明 + Element Plus 风格，标题「扫掠趋势」）：
+  - 内容：d–净面积趋势曲线（沿用选层净面积 / 全剖面净面积 / 走廊孔数量纲切换）、
+    当前点游标（目标虚线 + 已算实线/实点）、当前 d 与面积数值、目标/已算偏移、
+    暂停 / 复位 / 固定 / 收起按钮；
+  - 显隐：初始隐藏；拖动整线、播放扫掠或扫掠定位时自动出现；可固定常显；
+    `×` 收成小标签「扫掠趋势」，主动收起后拖动/播放不自动弹，点标签再展开；
+    切工具隐藏并按原联动规则保留/清除状态，切统计卸载卡片、返回分析保留位置与卡片状态，
+    关工具/切版本重置；可拖动位置，始终限制在 3D 视口内（不遮右栏与底栏主图）；
+    外层 layer `pointer-events:none`，事件只挂在卡片上，不阻挡下方模型拾取/旋转。
+- `analysisLinkStore.ts`：新增 `trendCardPinned / trendCardCollapsed / trendCardAutoShown / trendCardPos`
+  与 `trendCardVisible / trendCardTagVisible`，以及 `showTrendCard / toggleTrendCardPin /
+  collapseTrendCard / expandTrendCard / setTrendCardPos`；150 ms 合并、单组在途、目标/已算、
+  精确游标、3D↔图表联动、换层/换线/切版本重置等既有调度语义未改。
+- `InspectorPanel.vue`：右栏保留参数、选层控件与剖面状态，去掉与底栏读数条重复的
+  里程 / 顶底 / 厚度 / 偏移 / 走廊孔段数值行，同一数值只显示一次。
+- `remoteControl.ts` / `SceneCanvas.vue`：补充 `__geomine.link.card() / pinCard() / collapseCard() /
+  expandCard() / showCard() / resetCardPos()` 与 `handles.workspaceStore`（验收脚本用）。
+- `tools/verify-p6-linkage.mjs`：新增浮动卡片断言（初始隐藏、拖动整线/播放自动出现、固定常显、
+  收起为小标签且不自动弹、点标签再展开、可拖动且始终在视口内、不遮右栏/底栏主图、
+  layer `pointer-events:none` 与卡片内外命中、切工具/切统计/切版本状态、暂停/复位按钮、
+  当前 d/面积与目标/已算读数、两尺寸卡片位置与尺寸）。
+
+## 2. 布局实测（DOM，证据见 `p6cd-layout/p6cd-layout-dom.json`）
+
+| 视口 | 底栏 | 主图 canvas | 薄厚度条 | 读数条 | 3D 视口 | 浮动卡片 |
+|---|---:|---:|---:|---:|---:|---|
+| 1920×1080 | 256 px | 1032×85 px（面板 1034 px 宽） | 70 px（1032×52） | 20 px | 722 px 高 | 300×180 px；距视口右 13 / 上 41 px，不重叠右栏/底栏/主图 |
+| 1280×800 | 216 px | 704×67 px（面板 706 px 宽） | 60 px（704×43） | 18 px | 482 px 高 | 300×180 px；不重叠右栏/底栏/主图 |
+
+## 3. 硬断言对账（联动数据口径不变）
+
+| d (m) | L06 顶 / 底 / 厚 (m) | L06 净面积 m² | 全剖面净面积 m² | 走廊孔/段 |
+|---:|---|---:|---:|---:|
+| 0 | 1110.180 / 1107.006 / 3.174 | 42698 | 2262880.188 | 16 / 305 |
+| +200 | 1108.188 / 1104.929 / 3.258 | 43349 | 2288227.958 | 2 / 32 |
+| +400 | 1107.454 / 1104.114 / 3.340 | 43927 | 2315931.905 | 2 / 32 |
+
+- 浮动卡片当前值同步：d=+400 时显示 `d +400 m · 选层净面积 43,927.00 m²`，`目标 +400 · 已算 +400`；
+  d=+200 时显示 `d +200 m · 选层净面积 43,349.00 m²`。
+- 反扫回 +200 m 命中环缓存且零网络；换全剖面/孔数/换 L01 零请求；复位不改趋势总数；
+  旋转/变长递增 epoch 并清空旧序列；切版本取消旧在途双路且卡片重置隐藏。
+
+## 4. 验收与回归
+
+| 检查 | 结果 | 证据 |
+|---|---:|---|
+| P6d 布局（`tools/verify-p6-linkage.mjs`，含 3×30 s 性能分位） | **82/82** | [p6cd-evidence.json](p6cd-layout/p6cd-evidence.json) · [p6cd-requests.json](p6cd-layout/p6cd-requests.json) · [p6cd-layout-dom.json](p6cd-layout/p6cd-layout-dom.json) · [run.log](p6cd-layout/run.log) |
+| 两尺寸截图 | 已存 | `p6cd-layout/1920-layout-default.png` · `1920-l06-s6400-d*.png` · `1920-trend-click-d400.png` · `1280-l06-s6400-d200.png` |
+| P1 勘探线 | **81/81** | [regress-p1.log](p6cd-layout/logs/regress-p1.log) |
+| P2 三套（工作台 76 / 轴切 23 / 测距虚拟孔 34） | **全过** | [工作台](p6cd-layout/logs/regress-p2-workbench.log) · [轴切](p6cd-layout/logs/regress-p2-clip.log) · [测距](p6cd-layout/logs/regress-p2-measure.log) |
+| P4 沉陷正式场 | **40/40** | [regress-p4-settlement.log](p6cd-layout/logs/regress-p4-settlement.log) |
+| P5A 统一设置/工具开关 | **59/59** | [regress-p5a.log](p6cd-layout/logs/regress-p5a.log) |
+| P5B 资源/钻孔口径 | **123/123** | [regress-p5b.log](p6cd-layout/logs/regress-p5b.log) |
+| P5C 标量着色/标签 | **46/46** | [regress-p5c.log](p6cd-layout/logs/regress-p5c.log) |
+| P5D 视图/投影/动画 | **62/62** | [regress-p5d.log](p6cd-layout/logs/regress-p5d.log) |
+| W405 Java 剖面（临时 5178，已停止） | **38/38** | [regress-w405.log](p6cd-layout/logs/regress-w405.log) |
+| F1 剖面填充（临时 5173 fixture，已停止） | **33/33** | [regress-f1.log](p6cd-layout/logs/regress-f1.log) |
+| F3 3D/2D 联动 + 书签（临时 5173 fixture，已停止） | **53/53** | [regress-f3.log](p6cd-layout/logs/regress-f3.log) |
+| P6a 数据与基准 | **43/43** | [regress-p6a.log](p6cd-layout/logs/regress-p6a.log) |
+| P6 回归（统计 + 白底 + 帧序列） | **62/62** | [regress-p6.log](p6cd-layout/logs/regress-p6.log) |
+| 前端构建（`npm run build`） | 通过 | [build.log](p6cd-layout/logs/build.log) |
+
+> 注：P1/F1/F3/W405 的脚本会重写各自旧证据目录；本次交付证据统一归档在 `p6cd-layout/`（含日志），
+> 旧证据目录保持原有基线不变。
+>
+> 性能分位（本机 1920×1080，3×30 s）：输入→三维目标 p95 2.0 ms、游标 p95 1.0 ms、
+> 帧间隔 p95 32.5 ms、响应→图表绘制 p95 37.8 ms、松手→最终双路完成 p95 119 ms；
+> 连续请求 ≤7 组/秒、ring/corridor 单组在途、趋势 256 点、环缓存 8 组 / 0.75 MiB，均达标。
+
+## 5. 复现命令
+
+```bash
+# Java 18080 + 交付前端 5185（--mode java）保持运行
+node tools/verify-p6-linkage.mjs                  # P6c+P6d 布局（含 3×30 s 性能分位）
+P6_PERF_SKIP=1 node tools/verify-p6-linkage.mjs   # 仅功能与布局
+node tools/verify-p1-section-entry.mjs
+node tools/verify-v2-p6.mjs
+# 其余回归同前；W405 使用临时 5178，F1/F3 使用临时 5173 fixture 服务后停止
+cd GeoMine3D && npm run build
+```

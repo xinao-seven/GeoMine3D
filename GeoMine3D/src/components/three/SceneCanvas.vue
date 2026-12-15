@@ -3802,6 +3802,7 @@ async function initScene() {
         getAxialCapManager: () => axialCapManager,
         getBookmarkStore: () => bookmarkStore,
         getWorkContextStore: () => workContextStore,
+        getWorkspaceStore: () => workspaceStore,
         getAnalysisLinkStore: () => linkStore,
         getMeasureTool: () => measureTool,
         getVirtualBoreholeStore: () => virtualBoreholeStore,

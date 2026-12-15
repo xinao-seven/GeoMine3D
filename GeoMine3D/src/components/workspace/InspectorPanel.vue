@@ -57,7 +57,7 @@
             <el-alert v-if="sectionStore.corridorError" type="error" :closable="false" show-icon
                 :title="sectionStore.corridorError" class="section-state" />
 
-            <!-- P6d：同屏读数（选层/里程/顶底厚/已算与目标偏移） -->
+            <!-- P6d：同屏选层控件与状态；数值读数统一在底栏读数条，避免同一数值重复显示 -->
             <div class="inspector-section linkage-readout" data-testid="section-readout">
                 <div class="section-title">同屏读数 · 沿线 s / 扫掠 d</div>
                 <div class="readout-grid">
@@ -68,28 +68,11 @@
                                 :label="`${obj.objectCode} ${obj.name}`" :value="obj.objectCode" />
                         </el-select>
                     </label>
-                    <label>里程 s / m
-                        <b data-testid="readout-s">{{ readout.s == null ? '—' : readout.s.toFixed(2) }}</b>
+                    <label>剖面状态
+                        <b data-testid="readout-status">{{ readout.hasResult ? '已算' : '无环' }} · {{ readout.hasCorridor ? '有走廊' : '无走廊' }}</b>
                     </label>
                 </div>
-                <div class="readout-segments" v-if="readout.segments.length > 1">
-                    <div v-for="(seg, idx) in readout.segments" :key="idx" class="param-row">
-                        <span>分段 {{ idx + 1 }} 顶 / 底</span>
-                        <b>{{ seg.top.toFixed(3) }} / {{ seg.bottom.toFixed(3) }} m</b>
-                    </div>
-                </div>
-                <div class="param-row"><span>顶标高</span>
-                    <b data-testid="readout-top">{{ readout.topM == null ? '—' : `${readout.topM.toFixed(3)} m` }}</b></div>
-                <div class="param-row"><span>底标高</span>
-                    <b data-testid="readout-bottom">{{ readout.bottomM == null ? '—' : `${readout.bottomM.toFixed(3)} m` }}</b></div>
-                <div class="param-row"><span>厚度（合计）</span>
-                    <b data-testid="readout-thickness">{{ readout.thicknessM == null ? '—' : `${readout.thicknessM.toFixed(3)} m` }}</b></div>
-                <div class="param-row"><span>已算偏移 d</span>
-                    <b data-testid="readout-applied-d">{{ formatOffset(readout.appliedD) }}</b></div>
-                <div class="param-row"><span>目标偏移 d</span>
-                    <b data-testid="readout-target-d">{{ formatOffset(readout.targetD) }}</b></div>
-                <div class="param-row"><span>剖面 / 走廊</span>
-                    <b>{{ readout.hasResult ? '已算' : '无环' }} · {{ readout.hasCorridor ? `${readout.holeCount} 孔 / ${readout.segmentCount} 段` : '无走廊' }}</b></div>
+                <small class="readout-note">里程 s、顶底厚、已算/目标偏移与走廊孔段数见底栏读数条；浮动卡片显示扫掠 d–净面积趋势。</small>
                 <small v-if="readout.reason && readout.status !== 'ok'" class="readout-note">{{ readout.reason }}</small>
                 <small v-if="notice" class="readout-note" data-testid="link-notice">{{ notice }}</small>
             </div>
@@ -174,11 +157,6 @@ const readout = computed(() => linkStore.readout)
 const notice = computed(() => linkStore.notice)
 const visibleObjects = computed(() => (sectionStore.result?.objects ?? [])
     .filter(obj => obj.rings.length > 0 && sectionStore.objectStates[obj.objectCode]?.visible !== false))
-function formatOffset(value: number | null | undefined) {
-    if (value == null || !Number.isFinite(value)) return '—'
-    const sign = value > 1e-9 ? '+' : ''
-    return `${sign}${value.toFixed(0)} m`
-}
 const exportingFrames = ref(false)
 async function exportSectionFrames() {
     if (exportingFrames.value) return
@@ -493,9 +471,8 @@ function sampleVirtual() {
 .linkage-readout { padding-top: 10px; }
 .linkage-readout .readout-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; margin-bottom: 6px; }
 .linkage-readout .readout-grid label { display: flex; flex-direction: column; align-items: stretch; gap: 4px; color: #7c93ab; font-size: 9px; margin: 0; }
-.linkage-readout .readout-grid label b { color: #f4c46b; font: 500 11px Consolas, monospace; text-align: left; }
+.linkage-readout .readout-grid label b { color: #cfe0ef; font: 500 10px Consolas, monospace; text-align: left; }
 .linkage-readout :deep(.el-select) { width: 100%; }
-.linkage-readout .readout-segments { margin: 4px 0; padding: 4px 6px; border-left: 2px solid #304760; background: #111d2e; }
 .readout-note { display: block; margin-top: 5px; color: #f4c46b; font-size: 9px; line-height: 1.5; }
 .analysis-params .param-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

@@ -64,6 +64,8 @@
             <SectionBookmarkPanel />
         </aside>
 
+        <!-- 方案 A：底栏只保留 2D 剖面（s–高程 + 孔柱）与紧贴其下共用 s 轴的薄厚度条；
+             扫掠趋势改为 3D 视口右上角浮动卡片（SweepTrend 在 GeoWorkspaceView 挂载） -->
         <div class="profile-body">
             <div class="main-column">
                 <div ref="chartRef" class="profile-chart"></div>
@@ -76,7 +78,6 @@
                     <div ref="thicknessRef" class="thickness-chart" data-testid="thickness-chart"></div>
                 </div>
             </div>
-            <SweepTrend class="trend-column" />
         </div>
 
         <div class="profile-readout" data-testid="section-profile-readout">
@@ -99,8 +100,10 @@
 /**
  * 二维剖面与选层厚度图（P1 同线剖面 + P6d 双轴联动）。
  *
- * 布局（§3.1）：底栏高度 1920≈340 / 1280≈280，主图（剖面+孔柱，下方同里程厚度曲线）
- * 与扫掠趋势约 2:1，底部固定读数条；不设互斥页签隐藏任一轴。
+ * 布局（P6d 布局调整 · 方案 A）：
+ * - 底栏只保留 2D 剖面（当前剖面 s–高程 + 孔柱）与紧贴其下、共用 s 轴的薄厚度条（约 70 px）；
+ *   底栏默认高度 1920≈256 / 1280≈216，主图占满底栏宽度；
+ * - 扫掠趋势已移出底栏，改为 3D 视口右上角浮动卡片（SweepTrend，由 GeoWorkspaceView 挂载）。
  *
  * - 主图 `.profile-chart` 保持既有 ECharts 实例与序列口径（F1/F3 依赖）：
  *   每个对象一条 custom series，id=objectCode，data[0]=环首顶点；
@@ -121,7 +124,6 @@ import {
 import { cancelFrameTask, scheduleFrameTask } from '@/analysis/frameTasks'
 import type { SectionObject, SectionRing } from '@/types'
 import SectionBookmarkPanel from './SectionBookmarkPanel.vue'
-import SweepTrend from './SweepTrend.vue'
 
 const sectionStore = useSectionStore()
 const linkStore = useAnalysisLinkStore()
@@ -179,6 +181,7 @@ let mainCursorFrame = 0
 let hoverFrame = 0
 let pendingPointer: { s: number; z: number } | null = null
 let lastHoverCode: string | null = null
+let lastCompactLayout: boolean | null = null
 
 function ringCentroid(ring: SectionRing): [number, number] {
     const points = ring.vertices
@@ -331,6 +334,9 @@ function buildOption(): echarts.EChartsOption {
     const data = result.value
     const corridorData = corridorForDisplay.value
     const showRings = !corridorOnly.value && Boolean(data)
+    // 底栏方案 A 主图较矮：高度 <140 px 使用紧凑网格（全屏读图恢复完整轴名/边距）
+    const compact = (chartRef.value?.clientHeight ?? 200) < 140
+    lastCompactLayout = compact
     const ringObjects = showRings ? objects.value : []
     const baseZ = showRings && data ? data.zRangeM : null
     const corridorBars = corridorData?.holes.flatMap((hole, holeIndex) => hole.segments.map((segment, layerIndex) => ({
@@ -431,6 +437,31 @@ function buildOption(): echarts.EChartsOption {
         })
     }
 
+    const xAxis: any = {
+        type: 'value',
+        min: 0,
+        max: lengthM,
+        axisLabel: { color: textColor, fontSize: compact ? 8 : 9, showMaxLabel: false },
+        axisLine: { lineStyle: { color: lineColor } },
+        splitLine: { lineStyle: { color: gridColor } },
+    }
+    const yAxis: any = {
+        type: 'value',
+        min: Math.floor(zMinBase - zPad),
+        max: Math.ceil(zMaxBase + zPad),
+        axisLabel: { color: textColor, fontSize: compact ? 8 : 9, showMaxLabel: false },
+        axisLine: { show: true, lineStyle: { color: lineColor } },
+        splitLine: { lineStyle: { color: gridColor } },
+    }
+    if (!compact) {
+        xAxis.name = '沿线距离（m）'
+        xAxis.nameLocation = 'middle'
+        xAxis.nameGap = 20
+        xAxis.nameTextStyle = { color: textColor, fontSize: 10 }
+        yAxis.name = '真实标高（m）'
+        yAxis.nameTextStyle = { color: textColor, fontSize: 10 }
+    }
+
     return {
         animation: false,
         backgroundColor: 'transparent',
@@ -455,29 +486,12 @@ function buildOption(): echarts.EChartsOption {
                 return lines.join('<br/>')
             },
         },
-        grid: { left: 56, right: 16, top: 24, bottom: 28 },
-        xAxis: {
-            type: 'value',
-            name: '沿线距离（m）',
-            nameLocation: 'middle',
-            nameGap: 20,
-            nameTextStyle: { color: textColor, fontSize: 10 },
-            min: 0,
-            max: lengthM,
-            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
-            axisLine: { lineStyle: { color: lineColor } },
-            splitLine: { lineStyle: { color: gridColor } },
-        },
-        yAxis: {
-            type: 'value',
-            name: '真实标高（m）',
-            nameTextStyle: { color: textColor, fontSize: 10 },
-            min: Math.floor(zMinBase - zPad),
-            max: Math.ceil(zMaxBase + zPad),
-            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
-            axisLine: { show: true, lineStyle: { color: lineColor } },
-            splitLine: { lineStyle: { color: gridColor } },
-        },
+        // 底栏压缩到 250 px 级别后主图高度较小：紧凑模式收紧网格，避免坐标轴吃掉绘图区
+        grid: compact
+            ? { left: 44, right: 10, top: 8, bottom: 16 }
+            : { left: 56, right: 16, top: 24, bottom: 28 },
+        xAxis,
+        yAxis,
         series,
     }
 }
@@ -638,7 +652,7 @@ function buildThicknessOption(): echarts.EChartsOption {
         return {
             animation: false,
             backgroundColor: 'transparent',
-            grid: { left: 52, right: 16, top: 14, bottom: 22 },
+            grid: { left: 46, right: 12, top: 6, bottom: 16 },
             xAxis: { type: 'value', min: 0, max: Math.max(lengthM, 1), axisLabel: { show: false }, axisLine: { lineStyle: { color: lineColor } }, splitLine: { show: false } },
             yAxis: { type: 'value', axisLabel: { show: false }, axisLine: { show: false }, splitLine: { show: false } },
             series: [],
@@ -674,21 +688,21 @@ function buildThicknessOption(): echarts.EChartsOption {
                 return lines.join('<br/>')
             },
         },
-        grid: { left: 52, right: 16, top: 10, bottom: 22 },
+        grid: { left: 46, right: 12, top: 4, bottom: 16 },
         xAxis: {
             type: 'value',
             min: 0,
             max: lengthM,
-            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
+            axisLabel: { color: textColor, fontSize: 8, showMaxLabel: false },
             axisLine: { lineStyle: { color: lineColor } },
             splitLine: { lineStyle: { color: gridColor } },
         },
         yAxis: {
             type: 'value',
             name: 'm',
-            nameTextStyle: { color: textColor, fontSize: 9 },
+            nameTextStyle: { color: textColor, fontSize: 8 },
             scale: true,
-            axisLabel: { color: textColor, fontSize: 9 },
+            axisLabel: { color: textColor, fontSize: 8 },
             axisLine: { show: true, lineStyle: { color: lineColor } },
             splitLine: { lineStyle: { color: gridColor } },
         },
@@ -780,6 +794,7 @@ watch(fullscreen, async () => {
     await new Promise(resolve => requestAnimationFrame(resolve))
     chart?.resize()
     thicknessChart?.resize()
+    scheduleMainRender()
     scheduleMainCursor()
     scheduleThicknessCursor()
     scheduleThicknessRebuild()
@@ -852,7 +867,10 @@ onMounted(async () => {
         zr.on('globalout', () => { clearPointerHover() })
         resizeObserver = new ResizeObserver(() => {
             chart?.resize()
-            scheduleMainCursor()
+            // 高度跨过紧凑/完整网格阈值时重建一次，否则只更新游标
+            const nowCompact = (chartRef.value?.clientHeight ?? 200) < 140
+            if (lastCompactLayout !== null && lastCompactLayout !== nowCompact) scheduleMainRender()
+            else scheduleMainCursor()
         })
         resizeObserver.observe(chartRef.value)
     }
@@ -924,8 +942,8 @@ onUnmounted(() => {
     display: grid;
     grid-template-columns: 168px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 5px 8px 4px;
+    gap: 4px 10px;
+    padding: 4px 8px 3px;
     min-height: 0;
     overflow: hidden;
 }
@@ -1011,15 +1029,14 @@ onUnmounted(() => {
     min-width: 0;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
 }
 .main-column {
     min-width: 0;
     min-height: 0;
     display: grid;
-    grid-template-rows: minmax(96px, 1.65fr) minmax(58px, 1fr);
-    gap: 5px;
+    grid-template-rows: minmax(0, 1fr) 70px;
+    gap: 4px;
 }
 .profile-chart {
     min-width: 0;
@@ -1051,22 +1068,21 @@ onUnmounted(() => {
 .th-status { font-size: 8.5px; color: #7c93ab; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
 .th-status.warn { color: #f4c46b; }
 .thickness-chart { flex: 1; min-height: 0; min-width: 0; width: 100%; }
-.trend-column { min-width: 0; min-height: 0; }
 
 .profile-readout {
     grid-column: 1 / -1;
     grid-row: 3;
     flex: none;
-    min-height: 22px;
+    min-height: 20px;
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
     gap: 12px;
-    padding: 2px 8px;
+    padding: 1px 8px;
     background: #0a111d;
     border: 1px solid #1e3149;
     color: #7c93ab;
-    font: 9.5px Consolas, monospace;
+    font: 9px Consolas, monospace;
     white-space: nowrap;
     overflow: hidden;
 }
@@ -1076,21 +1092,24 @@ onUnmounted(() => {
 .ro-segments { color: #a9bed4; overflow: hidden; text-overflow: ellipsis; }
 
 .profile-toolbar :deep(.el-tag) { background: rgba(87, 222, 244, .1); border-color: rgba(87, 222, 244, .4); color: #57def4; }
-.profile-toolbar :deep(.el-button) { background: #111d2e; border-color: #304760; color: #a9bed4; }
+.profile-toolbar :deep(.el-button) { height: 22px; padding: 0 8px; background: #111d2e; border-color: #304760; color: #a9bed4; }
 .profile-toolbar :deep(.el-button:hover) { border-color: #57def4; color: #e8f0fa; background: #16263a; }
 .object-list :deep(.el-slider__bar) { background-color: #57def4; }
 .object-list :deep(.el-switch.is-checked .el-switch__core) { background-color: #2ec9e6; border-color: #2ec9e6; }
 .object-list :deep(.el-button) { background: #111d2e; border-color: #304760; color: #a9bed4; }
 .object-list :deep(.el-button:hover) { border-color: #57def4; color: #e8f0fa; }
 
-/* 1280×800：压窄（隐藏对象列，图例功能仍在 1920 使用），保证主图≥440 / 趋势≥220 */
+/* 1280×800：压窄（隐藏对象列，图例功能仍在 1920 使用），主图占满宽度，厚度条约 60 px */
 @media (max-width: 1499px) {
-    .section-profile { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 3px; gap: 4px 0; }
+    .section-profile { grid-template-columns: minmax(0, 1fr); padding: 2px 6px 2px; gap: 2px 0; }
     .object-list { display: none; }
-    .profile-body { grid-column: 1; grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr); gap: 6px; }
-    .profile-readout { gap: 8px; font-size: 8.5px; padding: 2px 4px; }
+    .profile-body { grid-column: 1; }
+    .main-column { grid-template-rows: minmax(0, 1fr) 60px; gap: 3px; }
+    .profile-readout { min-height: 18px; gap: 8px; font-size: 8px; padding: 0 4px; }
     .line-meta { font-size: 9px; }
     .profile-toolbar { gap: 5px; }
+    .profile-toolbar :deep(.el-button) { height: 20px; padding: 0 6px; }
+    .thickness-head { padding: 0 5px; }
 }
 @media (max-width: 1499px) and (max-height: 900px) {
     .profile-head { gap: 2px; }

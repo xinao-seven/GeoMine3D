@@ -1,0 +1,1997 @@
+{
+  "startedAt": "2026-12-15T07:37:07.039Z",
+  "commit": "9ec05a815419ceefaa7cba8189bfb0ee44a70370",
+  "base": "http://localhost:5185",
+  "java": "http://127.0.0.1:18080/api/v1",
+  "perfSeconds": 30,
+  "perfRounds": 3,
+  "checks": [
+    {
+      "name": "Java 独立复算 d=0 厚度 3.174 m / L06 42698 m² / 全剖面 2262880.188 m²",
+      "ok": true,
+      "detail": "{\"thick\":3.1739,\"l06\":42698}"
+    },
+    {
+      "name": "Java 独立复算 d=200/400 厚度 3.258 / 3.340 m 与面积/孔数",
+      "ok": true,
+      "detail": "[{\"d\":200,\"t\":3.2585,\"l06\":43349,\"full\":2288227.96,\"holes\":2},{\"d\":400,\"t\":3.3397,\"l06\":43927,\"full\":2315931.9,\"holes\":2}]"
+    },
+    {
+      "name": "工作台与远程桥就绪（1920）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "8 个地层模型加载完成（含热帧/图表）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "可见入口进入勘探线剖面，环/走廊双路同快照就绪",
+      "ok": true,
+      "detail": "{\"obj\":8,\"rings\":27,\"holes\":16,\"paired\":true}"
+    },
+    {
+      "name": "1920 底栏约 256 px（方案 A：250–260 px）",
+      "ok": true,
+      "detail": "dock=256"
+    },
+    {
+      "name": "1920 底栏只保留 2D 剖面 + 薄厚度条，主图占满宽度且共用 s 轴",
+      "ok": true,
+      "detail": "{\"chartW\":1034,\"dockW\":1230,\"thicknessPanelH\":70,\"thicknessW\":1032,\"bottomHasTrend\":false}"
+    },
+    {
+      "name": "1920 剖面/厚度画布有实际尺寸、读数条固定、无横向溢出",
+      "ok": true,
+      "detail": "{\"profile\":{\"w\":1032,\"h\":85},\"thickness\":{\"w\":1032,\"h\":52},\"readoutH\":20,\"sceneH\":722}"
+    },
+    {
+      "name": "1920 初始不显示浮动扫掠卡片（仅拖动整线/播放扫掠/扫掠定位触发）",
+      "ok": true,
+      "detail": "{\"trend\":false,\"tag\":false}"
+    },
+    {
+      "name": "拖动整线自动出现浮动趋势卡片（3D 视口右上角，约 300×180 px，不在底栏）",
+      "ok": true,
+      "detail": "{\"card\":{\"x\":1271,\"y\":101,\"w\":300,\"h\":180,\"bottom\":281,\"right\":1571},\"canvas\":{\"w\":284,\"h\":121},\"rightGap\":13,\"topGap\":41,\"current\":\"d 0 m · 选层净面积 326,773.00 m²\"}"
+    },
+    {
+      "name": "浮动卡片不遮右栏与底栏主图；layer pointer-events:none，事件只在卡片上",
+      "ok": true,
+      "detail": "{\"overlapsRight\":false,\"overlapsDock\":false,\"overlapsChart\":false,\"layerPE\":\"none\",\"hitOutsideCard\":true,\"outsideTag\":\"CANVAS\",\"hitInsideCard\":true}"
+    },
+    {
+      "name": "卡片固定常显：点击固定后 data-pinned=1 / store pinned=true",
+      "ok": true,
+      "detail": "{\"exists\":true,\"pinnedAttr\":\"1\",\"state\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "主动收起：卡片收成小标签「扫掠趋势」",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":true,\"tagText\":\"扫掠趋势\",\"state\":{\"pinned\":true,\"collapsed\":true,\"autoShown\":true,\"visible\":false,\"tagVisible\":true,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "主动收起后拖动整线不自动弹开（保持小标签）",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":true,\"tagText\":\"扫掠趋势\",\"state\":{\"pinned\":true,\"collapsed\":true,\"autoShown\":true,\"visible\":false,\"tagVisible\":true,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "点击小标签再展开扫掠趋势卡片（保持固定状态与图表画布）",
+      "ok": true,
+      "detail": "{\"card\":true,\"tag\":false,\"state\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"chart\":true}"
+    },
+    {
+      "name": "卡片可拖动位置，且始终限制在 3D 视口内、不遮右栏与底栏主图",
+      "ok": true,
+      "detail": "{\"from\":{\"x\":1271,\"y\":101},\"to\":{\"x\":1131,\"y\":165},\"pos\":{\"left\":776,\"top\":104}}"
+    },
+    {
+      "name": "切工具隐藏卡片并按原联动规则保留状态：固定常显卡片回来仍显示",
+      "ok": true,
+      "detail": "{\"away\":{\"card\":false,\"tag\":false,\"dock\":\"virtual\",\"cardState\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}},\"back\":{\"card\":true,\"tag\":false,\"dock\":\"section\",\"cardState\":{\"pinned\":true,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"chart\":true}}"
+    },
+    {
+      "name": "未固定卡片切工具再回来不自动弹出（需重新拖动整线或播放）",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":false,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":false,\"visible\":false,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "L06 / s=6400 首点读数与 Java 独立复算一致（厚 3.174 / 顶 1110.180 / 底 1107.006）",
+      "ok": true,
+      "detail": "{\"thick\":3.1739,\"top\":1110.18,\"bottom\":1107.006,\"l06\":42698,\"full\":2262880.19,\"holes\":16}"
+    },
+    {
+      "name": "读数条 DOM 与 store 一致（L06 / 6400.00 / 3.174 m），右栏去重不重复数值",
+      "ok": true,
+      "detail": "{\"layer\":\"L06 煤3-1\",\"s\":\"6400.00 m\",\"thickness\":\"3.174 m\",\"topBottom\":\"1110.180 / 1107.006 m\",\"applied\":\"0 m\",\"target\":\"0 m\",\"duplicateReadoutIds\":[],\"readoutStatus\":\"已算 · 有走廊\",\"rightPanelText\":\"CONTEXT\\n属性检查器\\n分析参数 · 勘探线 B—B′\\n端点 A · 工程坐标\\nX\\nY\\n端点 B · 工程坐标\\nX\\nY\\n走廊半宽 / m\\n保留侧\\n保留左侧\\n保留右侧\\n三维显示\\n拖拽端点\\n线长\\n12800.000 m\\n竖向显示\\n20× · 不进入计算\\n结果来源\\n版本分析接口\\n剖面对象 / 环\\n8 / 27\\n走廊钻孔 / 层段\\n16 / 305\\n同屏读数 · 沿线 S / 扫掠 D\\n选层\\nL06 煤3-1\\n剖面状态\\n已算 · 有走廊\\n里程 s、顶底厚、已算/目标偏移与走廊孔段数见底栏读数条；浮动卡片显示扫掠 d–净面积趋势。\\n剖面扫掠动画\\n起始 / m\\n结束 / m\\n步长 / m\\n播放扫掠\\n复位\\n导出帧序列\\n扫掠偏移 / m\\n0.00\\n沿垂直剖面线方向平移整条 A—B 线（工程米），节流刷新剖面环与三维填充面；复位恢复最初 A/B。\\n重算剖面\\n重新选两点\\n取样虚拟孔\"}"
+    },
+    {
+      "name": "d=+0 读数来自真实响应：厚 3.174 / L06 42698 / 全剖面 2262880.188 m² / 16 孔",
+      "ok": true,
+      "detail": "{\"d\":0,\"thick\":3.1739,\"l06\":42698,\"full\":2262880.19,\"holes\":16,\"applied\":0,\"trendPoint\":{\"d\":0,\"l06\":42698,\"holes\":16}}"
+    },
+    {
+      "name": "d=+200 真实发起同体双 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "{\"ring\":1,\"corridor\":1,\"a\":{\"x\":37421672.485,\"y\":4300344.085},\"b\":{\"x\":37434472.485,\"y\":4300344.085},\"modelVersionId\":\"7\"}"
+    },
+    {
+      "name": "d=+200 读数来自真实响应：厚 3.258 / L06 43349 / 全剖面 2288227.958 m² / 2 孔",
+      "ok": true,
+      "detail": "{\"d\":200,\"thick\":3.2585,\"l06\":43349,\"full\":2288227.96,\"holes\":2,\"applied\":200,\"trendPoint\":{\"d\":200,\"l06\":43349,\"holes\":2}}"
+    },
+    {
+      "name": "d=+400 真实发起同体双 POST（section + section-boreholes）",
+      "ok": true,
+      "detail": "{\"ring\":1,\"corridor\":1,\"a\":{\"x\":37421672.485,\"y\":4300544.085},\"b\":{\"x\":37434472.485,\"y\":4300544.085},\"modelVersionId\":\"7\"}"
+    },
+    {
+      "name": "d=+400 读数来自真实响应：厚 3.34 / L06 43927 / 全剖面 2315931.905 m² / 2 孔",
+      "ok": true,
+      "detail": "{\"d\":400,\"thick\":3.3397,\"l06\":43927,\"full\":2315931.9,\"holes\":2,\"applied\":400,\"trendPoint\":{\"d\":400,\"l06\":43927,\"holes\":2}}"
+    },
+    {
+      "name": "趋势 3 点按 d 排序，L06 净面积 42698→43349→43927 m²",
+      "ok": true,
+      "detail": "[{\"d\":0,\"l06\":42698,\"full\":2262880.19,\"holes\":16},{\"d\":200,\"l06\":43349,\"full\":2288227.96,\"holes\":2},{\"d\":400,\"l06\":43927,\"full\":2315931.9,\"holes\":2}]"
+    },
+    {
+      "name": "浮动卡片当前 d/面积与目标/已算读数同步（d=+400 / 选层净面积 43,927.00 m²，3 点）",
+      "ok": true,
+      "detail": "{\"exists\":true,\"current\":\"d +400 m · 选层净面积 43,927.00 m²\",\"targetApplied\":\"目标 +400 · 已算 +400\",\"pointCount\":\"点 3 / 有效 3\",\"data\":{\"v-125cbcf9\":\"\",\"pointCount\":\"3\",\"metric\":\"layer\",\"layer\":\"L06\",\"seriesKey\":\"3|37421672.485,4300144.085,37434472.485,4300144.085,300\",\"appliedD\":\"+400\",\"targetD\":\"+400\",\"points\":\"0.00:42698.000|200.00:43349.000|400.00:43927.000\",\"pinned\":\"1\",\"cardState\":\"pinned\",\"testid\":\"sweep-trend-card\"}}"
+    },
+    {
+      "name": "反扫回 +200 m 复用环缓存（无新网络、缓存命中、读数回到 3.258 m）",
+      "ok": true,
+      "detail": "{\"newCalls\":0,\"hitsBefore\":0,\"hitsAfter\":1,\"thickness\":3.2585}"
+    },
+    {
+      "name": "换量纲（全剖面净面积 / 走廊孔数）与换层（L01）零请求且趋势摘要同步",
+      "ok": true,
+      "detail": "{\"newCalls\":0,\"full\":2315931.9,\"holesAt400\":2,\"l01Latest\":306274}"
+    },
+    {
+      "name": "复位回到最初 A/B，停播/复位不改趋势总数",
+      "ok": true,
+      "detail": "{\"current\":0,\"pointCountBefore\":3,\"pointCountAfter\":3,\"applied\":0}"
+    },
+    {
+      "name": "真实点击趋势实点 d=+200：目标/已算回到该平面",
+      "ok": true,
+      "detail": "{\"pixel\":{\"x\":1424.8,\"y\":191.9},\"target\":200,\"appliedRing\":200,\"sweepCurrent\":200}"
+    },
+    {
+      "name": "播放中点击趋势实点 d=+400：暂停并回到该平面",
+      "ok": true,
+      "detail": "{\"pixel\":{\"x\":1524.6,\"y\":160.9},\"target\":400,\"appliedRing\":400,\"playing\":false}"
+    },
+    {
+      "name": "拖端点旋转/变长：epoch 递增、旧趋势结束、新基准从 d=0 重新开始",
+      "ok": true,
+      "detail": "{\"epochBefore\":3,\"epochAfter\":4,\"length\":13000.25,\"points\":[0],\"notice\":\"剖线长度变化，扫掠趋势已从 d=0 重新开始\"}"
+    },
+    {
+      "name": "采样：半开边（s=0 命中、s=5 厚 10、s=10 边界无交 null）",
+      "ok": true,
+      "detail": "{\"at0\":{\"status\":\"ok\",\"thick\":10},\"at5\":{\"status\":\"ok\",\"thick\":10},\"at10\":{\"status\":\"no-hit\",\"thick\":null}}"
+    },
+    {
+      "name": "采样：扣除 HOLE 得 7 m、深度 2 岛回加得 8 m、多段合计 6 m 且保留两段顶底",
+      "ok": true,
+      "detail": "{\"hole\":{\"thick\":7,\"intervals\":[[0,3],[6,10]]},\"island\":{\"thick\":8,\"intervals\":[[0,3],[4,5],[6,10]]},\"multi\":{\"thick\":6,\"segments\":[[0,2],[6,10]],\"count\":2},\"overlap\":{\"thick\":6,\"intervals\":[[0,6]]}}"
+    },
+    {
+      "name": "采样：无交/缺层均为 null 断线，站点限制 256–512，曲线超界断线",
+      "ok": true,
+      "detail": "{\"stations\":[256,400,512],\"series\":{\"stations\":400,\"first\":10,\"last\":null,\"nulls\":200}}"
+    },
+    {
+      "name": "扫掠判定：整线平移累计有符号 d，旋转/变长/交换 A/B/改半宽结束旧序列",
+      "ok": true,
+      "detail": "{\"trans\":{\"kind\":\"translation\",\"d\":25},\"transBack\":{\"kind\":\"translation\",\"d\":-10},\"rot\":{\"kind\":\"base-change\",\"d\":0,\"reason\":\"剖线长度变化\"},\"longer\":{\"kind\":\"base-change\",\"d\":0,\"reason\":\"剖线长度变化\"},\"swapped\":{\"kind\":\"base-change\",\"d\":0,\"reason\":\"端点 A/B 交换或反向\"},\"width\":{\"kind\":\"base-change\",\"d\":0,\"reason\":\"走廊半宽变化\"}}"
+    },
+    {
+      "name": "3D/图表定位公式：s=clamp((Q−A)·u,0,L)，反向 A+s·u",
+      "ok": true,
+      "detail": "{\"probeToS\":{\"s\":100,\"rawS\":120,\"offsetM\":30,\"lengthM\":100},\"pointAtS\":{\"x\":25,\"y\":0}}"
+    },
+    {
+      "name": "连续拖动 1.5s：双 POST 合并（连续间隔≥150ms、每秒≤7组、单组在途）",
+      "ok": true,
+      "detail": "{\"finalD\":294.78,\"groups\":7,\"corridors\":7,\"minSpacing\":188.8,\"maxPerSecond\":4,\"maxActiveRings\":1,\"maxActiveCorridors\":1,\"releaseMs\":178.4,\"inputP95\":2.6,\"converged\":true}"
+    },
+    {
+      "name": "松手优先提交最终目标并末帧收敛（applied=target=松手线）",
+      "ok": true,
+      "detail": "{\"finalD\":294.78,\"lastBodyY\":4300438.865,\"applied\":{\"seq\":78,\"position\":294.7800000011921,\"snapshotKey\":\"7|{\\\"modelVersionId\\\":\\\"7\\\",\\\"a\\\":{\\\"x\\\":37421672.485,\\\"y\\\":4300438.865000001},\\\"b\\\":{\\\"x\\\":37434472.485,\\\"y\\\":4300438.865000001},\\\"corridorHalfWidthM\\\":300,\\\"useResourceBoreholes\\\":true}\",\"a\":{\"x\":37421672.485,\"y\":4300438.865000001},\"b\":{\"x\":37434472.485,\"y\":4300438.865000001},\"at\":1797320239119},\"target\":{\"seq\":78,\"position\":294.7800000011921,\"a\":{\"x\":37421672.485,\"y\":4300438.865000001},\"b\":{\"x\":37434472.485,\"y\":4300438.865000001},\"corridorHalfWidthM\":300,\"key\":\"37421672.485,4300438.865000001,37434472.485,4300438.865000001,300\",\"reason\":\"drag-end\",\"at\":1797320238948},\"converged\":true}"
+    },
+    {
+      "name": "输入→三维目标 p95 ≤ 50 ms",
+      "ok": true,
+      "detail": "p95=2.6 ms"
+    },
+    {
+      "name": "600ms 慢网拖动：无串帧（单组在途）、松手后最终收敛且静止后无新请求",
+      "ok": true,
+      "detail": "{\"finalD\":99.445,\"converged\":true,\"settleMs\":881.2,\"groups\":4,\"corridors\":4,\"aborted\":2,\"maxActiveRings\":1,\"maxActiveCorridors\":1,\"noNewAfterSettle\":true}"
+    },
+    {
+      "name": "走廊单路 500：环/厚度/净面积仍可用，仅走廊孔依赖项禁用并标错",
+      "ok": true,
+      "detail": "{\"corridorError\":\"走廊加载失败：服务端失败（5xx） /projects/7/analysis/section-boreholes：数据服务处理本次请求时出错（/projects/7/analysis/section-boreholes）。请稍后重试或联系维护人员。：injected single-path failure\",\"ringError\":null,\"thick\":3.242,\"point\":{\"ring\":true,\"corridor\":false,\"holes\":null}}"
+    },
+    {
+      "name": "走廊恢复：下一次响应双路成对、孔数与错误清除",
+      "ok": true,
+      "detail": "{\"holes\":4,\"paired\":true,\"err\":null}"
+    },
+    {
+      "name": "环单路 500：走廊独立画孔/里程轴并明确“无环”，趋势缺层留缺口",
+      "ok": true,
+      "detail": "{\"ringError\":\"服务端失败（5xx） /projects/7/analysis/section：数据服务处理本次请求时出错（/projects/7/analysis/section）。请稍后重试或联系维护人员。：injected single-path failure\",\"corridorHoles\":2,\"dataHoles\":2,\"alert\":\"目标线已移动，当前显示上一已算剖面（旧填充留在响应自身位置） | 无环：当前仅显示走廊实测孔与里程轴 | 服务端失败（5xx） /projects/7/analysis/section：数据服务处理本次请求时出错（/projects/7/analysis/section）。请稍后重试或联系维护人员。：injected single-path failure重试剖面\",\"point\":{\"ring\":false,\"corridor\":true,\"holes\":2},\"entry\":null}"
+    },
+    {
+      "name": "环恢复：双路成对、错误清除、读数回到 3.258 m",
+      "ok": true,
+      "detail": "{\"err\":null,\"thick\":3.2585,\"paired\":true}"
+    },
+    {
+      "name": "乱序注入：旧请求 200 晚到不得覆盖已应用的新结果 400（末帧收敛）",
+      "ok": true,
+      "detail": "{\"provider\":[{\"a\":{\"x\":37421672.485,\"y\":4300344.085},\"b\":{\"x\":37434472.485,\"y\":4300344.085},\"aborted\":true},{\"a\":{\"x\":37421672.485,\"y\":4300544.085},\"b\":{\"x\":37434472.485,\"y\":4300544.085},\"aborted\":false}],\"applied\":{\"d\":400,\"snapshotKey\":\"|37421672.485|4300544.085|37434472.485|4300544.085|300|fixture-hybrid-20261204\",\"seq\":151,\"latencyMs\":2.199999988079071,\"at\":1797320245030},\"resultB\":{\"a\":{\"x\":37421672.485,\"y\":4300544.085},\"b\":{\"x\":37434472.485,\"y\":4300544.085}},\"aborted\":3}"
+    },
+    {
+      "name": "主动收起底栏：暂停播放、最终目标落定后无后台推进（无新请求/位置不变）",
+      "ok": true,
+      "detail": "{\"dock\":false,\"playing\":false,\"current\":100,\"calls\":\"54->54\"}"
+    },
+    {
+      "name": "重新展开底栏：位置保留且不自动续播",
+      "ok": true,
+      "detail": "{\"section\":true,\"playing\":false,\"current\":100}"
+    },
+    {
+      "name": "底栏收起状态下开始播放：自动展开结果区",
+      "ok": true,
+      "detail": "{\"collapsedAgain\":true,\"section\":true,\"playing\":true}"
+    },
+    {
+      "name": "页面隐藏：暂停播放并保留位置，恢复可见后不自动续播",
+      "ok": true,
+      "detail": "{\"playing\":false,\"current\":200}"
+    },
+    {
+      "name": "关闭工具：epoch 递增、在途双路取消、待发清空、图表卸载且晚到结果不回写",
+      "ok": true,
+      "detail": "{\"epochBefore\":5,\"epochAfter\":6,\"result\":0,\"profile\":false,\"calls\":[{\"kind\":\"ring\",\"aborted\":true,\"status\":null},{\"kind\":\"corridor\",\"aborted\":true,\"status\":null}]}"
+    },
+    {
+      "name": "重新开启工具：新 epoch/新趋势序列从 d=0 开始，原始 A/B 保留",
+      "ok": true,
+      "detail": "{\"epoch\":7,\"base\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"lengthM\":12800},\"trend\":{\"points\":1,\"appliedD\":0}}"
+    },
+    {
+      "name": "重新开启工具：浮动卡片回到初始隐藏/未固定状态",
+      "ok": true,
+      "detail": "{\"card\":false,\"tag\":false,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":false,\"visible\":false,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "播放扫掠自动出现浮动趋势卡片（自动态）",
+      "ok": true,
+      "detail": "{\"card\":true,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"playing\":true,\"currentText\":\"d 0 m · 选层净面积 326,773.00 m²\"}"
+    },
+    {
+      "name": "浮动卡片暂停按钮：暂停播放、最终目标落定且卡片保留",
+      "ok": true,
+      "detail": "{\"card\":true,\"playing\":false,\"applied\":100,\"target\":100}"
+    },
+    {
+      "name": "浮动卡片复位按钮：回到基准 A/B 且卡片保留",
+      "ok": true,
+      "detail": "{\"card\":true,\"playing\":false,\"line\":{\"a\":{\"x\":37421672.485,\"y\":4300144.085},\"b\":{\"x\":37434472.485,\"y\":4300144.085},\"corridorHalfWidthM\":300,\"retainedSide\":\"LEFT\"},\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}}}"
+    },
+    {
+      "name": "切换到版本 8：旧版本在途请求被取消，新会话只应用版本 8 响应（无旧结果回写）",
+      "ok": true,
+      "detail": "{\"switched\":\"v2历史版本模型生成示例 · READY  · 2026/12/10 15:10:27\",\"epochBefore\":7,\"epochAfter\":11,\"modelVersionId\":\"8\",\"points\":[{\"d\":0,\"modelVersionId\":\"8\"}],\"card\":false,\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":false,\"visible\":false,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"calls\":[{\"v\":\"7\",\"aborted\":true,\"status\":null},{\"v\":\"7\",\"aborted\":true,\"status\":null},{\"v\":\"8\",\"aborted\":false,\"status\":200},{\"v\":\"8\",\"aborted\":false,\"status\":200}]}"
+    },
+    {
+      "name": "切回版本 7 工作台恢复（8 对象 / 27 环 / 16 孔）",
+      "ok": true,
+      "detail": "{\"switched\":\"v1活动hybrid_five_unit_gpr_engineering_20261204 · READY  · 2026/12/10 00:53:37\",\"ready\":1}"
+    },
+    {
+      "name": "三维拾取剖面点 Q：游标 s 与命中点一致，并高亮/锁定对应图层（来源 3d）",
+      "ok": true,
+      "detail": "{\"pick\":{\"x\":871,\"y\":476,\"sM\":3734.34},\"cursorS\":3734.34,\"pinned\":\"L06\",\"source\":\"3d\",\"selected\":{\"type\":\"section-fill\",\"name\":\"煤3-1（剖面）\"},\"cursorVisible\":true}"
+    },
+    {
+      "name": "主图悬停反向定位：hoverS≈3200、读数按精确 s 重算、三维游标同步",
+      "ok": true,
+      "detail": "{\"pixelX\":829.5,\"hoverS\":3193.46,\"readoutS\":3193.46,\"layer\":\"L06\",\"thickness\":3.5207,\"exact\":3.5207,\"cursorS3d\":3193.46}"
+    },
+    {
+      "name": "主图点击只锁里程：cursorS≈3200、读数按精确 s 重算且三维游标同步",
+      "ok": true,
+      "detail": "{\"cursorS\":3193.46,\"readoutS\":3193.46,\"layer\":\"U04F2\",\"thickness\":11.0478,\"exact\":11.0478,\"cursor3d\":3193.46}"
+    },
+    {
+      "name": "厚度曲线点击反向定位：游标锁到对应里程，读数与三维游标一致",
+      "ok": true,
+      "detail": "{\"pixel\":{\"x\":968.5,\"y\":991},\"cursorS\":4993.84,\"readoutS\":4993.84,\"cursor3d\":4993.84}"
+    },
+    {
+      "name": "拖动锁 s：拖动中 seek/hover 不改变游标；改短后超界截到新端点并提示",
+      "ok": true,
+      "detail": "{\"dragLock\":true,\"cursorDuring\":6400,\"hoverDuring\":null,\"cursorAfter\":4242.64,\"newLen\":4242.64,\"notice\":\"剖线长度变化，扫掠趋势已从 d=0 重新开始；里程游标超出新剖线长度，已截到 4242.64 m\"}"
+    },
+    {
+      "name": "未落在剖面上的模型拾取：只选层（或保持），不伪造里程",
+      "ok": true,
+      "detail": "{\"model\":{\"name\":\"风积砂层\"},\"selected\":{\"type\":\"stratum\",\"name\":\"风积砂层\"},\"cursorS\":6400,\"pinned\":\"L01\"}"
+    },
+    {
+      "name": "隐藏选中层：自动切到下一可见相交层并提示，厚度曲线/读数跟随",
+      "ok": true,
+      "detail": "{\"selected\":\"L01\",\"pinned\":\"L01\",\"notice\":\"图层 L06 已隐藏或不存在，已切换到 L01\",\"domLayer\":\"L01\"}"
+    },
+    {
+      "name": "全部图层隐藏：提示选择图层，不再显示选层曲线/读数",
+      "ok": true,
+      "detail": "{\"selected\":null,\"notice\":\"全部图层已隐藏，请选择要显示的图层\",\"status\":\"未选择图层\"}"
+    },
+    {
+      "name": "性能：输入→三维目标 p95 ≤ 50 ms（3×30s）",
+      "ok": true,
+      "detail": "p95=2 ms p50=1.5 ms n=2262"
+    },
+    {
+      "name": "性能：输入→三维游标 p95 ≤ 50 ms",
+      "ok": true,
+      "detail": "p95=1 ms p50=0.7 ms n=126"
+    },
+    {
+      "name": "性能：帧间隔 p95 ≤ 33 ms",
+      "ok": true,
+      "detail": "p95=32.5 ms p50=11 ms max=44.1 n=6406"
+    },
+    {
+      "name": "性能：响应→图表绘制 p95 ≤ 100 ms",
+      "ok": true,
+      "detail": "p95=37.8 ms p50=5.7 ms n=591"
+    },
+    {
+      "name": "性能：松手→最终双路完成 p95 ≤ 800 ms（且无超时）",
+      "ok": true,
+      "detail": "p95=119 ms p50=74.1 ms max=181.6 n=21"
+    },
+    {
+      "name": "性能：连续请求 ≤7 组/秒、单组在途、趋势≤256点、环缓存≤8组/32MiB",
+      "ok": true,
+      "detail": "{\"continuousMax\":7,\"allMax\":8,\"active\":[1,1],\"trend\":256,\"cacheEntries\":8,\"cacheBytes\":788960}"
+    },
+    {
+      "name": "1280×800 工作台与剖面就绪、无横向溢出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1280 底栏约 216 px（方案 A：210–220 px）、三维可视高度 ≥300 px、只保留 2D 剖面 + 薄厚度条",
+      "ok": true,
+      "detail": "{\"dock\":216,\"scene\":482,\"readoutH\":18,\"bottomHasTrend\":false}"
+    },
+    {
+      "name": "1280 主图占满宽度 ≥650 px、厚度条约 60 px、画布有实际尺寸",
+      "ok": true,
+      "detail": "{\"chartCanvas\":{\"w\":704,\"h\":67},\"thicknessPanelH\":60,\"thicknessCanvas\":{\"w\":704,\"h\":43},\"chartW\":706}"
+    },
+    {
+      "name": "1280 初始不显示浮动卡片",
+      "ok": true,
+      "detail": "{\"trend\":false,\"tag\":false}"
+    },
+    {
+      "name": "1280 浮动卡片自动出现：约 300×180 px、锚在 3D 视口右上角、不遮右栏与底栏主图",
+      "ok": true,
+      "detail": "{\"card\":{\"x\":685,\"y\":101,\"w\":300,\"h\":180,\"bottom\":281,\"right\":985},\"canvas\":{\"w\":284,\"h\":121},\"overlaps\":[false,false,false],\"current\":\"d +200 m · 选层净面积 43,349.00 m²\"}"
+    },
+    {
+      "name": "1280 同屏读数（L06 / s=6400 / d=+200 / 厚 3.258 m）",
+      "ok": true,
+      "detail": "{\"thick\":3.2585,\"l06\":43349,\"holes\":2}"
+    },
+    {
+      "name": "切统计：暂停播放、隐藏并暂停场景渲染，无后台推进（位置不变/无新请求）",
+      "ok": true,
+      "detail": "{\"playing\":\"false->false\",\"rendering\":\"false->false\",\"current\":\"200->200\",\"calls\":\"2->2\"}"
+    },
+    {
+      "name": "切回分析模块：同屏结果保留位置且不自动续播",
+      "ok": true,
+      "detail": "{\"section\":true,\"playing\":false,\"current\":200,\"enabled\":true,\"card\":\"false->true\",\"cardState\":{\"pinned\":false,\"collapsed\":false,\"autoShown\":true,\"visible\":true,\"tagVisible\":false,\"position\":{\"left\":null,\"top\":null}},\"calls\":\"2->2\"}"
+    },
+    {
+      "name": "全程无未捕获异常 / 运行时控制台错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "javaExpected": {
+    "0": {
+      "d": 0,
+      "fullNetAreaM2": 2262880.1877499926,
+      "l06NetAreaM2": 42697.999999999534,
+      "topM": 1110.1803037395457,
+      "bottomM": 1107.0064484885197,
+      "thicknessM": 3.173855251025998,
+      "holeCount": 16,
+      "segmentCount": 305,
+      "objectCount": 8,
+      "ringCount": 27,
+      "body": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300144.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300144.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      }
+    },
+    "200": {
+      "d": 200,
+      "fullNetAreaM2": 2288227.9582000026,
+      "l06NetAreaM2": 43348.99999999988,
+      "topM": 1108.187752505548,
+      "bottomM": 1104.9292682129835,
+      "thicknessM": 3.2584842925643898,
+      "holeCount": 2,
+      "segmentCount": 32,
+      "objectCount": 8,
+      "ringCount": 23,
+      "body": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300344.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300344.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      }
+    },
+    "400": {
+      "d": 400,
+      "fullNetAreaM2": 2315931.904600001,
+      "l06NetAreaM2": 43927.00000000076,
+      "topM": 1107.4535141879817,
+      "bottomM": 1104.1138608109254,
+      "thicknessM": 3.3396533770562655,
+      "holeCount": 2,
+      "segmentCount": 32,
+      "objectCount": 8,
+      "ringCount": 23,
+      "body": {
+        "modelVersionId": "7",
+        "a": {
+          "x": 37421672.485,
+          "y": 4300544.085
+        },
+        "b": {
+          "x": 37434472.485,
+          "y": 4300544.085
+        },
+        "corridorHalfWidthM": 300,
+        "useResourceBoreholes": true
+      }
+    }
+  },
+  "screenshots": [
+    "docs/v2-p6-redesign/p6cd/1920-layout-default.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d0.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d200.png",
+    "docs/v2-p6-redesign/p6cd/1920-l06-s6400-d400.png",
+    "docs/v2-p6-redesign/p6cd/1920-trend-click-d400.png",
+    "docs/v2-p6-redesign/p6cd/1280-l06-s6400-d200.png"
+  ],
+  "layout": {
+    "1280": {
+      "hitOutsideCard": false,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": false,
+      "vw": 1280,
+      "vh": 800,
+      "overflowX": false,
+      "dock": {
+        "x": 278,
+        "y": 550,
+        "w": 720,
+        "h": 216,
+        "bottom": 766,
+        "right": 998
+      },
+      "profile": {
+        "x": 279,
+        "y": 587,
+        "w": 718,
+        "h": 178,
+        "bottom": 765,
+        "right": 997
+      },
+      "profileBody": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "mainColumn": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "chart": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 69,
+        "bottom": 680,
+        "right": 991
+      },
+      "chartCanvas": {
+        "w": 704,
+        "h": 67
+      },
+      "thicknessPanel": {
+        "x": 285,
+        "y": 683,
+        "w": 706,
+        "h": 60,
+        "bottom": 743,
+        "right": 991
+      },
+      "thickness": {
+        "x": 286,
+        "y": 699,
+        "w": 704,
+        "h": 43,
+        "bottom": 742,
+        "right": 990
+      },
+      "thicknessCanvas": {
+        "w": 704,
+        "h": 43
+      },
+      "trend": null,
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": null,
+      "trendBox": null,
+      "trendInScene": false,
+      "trendInDock": false,
+      "trendLayer": null,
+      "trendLayerPointerEvents": null,
+      "cardInScene": false,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": null,
+      "cardTopGap": null,
+      "cardData": null,
+      "currentText": "",
+      "targetAppliedText": "",
+      "readout": {
+        "x": 285,
+        "y": 745,
+        "w": 706,
+        "h": 18,
+        "bottom": 763,
+        "right": 991
+      },
+      "scene": {
+        "x": 278,
+        "y": 60,
+        "w": 720,
+        "h": 482,
+        "bottom": 542,
+        "right": 998
+      },
+      "aside": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "rightPanel": {
+        "x": 1004,
+        "y": 60,
+        "w": 268,
+        "h": 706,
+        "bottom": 766,
+        "right": 1272
+      },
+      "splitter": {
+        "x": 278,
+        "y": 542,
+        "w": 720,
+        "h": 8,
+        "bottom": 550,
+        "right": 998
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1920": {
+      "hitOutsideCard": false,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": false,
+      "vw": 1920,
+      "vh": 1080,
+      "overflowX": false,
+      "dock": {
+        "x": 354,
+        "y": 790,
+        "w": 1230,
+        "h": 256,
+        "bottom": 1046,
+        "right": 1584
+      },
+      "profile": {
+        "x": 355,
+        "y": 827,
+        "w": 1228,
+        "h": 218,
+        "bottom": 1045,
+        "right": 1583
+      },
+      "profileBody": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "mainColumn": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "chart": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 87,
+        "bottom": 944,
+        "right": 1575
+      },
+      "chartCanvas": {
+        "w": 1032,
+        "h": 85
+      },
+      "thicknessPanel": {
+        "x": 541,
+        "y": 948,
+        "w": 1034,
+        "h": 70,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "thickness": {
+        "x": 542,
+        "y": 965,
+        "w": 1032,
+        "h": 52,
+        "bottom": 1017,
+        "right": 1574
+      },
+      "thicknessCanvas": {
+        "w": 1032,
+        "h": 52
+      },
+      "trend": null,
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": null,
+      "trendBox": null,
+      "trendInScene": false,
+      "trendInDock": false,
+      "trendLayer": null,
+      "trendLayerPointerEvents": null,
+      "cardInScene": false,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": null,
+      "cardTopGap": null,
+      "cardData": null,
+      "currentText": "",
+      "targetAppliedText": "",
+      "readout": {
+        "x": 363,
+        "y": 1022,
+        "w": 1212,
+        "h": 20,
+        "bottom": 1042,
+        "right": 1575
+      },
+      "scene": {
+        "x": 354,
+        "y": 60,
+        "w": 1230,
+        "h": 722,
+        "bottom": 782,
+        "right": 1584
+      },
+      "aside": {
+        "x": 363,
+        "y": 857,
+        "w": 168,
+        "h": 161,
+        "bottom": 1018,
+        "right": 531
+      },
+      "rightPanel": {
+        "x": 1592,
+        "y": 60,
+        "w": 320,
+        "h": 986,
+        "bottom": 1046,
+        "right": 1912
+      },
+      "splitter": {
+        "x": 354,
+        "y": 782,
+        "w": 1230,
+        "h": 8,
+        "bottom": 790,
+        "right": 1584
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1920-card": {
+      "hitOutsideCard": true,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": true,
+      "vw": 1920,
+      "vh": 1080,
+      "overflowX": false,
+      "dock": {
+        "x": 354,
+        "y": 790,
+        "w": 1230,
+        "h": 256,
+        "bottom": 1046,
+        "right": 1584
+      },
+      "profile": {
+        "x": 355,
+        "y": 827,
+        "w": 1228,
+        "h": 218,
+        "bottom": 1045,
+        "right": 1583
+      },
+      "profileBody": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "mainColumn": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 161,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "chart": {
+        "x": 541,
+        "y": 857,
+        "w": 1034,
+        "h": 87,
+        "bottom": 944,
+        "right": 1575
+      },
+      "chartCanvas": {
+        "w": 1032,
+        "h": 85
+      },
+      "thicknessPanel": {
+        "x": 541,
+        "y": 948,
+        "w": 1034,
+        "h": 70,
+        "bottom": 1018,
+        "right": 1575
+      },
+      "thickness": {
+        "x": 542,
+        "y": 965,
+        "w": 1032,
+        "h": 52,
+        "bottom": 1017,
+        "right": 1574
+      },
+      "thicknessCanvas": {
+        "w": 1032,
+        "h": 52
+      },
+      "trend": {
+        "x": 1271,
+        "y": 101,
+        "w": 300,
+        "h": 180,
+        "bottom": 281,
+        "right": 1571
+      },
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": {
+        "w": 284,
+        "h": 121
+      },
+      "trendBox": {
+        "x": 1279,
+        "y": 133,
+        "w": 284,
+        "h": 121,
+        "bottom": 254,
+        "right": 1563
+      },
+      "trendInScene": true,
+      "trendInDock": false,
+      "trendLayer": {
+        "x": 355,
+        "y": 61,
+        "w": 1228,
+        "h": 720,
+        "bottom": 781,
+        "right": 1583
+      },
+      "trendLayerPointerEvents": "none",
+      "cardInScene": true,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": 13,
+      "cardTopGap": 41,
+      "cardData": {
+        "pointCount": 1,
+        "metric": "layer",
+        "layer": "L01",
+        "appliedD": "0",
+        "targetD": "0",
+        "pinned": "0",
+        "cardState": "auto"
+      },
+      "currentText": "d 0 m · 选层净面积 326,773.00 m²",
+      "targetAppliedText": "目标 0 · 已算 0",
+      "readout": {
+        "x": 363,
+        "y": 1022,
+        "w": 1212,
+        "h": 20,
+        "bottom": 1042,
+        "right": 1575
+      },
+      "scene": {
+        "x": 354,
+        "y": 60,
+        "w": 1230,
+        "h": 722,
+        "bottom": 782,
+        "right": 1584
+      },
+      "aside": {
+        "x": 363,
+        "y": 857,
+        "w": 168,
+        "h": 161,
+        "bottom": 1018,
+        "right": 531
+      },
+      "rightPanel": {
+        "x": 1592,
+        "y": 60,
+        "w": 320,
+        "h": 986,
+        "bottom": 1046,
+        "right": 1912
+      },
+      "splitter": {
+        "x": 354,
+        "y": 782,
+        "w": 1230,
+        "h": 8,
+        "bottom": 790,
+        "right": 1584
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    },
+    "1280-card": {
+      "hitOutsideCard": true,
+      "outsideHitTag": "CANVAS",
+      "hitInsideCard": true,
+      "vw": 1280,
+      "vh": 800,
+      "overflowX": false,
+      "dock": {
+        "x": 278,
+        "y": 550,
+        "w": 720,
+        "h": 216,
+        "bottom": 766,
+        "right": 998
+      },
+      "profile": {
+        "x": 279,
+        "y": 587,
+        "w": 718,
+        "h": 178,
+        "bottom": 765,
+        "right": 997
+      },
+      "profileBody": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "mainColumn": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 132,
+        "bottom": 743,
+        "right": 991
+      },
+      "chart": {
+        "x": 285,
+        "y": 611,
+        "w": 706,
+        "h": 69,
+        "bottom": 680,
+        "right": 991
+      },
+      "chartCanvas": {
+        "w": 704,
+        "h": 67
+      },
+      "thicknessPanel": {
+        "x": 285,
+        "y": 683,
+        "w": 706,
+        "h": 60,
+        "bottom": 743,
+        "right": 991
+      },
+      "thickness": {
+        "x": 286,
+        "y": 699,
+        "w": 704,
+        "h": 43,
+        "bottom": 742,
+        "right": 990
+      },
+      "thicknessCanvas": {
+        "w": 704,
+        "h": 43
+      },
+      "trend": {
+        "x": 685,
+        "y": 101,
+        "w": 300,
+        "h": 180,
+        "bottom": 281,
+        "right": 985
+      },
+      "trendTag": null,
+      "tagText": "",
+      "trendCanvas": {
+        "w": 284,
+        "h": 121
+      },
+      "trendBox": {
+        "x": 693,
+        "y": 133,
+        "w": 284,
+        "h": 121,
+        "bottom": 254,
+        "right": 977
+      },
+      "trendInScene": true,
+      "trendInDock": false,
+      "trendLayer": {
+        "x": 279,
+        "y": 61,
+        "w": 718,
+        "h": 480,
+        "bottom": 541,
+        "right": 997
+      },
+      "trendLayerPointerEvents": "none",
+      "cardInScene": true,
+      "cardOverlapsRightPanel": false,
+      "cardOverlapsDock": false,
+      "cardOverlapsChart": false,
+      "cardRightGap": 13,
+      "cardTopGap": 41,
+      "cardData": {
+        "pointCount": 2,
+        "metric": "layer",
+        "layer": "L06",
+        "appliedD": "+200",
+        "targetD": "+200",
+        "pinned": "0",
+        "cardState": "auto"
+      },
+      "currentText": "d +200 m · 选层净面积 43,349.00 m²",
+      "targetAppliedText": "目标 +200 · 已算 +200",
+      "readout": {
+        "x": 285,
+        "y": 745,
+        "w": 706,
+        "h": 18,
+        "bottom": 763,
+        "right": 991
+      },
+      "scene": {
+        "x": 278,
+        "y": 60,
+        "w": 720,
+        "h": 482,
+        "bottom": 542,
+        "right": 998
+      },
+      "aside": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "rightPanel": {
+        "x": 1004,
+        "y": 60,
+        "w": 268,
+        "h": 706,
+        "bottom": 766,
+        "right": 1272
+      },
+      "splitter": {
+        "x": 278,
+        "y": 542,
+        "w": 720,
+        "h": 8,
+        "bottom": 550,
+        "right": 998
+      },
+      "bottomHasProfileAndThickness": true,
+      "bottomHasTrend": false,
+      "profileHasBothAxes": true
+    }
+  },
+  "scheduling": {
+    "coalesce": {
+      "finalD": 294.78,
+      "groups": 7,
+      "corridors": 7,
+      "minSpacing": 188.8,
+      "maxPerSecond": 4,
+      "maxActiveRings": 1,
+      "maxActiveCorridors": 1,
+      "releaseMs": 178.4,
+      "inputP95": 2.6,
+      "converged": true
+    },
+    "slowNet": {
+      "finalD": 99.445,
+      "converged": true,
+      "settleMs": 881.2,
+      "groups": 4,
+      "corridors": 4,
+      "aborted": 2,
+      "maxActiveRings": 1,
+      "maxActiveCorridors": 1,
+      "noNewAfterSettle": true
+    },
+    "statsSwitch": {
+      "statsSwitch": {
+        "sec": {
+          "enabled": true,
+          "highlighted": null,
+          "highlightSource": null,
+          "lineEditing": true,
+          "picking": false,
+          "canEditLine": true,
+          "hasCustomProvider": false,
+          "line": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300344.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300344.085
+            },
+            "corridorHalfWidthM": 300,
+            "retainedSide": "LEFT"
+          },
+          "pinnedModelVersionId": null,
+          "requestInfo": {
+            "issued": 3,
+            "applied": 3,
+            "aborted": 0,
+            "dropped": 0,
+            "lastReason": "sweep",
+            "lastRequestedAt": 1797320355167,
+            "lastAppliedAt": 1797320355214,
+            "lastLatencyMs": 49.099999994039536
+          },
+          "loading": false,
+          "loadError": null,
+          "ringError": null,
+          "corridorError": null,
+          "source": {
+            "source": "java",
+            "label": "版本分析接口",
+            "projectId": "7",
+            "versionId": "7",
+            "routeProjectId": "7",
+            "local": false,
+            "endpoint": "POST /java-api/v1/projects/7/analysis/section"
+          },
+          "modelVersionId": "7",
+          "crsKey": "Gauss-Kruger",
+          "algorithmVersion": "frozen-python-section-v1",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300244.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300244.085
+          },
+          "objectCount": 8,
+          "ringCount": 29,
+          "netAreaM2": 2275523.84155,
+          "zRangeM": [
+            1041,
+            1297.58
+          ],
+          "lengthM": 12800,
+          "corridor": {
+            "modelVersionId": "7",
+            "lengthM": 12800,
+            "corridorHalfWidthM": 300,
+            "holeCount": 17,
+            "segmentCount": 316,
+            "holes": [
+              {
+                "code": "J1307",
+                "sM": 333.67499999701977,
+                "offsetM": 193.56500000040975,
+                "segments": 21
+              },
+              {
+                "code": "JB60",
+                "sM": 564.1450000032783,
+                "offsetM": -205.7050000000745,
+                "segments": 4
+              },
+              {
+                "code": "JB58",
+                "sM": 1100.234999999404,
+                "offsetM": -249.13499999977648,
+                "segments": 7
+              },
+              {
+                "code": "J1207",
+                "sM": 1331.094999998808,
+                "offsetM": -256.2649999996647,
+                "segments": 16
+              },
+              {
+                "code": "JB52",
+                "sM": 1504.984999999404,
+                "offsetM": 218.81500000040975,
+                "segments": 11
+              },
+              {
+                "code": "JB57",
+                "sM": 1566.164999999106,
+                "offsetM": -245.56500000040975,
+                "segments": 12
+              },
+              {
+                "code": "JB56",
+                "sM": 1885.2850000038743,
+                "offsetM": -241.13499999977648,
+                "segments": 10
+              },
+              {
+                "code": "J1107",
+                "sM": 2321.015000000596,
+                "offsetM": -239.214999999851,
+                "segments": 17
+              },
+              {
+                "code": "J907",
+                "sM": 4347.384999997914,
+                "offsetM": -273.22499999962747,
+                "segments": 31
+              },
+              {
+                "code": "J807",
+                "sM": 5319.594999998808,
+                "offsetM": -213.964999999851,
+                "segments": 29
+              },
+              {
+                "code": "J707",
+                "sM": 6268.054999999702,
+                "offsetM": -232.445000000298,
+                "segments": 13
+              },
+              {
+                "code": "J607",
+                "sM": 7324.454999998211,
+                "offsetM": -255.67499999981376,
+                "segments": 11
+              },
+              {
+                "code": "J507",
+                "sM": 8327.035000003874,
+                "offsetM": -230.7050000000745,
+                "segments": 17
+              },
+              {
+                "code": "J407",
+                "sM": 9243.285000003874,
+                "offsetM": -293.34499999973923,
+                "segments": 21
+              },
+              {
+                "code": "J307",
+                "sM": 10329.375,
+                "offsetM": -243.98500000033528,
+                "segments": 18
+              },
+              {
+                "code": "J207",
+                "sM": 11326.765000000596,
+                "offsetM": -248.195000000298,
+                "segments": 42
+              },
+              {
+                "code": "J107",
+                "sM": 12326.344999998808,
+                "offsetM": -249.59499999973923,
+                "segments": 36
+              }
+            ]
+          },
+          "objectStates": {
+            "L01": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L02": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F1": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F2": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F3": {
+              "visible": true,
+              "opacity": 1
+            },
+            "C22": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L06": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L07": {
+              "visible": true,
+              "opacity": 1
+            }
+          },
+          "built": {
+            "objectCount": 8,
+            "ringCount": 29,
+            "triangleCount": 5869,
+            "rootVisible": true,
+            "originSource": "project",
+            "origin": {
+              "x": 37428072.48500001,
+              "y": 4300144.084999999,
+              "z": 1149.6585127075148,
+              "displayZScale": 20
+            },
+            "highlighted": null,
+            "line": {
+              "a": {
+                "x": 37421672.485,
+                "y": 4300244.085
+              },
+              "b": {
+                "x": 37434472.485,
+                "y": 4300244.085
+              },
+              "modelVersionId": "7",
+              "lengthM": 12800
+            },
+            "staleHint": true
+          },
+          "sessionEpoch": 3,
+          "targetSeq": 6,
+          "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "cacheStats": {
+            "entries": 3,
+            "bytes": 303872,
+            "hits": 0,
+            "misses": 2,
+            "limitEntries": 8,
+            "limitBytes": 33554432
+          },
+          "stale": true,
+          "resultLine": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300244.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300244.085
+            }
+          },
+          "corridorLine": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300244.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300244.085
+            }
+          }
+        },
+        "playing": false,
+        "sweepCurrent": 200,
+        "rendering": false,
+        "statsPanel": true,
+        "sceneDisplay": "none",
+        "card": false,
+        "cardState": {
+          "pinned": false,
+          "collapsed": false,
+          "autoShown": true,
+          "visible": true,
+          "tagVisible": false,
+          "position": {
+            "left": null,
+            "top": null
+          }
+        },
+        "calls": 2
+      },
+      "statsAfter": {
+        "playing": false,
+        "sweepCurrent": 200,
+        "rendering": false,
+        "calls": 2
+      },
+      "resumed": {
+        "section": true,
+        "sec": {
+          "enabled": true,
+          "highlighted": null,
+          "highlightSource": null,
+          "lineEditing": true,
+          "picking": false,
+          "canEditLine": true,
+          "hasCustomProvider": false,
+          "line": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300344.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300344.085
+            },
+            "corridorHalfWidthM": 300,
+            "retainedSide": "LEFT"
+          },
+          "pinnedModelVersionId": null,
+          "requestInfo": {
+            "issued": 3,
+            "applied": 3,
+            "aborted": 0,
+            "dropped": 0,
+            "lastReason": "sweep",
+            "lastRequestedAt": 1797320355167,
+            "lastAppliedAt": 1797320355214,
+            "lastLatencyMs": 49.099999994039536
+          },
+          "loading": false,
+          "loadError": null,
+          "ringError": null,
+          "corridorError": null,
+          "source": {
+            "source": "java",
+            "label": "版本分析接口",
+            "projectId": "7",
+            "versionId": "7",
+            "routeProjectId": "7",
+            "local": false,
+            "endpoint": "POST /java-api/v1/projects/7/analysis/section"
+          },
+          "modelVersionId": "7",
+          "crsKey": "Gauss-Kruger",
+          "algorithmVersion": "frozen-python-section-v1",
+          "a": {
+            "x": 37421672.485,
+            "y": 4300244.085
+          },
+          "b": {
+            "x": 37434472.485,
+            "y": 4300244.085
+          },
+          "objectCount": 8,
+          "ringCount": 29,
+          "netAreaM2": 2275523.84155,
+          "zRangeM": [
+            1041,
+            1297.58
+          ],
+          "lengthM": 12800,
+          "corridor": {
+            "modelVersionId": "7",
+            "lengthM": 12800,
+            "corridorHalfWidthM": 300,
+            "holeCount": 17,
+            "segmentCount": 316,
+            "holes": [
+              {
+                "code": "J1307",
+                "sM": 333.67499999701977,
+                "offsetM": 193.56500000040975,
+                "segments": 21
+              },
+              {
+                "code": "JB60",
+                "sM": 564.1450000032783,
+                "offsetM": -205.7050000000745,
+                "segments": 4
+              },
+              {
+                "code": "JB58",
+                "sM": 1100.234999999404,
+                "offsetM": -249.13499999977648,
+                "segments": 7
+              },
+              {
+                "code": "J1207",
+                "sM": 1331.094999998808,
+                "offsetM": -256.2649999996647,
+                "segments": 16
+              },
+              {
+                "code": "JB52",
+                "sM": 1504.984999999404,
+                "offsetM": 218.81500000040975,
+                "segments": 11
+              },
+              {
+                "code": "JB57",
+                "sM": 1566.164999999106,
+                "offsetM": -245.56500000040975,
+                "segments": 12
+              },
+              {
+                "code": "JB56",
+                "sM": 1885.2850000038743,
+                "offsetM": -241.13499999977648,
+                "segments": 10
+              },
+              {
+                "code": "J1107",
+                "sM": 2321.015000000596,
+                "offsetM": -239.214999999851,
+                "segments": 17
+              },
+              {
+                "code": "J907",
+                "sM": 4347.384999997914,
+                "offsetM": -273.22499999962747,
+                "segments": 31
+              },
+              {
+                "code": "J807",
+                "sM": 5319.594999998808,
+                "offsetM": -213.964999999851,
+                "segments": 29
+              },
+              {
+                "code": "J707",
+                "sM": 6268.054999999702,
+                "offsetM": -232.445000000298,
+                "segments": 13
+              },
+              {
+                "code": "J607",
+                "sM": 7324.454999998211,
+                "offsetM": -255.67499999981376,
+                "segments": 11
+              },
+              {
+                "code": "J507",
+                "sM": 8327.035000003874,
+                "offsetM": -230.7050000000745,
+                "segments": 17
+              },
+              {
+                "code": "J407",
+                "sM": 9243.285000003874,
+                "offsetM": -293.34499999973923,
+                "segments": 21
+              },
+              {
+                "code": "J307",
+                "sM": 10329.375,
+                "offsetM": -243.98500000033528,
+                "segments": 18
+              },
+              {
+                "code": "J207",
+                "sM": 11326.765000000596,
+                "offsetM": -248.195000000298,
+                "segments": 42
+              },
+              {
+                "code": "J107",
+                "sM": 12326.344999998808,
+                "offsetM": -249.59499999973923,
+                "segments": 36
+              }
+            ]
+          },
+          "objectStates": {
+            "L01": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L02": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F1": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F2": {
+              "visible": true,
+              "opacity": 1
+            },
+            "U04F3": {
+              "visible": true,
+              "opacity": 1
+            },
+            "C22": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L06": {
+              "visible": true,
+              "opacity": 1
+            },
+            "L07": {
+              "visible": true,
+              "opacity": 1
+            }
+          },
+          "built": {
+            "objectCount": 8,
+            "ringCount": 29,
+            "triangleCount": 5869,
+            "rootVisible": true,
+            "originSource": "project",
+            "origin": {
+              "x": 37428072.48500001,
+              "y": 4300144.084999999,
+              "z": 1149.6585127075148,
+              "displayZScale": 20
+            },
+            "highlighted": null,
+            "line": {
+              "a": {
+                "x": 37421672.485,
+                "y": 4300244.085
+              },
+              "b": {
+                "x": 37434472.485,
+                "y": 4300244.085
+              },
+              "modelVersionId": "7",
+              "lengthM": 12800
+            },
+            "staleHint": true
+          },
+          "sessionEpoch": 3,
+          "targetSeq": 6,
+          "ringSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "corridorSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "pairedSnapshotKey": "7|{\"modelVersionId\":\"7\",\"a\":{\"x\":37421672.485,\"y\":4300244.085},\"b\":{\"x\":37434472.485,\"y\":4300244.085},\"corridorHalfWidthM\":300,\"useResourceBoreholes\":true}",
+          "cacheStats": {
+            "entries": 3,
+            "bytes": 303872,
+            "hits": 0,
+            "misses": 2,
+            "limitEntries": 8,
+            "limitBytes": 33554432
+          },
+          "stale": true,
+          "resultLine": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300244.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300244.085
+            }
+          },
+          "corridorLine": {
+            "a": {
+              "x": 37421672.485,
+              "y": 4300244.085
+            },
+            "b": {
+              "x": 37434472.485,
+              "y": 4300244.085
+            }
+          }
+        },
+        "playing": false,
+        "sweepCurrent": 200,
+        "rendering": true,
+        "card": true,
+        "cardState": {
+          "pinned": false,
+          "collapsed": false,
+          "autoShown": true,
+          "visible": true,
+          "tagVisible": false,
+          "position": {
+            "left": null,
+            "top": null
+          }
+        },
+        "calls": 2
+      }
+    }
+  },
+  "performance": {
+    "rounds": [
+      {
+        "round": 1,
+        "durationSeconds": 30,
+        "inputSamples": 775,
+        "cursorSamples": 42,
+        "releaseSamples": 7,
+        "releaseTimeout": 0,
+        "bursts": 7,
+        "groups": 197,
+        "corridors": 197,
+        "frameSamples": 2254,
+        "inputP95": 2,
+        "cursorP95": 0.9,
+        "frameP95": 22.1,
+        "renderP95": 37.8,
+        "releaseP95": 181.6,
+        "continuousGroupsPerSecond": 7,
+        "allGroupsPerSecond": 7,
+        "maxActiveRings": 1,
+        "maxActiveCorridors": 1,
+        "trendPoints": 202,
+        "cache": {
+          "entries": 8,
+          "bytes": 787424,
+          "hits": 5,
+          "misses": 235,
+          "limitEntries": 8,
+          "limitBytes": 33554432
+        },
+        "finalAppliedD": 232.5,
+        "finalTargetD": 232.5
+      },
+      {
+        "round": 2,
+        "durationSeconds": 30,
+        "inputSamples": 743,
+        "cursorSamples": 42,
+        "releaseSamples": 7,
+        "releaseTimeout": 0,
+        "bursts": 7,
+        "groups": 197,
+        "corridors": 197,
+        "frameSamples": 2092,
+        "inputP95": 1.9,
+        "cursorP95": 0.9,
+        "frameP95": 32.6,
+        "renderP95": 35.2,
+        "releaseP95": 119,
+        "continuousGroupsPerSecond": 7,
+        "allGroupsPerSecond": 8,
+        "maxActiveRings": 1,
+        "maxActiveCorridors": 1,
+        "trendPoints": 256,
+        "cache": {
+          "entries": 8,
+          "bytes": 695456,
+          "hits": 5,
+          "misses": 432,
+          "limitEntries": 8,
+          "limitBytes": 33554432
+        },
+        "finalAppliedD": 222.90000000037253,
+        "finalTargetD": 222.90000000037253
+      },
+      {
+        "round": 3,
+        "durationSeconds": 30,
+        "inputSamples": 744,
+        "cursorSamples": 42,
+        "releaseSamples": 7,
+        "releaseTimeout": 0,
+        "bursts": 7,
+        "groups": 198,
+        "corridors": 198,
+        "frameSamples": 2060,
+        "inputP95": 1.9,
+        "cursorP95": 1,
+        "frameP95": 32.9,
+        "renderP95": 42.8,
+        "releaseP95": 103.2,
+        "continuousGroupsPerSecond": 7,
+        "allGroupsPerSecond": 8,
+        "maxActiveRings": 1,
+        "maxActiveCorridors": 1,
+        "trendPoints": 256,
+        "cache": {
+          "entries": 8,
+          "bytes": 788960,
+          "hits": 5,
+          "misses": 630,
+          "limitEntries": 8,
+          "limitBytes": 33554432
+        },
+        "finalAppliedD": 223.20000000018626,
+        "finalTargetD": 223.20000000018626
+      }
+    ],
+    "thresholds": {
+      "inputToTargetP95Ms": 50,
+      "inputToCursorP95Ms": 50,
+      "frameIntervalP95Ms": 33,
+      "responseToChartP95Ms": 100,
+      "releaseToFinalP95Ms": 800,
+      "continuousGroupsPerSecond": 7,
+      "trendPoints": 256,
+      "cacheEntries": 8,
+      "cacheBytes": 33554432
+    },
+    "overall": {
+      "inputP95": 2,
+      "inputP50": 1.5,
+      "inputMax": 3.1,
+      "cursorP95": 1,
+      "cursorP50": 0.7,
+      "frameP95": 32.5,
+      "frameP50": 11,
+      "frameMax": 44.1,
+      "renderP95": 37.8,
+      "renderP50": 5.7,
+      "releaseP95": 119,
+      "releaseP50": 74.1,
+      "releaseMax": 181.6,
+      "samples": {
+        "input": 2262,
+        "cursor": 126,
+        "frame": 6406,
+        "render": 591,
+        "release": 21
+      },
+      "maxContinuousGroupsPerSecond": 7,
+      "maxAllGroupsPerSecond": 8,
+      "maxActiveRings": 1,
+      "maxActiveCorridors": 1,
+      "maxTrendPoints": 256,
+      "maxCacheEntries": 8,
+      "maxCacheBytes": 788960,
+      "method": "松手延迟在每个 ~4.5s 连续拖动段结束时采样并轮询至双路 appliedRing/appliedCorridor 与目标 d 一致；响应→图表绘制用 ring fetch resolve 到下一个 ECharts rendered 事件（含游标局部 markLine 更新）；帧间隔取 rAF 相邻时间差。"
+    }
+  },
+  "unit": {
+    "at0": {
+      "status": "ok",
+      "thick": 10
+    },
+    "at5": {
+      "status": "ok",
+      "thick": 10
+    },
+    "at10": {
+      "status": "no-hit",
+      "thick": null
+    },
+    "hole": {
+      "thick": 7,
+      "intervals": [
+        [
+          0,
+          3
+        ],
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    "island": {
+      "thick": 8,
+      "intervals": [
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    "multi": {
+      "thick": 6,
+      "segments": [
+        [
+          0,
+          2
+        ],
+        [
+          6,
+          10
+        ]
+      ],
+      "count": 2
+    },
+    "overlap": {
+      "thick": 6,
+      "intervals": [
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    "noHit": {
+      "status": "no-hit",
+      "thick": null
+    },
+    "missing": {
+      "status": "missing",
+      "thick": null
+    },
+    "classify": {
+      "trans": {
+        "kind": "translation",
+        "d": 25
+      },
+      "transBack": {
+        "kind": "translation",
+        "d": -10
+      },
+      "rot": {
+        "kind": "base-change",
+        "d": 0,
+        "reason": "剖线长度变化"
+      },
+      "longer": {
+        "kind": "base-change",
+        "d": 0,
+        "reason": "剖线长度变化"
+      },
+      "swapped": {
+        "kind": "base-change",
+        "d": 0,
+        "reason": "端点 A/B 交换或反向"
+      },
+      "width": {
+        "kind": "base-change",
+        "d": 0,
+        "reason": "走廊半宽变化"
+      }
+    },
+    "stations": [
+      256,
+      400,
+      512
+    ],
+    "series": {
+      "stations": 400,
+      "first": 10,
+      "last": null,
+      "nulls": 200
+    },
+    "probeToS": {
+      "s": 100,
+      "rawS": 120,
+      "offsetM": 30,
+      "lengthM": 100
+    },
+    "pointAtS": {
+      "x": 25,
+      "y": 0
+    }
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "cores": 12,
+    "devicePixelRatio": 1,
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "glRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "network": "localhost（同机 Java 18080 + Vite 5185；性能分位为本机延迟）",
+    "buildNote": "vite dev 5185 (--mode java)",
+    "chromeMode": "headless + 硬件 GPU (ANGLE)"
+  },
+  "finishedAt": "2026-12-15T07:39:17.193Z",
+  "console": []
+}
