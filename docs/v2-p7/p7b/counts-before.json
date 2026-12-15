@@ -1,0 +1,22 @@
+{
+  "app_users": 4,
+  "audit_events": 27,
+  "auxiliary_models": 2,
+  "borehole_log_segments": 3268,
+  "borehole_resource_sources": 1,
+  "borehole_segments": 2105,
+  "boreholes": 242,
+  "file_blobs": 32,
+  "flyway_schema_history": 11,
+  "import_runs": 10,
+  "model_assets": 58,
+  "model_versions": 9,
+  "modeling_tasks": 1,
+  "projects": 8,
+  "section_bookmarks": 4,
+  "section_jobs": 0,
+  "section_results": 2501,
+  "settlement_fields": 1,
+  "version_publications": 8,
+  "visual_preferences": 2
+}

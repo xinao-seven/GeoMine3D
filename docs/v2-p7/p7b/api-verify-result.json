@@ -1,0 +1,101 @@
+{
+  "backend": "http://localhost:18082",
+  "checks": [
+    {
+      "name": "GET /projects -> 1 project id 7 锦界煤矿三维地质模型",
+      "ok": true,
+      "detail": "status=200 count=1"
+    },
+    {
+      "name": "activeVersionId == 7",
+      "ok": true,
+      "detail": "'7'"
+    },
+    {
+      "name": "GET /projects/7/versions -> 1 READY version id 7",
+      "ok": true,
+      "detail": "status=200 versions=[('7', 'READY', 'hybrid_five_unit_gpr_engineering_20261204')]"
+    },
+    {
+      "name": "version 7 manifest/snapshot hashes",
+      "ok": true,
+      "detail": "manifest=ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53 snapshot=6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+    },
+    {
+      "name": "GET assets -> 8 assets",
+      "ok": true,
+      "detail": "status=200 count=8"
+    },
+    {
+      "name": "asset codes",
+      "ok": true,
+      "detail": "['C22', 'L01', 'L02', 'L06', 'L07', 'U04F1', 'U04F2', 'U04F3']"
+    },
+    {
+      "name": "GET boreholes -> 12 holes / 268 segments",
+      "ok": true,
+      "detail": "status=200 holes=12 segs=268 "
+    },
+    {
+      "name": "GET boreholes?scope=RESOURCE readable after resource-source removal",
+      "ok": true,
+      "detail": "status=200 holes=12 segs=268 "
+    },
+    {
+      "name": "GET section-bookmarks -> 200 empty (no test bookmarks)",
+      "ok": true,
+      "detail": "status=200 count=0"
+    },
+    {
+      "name": "GET auxiliary-models -> 2 (roadway, workingFace)",
+      "ok": true,
+      "detail": "status=200 count=2 kinds=['roadway', 'workingFace']"
+    },
+    {
+      "name": "GET settlement-fields -> 1 formal_8obj_pim_v1",
+      "ok": true,
+      "detail": "status=200 fields=[('1', 'formal_8obj_pim_v1')]"
+    },
+    {
+      "name": "GET settlement manifest readable",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "GET version-publications -> 1 formal record (fromVersionId null)",
+      "ok": true,
+      "detail": "status=200 data=[{'id': '9', 'projectId': '7', 'toVersionId': '7', 'action': 'PUBLISH', 'actorId': '1', 'publishedAt': '2026-12-10T08:49:29.507872Z'}]"
+    },
+    {
+      "name": "GET audit-events -> only kept project 7 records",
+      "ok": true,
+      "detail": "status=200 count=7"
+    },
+    {
+      "name": "GET modeling-tasks -> 200 empty",
+      "ok": true,
+      "detail": "status=200 count=0"
+    },
+    {
+      "name": "GET visual-preferences/me -> 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "GET removed project 8 -> 404",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "GET removed version 8 -> 404",
+      "ok": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "GET first asset file (variant=render) -> 200 non-empty",
+      "ok": true,
+      "detail": "status=200 bytes=337340 etag=\"6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583\""
+    }
+  ],
+  "ok": true
+}

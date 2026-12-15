@@ -1,0 +1,271 @@
+{
+  "schema": "p7b-keep-list-v1",
+  "project": {
+    "id": 7,
+    "name": "锦界煤矿三维地质模型",
+    "crsKey": "Gauss-Kruger",
+    "revision": 6,
+    "createdAt": "2026-12-09 16:53:36.546784",
+    "updatedAt": "2026-12-10 08:49:29.507872",
+    "archivedAt": null,
+    "description": "12-04 正式三维地质模型",
+    "activeVersionId": 7
+  },
+  "formalVersion": {
+    "id": 7,
+    "label": "hybrid_five_unit_gpr_engineering_20261204",
+    "state": "READY",
+    "sealedAt": "2026-12-09 16:53:37.602901",
+    "createdAt": "2026-12-09 16:53:37.602901",
+    "createdBy": 1,
+    "projectId": 7,
+    "versionNo": 1,
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "coordXOriginM": 37428072.48500001,
+    "coordYOriginM": 4300144.084999999,
+    "coordZOriginM": 1149.6585127075148,
+    "displayZScale": 20.0,
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+  },
+  "formalVersionIdentity": {
+    "package": "hybrid_five_unit_gpr_engineering_20261204",
+    "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+    "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+    "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+    "assetCount": 8,
+    "boreholeCount": 12,
+    "boreholeSegmentCount": 268,
+    "sectionResultCacheRows": 2439,
+    "assetHashes": {
+      "L01": {
+        "name": "风积砂层",
+        "layerIndex": 1,
+        "renderSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "shellSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583"
+      },
+      "L02": {
+        "name": "土层",
+        "layerIndex": 2,
+        "renderSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "shellSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a"
+      },
+      "U04F1": {
+        "name": "砂岩",
+        "layerIndex": 3,
+        "renderSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+        "shellSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70"
+      },
+      "U04F2": {
+        "name": "粉砂岩",
+        "layerIndex": 4,
+        "renderSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+        "shellSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799"
+      },
+      "U04F3": {
+        "name": "泥岩",
+        "layerIndex": 5,
+        "renderSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+        "shellSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83"
+      },
+      "C22": {
+        "name": "局部煤2-2",
+        "layerIndex": 6,
+        "renderSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "shellSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836"
+      },
+      "L06": {
+        "name": "煤3-1",
+        "layerIndex": 7,
+        "renderSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+        "shellSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924"
+      },
+      "L07": {
+        "name": "下伏岩层（理论层）",
+        "layerIndex": 8,
+        "renderSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "shellSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6"
+      }
+    }
+  },
+  "auxiliaryModels": [
+    {
+      "id": 1,
+      "kind": "roadway",
+      "crsKey": "Gauss-Kruger",
+      "source": "chapter05_geomine3d_20261204",
+      "shiftZM": 0.321506,
+      "originXM": 37428072.48500001,
+      "originYM": 4300144.084999999,
+      "originZM": 1149.6585127075148,
+      "createdAt": "2026-12-14 06:00:12.964624",
+      "createdBy": 1,
+      "projectId": 7,
+      "fileSha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+      "shiftApplied": 1,
+      "metersPerUnit": 1.0,
+      "modelVersionId": 7,
+      "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+    },
+    {
+      "id": 2,
+      "kind": "workingFace",
+      "crsKey": "Gauss-Kruger",
+      "source": "chapter05_geomine3d_20261204",
+      "shiftZM": 0.321506,
+      "originXM": 37428072.48500001,
+      "originYM": 4300144.084999999,
+      "originZM": 1149.6585127075148,
+      "createdAt": "2026-12-14 06:00:12.964624",
+      "createdBy": 1,
+      "projectId": 7,
+      "fileSha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+      "shiftApplied": 1,
+      "metersPerUnit": 1.0,
+      "modelVersionId": 7,
+      "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+    }
+  ],
+  "settlementFields": [
+    {
+      "id": 1,
+      "dataKind": "simulated",
+      "createdAt": "2026-12-14 06:00:17.813106",
+      "createdBy": 1,
+      "fieldName": "formal_8obj_pim_v1",
+      "npzSha256": "beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+      "projectId": 7,
+      "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+      "layerCount": 8,
+      "stageCount": 4,
+      "declaration": "模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。",
+      "vertexCount": 344047,
+      "generatedUtc": "2026-12-14 05:50:37.455796",
+      "manifestSha256": "9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+      "maxSubsidenceM": 3.9059722423553467,
+      "modelVersionId": 7
+    }
+  ],
+  "visualPreferences": [
+    {
+      "id": 1,
+      "userId": 1,
+      "revision": 299,
+      "createdAt": "2026-12-14 06:57:10.987137",
+      "jsonBytes": 848,
+      "projectId": 7,
+      "updatedAt": "2026-12-15 16:28:56.469345",
+      "formatVersion": 4,
+      "modelVersionId": 7
+    }
+  ],
+  "versionPublications": [
+    {
+      "id": 9,
+      "action": "PUBLISH",
+      "actorId": 1,
+      "traceId": "a9c30269fe914912b4951b19d3ff5a15",
+      "createdAt": "2026-12-10 08:49:29.507872",
+      "projectId": 7,
+      "toVersionId": 7,
+      "fromVersionId": 8
+    }
+  ],
+  "importRuns": [
+    {
+      "id": 7,
+      "status": "SUCCESS",
+      "actorId": 1,
+      "traceId": "fe14d3256da34ffab41ce3c474ab838a",
+      "createdAt": "2026-12-09 16:53:37.602901",
+      "projectId": 7,
+      "updatedAt": "2026-12-09 16:53:37.602901",
+      "modelVersionId": 7
+    }
+  ],
+  "auditEvents": [
+    {
+      "id": 13,
+      "action": "PACKAGE_IMPORT",
+      "detail": "{\"reused\": false, \"warnings\": [\"L01: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"L02: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"U04F1: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"U04F2: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"U04F3: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"C22: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"L06: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"L07: 渲染轨与闭合壳逐字节相同，shared_geometry=true（共用同一内容寻址对象）\", \"包内存在首版未消费的辅助文件（VTU/z20/合并场景等只计入包清单，不登记为资产）：[model_combined.glb, vtu/C22.vtu, vtu/L01.vtu, vtu/L02.vtu, vtu/L06.vtu, vtu/L07.vtu, vtu/U04F1.vtu, vtu/U04F2.vtu, vtu/U04F3.vtu, z20/C22_z20.glb, z20/L01_z20.glb, z20/L02_z20.glb, z20/L06_z20.glb, z20/L07_z20.glb, z20/U04F1_z20.glb, z20/U04F2_z20.glb, z20/U04F3_z20.glb, z20/model_combined_z20.glb]\"], \"holeCount\": 12, \"assetCount\": 8, \"segmentCount\": 268, \"catalogSha256\": \"0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa\", \"packageManifestSha256\": \"ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53\", \"boreholeSnapshotSha256\": \"6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69\"}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "fe14d3256da34ffab41ce3c474ab838a",
+      "createdAt": "2026-12-09 16:53:37.933074",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 14,
+      "action": "VERSION_PUBLISH",
+      "detail": "{\"action\": \"PUBLISH\", \"toVersionId\": 7, \"projectRevision\": 2}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "cb4ce8a55ce945f7adbfa473283218a1",
+      "createdAt": "2026-12-09 16:53:38.072792",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 20,
+      "action": "VERSION_PUBLISH",
+      "detail": "{\"action\": \"PUBLISH\", \"toVersionId\": 7, \"fromVersionId\": 8, \"projectRevision\": 6}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "a9c30269fe914912b4951b19d3ff5a15",
+      "createdAt": "2026-12-10 08:49:29.538255",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 21,
+      "action": "AUXILIARY_REGISTER",
+      "detail": "{\"after\": [{\"id\": \"1\", \"kind\": \"roadway\", \"shiftM\": 0.321506, \"fileSha256\": \"f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}, {\"id\": \"2\", \"kind\": \"workingFace\", \"shiftM\": 0.321506, \"fileSha256\": \"e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}], \"before\": [], \"reused\": false, \"source\": \"chapter05_geomine3d_20261204\"}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "06b6753e4ac54cc48bb4f76185c09b9a",
+      "createdAt": "2026-12-14 06:00:12.979627",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 22,
+      "action": "SETTLEMENT_FIELD_REGISTER",
+      "detail": "{\"reused\": false, \"source\": \"Java settlement-fields · simulated\", \"fieldId\": \"1\", \"dataKind\": \"simulated\", \"fieldName\": \"formal_8obj_pim_v1\", \"npzSha256\": \"beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d\", \"dataSha256\": \"413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418\", \"layerCount\": 8, \"stageCount\": 4, \"vertexCount\": 344047, \"manifestSha256\": \"9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f\"}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "5a6c5f8ad1c04d5e8e76d1929271be46",
+      "createdAt": "2026-12-14 06:00:17.821106",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 24,
+      "action": "AUXILIARY_REGISTER",
+      "detail": "{\"after\": [{\"id\": \"1\", \"kind\": \"roadway\", \"shiftM\": 0.321506, \"fileSha256\": \"f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}, {\"id\": \"2\", \"kind\": \"workingFace\", \"shiftM\": 0.321506, \"fileSha256\": \"e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}], \"before\": [{\"id\": \"1\", \"kind\": \"roadway\", \"shiftM\": 0.321506, \"fileSha256\": \"f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}, {\"id\": \"2\", \"kind\": \"workingFace\", \"shiftM\": 0.321506, \"fileSha256\": \"e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}], \"reused\": true, \"source\": \"chapter05_geomine3d_20261204\"}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "4d58b49c1c7d4a8b88e96fdb57fb96cf",
+      "createdAt": "2026-12-14 07:59:35.309400",
+      "projectId": 7,
+      "modelVersionId": 7
+    },
+    {
+      "id": 25,
+      "action": "AUXILIARY_REGISTER",
+      "detail": "{\"after\": [{\"id\": \"1\", \"kind\": \"roadway\", \"shiftM\": 0.321506, \"fileSha256\": \"f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}, {\"id\": \"2\", \"kind\": \"workingFace\", \"shiftM\": 0.321506, \"fileSha256\": \"e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}], \"before\": [{\"id\": \"1\", \"kind\": \"roadway\", \"shiftM\": 0.321506, \"fileSha256\": \"f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}, {\"id\": \"2\", \"kind\": \"workingFace\", \"shiftM\": 0.321506, \"fileSha256\": \"e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8\", \"shiftApplied\": true, \"alignmentSha256\": \"eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce\"}], \"reused\": true, \"source\": \"chapter05_geomine3d_20261204\"}",
+      "result": "SUCCESS",
+      "actorId": 1,
+      "traceId": "dadf7e32db5f457cafe869eb6b5f3e3f",
+      "createdAt": "2026-12-14 07:59:35.723929",
+      "projectId": 7,
+      "modelVersionId": 7
+    }
+  ],
+  "bookmarks": {
+    "formalNonTestBookmarks": [],
+    "note": "当前 4 条书签均为测试书签（6/8/9/84），保留集中有效非测试书签为 0 条；清理后书签为空。"
+  },
+  "retainedFileBlobs": 17,
+  "retainedFileBlobsNote": "3 version identity blobs + 8 layer geometry blobs (render=shell) + 3 auxiliary blobs + 3 settlement blobs = 17."
+}

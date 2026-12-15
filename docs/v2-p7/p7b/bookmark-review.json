@@ -1,0 +1,49 @@
+{
+  "schema": "p7b-bookmark-review-v1",
+  "formalBookmarkConflicts": [],
+  "formalBookmarkConflictsNote": "未发现引用待移除版本的正式/保留书签。现有 4 条书签均为测试/验收记录；其中 84 引用项目 8/版本 9（待移除版本），但它本身是 P7a main_chain 新建的测试书签。",
+  "bookmarks": [
+    {
+      "id": 6,
+      "projectId": 7,
+      "modelVersionId": 7,
+      "ownerId": 3,
+      "name": "W6 E2E 书签 2026-12-09T18:24:01",
+      "classification": "test",
+      "action": "remove",
+      "referencesRemovedVersion": false
+    },
+    {
+      "id": 8,
+      "projectId": 7,
+      "modelVersionId": 7,
+      "ownerId": 3,
+      "name": "W6 E2E 书签 2026-12-10T05:26:36",
+      "classification": "test",
+      "action": "remove",
+      "referencesRemovedVersion": false
+    },
+    {
+      "id": 9,
+      "projectId": 7,
+      "modelVersionId": 7,
+      "ownerId": 3,
+      "name": "W6 E2E 书签 2026-12-10T05:27:46",
+      "classification": "test",
+      "action": "remove",
+      "referencesRemovedVersion": false
+    },
+    {
+      "id": 84,
+      "projectId": 8,
+      "modelVersionId": 9,
+      "ownerId": 1,
+      "name": "W7 实机 B—B′",
+      "classification": "test/acceptance (main_chain P7a)",
+      "action": "remove",
+      "referencesRemovedVersion": true,
+      "note": "坐标 A=(37421672.485,4300144.085) B=(37434472.485,4300144.085)，corridor=300，retainedSide=LEFT，displayZScale=20，与正式 B—B′ 几何一致；若业主要求保留为正式书签，请在版本 7 上经 UI 新建或提出迁移确认（备份已保留）。"
+    }
+  ],
+  "remainingAfterCleanup": 0
+}
