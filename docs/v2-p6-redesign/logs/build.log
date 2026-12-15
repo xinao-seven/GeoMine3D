@@ -1,21 +1,21 @@
 npm notice run geomine3d@0.0.0 build
 npm notice run vue-tsc -b && vite build
 [36mvite v8.0.0 [32mbuilding client environment for production...[36m[39m
-[2Ktransforming...✓ 2487 modules transformed.
+[2Ktransforming...✓ 2493 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                                        0.58 kB │ gzip:   0.39 kB
 dist/assets/ThesisCaptureView-K8WztQMG.css             7.23 kB │ gzip:   1.92 kB
-dist/assets/GeoWorkspaceView-iJAzmYtJ.css            111.78 kB │ gzip:  18.71 kB
+dist/assets/GeoWorkspaceView-KbK3qcoI.css            117.41 kB │ gzip:  19.56 kB
 dist/assets/index-BDoOvHob.css                       352.81 kB │ gzip:  47.55 kB
-dist/assets/ThesisCaptureView-DKUDbB2Y.js             33.14 kB │ gzip:  12.25 kB
+dist/assets/ThesisCaptureView-DBvCi38m.js             33.14 kB │ gzip:  12.26 kB
 dist/assets/_plugin-vue_export-helper-C7t-kqjH.js     98.53 kB │ gzip:  38.58 kB
 dist/assets/meshoptimizer-Bj2G_Sly.js                115.46 kB │ gzip:  38.12 kB
-dist/assets/GeoWorkspaceView-CcoQq2T7.js             497.10 kB │ gzip: 160.73 kB
-dist/assets/index-CePfLd-n.js                      1,031.65 kB │ gzip: 319.87 kB
-dist/assets/useProjectContext-BbCGfjT7.js          1,896.56 kB │ gzip: 573.75 kB
+dist/assets/GeoWorkspaceView-BRgoh6IB.js             557.10 kB │ gzip: 178.45 kB
+dist/assets/index-CC9SyFi4.js                      1,031.65 kB │ gzip: 319.86 kB
+dist/assets/useProjectContext-Cu6hNwQS.js          1,900.20 kB │ gzip: 574.78 kB
 
-[32m✓ built in 1.18s[39m
+[32m✓ built in 1.25s[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application

@@ -2,7 +2,7 @@
 [PASS] 默认加载 8 个地层对象
 [PASS] 默认纯色：不显示标量图例  {"attribute":"off","ramp":"turbo","rangeMode":"auto","min":0,"max":0,"bins":0,"unit":""}
 [PASS] 默认关闭三维标签
-[PASS] 个人配置从 Java 读取且为默认纯色  revision=156
+[PASS] 个人配置从 Java 读取且为默认纯色  revision=183
 [PASS] 设置模态框出现标量着色/透明度/图例/标签四组  显示与标签 | 背景与网格 | 显示 / 表示方式 | 标量着色 | 透明度映射 | 色带图例 | 三维标签 | 视图与投影 | 动画 | 特征角
 [PASS] 标量着色组包含属性/色带/范围/分级/单位控件  标量着色
 轨迹：preferences.scalarColoring；对象覆盖优先于类别
@@ -47,23 +47,23 @@ m
 [PASS] 沉陷开启后 P4 接管：标量顶点色清空、标量图例隐藏  {"active":true,"colored":0}
 [PASS] 沉陷开启时悬停卡显示 |dz|  {"dz":-3.6682605743408203,"name":"风积砂层"}
 [PASS] 沉陷退出后标量 |dz| 着色与图例恢复  {"colored":8,"legend":true}
-[PASS] 悬停 2 个地层：对象名/工程坐标/层顶/层底/厚度齐全  {"name":"风积砂层","coord":{"x":37428123.47012895,"y":4300093.099871055,"z":1216.4325860683894},"top":1313.9328352172804,"bottom":1110.0492521484327,"thickness":203.88358306884766}
-[PASS] 悬停卡使用 Element Plus 卡片且不拦截鼠标  地层 风积砂层 X 37428123.47 Y 4300093.10 Z 1216.43 m 层顶 1313.93 m 层底 1110.05 m 厚度 203.88 m |dz| 3.668 m 当前沉陷阶段 沉陷开启：|dz| 为当前阶段
-[PASS] 悬停卡不遮挡：左/上坐标已按边界避让  {"x":630,"y":338}
+[PASS] 悬停 2 个地层：对象名/工程坐标/层顶/层底/厚度齐全  {"name":"风积砂层","coord":{"x":37428125.89295994,"y":4300090.677040068,"z":1216.4213014158709},"top":1313.9328352172804,"bottom":1110.0492521484327,"thickness":203.88358306884766}
+[PASS] 悬停卡使用 Element Plus 卡片且不拦截鼠标  地层 风积砂层 X 37428125.89 Y 4300090.68 Z 1216.42 m 层顶 1313.93 m 层底 1110.05 m 厚度 203.88 m |dz| 3.668 m 当前沉陷阶段 沉陷开启：|dz| 为当前阶段
+[PASS] 悬停卡不遮挡：左/上坐标已按边界避让  {"x":630,"y":319}
 [PASS] 按需加载一根钻孔
-[PASS] 悬停钻孔：层名、工程坐标、深度与厚度  {"name":"层 黄土 · L02","coord":{"x":37433002.53574828,"y":4295004.786943457,"z":1193.6226060972992},"top":1245.3700000000001,"bottom":1197.78,"thickness":47.59,"note":"深度 5.83–53.42 m"}
+[PASS] 悬停钻孔：层名、工程坐标、深度与厚度  {"name":"层 黄土 · L02","coord":{"x":37432984.92235762,"y":4295009.0959939705,"z":1193.514910043656},"top":1245.3700000000001,"bottom":1197.78,"thickness":47.59,"note":"深度 5.83–53.42 m"}
 [PASS] 三维标签最多显示 3 个（最大数量限制）  count=3
 [PASS] 放宽数量后标签增多且不超过 20  3 → 9
 [PASS] 距离裁剪生效：100 m 内无标签  count=0
 [PASS] 三维标签以 Element Plus tag 渲染层名/钻孔名  J001 | 风积砂层 | 土层 | 砂岩 | 泥岩 | 粉砂岩
 [PASS] 关闭标签后场景清零
-[PASS] 保存推进 revision 并写入 Java  revision=157
+[PASS] 保存推进 revision 并写入 Java  revision=184
 [PASS] 保存请求命中 visual-preferences/me
 [PASS] Java 端可读回标量/标签/图例分组  {"enabled":true,"decimals":3,"position":"bottom-right"}
 [PASS] 非法标量属性由 Java 400 拒绝  400 标量着色/透明度/标签参数无效
 [PASS] 刷新后按账号+版本恢复标量着色  {"attribute":"elevation","ramp":"turbo","rangeMode":"locked","min":1000,"max":1200,"bins":5,"unit":"m"}
 [PASS] 刷新后恢复标签开关与最大数量  labels=1
-[PASS] 1280×800 无横向溢出且色带图例在视口内  {"overflowX":false,"legend":true,"legendRect":{"left":743,"right":951,"top":304,"bottom":413},"settings":false}
+[PASS] 1280×800 无横向溢出且色带图例在视口内  {"overflowX":false,"legend":true,"legendRect":{"left":777,"right":985,"top":264,"bottom":373},"settings":false}
 [PASS] 验收结束恢复默认个人配置
 
 P5-3a: 46/46 checks passed

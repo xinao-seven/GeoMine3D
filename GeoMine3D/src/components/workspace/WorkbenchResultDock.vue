@@ -57,7 +57,8 @@
 
         <!-- 分析模块：只有当前工具开启时才显示结果 -->
         <div v-else-if="module === 'analysis'" class="dock-content"
-            :class="{ 'is-section': task === 'section' && toolOn, 'is-empty': !toolOn }">
+            :class="{ 'is-section': task === 'section' && toolOn, 'is-empty': !toolOn }"
+            :data-testid="task === 'section' && toolOn ? 'section-result-dock' : 'analysis-result-dock'">
             <template v-if="!toolOn">
                 <div class="result-empty">
                     <span class="re-kicker">ANALYSIS TOOL OFF</span>

@@ -600,9 +600,11 @@ function applyFigureNotice() {
 
 // ==================== 结果区高度 ====================
 
-const dockHeight = ref(300)
+const preferredSectionDockHeight = () => (window.innerWidth >= 1600 ? 340 : 280)
+const dockHeight = ref(preferredSectionDockHeight())
 let dockDragStartY = 0
 let dockDragStartHeight = 0
+let dockUserResized = false
 
 function clampDockHeight(value: number) {
     const max = Math.max(260, Math.round(window.innerHeight * 0.62))
@@ -613,6 +615,7 @@ function startDockResize(event: PointerEvent) {
     event.preventDefault()
     dockDragStartY = event.clientY
     dockDragStartHeight = dockHeight.value
+    dockUserResized = true
     const onMove = (moveEvent: PointerEvent) => {
         dockHeight.value = clampDockHeight(dockDragStartHeight + (dockDragStartY - moveEvent.clientY))
     }
@@ -629,8 +632,12 @@ function startDockResize(event: PointerEvent) {
 }
 
 // 虚拟孔需要更高的底部结果区（邻孔 + 柱状图），切任务时自动加高。
+// 勘探线剖面（P6d）按 §3.1：1920 约 340 px、1280 约 280 px（用户拖过隔板则尊重手动高度）。
 watch(activeDock, (dock) => {
     if (dock === 'virtual' && dockHeight.value < 384) dockHeight.value = 384
+    if (dock === 'section' && !dockUserResized) {
+        dockHeight.value = clampDockHeight(preferredSectionDockHeight())
+    }
 })
 watch(activeModule, (module, previous) => {
     if (previous === 'stats' && module !== 'stats') {
@@ -982,7 +989,8 @@ onUnmounted(() => {
 
 /* ==================== 1280 / 窄屏 ==================== */
 @media (max-width: 1440px) {
-    .workbench { grid-template-columns: 54px 244px minmax(0, 1fr) 300px; }
+    /* 1280×800：压窄左栏/右栏（右栏参数可滚动），保证底栏主图≥440 / 趋势≥220 */
+    .workbench { grid-template-columns: 52px 206px minmax(0, 1fr) 268px; gap: 6px; }
     .panel-head h2 { font-size: 13px; }
     .hud-title { font-size: 13px; }
 }

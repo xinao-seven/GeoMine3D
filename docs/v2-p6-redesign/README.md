@@ -112,3 +112,139 @@ node tools/verify-v2-p5d.mjs
 cd GeoMine3D && npm run build
 cd ../backend-java && mvn test
 ```
+
+---
+
+# P6 返工第二批：P6c 同屏状态与调度 + P6d 勘探线双轴（2026-12-15）
+
+分支：`xinao-seven/gemine3d-phase2-delivery`（基线 `02b2d61`）
+范围：仅 P6c + P6d；不含 P6e（三轴/沉陷/虚拟孔/测量）与 P6f 白底改造。
+
+## 1. 交付内容
+
+### P6c 同屏状态与调度
+
+- 新增 `GeoMine3D/src/stores/analysisLinkStore.ts`：
+  - 保存 `sessionEpoch`（镜像 sectionStore）、`tool`、`baseLine`、`target{seq,position}`、`applied{seq,position,snapshotKey}`、
+    `cursorS/hoverS`、`hoverCode/pinnedCode`、趋势点/趋势摘要/状态与事件日志；
+  - 统一 action：`dragLine / sweepLine / setSweepOffset / play / pause / reset / seek / hoverSAt / hover / pin / setMetric / selectTrendPoint / sampleAt / readoutAt`；
+  - 所有入口带 origin/epoch/seq，同 origin 同值忽略防回写循环；图表程序性高亮静默执行；
+  - 书签恢复先暂停/递增代次，恢复上下文、线与显隐后以恢复线为新基准只提交一次；
+  - 模块切统计时静止调度（`sectionStore.quiesce`）不补发请求；收起/切工具/页面隐藏暂停并保留位置，回来不自动续播；
+    播放/拖动自动展开底栏；播放中隐藏/切统计/关工具停止推进。
+- 重写 `GeoMine3D/src/stores/sectionStore.ts` 请求调度：
+  - 连续输入至多每 150 ms 一组双 POST（≤7 组/秒连续；终点另计），同一时间仅一组在途、一个可覆盖待发目标；
+  - 松手/暂停/自然结束/反向定位清待发并优先提交最终目标；在途键相同则复用并提升 targetSeq，否则取消旧组使旧结果失效；
+  - 基准线变化、关工具、切版本递增 `sessionEpoch`，取消定时器/在途双路/环缓存并通知联动层；
+  - 晚到/取消/过期代次结果不得回写；单路失败只禁用依赖项（环失败仍独立画走廊并标“无环”，走廊失败环/厚度/面积仍可用）；
+  - 环+走廊双路同冻结快照，同键才拼图；环缓存最近 8 组或 32 MiB，反扫/回点复用；结果使用 `shallowRef` 避免环顶点深度代理开销。
+- 新增 `GeoMine3D/src/analysis/frameTasks.ts`：帧级任务队列，主图重建（优先级 0）/三维填充（1）/厚度曲线（2）错帧执行，
+  避免结果应用帧叠加长任务。
+- 修改 `analysisToolStore.ts`（开启/关闭会话、播放源互斥、epoch/趋势释放）、`animationStore.ts`（扫掠基线/进度/复位 action）、
+  `SceneCanvas.vue`（3D 拾取/悬停↔图表、拖动锁 s、里程游标竖线/选点标记、已算参考线、旧填充提示、页面隐藏与统计暂停、
+  帧任务填充重建、代次取消封口回调）、`WorkbenchResultDock.vue`（剖面底栏结果区测试钩子）。
+- 新增 `tools/verify-p6-linkage.mjs`：覆盖乱序、单路失败、600 ms 慢网、跨版本、底栏收起、切统计、关工具、
+  3D↔图表、隐藏选层、纯函数采样单测、双尺寸布局与性能分位。
+
+### P6d 勘探线双轴与扫掠趋势
+
+- 新增 `GeoMine3D/src/analysis/sectionSamples.ts`：半开边逐站求交、按深度/角色扣洞加岛、合并重叠实区、
+  多段顶底与合计求和、无交/缺层/拓扑异常断线（null）、扫掠平移/旋转/变长/交换/半宽判定、s↔点双向定位、站点 256–512。
+- 重做 `components/workspace/SectionProfileChart.vue`：
+  - 布局按 §3.1：底栏 1920≈340 px / 1280≈280 px，主图（剖面+孔柱，下接同里程厚度曲线）:趋势≈2:1，固定读数条；
+  - 保留 P1/F1/F3 依赖的主图 `.profile-chart` 序列口径与点击/高亮；新增选层厚度曲线（精确 s 重算、分段顶底、断线原因）；
+  - 1280 隐藏对象列并压窄左右栏，保证主图 canvas≥440 px、趋势≥220 px；
+  - 游标移动只局部更新 markLine，不重建全部 series；告警浮层不引发布局/图表 resize 抖动。
+- 新增 `components/workspace/SweepTrend.vue`：横轴有符号 d（m），纵轴单量纲可选（选层净面积 m² / 全剖面净面积 m² / 走廊孔数 孔）；
+  只累计真实响应，按 d 排序、同位置覆盖、缺层/跳步/失败留缺口、最多 256 点；点实点暂停并回到该平面；目标虚线/已算实点区分；换层/换量纲零请求。
+- 修改 `InspectorPanel.vue`（同屏选层/里程/顶底厚/已算与目标偏移读数、播放/暂停/复位接联动层）、
+  `SectionLineManager.ts`（已算参考线、目标≠已算虚线、整线平移手柄、三维里程游标竖线与选层交点标记）、
+  `SectionFillManager.ts`（响应自身 A/B 与旧填充 stale 提示、统计中暴露响应 line）。
+- 修改 `GeoWorkspaceView.vue`（底栏默认高度 1920 340 / 1280 280、拖隔板记忆、1280 压窄左右栏保持主图/趋势下限）。
+
+## 2. 硬断言对账（Java 7 / 版 7，独立复算 = 页面 = 趋势点）
+
+| d (m) | L06 顶 / 底 / 厚 (m) | L06 净面积 m² | 全剖面净面积 m² | 走廊孔/段 |
+|---:|---|---:|---:|---:|
+| 0 | 1110.180 / 1107.006 / 3.174 | 42698 | 2262880.188 | 16 / 305 |
+| +200 | 1108.188 / 1104.929 / 3.258 | 43349 | 2288227.958 | 2 / 32 |
+| +400 | 1107.454 / 1104.114 / 3.340 | 43927 | 2315931.905 | 2 / 32 |
+
+- 校验点：`sectionStore.result.a/b` 与 `corridor.a/b` 均为相对 B—B′ 北移 +d 后的真实端点；每条趋势点的 L06/全剖面/孔数来自真实双路响应；
+  脚本直连 Java 独立求交复算一致，仅移动装饰游标不满足上述请求/响应/趋势断言。
+- 趋势：3 点按 d 排序；反扫回 +200 m 命中环缓存且零网络（`cacheStats.hits` +1）；换全剖面/孔数/换 L01 零请求；
+  复位回最初 A/B 且点数不变；旋转/变长递增 epoch、旧序列清空并从 d=0 重新开始。
+
+## 3. 调度与边界验证
+
+- 连续拖动 1.5 s：9 组双 POST 示例，连续间隔最小 150.3 ms，单组在途（ring/corridor 活跃均 ≤1），每秒≤7 组，松手 196 ms 内最终收敛且 applied.seq=target.seq。
+- 600 ms 慢网注入：单组在途无串帧，松手后约 0.88 s 收敛，静止 700 ms 内无新请求。
+- 单路 500：走廊失败时仍返回 L06 厚度/净面积，仅走廊孔置空标错；环失败时走廊独立画孔/里程轴并显示“无环”提示、趋势层值断线为 null；恢复后双路成对。
+- 乱序（provider 延迟旧响应）：旧 200 m 响应晚到不回写已应用 400 m；`requestInfo.aborted` 递增。
+- 跨版本：v7 在途双路在切到 v8 时被取消，v8 仅记录自身快照键点，切回 v7 恢复 8/27/16/305。
+- 底栏收起：播放中收起暂停并停在新位置，静止后无新请求；重开保留位置不续播；收起态直接播放自动展开。
+- 页面隐藏：暂停且位置不变，恢复可见不自动续播。
+- 切统计：隐藏/暂停场景渲染与调度，位置/会话保留、无新请求；切回分析保留位置不自动续播。
+- 关工具：epoch+1、双路取消、待发清空、图表卸载，等待 800 ms 无晚到回写；重开从 d=0 新趋势开始。
+- 3D↔图表：三维点击剖面点 Q 得 s=3720.76 并锁定 L06/来源 3d、三维游标可见；主图悬停/点击与厚度图点击反向定位，读数按精确 s 重算、三维游标同步；
+  拖动锁 s（拖动中 seek/hover 忽略），改短线长后截到新端点并提示；未落在剖面上的模型拾取只选层不伪造里程；
+  隐藏选中层回落到下一可见相交层并提示、全隐藏提示选择图层。
+- 纯函数单测：半开边（s=0 命中、s=10 边界无交 null）、HOLE 扣减 7 m、深度 2 岛回加 8 m、多段合计 6 m 且两段顶底保留、
+  重叠实区合并、无交/缺层 null、站点 256/400/512、平移/旋转/变长/交换/半宽判定、s↔点公式。
+
+## 4. 性能实测（§3.4，交付机）
+
+- 环境：Windows 10，HeadlessChrome 158（headless + 硬件 GPU），`ANGLE (NVIDIA GeForce RTX 4060, Direct3D11)`，
+  1920×1080 @1x，12 核，前端 Vite dev 5185（`--mode java`），Java 18080 同机 localhost；数据：项目 7 / 版本 7，L06 锁定。
+- 方法：热身后连续拖动 3×30 s（每 ~4.5 s 松手采样最终收敛；每段含游标移动）；JSON 见 `p6cd/p6cd-evidence.json`、逐请求日志 `p6cd/p6cd-requests.json`。
+- 结果（p95 / p50）：
+
+| 指标 | 实测 | 目标 | 样本 |
+|---|---:|---:|---:|
+| 输入→三维目标 | 1.9 / 1.5 ms | ≤50 ms | 2265 |
+| 输入→三维游标 | 0.9 / 0.7 ms | ≤50 ms | 126 |
+| 帧间隔（rAF） | 32.5 / 11 ms（max 54.8） | ≤33 ms | 6317 |
+| 响应完成→图表绘制 | 27.9 / 5.6 ms | ≤100 ms | 574 |
+| 本机松手→最终双路完成 | 309.0 / 68.5 ms（max 322.2） | ≤800 ms | 21 |
+| 连续请求组/秒 | 连续≤7（含终点窗口 max 8，终点另计） | ≤7 组/秒 | — |
+| 在途组 | ring/corridor 均 ≤1 | 单组在途 | — |
+| 趋势点数 / 环缓存 | 256 点（上限）/ 8 组 · 0.79 MiB | ≤256 / ≤8 组或 32 MiB | — |
+
+- 说明：本机若用 `--disable-gpu --enable-unsafe-swiftshader` 强制软渲染，空闲帧已约 67–83 ms（环境渲染瓶颈，非本功能调度），
+  因此性能分位按交付机硬件 GPU 记录；脚本可用 `P6C_SOFTWARE=1` 复现软渲染环境，用 `P6_PERF_SKIP=1` 跳过性能段。
+
+## 5. 验收与回归
+
+| 检查 | 结果 | 证据 |
+|---|---:|---|
+| P6c+P6d（`tools/verify-p6-linkage.mjs`） | **65/65** | [p6cd-evidence.json](p6cd/p6cd-evidence.json) · [p6cd-requests.json](p6cd/p6cd-requests.json) · [run.log](p6cd/run.log) · `p6cd/*.png` |
+| 1920×1080 关键帧（d=0/+200/+400、趋势点回放） | 已存 | `p6cd/1920-l06-s6400-d*.png` · `1920-trend-click-d400.png` |
+| 1280×800 关键帧与布局（底栏 280 / 主图 465 / 趋势 225） | 已存 | `p6cd/1280-l06-s6400-d200.png` |
+| P1 勘探线 | **81/81** | [regress-p1.log](logs/regress-p1.log) |
+| P2 三套（工作台 76 / 轴切 23 / 测距虚拟孔 34） | **全过** | [工作台](logs/regress-p2-workbench.log) · [轴切](logs/regress-p2-clip.log) · [测距](logs/regress-p2-measure.log) |
+| P4 沉陷正式场 | **40/40** | [regress-p4-settlement.log](logs/regress-p4-settlement.log) |
+| P5A 统一设置/工具开关 | **59/59** | [regress-p5a.log](logs/regress-p5a.log) |
+| P5B 资源/钻孔口径 | **123/123** | [regress-p5b.log](logs/regress-p5b.log) |
+| P5C 标量着色/标签 | **46/46** | [regress-p5c.log](logs/regress-p5c.log) |
+| P5D 视图/投影/动画 | **62/62** | [regress-p5d.log](logs/regress-p5d.log) |
+| W405 Java 剖面（临时 5178，已停止） | **38/38** | [regress-w405.log](logs/regress-w405.log) |
+| F1 剖面填充（临时 5173 fixture，已停止） | **33/33** | [regress-f1.log](logs/regress-f1.log) |
+| F3 3D/2D 联动 + 书签（临时 5173 fixture，已停止） | **53/53** | [regress-f3.log](logs/regress-f3.log) |
+| P6a 数据与基准 / P6 回归 | **43/43 / 62/62** | [p6a](logs/regress-p6a.log) · [p6](logs/regress-p6.log) |
+| 前端构建（`npm run build`） | 通过 | [build.log](logs/build.log) |
+| Java 测试（`mvn test`） | **258 项 / 255 通过 / 0 失败 / 3 跳过** | [java-tests.log](logs/java-tests.log) |
+
+## 6. 复现命令
+
+```bash
+# Java 18080 + 交付前端 5185（--mode java）保持运行
+node tools/verify-p6-linkage.mjs                  # P6c+P6d（含 3×30s 性能分位）
+P6_PERF_SKIP=1 node tools/verify-p6-linkage.mjs   # 仅功能与布局
+node tools/verify-p1-section-entry.mjs
+node tools/verify-v2-p5d.mjs
+# 其余回归同第一批 README；W405/F1/F3 使用临时 5178/5173 服务后停止
+cd GeoMine3D && npm run build
+cd ../backend-java && mvn test
+```
+
+未完成（留给下一批）：P6e（三轴/沉陷/虚拟孔/测量的同屏双轴与反向操作）。

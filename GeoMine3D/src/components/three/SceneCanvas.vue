@@ -264,6 +264,9 @@ import { useWorkContextStore } from '@/stores/workContextStore'
 import { SCENE_BACKGROUND_DEFAULT, type SceneSnapshot } from '@/stores/sceneStore'
 import { useSettlementStore } from '@/stores/settlementStore'
 import { useAnalysisToolStore } from '@/stores/analysisToolStore'
+import { useAnalysisLinkStore } from '@/stores/analysisLinkStore'
+import { projectPointToSection } from '@/analysis/sectionSamples'
+import { cancelFrameTask, scheduleFrameTask } from '@/analysis/frameTasks'
 import type { ModelItem, BoreholeItem, StratumLayerControl, SectionResult, MeasurementRecord } from '@/types'
 import type { Bookmark, BookmarkViewState } from '@/api/bookmarks'
 import type { ModelLoadRequest } from '@/stores/sceneStore'
@@ -279,6 +282,7 @@ const settlementStore = useSettlementStore()
 const animationStore = useAnimationStore()
 const statisticsStore = useStatisticsStore()
 const sectionStore = useSectionStore()
+const linkStore = useAnalysisLinkStore()
 const virtualBoreholeStore = useVirtualBoreholeStore()
 const analysisToolStore = useAnalysisToolStore()
 const bookmarkStore = useBookmarkStore()
@@ -488,6 +492,50 @@ let viewportHudAt = 0
 let applyingSectionSweep = false
 let viewportHudSignature = ''
 let lastSweepAppliedLine = ''
+/** 三维悬停当前锁定的剖面图层/里程（P6d 双向悬停） */
+let sceneSectionHoverCode: string | null = null
+let sceneSectionHoverS = false
+
+function updateSceneSectionHover(obj: any, point: THREE.Vector3 | null | undefined) {
+    if (linkStore.tool !== 'section' || !sectionStore.result) {
+        if (sceneSectionHoverCode) {
+            linkStore.hover(null, 'scene3d')
+            sceneSectionHoverCode = null
+        }
+        if (sceneSectionHoverS) {
+            linkStore.hoverSAt(null, 'scene3d')
+            sceneSectionHoverS = false
+        }
+        return
+    }
+    if (!obj || obj.userData?.type !== 'section-fill') {
+        if (sceneSectionHoverCode) {
+            linkStore.hover(null, 'scene3d')
+            sceneSectionHoverCode = null
+        }
+        if (sceneSectionHoverS) {
+            linkStore.hoverSAt(null, 'scene3d')
+            sceneSectionHoverS = false
+        }
+        return
+    }
+    const code = String(obj.userData.objectCode)
+    if (code !== sceneSectionHoverCode) {
+        linkStore.hover(code, 'scene3d')
+        sceneSectionHoverCode = code
+    }
+    if (point && !sectionStore.stale) {
+        const projected = worldPointToProject(point)
+        const projection = projectPointToSection(sectionStore.result.a, sectionStore.result.b, {
+            x: projected.x, y: projected.y,
+        })
+        linkStore.hoverSAt(projection.s, 'scene3d')
+        sceneSectionHoverS = true
+    } else if (sceneSectionHoverS) {
+        linkStore.hoverSAt(null, 'scene3d')
+        sceneSectionHoverS = false
+    }
+}
 
 // ==================== Animation ====================
 
@@ -701,20 +749,34 @@ function applySweepValue(value: number) {
         sceneStore.setClipHeight(value)
         return
     }
-    if (sweep.target === 'section' && sweep.originalA && sweep.originalB) {
-        const dx = sweep.originalB.x - sweep.originalA.x
-        const dy = sweep.originalB.y - sweep.originalA.y
-        const length = Math.hypot(dx, dy) || 1
-        const nx = -dy / length
-        const ny = dx / length
-        const a = { x: sweep.originalA.x + nx * value, y: sweep.originalA.y + ny * value }
-        const b = { x: sweep.originalB.x + nx * value, y: sweep.originalB.y + ny * value }
-        lastSweepAppliedLine = `${a.x},${a.y},${b.x},${b.y}`
-        applyingSectionSweep = true
-        try {
-            sectionStore.updateLine(a, b, false)
-        } finally {
-            applyingSectionSweep = false
+    if (sweep.target === 'section') {
+        // P6c：扫掠目标线经同屏联动层写入（相对基准线平移 d，合并 150ms 调度）
+        if (linkStore.baseLine) {
+            applyingSectionSweep = true
+            try {
+                linkStore.setSweepOffset(value, 'sweep', false)
+            } finally {
+                applyingSectionSweep = false
+            }
+            const lineNow = sectionStore.line
+            lastSweepAppliedLine = `${lineNow.a.x},${lineNow.a.y},${lineNow.b.x},${lineNow.b.y}`
+            return
+        }
+        if (sweep.originalA && sweep.originalB) {
+            const dx = sweep.originalB.x - sweep.originalA.x
+            const dy = sweep.originalB.y - sweep.originalA.y
+            const length = Math.hypot(dx, dy) || 1
+            const nx = -dy / length
+            const ny = dx / length
+            const a = { x: sweep.originalA.x + nx * value, y: sweep.originalA.y + ny * value }
+            const b = { x: sweep.originalB.x + nx * value, y: sweep.originalB.y + ny * value }
+            lastSweepAppliedLine = `${a.x},${a.y},${b.x},${b.y}`
+            applyingSectionSweep = true
+            try {
+                sectionStore.updateLine(a, b, false)
+            } finally {
+                applyingSectionSweep = false
+            }
         }
     }
 }
@@ -1768,9 +1830,10 @@ function buildSectionFill(result: SectionResult, origin: SectionFillOrigin, sour
     if (!sceneManager) return
     if (!sectionFillManager) sectionFillManager = new SectionFillManager(sceneManager)
     sectionFillManager.build(result, origin, source)
-    // 立即套用当前按对象显隐/透明度与高亮状态
+    // 立即套用当前按对象显隐/透明度与高亮状态；旧填充不贴目标平面，按响应自身 A/B 定位
     sectionFillManager.applyAllStates(sectionObjectStates.value)
     sectionFillManager.setHighlighted(sectionHighlighted.value)
+    sectionFillManager.setStaleHint(sectionStore.stale)
     lastBuiltSectionResult = result
     sceneManager.removeGrid()
     refreshSelectionPickTargets()
@@ -1815,6 +1878,7 @@ async function enableSectionFill() {
 
 /** 全链路释放填充面（ResourceTracker 释放几何与材质，renderer.info 不增长） */
 function disableSectionFill() {
+    cancelFrameTask('section-fill')
     // 3D 剖面线/透明剖面片/端点手柄同属勘探线可视化，必须与填充面一起释放；
     // 否则右侧「显示三维填充面」直接 v-model 关掉时，场景里会残留一条剖面线。
     sectionLineManager?.deactivate()
@@ -1913,8 +1977,13 @@ function syncSectionLineManager() {
             getModelRoots: () => modelManager.getAllModels().map(item => item.object).filter(obj => obj.userData.clipParticipant !== false),
         }, {
             onLineChange: (a, b, phase) => {
-                // 拖动中走节流，松手发最后一帧；store 内部会取消过期请求
-                sectionStore.updateLine(a, b, phase === 'end')
+                // P6c：拖动整线/端点经同屏联动层（暂停播放、锁 s、基准线判定与合并调度）
+                applyingSectionSweep = true
+                try {
+                    linkStore.dragLine(a, b, phase, 'drag')
+                } finally {
+                    applyingSectionSweep = false
+                }
             },
         })
     }
@@ -1923,6 +1992,25 @@ function syncSectionLineManager() {
     sectionLineManager.setLine(sectionStore.line.a, sectionStore.line.b)
     sectionLineManager.setRetainedSide(sectionStore.line.retainedSide)
     sectionLineManager.activate()
+    syncSectionOverlay()
+}
+
+/**
+ * 同步三维叠加层（P6d）：
+ * - 已算响应自身 A/B 参考线（旧填充留在响应位置，不贴目标平面）；
+ * - 目标≠已算时旧填充降低不透明度并明确标注位置；
+ * - 沿线里程游标竖线与选层交点标记跟随图表游标。
+ */
+function syncSectionOverlay() {
+    if (!sectionLineManager) return
+    const result = sectionStore.result
+    sectionLineManager.setAppliedLine(result ? result.a : null, result ? result.b : null)
+    sectionFillManager?.setStaleHint(sectionStore.stale)
+    const effectiveS = linkStore.effectiveS
+    const readout = linkStore.readout
+    const top = readout?.hasResult ? readout.topM : null
+    const bottom = readout?.hasResult ? readout.bottomM : null
+    sectionLineManager.setCursor(effectiveS, top, bottom)
 }
 
 // ==================== Bookmark View Bridge（F3 书签） ====================
@@ -1978,6 +2066,8 @@ async function waitSectionFillReady(timeoutMs = 8000): Promise<boolean> {
 }
 
 async function restoreBookmarkView(bookmark: Bookmark, viewState: BookmarkViewState | null) {
+    // P6c：书签恢复先暂停播放并递增代次（取消在途/待发），恢复完线/显隐后只提交一次。
+    linkStore.beginBookmarkRestore()
     // 1) 竖向倍率与场景图层（viewState 是前端旁路，Java 契约里没有）
     sceneStore.setVerticalScale(bookmark.displayZScale)
     if (viewState) {
@@ -1999,6 +2089,10 @@ async function restoreBookmarkView(bookmark: Bookmark, viewState: BookmarkViewSt
     sectionStore.setLine(bookmark.a, bookmark.b)
     sectionStore.setPinnedModelVersion(bookmark.modelVersionId || null)
     sectionStore.applyObjectStates(bookmark.layerStates)
+    // 以恢复后的线为新基准（清空旧趋势），只提交一次
+    linkStore.setRestoredBase({
+        a: bookmark.a, b: bookmark.b, corridorHalfWidthM: bookmark.corridorHalfWidthM,
+    })
 
     // 3) 先按书签端点取回剖面，再打开填充面。
     //    顺序反了会与 enableSectionFill 的首次加载互相 abort。
@@ -2006,6 +2100,7 @@ async function restoreBookmarkView(bookmark: Bookmark, viewState: BookmarkViewSt
     if (!ok && sectionStore.loadError) throw new Error(sectionStore.loadError)
     sectionStore.setEnabled(Boolean(viewState?.sectionEnabled ?? true))
     if (sectionStore.enabled) await waitSectionFillReady()
+    linkStore.finishBookmarkRestore()
 
     // 4) 等竖向倍率 watcher 作用到 geoRoot 后再写相机，避免换算基准与场景不一致
     await nextTick()
@@ -3556,7 +3651,7 @@ async function initScene() {
         sceneManager.scene,
         canvasRef.value,
         highlightManager,
-        (obj) => {
+        (obj, point) => {
             if (obj) {
                 const id = obj.userData.modelId ?? obj.userData.id
                 const root = modelManager.getModel(id)?.object
@@ -3570,7 +3665,29 @@ async function initScene() {
                 rendererManager?.setOutlineSelectedObjects([obj])
                 // 剖面填充对象：点击高亮同步到二维剖面图（来源记为三维侧）
                 if (obj.userData.type === 'section-fill') {
-                    sectionStore.setHighlighted(String(obj.userData.objectCode), '3d')
+                    const code = String(obj.userData.objectCode)
+                    // P6d：三维拾取剖面点 Q → s = clamp((Q.xy − A)·u, 0, L)
+                    // 目标与已算不一致（stale）时旧填充暂禁跨平面拾取，只选层不伪造里程。
+                    const result = sectionStore.result
+                    if (point && result && !sectionStore.stale && linkStore.tool === 'section') {
+                        const projected = worldPointToProject(point)
+                        const projection = projectPointToSection(result.a, result.b, {
+                            x: projected.x, y: projected.y,
+                        })
+                        linkStore.seek(projection.s, 'scene3d')
+                    }
+                    linkStore.pin(code, 'scene3d')
+                } else if (linkStore.tool === 'section' && sectionStore.result) {
+                    // 未落在剖面上的模型拾取只选层、不伪造里程
+                    const layerName = String(obj.userData.layerName || obj.userData.name || '').trim()
+                    const matched = sectionStore.result.objects.find(object =>
+                        object.name === layerName || object.objectCode === layerName
+                        || layerName.includes(object.name) || layerName.includes(object.objectCode))
+                    if (matched) {
+                        linkStore.pin(matched.objectCode, 'scene3d')
+                    } else if (sectionHighlighted.value) {
+                        sectionStore.setHighlighted(null)
+                    }
                 } else if (sectionHighlighted.value) {
                     sectionStore.setHighlighted(null)
                 }
@@ -3579,6 +3696,7 @@ async function initScene() {
                 sceneStore.selectObject(null)
                 rendererManager?.setOutlineSelectedObjects([])
                 if (sectionHighlighted.value) sectionStore.setHighlighted(null)
+                linkStore.pin(null, 'scene3d')
             }
             // HighlightManager 会临时替换材质；替换后需要把保留侧裁剪重新挂上
             sectionLineManager?.refreshModels()
@@ -3587,6 +3705,7 @@ async function initScene() {
             settlementManager?.syncGpuMaterials()
         },
         (obj, event, point, pick) => {
+            updateSceneSectionHover(event ? obj : null, point)
             if (!containerRef.value || !obj || !event) {
                 hoverLabel.value.visible = false
                 hoverCard.value.visible = false
@@ -3683,6 +3802,7 @@ async function initScene() {
         getAxialCapManager: () => axialCapManager,
         getBookmarkStore: () => bookmarkStore,
         getWorkContextStore: () => workContextStore,
+        getAnalysisLinkStore: () => linkStore,
         getMeasureTool: () => measureTool,
         getVirtualBoreholeStore: () => virtualBoreholeStore,
         getAnalysisToolStore: () => analysisToolStore,
@@ -3835,17 +3955,21 @@ watch(sectionEnabled, (on) => {
 // 用 lastBuiltSectionResult 去重，避免 enableSectionFill 与 watcher 各建一次。
 watch(() => sectionStore.result, (next) => {
     if (!next || next === lastBuiltSectionResult || !sectionEnabled.value) return
-    const resolved = resolveSectionOrigin()
-    if (!resolved) {
-        sectionStore.ringError = '缺少工程原点：无法重建剖面填充面'
-        return
-    }
-    try {
-        buildSectionFill(next, resolved.origin, resolved.source)
-    } catch (err) {
-        console.error('[SceneCanvas] 剖面填充面重建失败', err)
-        sectionStore.ringError = err instanceof Error ? err.message : String(err)
-    }
+    // P6d 性能：填充面重建（earcut/几何上传）与主图/厚度图错帧执行
+    scheduleFrameTask('section-fill', () => {
+        if (sectionStore.result !== next || !sectionEnabled.value || !isContextCurrent()) return
+        const resolved = resolveSectionOrigin()
+        if (!resolved) {
+            sectionStore.ringError = '缺少工程原点：无法重建剖面填充面'
+            return
+        }
+        try {
+            buildSectionFill(next, resolved.origin, resolved.source)
+        } catch (err) {
+            console.error('[SceneCanvas] 剖面填充面重建失败', err)
+            sectionStore.ringError = err instanceof Error ? err.message : String(err)
+        }
+    }, { priority: 1 })
 })
 
 watch([sectionEnabled, sectionLineEditing], () => { syncSectionLineManager() })
@@ -3865,7 +3989,35 @@ watch(sectionLine, () => {
     sectionLineManager.clippingEnabled = sectionEnabled.value
     sectionLineManager.setLine(sectionStore.line.a, sectionStore.line.b)
     sectionLineManager.setRetainedSide(sectionStore.line.retainedSide)
+    syncSectionOverlay()
 }, { deep: true })
+
+// P6d：已算结果/代次/游标/选层变化时同步三维参考线、旧填充提示与里程游标
+watch(
+    () => [
+        sectionStore.result, sectionStore.sessionEpoch, sectionStore.stale,
+        linkStore.effectiveS, linkStore.readout.topM, linkStore.readout.bottomM,
+        linkStore.readout.layerCode,
+    ] as const,
+    () => { syncSectionOverlay() },
+)
+
+// 会话代次变化：取消封口回调等异步计划，晚到结果不得回写
+watch(() => sectionStore.sessionEpoch, () => {
+    cancelFrameTask('section-fill')
+    if (axialCapTimer) {
+        clearTimeout(axialCapTimer)
+        axialCapTimer = null
+    }
+    axialCapToken += 1
+})
+
+// 播放剖面扫掠时自动展开底栏（即使通过远程桥直接触发动画）
+watch(() => animationStore.sweep.playing, (playing) => {
+    if (playing && animationStore.sweep.target === 'section' && !workspaceStore.bottomVisible) {
+        workspaceStore.openDock('section')
+    }
+})
 
 watch(sectionObjectStates, () => {
     if (!sectionFillManager) return
@@ -4044,6 +4196,7 @@ watch(() => analysisToolStore.enabledState.section, async (enabled) => {
 
 // 外部手工修改剖面线时，把扫掠零点跟随到新线，避免复位回到旧位置。
 watch(statsVisible, () => {
+    // 切统计：暂停场景渲染/拾取；剖面播放与调度的静止由 analysisLinkStore 的模块监听处理
     applyStatsPause()
 })
 
@@ -4051,6 +4204,8 @@ watch(
     () => [sectionStore.line.a.x, sectionStore.line.a.y, sectionStore.line.b.x, sectionStore.line.b.y] as const,
     ([ax, ay, bx, by]) => {
         if (applyingSectionSweep) return
+        // P6c：基准线由同屏联动层统一维护（复位回最初 A/B；旋转/改长由它重置基准）
+        if (linkStore.baseLine) return
         const key = `${ax},${ay},${bx},${by}`
         if (key === lastSweepAppliedLine) return
         const sweep = animationStore.sweep
@@ -4064,11 +4219,16 @@ watch(
 
 // ==================== Lifecycle ====================
 
+function onDocumentVisibilityChange() {
+    linkStore.handleVisibilityChange(document.visibilityState === 'hidden' || document.hidden)
+}
+
 onMounted(() => {
     initScene()
     animationStore.registerFrameExporter(exportAnimationFrames)
     disconnect = sceneStore.connectLoader(loadModelByRequest, unloadModelByRequest, loadBatchByRequest)
     canvasRef.value?.addEventListener('click', onSectionClick)
+    document.addEventListener('visibilitychange', onDocumentVisibilityChange)
 })
 
 onActivated(() => {
@@ -4092,6 +4252,7 @@ onUnmounted(() => {
     disconnect?.()
     disposeRemoteBridge?.()
     disposeRemoteBridge = null
+    document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
     canvasRef.value?.removeEventListener('pointermove', onCanvasPointerMove)
     canvasRef.value?.removeEventListener('pointerleave', onCanvasPointerLeave)
     canvasRef.value?.removeEventListener('click', onVirtualBoreholeClick)

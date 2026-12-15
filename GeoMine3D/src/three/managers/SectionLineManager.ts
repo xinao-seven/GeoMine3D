@@ -3,8 +3,9 @@ import type { SceneManager } from '../core/SceneManager'
 import { ResourceTracker } from '../core/ResourceTracker'
 import type { SectionPoint2 } from '@/types'
 
-/** 剖面线端点手柄（A=起点，B=终点） */
+/** 剖面线端点手柄（A=起点，B=终点）或整线平移手柄（P6d） */
 export type SectionEndpoint = 'A' | 'B'
+export type SectionDragHandle = SectionEndpoint | 'MOVE'
 
 /** 剖面线显示所需的工程原点（与填充面共用同一份基准） */
 export interface SectionLineOrigin {
@@ -56,20 +57,32 @@ export class SectionLineManager {
 
     private root: THREE.Group | null = null
     private lineObject: THREE.Line | null = null
+    private appliedLineObject: THREE.Line | null = null
     private planeMesh: THREE.Mesh | null = null
     private handleMeshes: Record<SectionEndpoint, THREE.Mesh> | null = null
+    private moveHandle: THREE.Mesh | null = null
+    private cursorLine: THREE.Line | null = null
+    private cursorMarker: THREE.Mesh | null = null
     private labels: THREE.Sprite[] = []
 
     private origin: SectionLineOrigin | null = null
     private a: SectionPoint2 = { x: 0, y: 0 }
     private b: SectionPoint2 = { x: 1, y: 0 }
+    /** 已算响应自身几何（与目标线分离，旧图/填充留在已算位置） */
+    private appliedA: SectionPoint2 | null = null
+    private appliedB: SectionPoint2 | null = null
+    /** 三维里程游标：沿剖线竖线 + 选层交点标记 */
+    private cursorS: number | null = null
+    private cursorTopM: number | null = null
+    private cursorBottomM: number | null = null
     private retainedSide: 'LEFT' | 'RIGHT' = 'LEFT'
     private zMinM = 0
     private zMaxM = 100
 
     private active = false
-    private dragging: SectionEndpoint | null = null
+    private dragging: SectionDragHandle | null = null
     private dragStart: { a: SectionPoint2; b: SectionPoint2 } | null = null
+    private dragRefEng: SectionPoint2 | null = null
     private suppressClickUntil = 0
 
     private raycaster = new THREE.Raycaster()
@@ -199,10 +212,17 @@ export class SectionLineManager {
             active: this.active,
             dragging: this.dragging,
             handleCount: this.handleMeshes ? Object.keys(this.handleMeshes).length : 0,
+            moveHandleVisible: Boolean(this.moveHandle?.visible),
             planeVisible: Boolean(this.planeMesh?.visible),
             retainedSide: this.retainedSide,
             a: { ...this.a },
             b: { ...this.b },
+            appliedA: this.appliedA ? { ...this.appliedA } : null,
+            appliedB: this.appliedB ? { ...this.appliedB } : null,
+            cursorS: this.cursorS,
+            cursorTopM: this.cursorTopM,
+            cursorBottomM: this.cursorBottomM,
+            cursorVisible: Boolean(this.cursorLine?.visible),
             lengthM: Math.hypot(this.b.x - this.a.x, this.b.y - this.a.y),
             zLocal: this.zLocal,
             origin: this.origin ? { ...this.origin } : null,
@@ -212,6 +232,44 @@ export class SectionLineManager {
                 constant: this.worldClipPlane.constant,
             },
         }
+    }
+
+    /** 整线平移手柄屏幕坐标（自动化拖动整线用） */
+    getWholeLineScreenPosition(): { x: number; y: number } | null {
+        if (!this.origin || !this.moveHandle) return null
+        const world = this.context.sceneManager.geoRoot.localToWorld(this.moveHandle.position.clone())
+        const ndc = world.clone().project(this.context.camera)
+        const rect = this.dom().getBoundingClientRect()
+        return {
+            x: rect.left + ((ndc.x + 1) / 2) * rect.width,
+            y: rect.top + ((1 - ndc.y) / 2) * rect.height,
+        }
+    }
+
+    /** 设置已算响应自身的 A/B（填充面位置），目标线不同时另画参考虚线 */
+    setAppliedLine(a: SectionPoint2 | null, b: SectionPoint2 | null) {
+        if (a && b) {
+            if (this.appliedA && this.appliedB
+                && this.appliedA.x === a.x && this.appliedA.y === a.y
+                && this.appliedB.x === b.x && this.appliedB.y === b.y) return
+            this.appliedA = { x: a.x, y: a.y }
+            this.appliedB = { x: b.x, y: b.y }
+        } else {
+            if (!this.appliedA && !this.appliedB) return
+            this.appliedA = null
+            this.appliedB = null
+        }
+        if (this.active) this.applyAll()
+    }
+
+    /** 三维里程游标（s 沿已算剖线；top/bottom 为选层区间标高） */
+    setCursor(s: number | null, topM: number | null = null, bottomM: number | null = null) {
+        const nextS = typeof s === 'number' && Number.isFinite(s) ? s : null
+        const changed = this.cursorS !== nextS || this.cursorTopM !== topM || this.cursorBottomM !== bottomM
+        this.cursorS = nextS
+        this.cursorTopM = topM
+        this.cursorBottomM = bottomM
+        if (changed && this.active) this.applyAll()
     }
 
     // ==================== 显示对象 ====================
@@ -238,6 +296,45 @@ export class SectionLineManager {
         lineObject.renderOrder = 996
         lineObject.frustumCulled = false
         group.add(lineObject)
+
+        // 已算剖面位置参考线（与目标虚线分离）：目标≠已算时旧填充留在响应自身 A/B
+        const appliedGeometry = new THREE.BufferGeometry()
+        appliedGeometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3))
+        const appliedMaterial = new THREE.LineDashedMaterial({
+            color: 0x7cf0d2,
+            transparent: true,
+            opacity: 0.9,
+            depthTest: false,
+            depthWrite: false,
+            dashSize: 180,
+            gapSize: 120,
+        })
+        const appliedLineObject = new THREE.Line(appliedGeometry, appliedMaterial)
+        appliedLineObject.renderOrder = 997
+        appliedLineObject.frustumCulled = false
+        appliedLineObject.visible = false
+        group.add(appliedLineObject)
+
+        // 三维里程游标：沿剖线竖直参考线 + 选层交点标记
+        const cursorGeometry = new THREE.BufferGeometry()
+        cursorGeometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3))
+        const cursorMaterial = new THREE.LineBasicMaterial({
+            color: 0xf4c46b, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false,
+        })
+        const cursorLine = new THREE.Line(cursorGeometry, cursorMaterial)
+        cursorLine.renderOrder = 998
+        cursorLine.frustumCulled = false
+        cursorLine.visible = false
+        group.add(cursorLine)
+
+        const cursorMarker = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 16, 12),
+            new THREE.MeshBasicMaterial({ color: 0xf4c46b, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }),
+        )
+        cursorMarker.renderOrder = 1001
+        cursorMarker.frustumCulled = false
+        cursorMarker.visible = false
+        group.add(cursorMarker)
 
         // 半透明竖直剖面片：让“切在哪里”在三维里一眼可见
         const planeGeometry = new THREE.PlaneGeometry(1, 1)
@@ -270,6 +367,20 @@ export class SectionLineManager {
             return mesh
         }
         const handleMeshes = { A: makeHandle('A'), B: makeHandle('B') }
+
+        // 整线平移手柄：与端点手柄分开管理（保持 handleCount=2 的 F3 断言）
+        const moveMesh = new THREE.Mesh(
+            new THREE.OctahedronGeometry(1, 0),
+            new THREE.MeshBasicMaterial({
+                color: 0x7cf0d2, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false,
+            }),
+        )
+        moveMesh.userData.sectionEndpoint = 'MOVE'
+        moveMesh.userData.sectionLineVisual = true
+        moveMesh.renderOrder = 999
+        moveMesh.frustumCulled = false
+        group.add(moveMesh)
+        this.moveHandle = moveMesh
 
         // A/B 标签用 canvas 贴图 sprite，屏幕尺寸恒定，缩放场景后仍可读
         for (const label of ['A', 'B'] as SectionEndpoint[]) {
@@ -311,6 +422,9 @@ export class SectionLineManager {
         this.context.sceneManager.addObject(group)
         this.root = group
         this.lineObject = lineObject
+        this.appliedLineObject = appliedLineObject
+        this.cursorLine = cursorLine
+        this.cursorMarker = cursorMarker
         this.planeMesh = planeMesh
         this.handleMeshes = handleMeshes
 
@@ -332,6 +446,10 @@ export class SectionLineManager {
         }
         this.labels = []
         this.lineObject = null
+        this.appliedLineObject = null
+        this.cursorLine = null
+        this.cursorMarker = null
+        this.moveHandle = null
         this.planeMesh = null
         this.handleMeshes = null
     }
@@ -372,6 +490,76 @@ export class SectionLineManager {
             const point = which === 'A' ? localA : localB
             // 标签放在端点斜上方，避免遮挡球体
             sprite.position.set(point.x, point.y, point.z + handleRadius * 1.6)
+        }
+
+        if (this.moveHandle) {
+            // 整线平移手柄放在线中点稍上方
+            this.moveHandle.position.set(
+                (localA.x + localB.x) / 2,
+                (localA.y + localB.y) / 2,
+                (localA.z + localB.z) / 2 + handleRadius * 0.05,
+            )
+            this.moveHandle.scale.setScalar(handleRadius * 0.62)
+            this.moveHandle.visible = true
+        }
+
+        // 已算响应参考线：目标线平移后旧填充仍在响应自身 A/B
+        if (this.appliedLineObject) {
+            const appliedA = this.appliedA
+            const appliedB = this.appliedB
+            const moved = Boolean(appliedA && appliedB && (
+                Math.abs(appliedA.x - this.a.x) > 1e-6 || Math.abs(appliedA.y - this.a.y) > 1e-6
+                || Math.abs(appliedB.x - this.b.x) > 1e-6 || Math.abs(appliedB.y - this.b.y) > 1e-6))
+            if (appliedA && appliedB && moved) {
+                const la = this.localPoint(appliedA, this.zLocal)
+                const lb = this.localPoint(appliedB, this.zLocal)
+                const pos = this.appliedLineObject.geometry.getAttribute('position') as THREE.BufferAttribute
+                pos.setXYZ(0, la.x, la.y, la.z)
+                pos.setXYZ(1, lb.x, lb.y, lb.z)
+                pos.needsUpdate = true
+                const appliedLine = this.appliedLineObject
+                appliedLine.computeLineDistances()
+                appliedLine.geometry.computeBoundingSphere()
+                appliedLine.visible = true
+            } else {
+                this.appliedLineObject.visible = false
+            }
+        }
+
+        // 三维里程游标：沿已算剖线（无已算结果时沿目标线）竖线 + 选层交点标记
+        if (this.cursorLine && this.cursorMarker) {
+            const cursorA = this.appliedA ?? this.a
+            const cursorB = this.appliedB ?? this.b
+            const cdx = cursorB.x - cursorA.x
+            const cdy = cursorB.y - cursorA.y
+            const cLen = Math.hypot(cdx, cdy)
+            if (this.cursorS != null && cLen > 1e-6) {
+                const s = THREE.MathUtils.clamp(this.cursorS, 0, cLen)
+                const ux = cdx / cLen
+                const uy = cdy / cLen
+                const engX = cursorA.x + ux * s
+                const engY = cursorA.y + uy * s
+                const localX = engX - origin.x
+                const localY = engY - origin.y
+                let zBottom = this.cursorBottomM ?? this.zMinM
+                let zTop = this.cursorTopM ?? this.zMaxM
+                if (zTop < zBottom) [zBottom, zTop] = [zTop, zBottom]
+                if (Math.abs(zTop - zBottom) < 1e-6) { zBottom -= 1; zTop += 1 }
+                const lzBottom = (zBottom - origin.z) * displayScale
+                const lzTop = (zTop - origin.z) * displayScale
+                const cpos = this.cursorLine.geometry.getAttribute('position') as THREE.BufferAttribute
+                cpos.setXYZ(0, localX, localY, lzBottom)
+                cpos.setXYZ(1, localX, localY, lzTop)
+                cpos.needsUpdate = true
+                this.cursorLine.geometry.computeBoundingSphere()
+                this.cursorLine.visible = true
+                this.cursorMarker.position.set(localX, localY, (lzBottom + lzTop) / 2)
+                this.cursorMarker.scale.setScalar(Math.max(handleRadius * 0.32, 10))
+                this.cursorMarker.visible = true
+            } else {
+                this.cursorLine.visible = false
+                this.cursorMarker.visible = false
+            }
         }
 
         if (this.planeMesh) {
@@ -491,13 +679,31 @@ export class SectionLineManager {
         this.raycaster.setFromCamera(this.pointerNdc, this.context.camera)
     }
 
-    private pickHandle(): SectionEndpoint | null {
+    private pickHandle(): SectionDragHandle | null {
         if (!this.handleMeshes) return null
-        const targets = Object.values(this.handleMeshes)
+        const targets: THREE.Object3D[] = Object.values(this.handleMeshes)
+        if (this.moveHandle) targets.push(this.moveHandle)
         const hits = this.raycaster.intersectObjects(targets, false)
         if (!hits.length) return null
-        const endpoint = hits[0].object.userData.sectionEndpoint
-        return endpoint === 'A' || endpoint === 'B' ? endpoint : null
+        for (const hit of hits) {
+            const label = hit.object.userData.sectionEndpoint
+            if (label === 'A' || label === 'B' || label === 'MOVE') return label
+        }
+        return null
+    }
+
+    /** 指针在剖面高度水平面上的工程坐标落点（整线平移用） */
+    private pointerEngineeringOnDragPlane(): SectionPoint2 | null {
+        if (!this.origin) return null
+        const geoRoot = this.context.sceneManager.geoRoot
+        geoRoot.updateMatrixWorld(true)
+        const worldUp = new THREE.Vector3(0, 0, 1).transformDirection(geoRoot.matrixWorld).normalize()
+        const worldAnchor = geoRoot.localToWorld(new THREE.Vector3(0, 0, this.zLocal))
+        this.dragPlaneWorld.setFromNormalAndCoplanarPoint(worldUp, worldAnchor)
+        const worldHit = this.raycaster.ray.intersectPlane(this.dragPlaneWorld, this.tmpVector)
+        if (!worldHit) return null
+        const localHit = geoRoot.worldToLocal(worldHit.clone())
+        return { x: localHit.x + this.origin.x, y: localHit.y + this.origin.y }
     }
 
     private onPointerDown = (event: PointerEvent) => {
@@ -511,8 +717,9 @@ export class SectionLineManager {
         event.stopImmediatePropagation()
         this.dragging = hit
         this.dragStart = { a: { ...this.a }, b: { ...this.b } }
+        this.dragRefEng = hit === 'MOVE' ? this.pointerEngineeringOnDragPlane() : null
         this.context.controls.enabled = false
-        this.dom().style.cursor = 'grabbing'
+        this.dom().style.cursor = hit === 'MOVE' ? 'move' : 'grabbing'
         try {
             this.dom().setPointerCapture(event.pointerId)
         } catch {
@@ -525,7 +732,7 @@ export class SectionLineManager {
         if (!this.dragging) {
             this.updatePointer(event)
             const hit = this.pickHandle()
-            this.dom().style.cursor = hit ? 'grab' : ''
+            this.dom().style.cursor = hit === 'MOVE' ? 'move' : (hit ? 'grab' : '')
             return
         }
         event.preventDefault()
@@ -533,22 +740,22 @@ export class SectionLineManager {
         event.stopImmediatePropagation()
         this.updatePointer(event)
 
-        // 拖动平面：过当前剖面线高度的水平面（geoRoot 局部 z 平面）
-        const geoRoot = this.context.sceneManager.geoRoot
-        geoRoot.updateMatrixWorld(true)
-        const worldUp = new THREE.Vector3(0, 0, 1).transformDirection(geoRoot.matrixWorld).normalize()
-        const worldAnchor = geoRoot.localToWorld(
-            new THREE.Vector3(0, 0, this.zLocal),
-        )
-        this.dragPlaneWorld.setFromNormalAndCoplanarPoint(worldUp, worldAnchor)
-        const worldHit = this.raycaster.ray.intersectPlane(this.dragPlaneWorld, this.tmpVector)
-        if (!worldHit || !this.origin) return
-
-        const localHit = geoRoot.worldToLocal(worldHit.clone())
-        const next = {
-            x: localHit.x + this.origin.x,
-            y: localHit.y + this.origin.y,
+        if (this.dragging === 'MOVE') {
+            const next = this.pointerEngineeringOnDragPlane()
+            if (!next || !this.dragRefEng || !this.dragStart) return
+            const dx = next.x - this.dragRefEng.x
+            const dy = next.y - this.dragRefEng.y
+            this.a = { x: this.dragStart.a.x + dx, y: this.dragStart.a.y + dy }
+            this.b = { x: this.dragStart.b.x + dx, y: this.dragStart.b.y + dy }
+            this.applyAll()
+            this.callbacks.onLineChange({ ...this.a }, { ...this.b }, 'drag')
+            return
         }
+
+        // 拖动平面：过当前剖面线高度的水平面（geoRoot 局部 z 平面）
+        const next = this.pointerEngineeringOnDragPlane()
+        if (!next || !this.origin) return
+
         const other = this.dragging === 'A' ? this.b : this.a
         // 端点最小间距：避免零长度线导致后端 400 / 法向未定义
         if (Math.hypot(next.x - other.x, next.y - other.y) < 1) return
@@ -567,6 +774,7 @@ export class SectionLineManager {
         const endpoint = this.dragging
         this.dragging = null
         this.dragStart = null
+        this.dragRefEng = null
         this.context.controls.enabled = true
         this.dom().style.cursor = 'grab'
         // 拖动结束后浏览器仍会补一个 click，若不吞掉会触发选中/取消选中
@@ -594,6 +802,7 @@ export class SectionLineManager {
         }
         this.dragging = null
         this.dragStart = null
+        this.dragRefEng = null
         this.context.controls.enabled = true
         this.dom().style.cursor = ''
         try { this.dom().releasePointerCapture(event.pointerId) } catch { /* 指针已释放 */ }

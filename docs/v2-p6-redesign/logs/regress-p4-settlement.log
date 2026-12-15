@@ -18,13 +18,13 @@
 [PASS] GPU 位移纹理 8 份 / 约 22.5 MB  {"meshes":8,"texels":1409024,"bytes":22544384,"patchedPrograms":8}
 [PASS] 启用后纹理数增加（位移常驻显存）  5 → 13
 [PASS] GPU 路径不改写基线 position  3615211.976299 / 3615211.976299
-[PASS] 0/3/6/12 月四张画面哈希不同  ec4054d2 / 6d329e54 / cdf04edb / 70b69e26
+[PASS] 0/3/6/12 月四张画面哈希不同  10b7264e / b56e473d / 86aec4da / 374e069c
 [PASS] 阶段切换保持同机位
 [PASS] 12 月阶段最大 |dz| 约 3.906 m（真实米）  3.9059722423553467
 [PASS] 阶段切换不改写 position
 [PASS] 基线开关关闭位移与着色  {"baseline":true,"applied":0}
 [PASS] 基线与当前阶段画面不同
-[PASS] 关闭基线后回到当前阶段画面  70b69e26 / 70b69e26
+[PASS] 关闭基线后回到当前阶段画面  374e069c / 374e069c
 [PASS] 面板提供「沿当前勘探线采样」按钮
 [PASS] B—B′ 曲线按当前勘探线采样  {"lengthM":12800,"points":201}
 [PASS] 曲线含方向/阶段/里程/来源  {"direction":"downward","stage":"12 个月","source":"Java 沉陷场资产 · 模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。"}
@@ -34,13 +34,13 @@
 [PASS] 曲线随勘探线变化（短线 2,000 m）  {"lengthM":2000,"stageIndex":3,"points":201}
 [PASS] 退出后移除 aSettleUv 采样属性  0
 [PASS] 退出后释放 8 份位移纹理  13 → 5（启用前 5）
-[PASS] 退出后恢复原材质画面  32b302ae / 32b302ae
+[PASS] 退出后恢复原材质画面  bc4ef8c7 / bc4ef8c7
 [PASS] 退出后 position 校验和不变
 [PASS] 浏览器零静态沉陷目录请求  0 条
 [PASS] manifest/data/profile 均走 Java 接口  5 条 settlement-fields 请求
 [PASS] 未发出旧 Python 沉陷业务请求
 [PASS] 1280×800 无横向溢出  scrollWidth=1280
-[PASS] 1280×800 右侧沉陷面板可见  {"width":298,"height":704,"visible":"visible"}
+[PASS] 1280×800 右侧沉陷面板可见  {"width":266,"height":704,"visible":"visible"}
 [PASS] 切到无场版本后沉陷会话重置  {"version":"8","capability":"missing","enabled":false,"bound":0}
 [PASS] 切版本不残留沉陷采样属性/纹理  aSettleUv=0, textures 13→5
 [PASS] 回到正式版后入口恢复可用且默认关闭  {"enabled":false,"playing":false,"stageIndex":3,"stageLabel":"12 个月","stageMonths":12,"stageCount":4,"stages":[{"index":0,"months":0,"label":"0 个月（采前）"},{"index":1,"months":3,"label":"3 个月"},{"index":2,"months":6,"label":"6 个月"},{"index":3,"months":12,"label":"12 个月"}],"speed":1,"stageMaxSubsidenceM":3.9059722423553467,"exaggeration":8,"colorMode":"dz","baselineCompare":false,"dataKind":"simulated","declaration":"模拟数据：按概率积分法/高斯型下沉盆地生成的演示位移场，不是实测沉陷，不得作为矿山开采沉陷实测成果引用。","fieldName":"formal_8obj_pim_v1","capability":"ready","maxSubsidenceM":3.9059722423553467,"boundLayers":0,"boundVertices":0,"appliedMaxDz":0,"loadError":null,"bindIssues":[],"gpu":null}

@@ -21,7 +21,7 @@
 [PASS] 剖面组件使用 V2 深色主题  rgb(10, 17, 29) / rgb(11, 20, 32)
 [PASS] 剖面开关显示为开
 [PASS] 1280 剖面可用且无横向溢出  {"overflowX":false,"chart":true,"tasks":5}
-[PASS] 剖面开关关闭后释放填充面与环结果  {"enabled":false,"highlighted":null,"highlightSource":null,"lineEditing":false,"picking":false,"canEditLine":true,"hasCustomProvider":false,"line":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"},"pinnedModelVersionId":null,"requestInfo":{"issued":3,"applied":1,"aborted":0,"dropped":0,"lastReason":"initial","lastRequestedAt":1797297430792,"lastAppliedAt":1797297431183,"lastLatencyMs":391.5},"loading":false,"loadError":null,"source":{"source":"java","label":"版本分析接口","projectId":"7","versionId":"7","routeProjectId":"7","local":false,"endpoint":"POST /java-api/v1/projects/7/analysis/section"},"modelVersionId":null,"crsKey":null,"algorithmVersion":null,"a":null,"b":null,"objectCount":0,"ringCount":0,"netAreaM2":null,"zRangeM":null,"lengthM":null,"corridor":null,"objectStates":{},"built":null}
+[PASS] 剖面开关关闭后释放填充面与环结果  {"enabled":false,"highlighted":null,"highlightSource":null,"lineEditing":false,"picking":false,"canEditLine":true,"hasCustomProvider":false,"line":{"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085},"corridorHalfWidthM":300,"retainedSide":"LEFT"},"pinnedModelVersionId":null,"requestInfo":{"issued":1,"applied":1,"aborted":0,"dropped":0,"lastReason":"initial","lastRequestedAt":1797309017526,"lastAppliedAt":1797309017880,"lastLatencyMs":449.90000000596046},"loading":false,"loadError":null,"ringError":null,"corridorError":null,"source":{"source":"java","label":"版本分析接口","projectId":"7","versionId":"7","routeProjectId":"7","local":false,"endpoint":"POST /java-api/v1/projects/7/analysis/section"},"modelVersionId":null,"crsKey":null,"algorithmVersion":null,"a":null,"b":null,"objectCount":0,"ringCount":0,"netAreaM2":null,"zRangeM":null,"lengthM":null,"corridor":null,"objectStates":{},"built":null,"sessionEpoch":4,"targetSeq":3,"ringSnapshotKey":"","corridorSnapshotKey":"","pairedSnapshotKey":"","cacheStats":{"entries":0,"bytes":0,"hits":0,"misses":0,"limitEntries":8,"limitBytes":33554432},"stale":false,"resultLine":null,"corridorLine":null}
 [PASS] 剖面关闭后 GPU 几何数回落  12 → 12
 [PASS] 剖面开关显示为关
 [PASS] 关闭后底栏不再显示剖面图
@@ -31,7 +31,7 @@
 [PASS] 虚拟孔关闭后不再发请求
 [PASS] 剖切开启后引擎剖切平面生效
 [PASS] 剖切与剖面填充面互斥（剖面仍关闭）
-[PASS] 剖切关闭后释放平面与封口  {"built":false,"buildId":1,"layerCount":0,"loopCount":0,"triangleCount":0,"buildMs":21,"droppedBuilds":0}
+[PASS] 剖切关闭后释放平面与封口  {"built":false,"buildId":1,"layerCount":0,"loopCount":0,"triangleCount":0,"buildMs":18,"droppedBuilds":0}
 [PASS] 测距开启后进入两点拾取模式
 [PASS] 测距关闭后停止拾取且记录不清空
 [PASS] 点击沉陷任务只打开面板，不自动启用 GPU 场  {"enabled":false,"panel":true}
@@ -49,7 +49,7 @@
 [PASS] 悬停标签内容可切换（名称+类型+高程）
 [PASS] 悬停标签开关即时生效（关闭）
 [PASS] 背景与网格开关即时生效  {"verticalScale":30,"hoverLabelEnabled":false,"hoverLabelContent":"nameTypeElevation","backgroundEnabled":false,"gridVisible":false,"sceneBackground":"#101512"}
-[PASS] 设置保存到 Java（revision +1 且字段正确）  revision 150 → 151
+[PASS] 设置保存到 Java（revision +1 且字段正确）  revision 177 → 178
 [PASS] 刷新后恢复当前用户+版本的设置  {"verticalScale":30,"hoverLabelEnabled":false,"hoverLabelContent":"nameTypeElevation","backgroundEnabled":false,"gridVisible":false,"sceneBackground":"#101512"}
 [PASS] 版本 8 个人设置可独立保存
 [PASS] 切到版本 8 后恢复该版本的个人设置（Z 12×）  {"verticalScale":12,"hoverLabelEnabled":true,"hoverLabelContent":"name","backgroundEnabled":true,"gridVisible":true,"sceneBackground":"#101512"}

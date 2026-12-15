@@ -108,6 +108,32 @@ export const useAnimationStore = defineStore('animation', () => {
         sweep.resetSeq += 1
     }
 
+    /** P6c：同屏联动层维护的扫掠基线（原始 A—B）与进度，避免外部直接改 sweep 内部字段 */
+    function setSectionOrigin(a: { x: number; y: number }, b: { x: number; y: number }) {
+        if (sweep.target !== 'section') return
+        sweep.originalA = { ...a }
+        sweep.originalB = { ...b }
+    }
+
+    function setSectionBaseline(a: { x: number; y: number }, b: { x: number; y: number }) {
+        if (sweep.target !== 'section') return
+        sweep.originalA = { ...a }
+        sweep.originalB = { ...b }
+        sweep.current = 0
+        sweep.steps = 0
+        sweep.resetValue = 0
+    }
+
+    function setCurrent(value: number) {
+        if (typeof value === 'number' && Number.isFinite(value)) sweep.current = value
+    }
+
+    function resetProgress() {
+        sweep.playing = false
+        sweep.current = 0
+        sweep.steps = 0
+    }
+
     /** 关闭工具/切版本时彻底清空扫掠会话（不保留 rAF 状态）。 */
     function clearSweep() {
         sweep.target = null
@@ -145,6 +171,7 @@ export const useAnimationStore = defineStore('animation', () => {
 
     return {
         sweep, configureClip, configureSection, updateSweep, setPlaying, requestReset, clearSweep,
+        setSectionOrigin, setSectionBaseline, setCurrent, resetProgress,
         registerFrameExporter, exportFrames,
     }
 })

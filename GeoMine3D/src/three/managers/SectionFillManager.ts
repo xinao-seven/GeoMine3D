@@ -64,6 +64,12 @@ export class SectionFillManager {
     private planeU: THREE.Vector2 = new THREE.Vector2(1, 0)
     private anchor: THREE.Vector2 = new THREE.Vector2()
     private highlighted: string | null = null
+    /** 当前填充面来自哪一条响应（响应自身 A/B；目标线移动时旧填充留在原位） */
+    private resultA: { x: number; y: number } | null = null
+    private resultB: { x: number; y: number } | null = null
+    private resultModelVersionId = ''
+    private staleHint = false
+    private staleDimmed = false
 
     constructor(sceneManager: SceneManager) {
         this.sceneManager = sceneManager
@@ -89,6 +95,9 @@ export class SectionFillManager {
         if (length < 1e-6) throw new Error('剖面线两端点重合')
         this.planeU.set(dx / length, dy / length)
         this.anchor.set(result.a.x, result.a.y)
+        this.resultA = { x: result.a.x, y: result.a.y }
+        this.resultB = { x: result.b.x, y: result.b.y }
+        this.resultModelVersionId = String(result.modelVersionId ?? '')
 
         this.root = new THREE.Group()
         this.root.name = SECTION_FILL_ROOT_NAME
@@ -266,13 +275,14 @@ export class SectionFillManager {
     applyObjectState(objectCode: string, visible: boolean, opacity: number) {
         const entry = this.entries.get(objectCode)
         if (!entry) return
+        const factor = this.staleDimmed ? 0.55 : 1
         entry.visible = visible
         entry.opacity = Math.min(1, Math.max(0.05, opacity))
         entry.group.visible = visible
-        entry.material.opacity = entry.opacity
-        entry.material.transparent = entry.opacity < 1
+        entry.material.opacity = entry.opacity * factor
+        entry.material.transparent = entry.opacity < 1 || factor < 1
         // 高亮对象的边界保持满亮度，避免调低透明度后高亮看不见
-        entry.edgeMaterial.opacity = this.highlighted === objectCode ? 1 : 0.55 * entry.opacity
+        entry.edgeMaterial.opacity = (this.highlighted === objectCode ? 1 : 0.55 * entry.opacity) * factor
         entry.material.needsUpdate = true
     }
 
@@ -289,12 +299,44 @@ export class SectionFillManager {
      */
     setHighlighted(objectCode: string | null) {
         this.highlighted = objectCode
+        const factor = this.staleDimmed ? 0.55 : 1
         for (const [code, entry] of this.entries) {
             const on = code === objectCode
             entry.material.emissive.copy(on ? entry.baseColor : new THREE.Color(0x0d121f))
             entry.material.emissiveIntensity = on ? 0.45 : 0.08
             entry.edgeMaterial.color.set(on ? 0x00d8ff : 0x0b141a)
-            entry.edgeMaterial.opacity = on ? 1 : 0.55 * entry.opacity
+            entry.edgeMaterial.opacity = (on ? 1 : 0.55 * entry.opacity) * factor
+            entry.material.needsUpdate = true
+        }
+    }
+
+    /** 已算响应自身 A/B（用于核对“旧填充留在响应对应平面”） */
+    getResultLine() {
+        if (!this.resultA || !this.resultB) return null
+        return {
+            a: { ...this.resultA },
+            b: { ...this.resultB },
+            modelVersionId: this.resultModelVersionId,
+            lengthM: Math.hypot(this.resultB.x - this.resultA.x, this.resultB.y - this.resultA.y),
+        }
+    }
+
+    /**
+     * 目标线与已算线不一致时的提示：降低旧填充不透明度（不移动几何），
+     * 仍按响应自身 A/B/原点/倍率显示，避免把旧图伪装成当前平面。
+     */
+    setStaleHint(stale: boolean) {
+        if (this.staleHint === stale) return
+        this.staleHint = stale
+        this.applyStaleDim()
+    }
+
+    private applyStaleDim() {
+        this.staleDimmed = this.staleHint
+        for (const entry of this.entries.values()) {
+            const factor = this.staleDimmed ? 0.55 : 1
+            entry.material.opacity = entry.opacity * factor
+            entry.edgeMaterial.opacity = (this.highlighted === entry.group.userData.objectCode ? 1 : 0.55) * entry.opacity * factor
             entry.material.needsUpdate = true
         }
     }
@@ -317,6 +359,9 @@ export class SectionFillManager {
             origin: this.origin ? { ...this.origin } : null,
             /** 当前高亮对象（F3 双向联动断言） */
             highlighted: this.highlighted,
+            /** 响应自身 A/B 与模型版本：目标偏移变化时填充仍锚定在这里 */
+            line: this.getResultLine(),
+            staleHint: this.staleHint,
         }
     }
 
@@ -339,5 +384,10 @@ export class SectionFillManager {
         this.origin = null
         this.originSource = null
         this.highlighted = null
+        this.resultA = null
+        this.resultB = null
+        this.resultModelVersionId = ''
+        this.staleHint = false
+        this.staleDimmed = false
     }
 }

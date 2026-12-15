@@ -2,7 +2,11 @@ import * as THREE from 'three'
 import { PickRaycaster } from '../core/bvh'
 import type { HighlightManager } from './HighlightManager'
 
-export type SelectionCallback = (object: THREE.Object3D | null) => void
+export type SelectionCallback = (
+    object: THREE.Object3D | null,
+    point?: THREE.Vector3,
+    pick?: HoverPick,
+) => void
 /** 悬停命中的具体网格与实例（钻孔 InstancedMesh 用它反查层段）。 */
 export interface HoverPick {
     object: THREE.Object3D
@@ -126,7 +130,7 @@ export class SelectionManager {
         const picked = this._pickObjectByEvent(event)
         if (picked) {
             this.highlightManager.select(picked.obj)
-            this.onSelect(picked.obj)
+            this.onSelect(picked.obj, picked.point, picked.pick)
             return
         }
 

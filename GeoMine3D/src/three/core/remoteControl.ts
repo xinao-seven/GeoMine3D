@@ -70,6 +70,8 @@ export interface RemoteControlOptions {
     getAnimationStore?: () => any
     /** P6：工作台统计会话 store（验收读取聚合/分箱/错误状态） */
     getStatisticsStore?: () => any
+    /** P6c/P6d：分析同屏联动 store（目标/已算/游标/趋势/读数） */
+    getAnalysisLinkStore?: () => any
     /** P6b：统计占满中央区时场景 rAF 是否暂停 */
     isRenderActive?: () => boolean
     /** P6b：统计占满中央区时拾取/控制器是否暂停 */
@@ -625,6 +627,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
             get virtualBoreholeStore() { return options.getVirtualBoreholeStore?.() },
             get animationStore() { return options.getAnimationStore?.() },
             get analysisToolStore() { return options.getAnalysisToolStore?.() },
+            get analysisLinkStore() { return options.getAnalysisLinkStore?.() },
+            get workContextStore() { return options.getWorkContextStore?.() },
             get statisticsStore() { return options.getStatisticsStore?.() },
         },
 
@@ -833,6 +837,11 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                 const manager = options.getSectionLineManager?.()
                 return manager ? manager.getEndpointScreenPosition(which) : null
             },
+            /** P6d：整线平移手柄屏幕坐标 */
+            wholeLineScreen() {
+                const manager = options.getSectionLineManager?.()
+                return manager && manager.getWholeLineScreenPosition ? manager.getWholeLineScreenPosition() : null
+            },
             /** F3：三维填充对象内部的屏幕坐标（三维点击→二维高亮取证用） */
             objectScreen(objectCode: string) {
                 const fillManager = options.getSectionFillManager?.()
@@ -957,6 +966,8 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                     requestInfo: s?.requestInfo ? { ...s.requestInfo } : null,
                     loading: s?.loading ?? false,
                     loadError: s?.loadError ?? null,
+                    ringError: s?.ringError ?? null,
+                    corridorError: s?.corridorError ?? null,
                     // 数据源与响应标识：闸门取证脚本据此断言浏览器确实消费 Java 响应
                     source: s?.sourceInfo ?? null,
                     modelVersionId: result?.modelVersionId ?? null,
@@ -987,7 +998,119 @@ export function installRemoteControl(options: RemoteControlOptions): () => void 
                         : null,
                     objectStates: { ...(s?.objectStates ?? {}) },
                     built: manager ? manager.getStats() : null,
+                    sessionEpoch: s?.sessionEpoch ?? null,
+                    targetSeq: s?.targetSeq ?? null,
+                    ringSnapshotKey: s?.ringSnapshotKey ?? '',
+                    corridorSnapshotKey: s?.corridorSnapshotKey ?? '',
+                    pairedSnapshotKey: s?.pairedSnapshotKey ?? '',
+                    cacheStats: s?.cacheStats ? { ...s.cacheStats } : null,
+                    stale: s?.stale ?? false,
+                    resultLine: result ? { a: result.a, b: result.b } : null,
+                    corridorLine: s?.corridor ? { a: s.corridor.a, b: s.corridor.b } : null,
                 }
+            },
+        },
+
+        /** P6c/P6d：同屏联动状态与动作（目标/已算/游标/趋势/读数） */
+        link: {
+            state() {
+                const store = options.getAnalysisLinkStore?.()
+                return store ? JSON.parse(JSON.stringify(store.sessionState)) : { error: 'analysisLink store not ready' }
+            },
+            trend() {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                return JSON.parse(JSON.stringify({
+                    summary: store.trendSummary,
+                    status: store.trendStatus,
+                    points: store.trendPoints,
+                    series: store.trendSeries,
+                }))
+            },
+            readout() {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                return JSON.parse(JSON.stringify(store.readout))
+            },
+            events() {
+                const store = options.getAnalysisLinkStore?.()
+                return store ? JSON.parse(JSON.stringify(store.eventLog ?? [])) : []
+            },
+            seek(s: number, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.seek(Number(s), origin)
+                return api.link.state()
+            },
+            hoverS(s: number | null, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.hoverSAt(s === null ? null : Number(s), origin)
+                return api.link.readout()
+            },
+            hover(code: string | null, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.hover(code, origin)
+                return api.link.state()
+            },
+            pin(code: string | null, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.pin(code, origin)
+                return api.link.state()
+            },
+            setMetric(metric: string, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.setMetric(metric as any, origin)
+                return api.link.trend().summary
+            },
+            dragLine(a: any, b: any, phase: 'drag' | 'end' = 'end', origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.dragLine(a, b, phase, origin)
+                return api.link.state()
+            },
+            setSweep(d: number, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.setSweepOffset(Number(d), origin, true)
+                return api.link.state()
+            },
+            play(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.play(origin)
+                return api.link.state()
+            },
+            async pause(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                await store.pause(origin)
+                return api.link.state()
+            },
+            reset(origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.reset(origin)
+                return api.link.state()
+            },
+            selectPoint(d: number, origin = 'remote') {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                store.selectTrendPoint(Number(d), origin)
+                return api.link.state()
+            },
+            sampleAt(s: number, code?: string | null) {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                return JSON.parse(JSON.stringify(store.sampleAt(Number(s), code ?? undefined)))
+            },
+            readoutAt(s: number, code?: string | null) {
+                const store = options.getAnalysisLinkStore?.()
+                if (!store) return { error: 'analysisLink store not ready' }
+                return JSON.parse(JSON.stringify(store.readoutAt(Number(s), code ?? undefined)))
             },
         },
 

@@ -100,12 +100,12 @@
 [PASS] 增大特征角减少边数  1257 → 554
 [PASS] 卸载释放缓存几何
 FPS {
-  Surface: 60.02,
-  'Surface With Edges': 60.03,
-  Wireframe: 59.94,
-  Points: 60.04,
-  'Feature Edges': 59.99,
-  Outline: 59.93
+  Surface: 59.97,
+  'Surface With Edges': 59.96,
+  Wireframe: 60.05,
+  Points: 60.07,
+  'Feature Edges': 59.92,
+  Outline: 60.02
 }
 [PASS] 远景减面及高模恢复保留颜色和透明度  25236
 [PASS] 单项失败保留七个模型

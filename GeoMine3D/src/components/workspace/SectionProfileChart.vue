@@ -1,7 +1,11 @@
 <template>
     <div ref="panelRef" class="section-profile" :class="{ fullscreen }"
         :data-object-count="objects.length" :data-ring-count="ringCount"
-        :data-hole-count="visibleCorridor?.holeCount ?? 0" :data-segment-count="visibleCorridor?.segmentCount ?? 0">
+        :data-hole-count="corridorForDisplay?.holeCount ?? 0"
+        :data-segment-count="corridorForDisplay?.segmentCount ?? 0"
+        :data-selected-layer="readout.layerCode ?? ''" :data-cursor-s="readout.s ?? ''"
+        :data-thickness="readout.thicknessM ?? ''" :data-applied-d="readout.appliedD ?? ''"
+        :data-target-d="readout.targetD" :data-trend-points="linkStore.trendPoints.length">
         <div class="profile-head">
             <div class="profile-toolbar">
                 <el-tag size="small" type="info">Java 正式版本分析</el-tag>
@@ -10,17 +14,26 @@
                 <el-button size="small" @click="exportPng">导出 PNG</el-button>
                 <el-button size="small" @click="toggleFullscreen">{{ fullscreen ? '返回同屏' : '全屏读图' }}</el-button>
             </div>
-            <el-alert v-if="sectionStore.stale" title="新线计算中，当前显示上一剖线结果" type="warning" :closable="false" show-icon />
-            <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" show-icon>
-                <el-button v-if="sectionStore.corridorError" size="small" @click="sectionStore.retryCorridor()">重试走廊</el-button>
-            </el-alert>
+            <div class="profile-alerts">
+                <el-alert v-if="sectionStore.stale" title="目标线已移动，当前显示上一已算剖面（旧填充留在响应自身位置）"
+                    type="warning" :closable="false" show-icon class="profile-alert" />
+                <el-alert v-if="corridorOnly" title="无环：当前仅显示走廊实测孔与里程轴" type="info"
+                    :closable="false" show-icon class="profile-alert" />
+                <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" show-icon class="profile-alert">
+                    <el-button v-if="sectionStore.corridorError" size="small" @click="sectionStore.retryCorridor()">重试走廊</el-button>
+                    <el-button v-if="sectionStore.ringError" size="small" @click="sectionStore.requestSection('retry')">重试剖面</el-button>
+                </el-alert>
+            </div>
         </div>
+
         <aside class="object-list">
             <span class="list-head">SECTION OBJECTS</span>
             <template v-if="objects.length">
                 <button v-for="obj in objects" :key="obj.objectCode" class="object-item"
                     :class="{ highlighted: highlightedObjectCode === obj.objectCode, hidden: !objectStates[obj.objectCode]?.visible }"
-                    @click="toggleHighlight(obj.objectCode)">
+                    @click="toggleHighlight(obj.objectCode)"
+                    @mouseenter="linkStore.hover(obj.objectCode, 'ui')"
+                    @mouseleave="linkStore.hover(null, 'ui')">
                     <i class="color-chip" :style="{ background: obj.colorHex }"></i>
                     <span class="object-name">{{ obj.name }}</span>
                     <b class="object-area">{{ obj.netAreaM2.toLocaleString('en-US', { maximumFractionDigits: 0 }) }}</b>
@@ -37,59 +50,136 @@
                             :step="0.05" size="small" :show-tooltip="false"
                             @update:model-value="(v: number | number[]) => setOpacity(selectedCode, Number(v))" />
                     </div>
-                    <p class="ctl-note">点击对象行或图中区域高亮（再次点击取消），三维填充面同步；反向点击三维填充面也会高亮这里。</p>
+                    <p class="ctl-note">悬停预览、点击锁定；隐藏后自动切到下一可见相交层。</p>
                 </div>
             </template>
             <div v-else class="list-empty">
                 <template v-if="loading">剖面数据加载中…</template>
                 <template v-else-if="loadError">{{ loadError }}</template>
-                <template v-else>暂无剖面环数据<br />在工具箱「剖面填充」中启用后加载</template>
+                <template v-else>暂无剖面环数据</template>
             </div>
             <p v-if="hasInternalLens" class="geometry-note">
                 图中细窄的内部夹层是真实地层透镜（由其它地层充填），不是数据缺失；层位断开表示该层在此缺失。
             </p>
             <SectionBookmarkPanel />
         </aside>
-        <div ref="chartRef" class="profile-chart"></div>
+
+        <div class="profile-body">
+            <div class="main-column">
+                <div ref="chartRef" class="profile-chart"></div>
+                <div class="thickness-panel">
+                    <div class="thickness-head">
+                        <span class="th-kicker">THICKNESS s–厚度</span>
+                        <b class="th-layer">{{ selectedLayerLabel }}</b>
+                        <span class="th-status" :class="{ warn: thicknessStatusWarn }">{{ thicknessStatusText }}</span>
+                    </div>
+                    <div ref="thicknessRef" class="thickness-chart" data-testid="thickness-chart"></div>
+                </div>
+            </div>
+            <SweepTrend class="trend-column" />
+        </div>
+
+        <div class="profile-readout" data-testid="section-profile-readout">
+            <span class="ro-layer">选层 <b data-testid="profile-readout-layer">{{ readout.layerCode ?? '—' }} {{ readout.layerName ?? '' }}</b></span>
+            <span>里程 <b data-testid="profile-readout-s">{{ readout.s == null ? '—' : `${readout.s.toFixed(2)} m` }}</b></span>
+            <span>顶/底 <b data-testid="profile-readout-top-bottom">{{ readout.topM == null ? '—' : readout.topM.toFixed(3) }} / {{ readout.bottomM == null ? '—' : readout.bottomM.toFixed(3) }} m</b></span>
+            <span>合计厚 <b class="ro-strong" data-testid="profile-readout-thickness">{{ readout.thicknessM == null ? '—' : `${readout.thicknessM.toFixed(3)} m` }}</b></span>
+            <span v-if="readout.segments.length > 1" class="ro-segments" data-testid="profile-readout-segments">
+                分段 {{ readout.segments.map(seg => `${seg.top.toFixed(2)}–${seg.bottom.toFixed(2)}`).join(' · ') }}
+            </span>
+            <span>已算 <b data-testid="profile-readout-applied-d">{{ formatOffset(readout.appliedD) }}</b></span>
+            <span>目标 <b data-testid="profile-readout-target-d">{{ formatOffset(readout.targetD) }}</b></span>
+            <span v-if="readout.holeCount != null">走廊 <b>{{ readout.holeCount }} 孔 / {{ readout.segmentCount }} 段</b></span>
+            <span v-if="notice" class="ro-notice" data-testid="profile-readout-notice">{{ notice }}</span>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+/**
+ * 二维剖面与选层厚度图（P1 同线剖面 + P6d 双轴联动）。
+ *
+ * 布局（§3.1）：底栏高度 1920≈340 / 1280≈280，主图（剖面+孔柱，下方同里程厚度曲线）
+ * 与扫掠趋势约 2:1，底部固定读数条；不设互斥页签隐藏任一轴。
+ *
+ * - 主图 `.profile-chart` 保持既有 ECharts 实例与序列口径（F1/F3 依赖）：
+ *   每个对象一条 custom series，id=objectCode，data[0]=环首顶点；
+ * - 厚度曲线使用 sectionSamples 逐站求交（256–512 站，半开边/洞/多段合并）；
+ * - 控件/游标/基准变化通过 analysisLinkStore 调度，不在指针移动时重建全部 series。
+ */
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import { storeToRefs } from 'pinia'
 import { useSectionStore } from '@/stores/sectionStore'
+import { useAnalysisLinkStore } from '@/stores/analysisLinkStore'
+import {
+    sampleLayerThicknessSeries,
+    stationCountForWidth,
+    type LayerThicknessSeries,
+} from '@/analysis/sectionSamples'
+import { cancelFrameTask, scheduleFrameTask } from '@/analysis/frameTasks'
 import type { SectionObject, SectionRing } from '@/types'
 import SectionBookmarkPanel from './SectionBookmarkPanel.vue'
+import SweepTrend from './SweepTrend.vue'
+
+const sectionStore = useSectionStore()
+const linkStore = useAnalysisLinkStore()
+const { result, objects, loading, loadError, objectStates, highlightedObjectCode } = storeToRefs(sectionStore)
+const panelRef = ref<HTMLDivElement>()
+const chartRef = ref<HTMLDivElement>()
+const thicknessRef = ref<HTMLDivElement>()
+const fullscreen = ref(false)
+
+const readout = computed(() => linkStore.readout)
+const notice = computed(() => linkStore.notice)
+const ringCount = computed(() => objects.value.reduce((sum, object) => sum + object.rings.length, 0))
+const selectedLayerLabel = computed(() => {
+    const code = readout.value.layerCode
+    if (!code) return '未选择图层'
+    return `${code} ${readout.value.layerName ?? ''}`.trim()
+})
+const formatOffset = (value: number | null | undefined) => {
+    if (value == null || !Number.isFinite(value)) return '—'
+    const sign = value > 1e-9 ? '+' : ''
+    return `${sign}${Number(value.toFixed(2))} m`
+}
+
+/** 走廊是否与当前目标线一致（无环/独立走廊显示用） */
+const corridorMatchesTargetLine = computed(() => {
+    const data = sectionStore.corridor
+    const line = sectionStore.line
+    if (!data) return false
+    return Math.abs(data.a.x - line.a.x) <= 1e-6 && Math.abs(data.a.y - line.a.y) <= 1e-6
+        && Math.abs(data.b.x - line.b.x) <= 1e-6 && Math.abs(data.b.y - line.b.y) <= 1e-6
+        && Math.abs(data.corridorHalfWidthM - line.corridorHalfWidthM) <= 1e-9
+})
 
 /**
- * 二维剖面轮廓图（ECharts）。
- *
- * 与三维填充面共用 sectionStore 里的同一份 SectionResult 环数据：
- * - 环的绕向已由后端 DTO 归一（外环逆时针、洞顺时针），这里把同一对象的
- *   全部环拼成一条复合 SVG path，用非零环绕规则让洞自然透出；
- * - 坐标直接取后端全精度 `vertices`（与三维重建同源）；
- * - 按对象显隐/透明度/高亮直接读 store，与三维侧双向同步。
+ * 供显示/配对的走廊：环与走廊必须同快照键才拼图；
+ * 环缺失或环失败时，允许独立显示与当前线一致的走廊（明确“无环”）。
  */
-const sectionStore = useSectionStore()
-const { result, objects, corridor, loading, loadError, objectStates, highlightedObjectCode } = storeToRefs(sectionStore)
-const panelRef = ref<HTMLDivElement>()
-const fullscreen = ref(false)
-const ringCount = computed(() => objects.value.reduce((sum, object) => sum + object.rings.length, 0))
-const visibleCorridor = computed(() => {
-    const data = corridor.value
-    const line = sectionStore.line
-    if (!data || Math.abs(data.a.x - line.a.x) > 1e-6 || Math.abs(data.a.y - line.a.y) > 1e-6
-        || Math.abs(data.b.x - line.b.x) > 1e-6 || Math.abs(data.b.y - line.b.y) > 1e-6
-        || data.corridorHalfWidthM !== line.corridorHalfWidthM) return null
-    return data
+const corridorForDisplay = computed(() => {
+    const data = sectionStore.corridor
+    if (!data) return null
+    if (result.value) {
+        if (sectionStore.ringSnapshotKey && sectionStore.ringSnapshotKey === sectionStore.corridorSnapshotKey) return data
+        if (sectionStore.ringError && corridorMatchesTargetLine.value) return data
+        return null
+    }
+    return corridorMatchesTargetLine.value ? data : null
 })
-const chartRef = ref<HTMLDivElement>()
+const corridorOnly = computed(() => Boolean(corridorForDisplay.value) && (!result.value || Boolean(sectionStore.ringError)))
+
+// ==================== 主图（环 + 走廊孔） ====================
+
 let chart: echarts.ECharts | null = null
 let resizeObserver: ResizeObserver | null = null
+let mainCursorFrame = 0
+let hoverFrame = 0
+let pendingPointer: { s: number; z: number } | null = null
+let lastHoverCode: string | null = null
 
-/** 环的平面面积质心；退化时退回顶点平均。用于判断洞环被哪个对象充填。 */
 function ringCentroid(ring: SectionRing): [number, number] {
     const points = ring.vertices
     let twiceArea = 0
@@ -103,14 +193,11 @@ function ringCentroid(ring: SectionRing): [number, number] {
         cx += (x1 + x2) * cross
         cy += (y1 + y2) * cross
     }
-    if (Math.abs(twiceArea) > 1e-9) {
-        return [cx / (3 * twiceArea), cy / (3 * twiceArea)]
-    }
+    if (Math.abs(twiceArea) > 1e-9) return [cx / (3 * twiceArea), cy / (3 * twiceArea)]
     const sum = points.reduce((acc, [x, y]) => [acc[0] + x, acc[1] + y], [0, 0])
     return [sum[0] / points.length, sum[1] / points.length]
 }
 
-/** 射线法判断点是否在环内（顶点为 [s, z] 全精度坐标）。 */
 function pointInRing(point: [number, number], ring: SectionRing): boolean {
     const [px, py] = point
     const points = ring.vertices
@@ -118,23 +205,17 @@ function pointInRing(point: [number, number], ring: SectionRing): boolean {
     for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
         const [xi, yi] = points[i]
         const [xj, yj] = points[j]
-        if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
-            inside = !inside
-        }
+        if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside
     }
     return inside
 }
 
 interface GeometryHint {
-    /** 外轮廓段数：>1 表示该层沿剖面尖灭/缺失后重新出现 */
     exteriorCount: number
-    /** 内部洞环数量 */
     holes: number
-    /** 覆盖洞区域的其它对象名称（真实夹层的充填物） */
     fillers: string[]
 }
 
-/** 洞环内的一组采样点：质心 + 质心到边界的若干中点，兼容凹多边形。 */
 function holeSamplePoints(ring: SectionRing): Array<[number, number]> {
     const centroid = ringCentroid(ring)
     const points = ring.vertices.slice(0, -1)
@@ -146,12 +227,12 @@ function holeSamplePoints(ring: SectionRing): Array<[number, number]> {
     return samples
 }
 
-/**
- * 把后端的 EXTERIOR/HOLE 技术口径翻译成用户可读的夹层说明。
- * 例：U04F3 泥岩的 1 个 HOLE 正好由 C22 局部煤2-2 的透镜环覆盖，
- * 说明它是真实夹层而不是数据缺口。
- */
+const geometryHintsCache = new WeakMap<object, Record<string, GeometryHint>>()
 const geometryHints = computed<Record<string, GeometryHint>>(() => {
+    const data = result.value
+    if (!data) return {}
+    const cached = geometryHintsCache.get(data)
+    if (cached) return cached
     const hints: Record<string, GeometryHint> = {}
     for (const object of objects.value) {
         const exteriors = object.rings.filter(ring => ring.role === 'EXTERIOR')
@@ -166,19 +247,14 @@ const geometryHints = computed<Record<string, GeometryHint>>(() => {
                 if (covered) fillers.add(other.name)
             }
         }
-        hints[object.objectCode] = {
-            exteriorCount: exteriors.length,
-            holes: holes.length,
-            fillers: [...fillers],
-        }
+        hints[object.objectCode] = { exteriorCount: exteriors.length, holes: holes.length, fillers: [...fillers] }
     }
+    geometryHintsCache.set(data, hints)
     return hints
 })
 
-/** 当前剖面是否含真实内部夹层（用于面板的一句说明）。 */
 const hasInternalLens = computed(() => Object.values(geometryHints.value).some(hint => hint.holes > 0))
 
-/** 侧栏当前操作的对象（默认取高亮对象，否则第一个可见对象） */
 const selectedCode = computed(() =>
     highlightedObjectCode.value
     ?? objects.value.find(obj => objectStates.value[obj.objectCode]?.visible)?.objectCode
@@ -186,8 +262,7 @@ const selectedCode = computed(() =>
     ?? '')
 
 function toggleHighlight(code: string) {
-    // 记录来源为二维侧：三维点击会记为 '3d'，双向联动取证时据此区分
-    sectionStore.setHighlighted(code, '2d')
+    linkStore.pin(code, 'ui')
 }
 
 function setVisible(code: string, visible: boolean) {
@@ -198,7 +273,6 @@ function setOpacity(code: string, opacity: number) {
     if (code) sectionStore.setObjectOpacity(code, opacity)
 }
 
-/** 把一个对象的全部环拼成复合 path（M…Z 重复子路径，洞靠非零环绕规则透出） */
 function buildPathData(object: SectionObject, api: any): string {
     const paths: string[] = []
     for (const ring of object.rings) {
@@ -211,31 +285,76 @@ function buildPathData(object: SectionObject, api: any): string {
     return paths.join(' ')
 }
 
+function cursorMarkLineData() {
+    const s = linkStore.effectiveS
+    if (s == null) return []
+    return [{
+        xAxis: s,
+        lineStyle: { color: '#f4c46b', type: 'dashed', width: 1.2 },
+        label: {
+            formatter: `s ${s.toFixed(1)} m`, color: '#f4c46b', fontSize: 9,
+            position: 'insideEndTop',
+        },
+    }]
+}
+
+function mainCursorSeriesId(): string | null {
+    if (corridorOnly.value) return corridorForDisplay.value ? '__corridor_holes__' : null
+    return objects.value[0]?.objectCode ?? (corridorForDisplay.value ? '__corridor_holes__' : null)
+}
+
+function buildHighlightSeries(highlightedObject: SectionObject, zMin: number): echarts.CustomSeriesOption {
+    return {
+        id: '__section_highlight__',
+        name: `${highlightedObject.name}（高亮）`,
+        type: 'custom',
+        silent: true,
+        renderItem: (_params, api) => ({
+            type: 'path',
+            shape: { pathData: buildPathData(highlightedObject, api) },
+            style: {
+                fill: 'rgba(87, 222, 244, 0.10)',
+                stroke: '#57def4',
+                lineWidth: 2.4,
+                shadowBlur: 10,
+                shadowColor: 'rgba(87, 222, 244, 0.65)',
+            },
+        }),
+        data: [highlightedObject.rings[0]?.vertices[0] ?? [0, zMin]],
+        encode: { x: 0, y: 1 },
+        clip: true,
+        z: 4,
+    } as echarts.CustomSeriesOption
+}
+
 function buildOption(): echarts.EChartsOption {
     const data = result.value
-    if (!data) return { backgroundColor: 'transparent' }
-
-    const [baseZMin, baseZMax] = data.zRangeM
-    const corridorData = visibleCorridor.value
-    const holeBars = corridorData?.holes.flatMap((hole, holeIndex) => hole.segments.map((segment, layerIndex) => ({
+    const corridorData = corridorForDisplay.value
+    const showRings = !corridorOnly.value && Boolean(data)
+    const ringObjects = showRings ? objects.value : []
+    const baseZ = showRings && data ? data.zRangeM : null
+    const corridorBars = corridorData?.holes.flatMap((hole, holeIndex) => hole.segments.map((segment, layerIndex) => ({
         hole, holeIndex, segment, layerIndex,
     }))) ?? []
-    const elevations = holeBars.flatMap(bar => [bar.segment.topElevationM, bar.segment.bottomElevationM])
-    const zMin = elevations.length ? Math.min(baseZMin, ...elevations) : baseZMin
-    const zMax = elevations.length ? Math.max(baseZMax, ...elevations) : baseZMax
-    const zPad = Math.max(10, (zMax - zMin) * 0.06)
+    const elevations = corridorBars.flatMap(bar => [bar.segment.topElevationM, bar.segment.bottomElevationM])
+    const fallbackZ = elevations.length ? [Math.min(...elevations), Math.max(...elevations)] : [0, 1]
+    const zMinBase = baseZ ? Math.min(baseZ[0], ...(elevations.length ? elevations : [baseZ[0]])) : fallbackZ[0]
+    const zMaxBase = baseZ ? Math.max(baseZ[1], ...(elevations.length ? elevations : [baseZ[1]])) : fallbackZ[1]
+    const zPad = Math.max(10, (zMaxBase - zMinBase) * 0.06)
+    const lengthM = showRings && data ? data.lengthM : (corridorData?.lengthM ?? 0)
     const textColor = '#a9bed4'
     const lineColor = '#304760'
     const gridColor = '#16263a'
+    const firstSeriesId = mainCursorSeriesId()
 
-    const series: echarts.CustomSeriesOption[] = objects.value.map(object => {
+    const series: any[] = ringObjects.map((object, index) => {
         const state = objectStates.value[object.objectCode]
         const highlighted = highlightedObjectCode.value === object.objectCode
         return {
             id: object.objectCode,
             name: object.name,
             type: 'custom',
-            renderItem: (_params, api) => ({
+            renderItem: (_params: any, api: any) => ({
                 type: 'path',
                 shape: { pathData: buildPathData(object, api) },
                 style: {
@@ -245,51 +364,35 @@ function buildOption(): echarts.EChartsOption {
                     lineWidth: highlighted ? 1.6 : 0.6,
                 },
             }),
-            // 复合 path 只需要一个触发坐标点
-            data: [object.rings[0]?.vertices[0] ?? [0, zMin]],
+            data: [object.rings[0]?.vertices[0] ?? [0, zMinBase]],
             encode: { x: 0, y: 1 },
             clip: true,
             z: 2,
+            ...(index === 0 && object.objectCode === firstSeriesId
+                ? { markLine: { silent: true, symbol: ['none', 'none'], animation: false, data: cursorMarkLineData() } }
+                : {}),
         }
     })
 
-    // 高亮环叠层（F3）：三维点击某个对象后，二维图用高亮描边把“对应的环”
-    // 单独画一遍。与基础填充分离，避免半透明对象挡住描边，也便于自动化断言。
-    const highlightedObject = objects.value.find(obj => obj.objectCode === highlightedObjectCode.value)
-    if (highlightedObject) {
-        series.push({
-            id: '__section_highlight__',
-            name: `${highlightedObject.name}（高亮）`,
-            type: 'custom',
-            silent: true,
-            renderItem: (_params, api) => ({
-                type: 'path',
-                shape: { pathData: buildPathData(highlightedObject, api) },
-                style: {
-                    fill: 'rgba(87, 222, 244, 0.10)',
-                    stroke: '#57def4',
-                    lineWidth: 2.4,
-                    shadowBlur: 10,
-                    shadowColor: 'rgba(87, 222, 244, 0.65)',
-                },
-            }),
-            data: [highlightedObject.rings[0]?.vertices[0] ?? [0, zMin]],
-            encode: { x: 0, y: 1 },
-            clip: true,
-            z: 4,
-        })
-    }
+    // 高亮环叠层（F3）：仅存在高亮对象时出现，避免 fixture 序列口径变化
+    const highlightedObject = showRings
+        ? objects.value.find(obj => obj.objectCode === highlightedObjectCode.value)
+        : undefined
+    if (highlightedObject) series.push(buildHighlightSeries(highlightedObject, zMinBase))
 
-    // 走廊实测孔使用 Java 的 sM/offsetM 与真实标高，不在浏览器重投影。
+    // 走廊实测孔使用 Java 的 sM/offsetM 与真实标高
     const distances = corridorData?.holes.map(hole => hole.sM).sort((a, b) => a - b) ?? []
     const gaps = distances.slice(1).map((value, index) => value - distances[index])
     const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 100
     const barWidth = Math.min(36, Math.max(8, medianGap * 0.45))
-    if (holeBars.length) {
+    if (corridorBars.length && corridorData) {
         series.push({
             id: '__corridor_holes__', name: '走廊实测钻孔', type: 'custom', z: 6, clip: true,
-            renderItem: (_params, api) => {
-                const bar = holeBars[_params.dataIndex]
+            ...(firstSeriesId === '__corridor_holes__'
+                ? { markLine: { silent: true, symbol: ['none', 'none'], animation: false, data: cursorMarkLineData() } }
+                : {}),
+            renderItem: (_params: any, api: any) => {
+                const bar = corridorBars[_params.dataIndex]
                 if (!bar) return null
                 const x0 = api.coord([bar.hole.sM - barWidth / 2, bar.segment.topElevationM])
                 const x1 = api.coord([bar.hole.sM + barWidth / 2, bar.segment.bottomElevationM])
@@ -299,24 +402,32 @@ function buildOption(): echarts.EChartsOption {
                     style: { fill: bar.segment.colorHex || '#b8c7bd', stroke: '#e8f0fa', lineWidth: 0.4, opacity: 0.96 },
                 }
             },
-            data: holeBars.map(bar => [bar.hole.sM, bar.segment.topElevationM]),
+            data: corridorBars.map(bar => [bar.hole.sM, bar.segment.topElevationM]),
             encode: { x: 0, y: 1 },
-            tooltip: { formatter: (params: any) => {
-                const bar = holeBars[params.dataIndex]
-                if (!bar) return ''
-                return `<b>${bar.hole.code}</b><br/>${bar.segment.layerName}<br/>里程 ${bar.hole.sM.toFixed(3)} m · 偏距 ${bar.hole.offsetM >= 0 ? '+' : ''}${bar.hole.offsetM.toFixed(3)} m<br/>顶标高 ${bar.segment.topElevationM.toFixed(3)} m · 底标高 ${bar.segment.bottomElevationM.toFixed(3)} m<br/>来源 ${bar.segment.sourceRef}`
-            } },
+            tooltip: {
+                formatter: (params: any) => {
+                    const bar = corridorBars[params.dataIndex]
+                    if (!bar) return ''
+                    return `<b>${bar.hole.code}</b><br/>${bar.segment.layerName}<br/>里程 ${bar.hole.sM.toFixed(3)} m · 偏距 ${bar.hole.offsetM >= 0 ? '+' : ''}${bar.hole.offsetM.toFixed(3)} m<br/>顶标高 ${bar.segment.topElevationM.toFixed(3)} m · 底标高 ${bar.segment.bottomElevationM.toFixed(3)} m`
+                },
+            },
         })
         series.push({
             id: '__borehole_labels__', name: '孔号', type: 'custom', z: 7, silent: true,
-            renderItem: (_params, api) => {
-                const hole = corridorData!.holes[_params.dataIndex]
+            renderItem: (_params: any, api: any) => {
+                const hole = corridorData.holes[_params.dataIndex]
                 if (!hole) return null
                 const point = api.coord([hole.sM, hole.collar.z])
-                return { type: 'text', style: { text: hole.code, x: point[0], y: point[1] - 5,
-                    fill: '#e8f0fa', fontSize: 10, align: 'center', stroke: '#0d1726', lineWidth: 2 } }
+                return {
+                    type: 'text',
+                    style: {
+                        text: hole.code, x: point[0], y: point[1] - 5,
+                        fill: '#e8f0fa', fontSize: 10, align: 'center', stroke: '#0d1726', lineWidth: 2,
+                    },
+                }
             },
-            data: corridorData!.holes.map(hole => [hole.sM, hole.collar.z]), encode: { x: 0, y: 1 },
+            data: corridorData.holes.map(hole => [hole.sM, hole.collar.z]),
+            encode: { x: 0, y: 1 },
         })
     }
 
@@ -325,8 +436,6 @@ function buildOption(): echarts.EChartsOption {
         backgroundColor: 'transparent',
         tooltip: {
             trigger: 'item',
-            // 同屏时底部分析区只有 ~300px 高，ECharts 默认会把提示框限制在图表内导致
-            // 末行被裁掉；挂到 body 上才能完整显示“内部夹层”说明。
             appendToBody: true,
             confine: false,
             formatter: (params: any) => {
@@ -337,11 +446,8 @@ function buildOption(): echarts.EChartsOption {
                     `<b>${object.name}</b>`,
                     `净面积 ${object.netAreaM2.toLocaleString('en-US', { minimumFractionDigits: 2 })} m²`,
                 ]
-                if (hint?.exteriorCount > 1) {
-                    lines.push(`剖面由 ${hint.exteriorCount} 段组成（层位缺失处自然断开）`)
-                }
+                if (hint?.exteriorCount > 1) lines.push(`剖面由 ${hint.exteriorCount} 段组成（层位缺失处自然断开）`)
                 if (hint?.holes) {
-                    // 不再写“含洞”这类技术词：告诉业主这是哪种夹层、由什么充填。
                     lines.push(hint.fillers.length
                         ? `内部夹层 ${hint.holes} 处：${hint.fillers.join('、')}（真实地层透镜，不是数据缺失）`
                         : `内部夹层 ${hint.holes} 处（源模型该处无其它地层充填）`)
@@ -349,26 +455,26 @@ function buildOption(): echarts.EChartsOption {
                 return lines.join('<br/>')
             },
         },
-        grid: { left: 62, right: 24, top: 34, bottom: 40 },
+        grid: { left: 56, right: 16, top: 24, bottom: 28 },
         xAxis: {
             type: 'value',
             name: '沿线距离（m）',
             nameLocation: 'middle',
-            nameGap: 28,
-            nameTextStyle: { color: textColor, fontSize: 11 },
+            nameGap: 20,
+            nameTextStyle: { color: textColor, fontSize: 10 },
             min: 0,
-            max: data.lengthM,
-            axisLabel: { color: textColor, fontSize: 11, showMaxLabel: false },
+            max: lengthM,
+            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
             axisLine: { lineStyle: { color: lineColor } },
             splitLine: { lineStyle: { color: gridColor } },
         },
         yAxis: {
             type: 'value',
             name: '真实标高（m）',
-            nameTextStyle: { color: textColor, fontSize: 11 },
-            min: Math.floor(zMin - zPad),
-            max: Math.ceil(zMax + zPad),
-            axisLabel: { color: textColor, fontSize: 11, showMaxLabel: false },
+            nameTextStyle: { color: textColor, fontSize: 10 },
+            min: Math.floor(zMinBase - zPad),
+            max: Math.ceil(zMaxBase + zPad),
+            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
             axisLine: { show: true, lineStyle: { color: lineColor } },
             splitLine: { lineStyle: { color: gridColor } },
         },
@@ -376,9 +482,94 @@ function buildOption(): echarts.EChartsOption {
     }
 }
 
-function renderChart() {
+function renderMainChart() {
     if (!chart) return
+    try { chart.dispatchAction({ type: 'hideTip' }) } catch { /* 图表未就绪 */ }
     chart.setOption(buildOption(), true)
+    scheduleMainCursor()
+}
+
+function scheduleMainRender() {
+    // 主剖面图重建优先级最高，与三维填充/厚度重建错帧执行
+    scheduleFrameTask('section-main-chart', () => {
+        if (!chart) return
+        renderMainChart()
+    }, { priority: 0 })
+}
+
+/** 游标只更新第一条序列的 markLine，避免逐次重建全部 series */
+function updateMainCursor() {
+    if (!chart) return
+    const seriesId = mainCursorSeriesId()
+    if (!seriesId) return
+    chart.setOption({
+        series: [{
+            id: seriesId,
+            markLine: { silent: true, symbol: ['none', 'none'], animation: false, data: cursorMarkLineData() },
+        }],
+    })
+}
+
+function scheduleMainCursor() {
+    if (mainCursorFrame) return
+    mainCursorFrame = requestAnimationFrame(() => {
+        mainCursorFrame = 0
+        updateMainCursor()
+    })
+}
+
+function pixelToSection(offsetX: number, offsetY: number): [number, number] | null {
+    if (!chart) return null
+    try {
+        const converted = chart.convertFromPixel({ gridIndex: 0 }, [offsetX, offsetY])
+        if (!Array.isArray(converted)) return null
+        const s = Number(converted[0])
+        const z = Number(converted[1])
+        if (!Number.isFinite(s) || !Number.isFinite(z)) return null
+        return [s, z]
+    } catch {
+        return null
+    }
+}
+
+/** 图中同层悬停：按 (s,z) 找包含该点的可见对象（不依赖 ECharts mouseover，重建后仍一致） */
+function layerAtPoint(s: number, z: number): string | null {
+    if (!result.value || corridorOnly.value) return null
+    for (let i = objects.value.length - 1; i >= 0; i -= 1) {
+        const object = objects.value[i]
+        if (objectStates.value[object.objectCode]?.visible === false) continue
+        const sample = linkStore.sampleAt(s, object.objectCode)
+        if (sample.intervals.some(interval => z >= interval.bottom - 1e-6 && z <= interval.top + 1e-6)) {
+            return object.objectCode
+        }
+    }
+    return null
+}
+
+function schedulePointerHover() {
+    if (hoverFrame) return
+    hoverFrame = requestAnimationFrame(() => {
+        hoverFrame = 0
+        const pointer = pendingPointer
+        if (!pointer) return
+        linkStore.hoverSAt(pointer.s, 'chart')
+        const code = layerAtPoint(pointer.s, pointer.z)
+        if (code !== lastHoverCode) {
+            lastHoverCode = code
+            if (code) linkStore.hover(code, 'chart')
+            else linkStore.hover(null, 'chart')
+        }
+    })
+}
+
+function clearPointerHover() {
+    pendingPointer = null
+    if (hoverFrame) { cancelAnimationFrame(hoverFrame); hoverFrame = 0 }
+    if (lastHoverCode) {
+        lastHoverCode = null
+        linkStore.hover(null, 'chart')
+    }
+    linkStore.hoverSAt(null, 'chart')
 }
 
 function exportPng() {
@@ -395,7 +586,6 @@ function toggleFullscreen() {
     fullscreen.value = !fullscreen.value
 }
 
-/** 全屏读图时 Esc 返回同屏；捕获阶段拦截，避免同时触发场景工具退出。 */
 function onKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && fullscreen.value) {
         event.stopPropagation()
@@ -403,54 +593,341 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
+// ==================== 选层厚度曲线 ====================
+
+let thicknessChart: echarts.ECharts | null = null
+let thicknessObserver: ResizeObserver | null = null
+const thicknessData = ref<LayerThicknessSeries | null>(null)
+let thicknessCode: string | null = null
+let thicknessFrame = 0
+let thicknessCursorFrame = 0
+let thicknessRebuildPending = false
+
+const thicknessStatusText = computed(() => {
+    const data = thicknessData.value
+    if (!data) return readout.value.hasResult ? '未选择图层' : '等待剖面响应'
+    let noHit = 0
+    let errors = 0
+    let zero = 0
+    for (const status of data.status) {
+        if (status === 'no-hit' || status === 'missing') noHit += 1
+        else if (status === 'topology-error') errors += 1
+        else if (status === 'zero') zero += 1
+    }
+    if (errors) return `拓扑异常断线 ${errors} 站`
+    if (noHit === data.status.length) return '该层在此范围无相交'
+    if (zero === data.status.length) return '零厚'
+    const parts = [`${data.stations} 站`]
+    if (noHit) parts.push(`无交 ${noHit} 站`)
+    if (zero) parts.push(`零厚 ${zero} 站`)
+    return parts.join(' · ')
+})
+const thicknessStatusWarn = computed(() => {
+    const data = thicknessData.value
+    if (!data) return false
+    return data.status.some(status => status === 'topology-error' || status === 'missing')
+})
+
+function buildThicknessOption(): echarts.EChartsOption {
+    const data = thicknessData.value
+    const lengthM = result.value?.lengthM ?? 0
+    const textColor = '#a9bed4'
+    const lineColor = '#304760'
+    const gridColor = '#16263a'
+    if (!data) {
+        return {
+            animation: false,
+            backgroundColor: 'transparent',
+            grid: { left: 52, right: 16, top: 14, bottom: 22 },
+            xAxis: { type: 'value', min: 0, max: Math.max(lengthM, 1), axisLabel: { show: false }, axisLine: { lineStyle: { color: lineColor } }, splitLine: { show: false } },
+            yAxis: { type: 'value', axisLabel: { show: false }, axisLine: { show: false }, splitLine: { show: false } },
+            series: [],
+        }
+    }
+    const points = data.s.map((s, index) => [s, data.thickness[index]])
+    return {
+        animation: false,
+        backgroundColor: 'transparent',
+        tooltip: {
+            trigger: 'axis',
+            appendToBody: true,
+            confine: false,
+            backgroundColor: '#0d1726',
+            borderColor: '#304760',
+            textStyle: { color: '#e8f0fa', fontSize: 10 },
+            formatter: (params: any) => {
+                const item = Array.isArray(params) ? params[0] : params
+                if (!item) return ''
+                const s = Number(Array.isArray(item.value) ? item.value[0] : item.axisValue)
+                if (!Number.isFinite(s)) return ''
+                const sample = linkStore.sampleAt(s, thicknessCode)
+                if (sample.status === 'no-hit' || sample.status === 'missing') {
+                    return `<b>s = ${s.toFixed(2)} m</b><br/>${sample.reason ?? '无相交'}`
+                }
+                if (sample.status === 'topology-error') return `<b>s = ${s.toFixed(2)} m</b><br/>${sample.reason}`
+                const lines = [`<b>s = ${s.toFixed(2)} m</b>`, `厚度合计 ${(sample.thicknessM ?? 0).toFixed(3)} m`]
+                if (sample.segments.length > 1) {
+                    sample.segments.forEach((seg, index) => lines.push(`分段 ${index + 1} 顶/底：${seg.top.toFixed(3)} / ${seg.bottom.toFixed(3)} m`))
+                } else if (sample.segments[0]) {
+                    lines.push(`顶 ${sample.segments[0].top.toFixed(3)} m · 底 ${sample.segments[0].bottom.toFixed(3)} m`)
+                }
+                return lines.join('<br/>')
+            },
+        },
+        grid: { left: 52, right: 16, top: 10, bottom: 22 },
+        xAxis: {
+            type: 'value',
+            min: 0,
+            max: lengthM,
+            axisLabel: { color: textColor, fontSize: 9, showMaxLabel: false },
+            axisLine: { lineStyle: { color: lineColor } },
+            splitLine: { lineStyle: { color: gridColor } },
+        },
+        yAxis: {
+            type: 'value',
+            name: 'm',
+            nameTextStyle: { color: textColor, fontSize: 9 },
+            scale: true,
+            axisLabel: { color: textColor, fontSize: 9 },
+            axisLine: { show: true, lineStyle: { color: lineColor } },
+            splitLine: { lineStyle: { color: gridColor } },
+        },
+        series: [{
+            id: '__thickness_curve__',
+            name: '选层厚度（m）',
+            type: 'line',
+            data: points,
+            connectNulls: false,
+            showSymbol: false,
+            lineStyle: { color: '#57def4', width: 1.5 },
+            itemStyle: { color: '#57def4' },
+            areaStyle: { color: 'rgba(87, 222, 244, 0.12)' },
+            clip: true,
+            markLine: {
+                silent: true,
+                symbol: ['none', 'none'],
+                animation: false,
+                data: cursorMarkLineData() as any,
+            },
+        }],
+    }
+}
+
+function rebuildThickness() {
+    const res = result.value
+    const code = linkStore.selectedLayerCode
+    const object = res?.objects.find(item => item.objectCode === code)
+    const length = res?.lengthM ?? 0
+    if (object && length > 0) {
+        const widthPx = thicknessRef.value?.clientWidth ?? 360
+        const stations = stationCountForWidth(widthPx)
+        thicknessData.value = sampleLayerThicknessSeries(object, length, stations)
+        thicknessCode = object.objectCode
+    } else {
+        thicknessData.value = null
+        thicknessCode = code
+    }
+    if (thicknessChart) {
+        try { thicknessChart.dispatchAction({ type: 'hideTip' }) } catch { /* 图表未就绪 */ }
+        thicknessChart.setOption(buildThicknessOption(), true)
+    }
+    scheduleThicknessCursor()
+}
+
+function scheduleThicknessRebuild() {
+    thicknessRebuildPending = true
+    scheduleFrameTask('section-thickness', () => {
+        thicknessRebuildPending = false
+        rebuildThickness()
+    }, { priority: 2 })
+}
+
+function updateThicknessCursor() {
+    if (!thicknessChart) return
+    if (!thicknessData.value) return
+    thicknessChart.setOption({
+        series: [{
+            id: '__thickness_curve__',
+            markLine: { silent: true, symbol: ['none', 'none'], animation: false, data: cursorMarkLineData() as any },
+        }],
+    })
+}
+
+function scheduleThicknessCursor() {
+    if (thicknessCursorFrame) return
+    thicknessCursorFrame = requestAnimationFrame(() => {
+        thicknessCursorFrame = 0
+        updateThicknessCursor()
+    })
+}
+
+function thicknessPixelToS(offsetX: number, offsetY: number): number | null {
+    if (!thicknessChart) return null
+    try {
+        const converted = thicknessChart.convertFromPixel({ gridIndex: 0 }, [offsetX, offsetY])
+        if (!Array.isArray(converted)) return null
+        const s = Number(converted[0])
+        return Number.isFinite(s) ? s : null
+    } catch {
+        return null
+    }
+}
+
+// ==================== 生命周期 ====================
+
 watch(fullscreen, async () => {
+    await nextTick()
     await new Promise(resolve => requestAnimationFrame(resolve))
     chart?.resize()
+    thicknessChart?.resize()
+    scheduleMainCursor()
+    scheduleThicknessCursor()
+    scheduleThicknessRebuild()
+})
+
+watch(
+    () => [result.value, sectionStore.corridor, sectionStore.ringSnapshotKey,
+        sectionStore.corridorSnapshotKey, sectionStore.ringError, corridorOnly.value] as const,
+    () => {
+        scheduleMainRender()
+        scheduleThicknessRebuild()
+    },
+)
+
+watch(objectStates, () => { scheduleMainRender() }, { deep: true })
+watch(highlightedObjectCode, () => { scheduleMainRender() })
+watch(() => linkStore.selectedLayerCode, () => { scheduleThicknessRebuild() })
+watch(() => sectionStore.result?.lengthM, () => { scheduleThicknessRebuild() })
+watch(
+    () => [linkStore.effectiveS, linkStore.hoverS] as const,
+    () => { scheduleMainCursor(); scheduleThicknessCursor() },
+)
+watch(() => sectionStore.sessionEpoch, () => {
+    if (mainCursorFrame) { cancelAnimationFrame(mainCursorFrame); mainCursorFrame = 0 }
+    cancelFrameTask('section-main-chart')
+    cancelFrameTask('section-thickness')
+    thicknessRebuildPending = false
+    if (thicknessFrame) { cancelAnimationFrame(thicknessFrame); thicknessFrame = 0 }
+    if (thicknessCursorFrame) { cancelAnimationFrame(thicknessCursorFrame); thicknessCursorFrame = 0 }
+    if (hoverFrame) { cancelAnimationFrame(hoverFrame); hoverFrame = 0 }
+    pendingPointer = null
+    lastHoverCode = null
+    try { chart?.dispatchAction({ type: 'hideTip' }) } catch { /* 图表已销毁 */ }
+    try { thicknessChart?.dispatchAction({ type: 'hideTip' }) } catch { /* 图表已销毁 */ }
 })
 
 onMounted(async () => {
     window.addEventListener('keydown', onKeydown, true)
     if (chartRef.value) {
         chart = echarts.init(chartRef.value)
-        // 点击图中对象 → 高亮同步到三维（来源记为二维侧）
         chart.on('click', (params: any) => {
-            if (params?.seriesId && params.seriesId !== '__section_highlight__') {
-                sectionStore.setHighlighted(String(params.seriesId), '2d')
+            const seriesId = params?.seriesId ? String(params.seriesId) : ''
+            if (seriesId && seriesId !== '__section_highlight__' && seriesId !== '__corridor_holes__' && seriesId !== '__borehole_labels__') {
+                linkStore.pin(seriesId, '2d')
+            }
+            const ox = Number(params?.event?.offsetX ?? params?.event?.zrX)
+            const oy = Number(params?.event?.offsetY ?? params?.event?.zrY)
+            if (Number.isFinite(ox) && Number.isFinite(oy)) {
+                const converted = pixelToSection(ox, oy)
+                if (converted) linkStore.seek(converted[0], 'chart')
             }
         })
-        resizeObserver = new ResizeObserver(() => chart?.resize())
+        const zr = chart.getZr()
+        zr.on('mousemove', (event: any) => {
+            const ox = Number(event?.offsetX)
+            const oy = Number(event?.offsetY)
+            if (!Number.isFinite(ox) || !Number.isFinite(oy)) return
+            const converted = pixelToSection(ox, oy)
+            if (!converted) return
+            pendingPointer = { s: converted[0], z: converted[1] }
+            schedulePointerHover()
+        })
+        zr.on('click', (event: any) => {
+            const ox = Number(event?.offsetX)
+            const oy = Number(event?.offsetY)
+            if (!Number.isFinite(ox) || !Number.isFinite(oy)) return
+            const converted = pixelToSection(ox, oy)
+            if (converted) linkStore.seek(converted[0], 'chart')
+        })
+        zr.on('globalout', () => { clearPointerHover() })
+        resizeObserver = new ResizeObserver(() => {
+            chart?.resize()
+            scheduleMainCursor()
+        })
         resizeObserver.observe(chartRef.value)
     }
-    // 打开剖面页签即可看图，不强依赖三维开关
+    if (thicknessRef.value) {
+        thicknessChart = echarts.init(thicknessRef.value)
+        thicknessChart.on('click', (params: any) => {
+            const ox = Number(params?.event?.offsetX ?? params?.event?.zrX)
+            const oy = Number(params?.event?.offsetY ?? params?.event?.zrY)
+            if (Number.isFinite(ox) && Number.isFinite(oy)) {
+                const s = thicknessPixelToS(ox, oy)
+                if (s != null) linkStore.seek(s, 'chart')
+            } else if (Array.isArray(params?.value)) {
+                linkStore.seek(Number(params.value[0]), 'chart')
+            }
+        })
+        const zr = thicknessChart.getZr()
+        zr.on('mousemove', (event: any) => {
+            const ox = Number(event?.offsetX)
+            const oy = Number(event?.offsetY)
+            if (!Number.isFinite(ox) || !Number.isFinite(oy)) return
+            const s = thicknessPixelToS(ox, oy)
+            if (s != null) linkStore.hoverSAt(s, 'chart')
+        })
+        zr.on('click', (event: any) => {
+            const ox = Number(event?.offsetX)
+            const oy = Number(event?.offsetY)
+            if (!Number.isFinite(ox) || !Number.isFinite(oy)) return
+            const s = thicknessPixelToS(ox, oy)
+            if (s != null) linkStore.seek(s, 'chart')
+        })
+        zr.on('globalout', () => { linkStore.hoverSAt(null, 'chart') })
+        thicknessObserver = new ResizeObserver(() => {
+            thicknessChart?.resize()
+            scheduleThicknessRebuild()
+        })
+        thicknessObserver.observe(thicknessRef.value)
+    }
     if (!result.value) await sectionStore.ensureLoaded()
-    renderChart()
+    thicknessRebuildPending = false
+    renderMainChart()
+    rebuildThickness()
 })
 
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeydown, true)
+    if (mainCursorFrame) cancelAnimationFrame(mainCursorFrame)
+    if (hoverFrame) cancelAnimationFrame(hoverFrame)
+    if (thicknessFrame) cancelAnimationFrame(thicknessFrame)
+    if (thicknessCursorFrame) cancelAnimationFrame(thicknessCursorFrame)
+    cancelFrameTask('section-main-chart')
+    cancelFrameTask('section-thickness')
     resizeObserver?.disconnect()
+    thicknessObserver?.disconnect()
+    try { chart?.dispatchAction({ type: 'hideTip' }) } catch { /* ignore */ }
+    try { thicknessChart?.dispatchAction({ type: 'hideTip' }) } catch { /* ignore */ }
     chart?.dispose()
+    thicknessChart?.dispose()
     chart = null
+    thicknessChart = null
 })
-
-// 环数据 / 显隐 / 透明度 / 高亮任一变化都整图重绘（27 环量级，开销可忽略）
-watch(
-    () => [result.value, corridor.value, objectStates.value, highlightedObjectCode.value] as const,
-    () => { renderChart() },
-    { deep: true },
-)
 </script>
 
 <style scoped>
 .section-profile {
+    position: relative;
     width: 100%;
     height: 100%;
+    box-sizing: border-box;
     display: grid;
-    grid-template-columns: 210px minmax(300px, 1fr);
-    /* 首行放工具栏/状态，第二行才是对象列表与图；告警多少不影响列布局 */
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 8px 14px;
-    margin: 0 auto;
+    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 5px 8px 4px;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .section-profile.fullscreen {
@@ -466,17 +943,34 @@ watch(
     grid-row: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
 }
 
 .profile-toolbar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
 }
 
-.line-meta { flex: 1; color: #a9bed4; font: 11px Consolas, monospace; }
+.line-meta { flex: 1; min-width: 0; color: #a9bed4; font: 10.5px Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 告警浮层：不参与网格高度，避免 stale 切换时图表 resize 抖动 */
+.profile-alerts {
+    position: absolute;
+    top: 30px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: min(520px, 70%);
+    pointer-events: none;
+}
+.profile-alerts > * { pointer-events: auto; }
+.profile-alert { padding: 3px 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .45); }
+.profile-alert :deep(.el-alert__title) { font-size: 10px; line-height: 1.4; }
+.profile-alert :deep(.el-alert__content) { display: flex; align-items: center; gap: 6px; }
 
 .object-list {
     grid-column: 1;
@@ -484,143 +978,122 @@ watch(
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 10px 12px;
+    padding: 7px 8px;
     border-left: 2px solid #57def4;
     background: #0a111d;
     overflow-y: auto;
 }
 
-.list-head {
-    color: #6f8aa6;
-    font: 8px Bahnschrift;
-    letter-spacing: .13em;
-    margin-bottom: 8px;
-}
+.list-head { color: #6f8aa6; font: 8px Bahnschrift; letter-spacing: .13em; margin-bottom: 5px; }
 
 .object-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: #a9bed4;
-    font-size: 11px;
-    cursor: pointer;
-    text-align: left;
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    border: 1px solid transparent; background: transparent; color: #a9bed4;
+    font-size: 10.5px; cursor: pointer; text-align: left;
 }
+.object-item:hover { background: #111d2e; color: #e8f0fa; }
+.object-item.highlighted { border-color: rgba(87, 222, 244, .55); background: rgba(87, 222, 244, .1); color: #e8f0fa; }
+.object-item.hidden { opacity: .45; }
+.color-chip { flex: none; width: 9px; height: 9px; border: 1px solid rgba(255, 255, 255, .25); }
+.object-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.object-area { font: 8.5px Bahnschrift; color: #7c93ab; }
 
-.object-item:hover {
-    background: #111d2e;
-    color: #e8f0fa;
-}
+.item-controls { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1e3149; }
+.ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; font-size: 9.5px; color: #a9bed4; }
+.ctl-row .el-slider { flex: 1; min-width: 0; }
+.ctl-note { margin-top: 4px; font-size: 8.5px; line-height: 1.5; color: #6f8aa6; }
+.list-empty { margin: auto; color: #6f8aa6; font-size: 10px; text-align: center; line-height: 1.7; }
+.geometry-note { margin: 6px 0; padding: 5px 6px; border-left: 2px solid #304760; background: #111d2e; color: #7c93ab; font-size: 8.5px; line-height: 1.5; }
 
-.object-item.highlighted {
-    border-color: rgba(87, 222, 244, .55);
-    background: rgba(87, 222, 244, .1);
-    color: #e8f0fa;
-}
-
-.object-item.hidden {
-    opacity: .45;
-}
-
-.color-chip {
-    flex: none;
-    width: 10px;
-    height: 10px;
-    border: 1px solid rgba(255, 255, 255, .25);
-}
-
-.object-name {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.object-area {
-    font: 9px Bahnschrift;
-    color: #7c93ab;
-}
-
-.item-controls {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #1e3149;
-}
-
-.ctl-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 0;
-    font-size: 10px;
-    color: #a9bed4;
-}
-
-.ctl-row .el-slider {
-    flex: 1;
-    min-width: 0;
-}
-
-.ctl-note {
-    margin-top: 8px;
-    font-size: 9px;
-    line-height: 1.6;
-    color: #6f8aa6;
-}
-
-.list-empty {
-    margin: auto;
-    color: #6f8aa6;
-    font-size: 11px;
-    text-align: center;
-    line-height: 1.8;
-}
-
-/* 对“层内看起来空了一段”的一句解释：真实夹层/尖灭，不是数据缺失 */
-.geometry-note {
-    margin: 8px 0 10px;
-    padding: 6px 8px;
-    border-left: 2px solid #304760;
-    background: #111d2e;
-    color: #7c93ab;
-    font-size: 9px;
-    line-height: 1.6;
-}
-
-.profile-chart {
+.profile-body {
     grid-column: 2;
     grid-row: 2;
     min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
+    gap: 8px;
+}
+.main-column {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(96px, 1.65fr) minmax(58px, 1fr);
+    gap: 5px;
+}
+.profile-chart {
+    min-width: 0;
+    min-height: 0;
     height: 100%;
     background: #0b1420;
     border: 1px solid #1e3149;
 }
-
-/* V2 深色主题：工具栏与 Element Plus 控件统一到工作台配色 */
-.profile-toolbar :deep(.el-tag) {
-    background: rgba(87, 222, 244, .1);
-    border-color: rgba(87, 222, 244, .4);
-    color: #57def4;
+.thickness-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0b1420;
+    border: 1px solid #1e3149;
 }
-
-.profile-toolbar :deep(.el-button) {
-    background: #111d2e;
-    border-color: #304760;
-    color: #a9bed4;
+.thickness-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 1px 6px 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
 }
+.th-kicker { font: 8px Bahnschrift, sans-serif; letter-spacing: .12em; color: #57def4; }
+.th-layer { font-size: 10px; color: #cfe0ef; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.th-status { font-size: 8.5px; color: #7c93ab; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.th-status.warn { color: #f4c46b; }
+.thickness-chart { flex: 1; min-height: 0; min-width: 0; width: 100%; }
+.trend-column { min-width: 0; min-height: 0; }
 
-.profile-toolbar :deep(.el-button:hover) {
-    border-color: #57def4;
-    color: #e8f0fa;
-    background: #16263a;
+.profile-readout {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex: none;
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 2px 8px;
+    background: #0a111d;
+    border: 1px solid #1e3149;
+    color: #7c93ab;
+    font: 9.5px Consolas, monospace;
+    white-space: nowrap;
+    overflow: hidden;
 }
+.profile-readout b { color: #cfe0ef; font-weight: 500; }
+.profile-readout .ro-strong { color: #f4c46b; }
+.profile-readout .ro-notice { color: #f4c46b; overflow: hidden; text-overflow: ellipsis; }
+.ro-segments { color: #a9bed4; overflow: hidden; text-overflow: ellipsis; }
 
+.profile-toolbar :deep(.el-tag) { background: rgba(87, 222, 244, .1); border-color: rgba(87, 222, 244, .4); color: #57def4; }
+.profile-toolbar :deep(.el-button) { background: #111d2e; border-color: #304760; color: #a9bed4; }
+.profile-toolbar :deep(.el-button:hover) { border-color: #57def4; color: #e8f0fa; background: #16263a; }
 .object-list :deep(.el-slider__bar) { background-color: #57def4; }
 .object-list :deep(.el-switch.is-checked .el-switch__core) { background-color: #2ec9e6; border-color: #2ec9e6; }
 .object-list :deep(.el-button) { background: #111d2e; border-color: #304760; color: #a9bed4; }
 .object-list :deep(.el-button:hover) { border-color: #57def4; color: #e8f0fa; }
+
+/* 1280×800：压窄（隐藏对象列，图例功能仍在 1920 使用），保证主图≥440 / 趋势≥220 */
+@media (max-width: 1499px) {
+    .section-profile { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 3px; gap: 4px 0; }
+    .object-list { display: none; }
+    .profile-body { grid-column: 1; grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr); gap: 6px; }
+    .profile-readout { gap: 8px; font-size: 8.5px; padding: 2px 4px; }
+    .line-meta { font-size: 9px; }
+    .profile-toolbar { gap: 5px; }
+}
+@media (max-width: 1499px) and (max-height: 900px) {
+    .profile-head { gap: 2px; }
+    .profile-toolbar :deep(.el-tag) { display: none; }
+}
 </style>

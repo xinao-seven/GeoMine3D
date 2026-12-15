@@ -21,7 +21,7 @@
 [PASS] 请求 modelVersionId = 目标版本  modelVersionId=7
 [PASS] 请求端点 A/B 为 B—B′ 精确值  {"a":{"x":37421672.485,"y":4300144.085},"b":{"x":37434472.485,"y":4300144.085}}
 [PASS] 请求走廊半宽 = 300 m  corridorHalfWidthM=300
-[PASS] 响应 HTTP 200 且带 X-Trace-Id  HTTP 200 traceId=ab045de948f4453686f7f72fd9363c89
+[PASS] 响应 HTTP 200 且带 X-Trace-Id  HTTP 200 traceId=aebb9ece93f14916a1a27de6e8dcc14e
 [PASS] 浏览器收到的响应 = 8 对象 / 27 环  8 / 27
 [PASS] 浏览器收到的响应无跳过层  skipped=[]
 [PASS] 启用后 GPU 几何数增加  4 → 20
