@@ -1,0 +1,178 @@
+{
+  "schema": "p7b-formal-bookmark-result-v1",
+  "createdAtUtc": "2026-12-16T05:46:05Z",
+  "apiBase": "http://127.0.0.1:18080",
+  "actor": {
+    "id": "1",
+    "username": "admin",
+    "role": "ADMIN"
+  },
+  "requestPayload": {
+    "modelVersionId": "7",
+    "name": "B—B′ 主剖面",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300.0,
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "camera": {
+      "up": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "zoom": 1.5,
+      "targetM": {
+        "x": 37428072.485,
+        "y": 4300344.085,
+        "z": 1100.0
+      },
+      "positionM": {
+        "x": 37428072.485,
+        "y": 4300144.085,
+        "z": 1500.0
+      }
+    },
+    "layerStates": [
+      {
+        "opacity": 0.4,
+        "visible": false,
+        "objectCode": "L01"
+      },
+      {
+        "opacity": 0.65,
+        "visible": true,
+        "objectCode": "L02"
+      }
+    ]
+  },
+  "createStatus": 201,
+  "created": {
+    "id": "91",
+    "modelVersionId": "7",
+    "name": "B—B′ 主剖面",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300.0,
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "camera": {
+      "positionM": {
+        "x": 37428072.485,
+        "y": 4300144.085,
+        "z": 1500.0
+      },
+      "targetM": {
+        "x": 37428072.485,
+        "y": 4300344.085,
+        "z": 1100.0
+      },
+      "up": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "zoom": 1.5
+    },
+    "layerStates": [
+      {
+        "objectCode": "L01",
+        "visible": false,
+        "opacity": 0.4
+      },
+      {
+        "objectCode": "L02",
+        "visible": true,
+        "opacity": 0.65
+      }
+    ],
+    "ownerId": "1",
+    "updatedAt": "2026-12-16T05:46:04.307389100Z"
+  },
+  "readBack": {
+    "id": "91",
+    "modelVersionId": "7",
+    "name": "B—B′ 主剖面",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300.0,
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "camera": {
+      "positionM": {
+        "x": 37428072.485,
+        "y": 4300144.085,
+        "z": 1500.0
+      },
+      "targetM": {
+        "x": 37428072.485,
+        "y": 4300344.085,
+        "z": 1100.0
+      },
+      "up": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "zoom": 1.5
+    },
+    "layerStates": [
+      {
+        "objectCode": "L01",
+        "visible": false,
+        "opacity": 0.4
+      },
+      {
+        "objectCode": "L02",
+        "visible": true,
+        "opacity": 0.65
+      }
+    ],
+    "ownerId": "1",
+    "updatedAt": "2026-12-16T05:46:04.307389Z"
+  },
+  "listMeta": {
+    "page": 1,
+    "pageSize": 50,
+    "total": 1
+  },
+  "listIds": [
+    "91"
+  ],
+  "checks": {
+    "create_201": true,
+    "id_is_numeric_string": true,
+    "name_matches": true,
+    "owner_admin_1": true,
+    "model_version_7": true,
+    "a_matches_84": true,
+    "b_matches_84": true,
+    "half_width_300": true,
+    "retained_side_LEFT": true,
+    "display_z_scale_20": true,
+    "camera_matches_84": true,
+    "layer_states_match_84": true,
+    "list_total_1": true,
+    "list_contains_id": true,
+    "list_item_matches_read": true
+  },
+  "ok": true
+}

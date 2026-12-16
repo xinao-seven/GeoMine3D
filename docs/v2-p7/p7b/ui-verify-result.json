@@ -1,0 +1,403 @@
+{
+  "startedAt": "2026-12-16T05:56:20.310Z",
+  "base": "http://127.0.0.1:5185",
+  "checks": [
+    {
+      "name": "冷启动 / -> /workspace/7?version=7 就绪（锦界煤矿三维地质模型，8 层已载）",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7\",\"projectIdentity\":\"锦界煤矿三维地质模型\"}"
+    },
+    {
+      "name": "单项目：无旧项目选择器，旧测试项目名不出现",
+      "ok": true,
+      "detail": "{\"projectSwitchCount\":0,\"oldProjectNamesFound\":[]}"
+    },
+    {
+      "name": "默认活动版本为版本 7（v1 · READY · 活动；rail v1）",
+      "ok": true,
+      "detail": "{\"versionTrigger\":\"v1 · READY · 活动\",\"railVersion\":\"v1\"}"
+    },
+    {
+      "name": "版本选择器仅含 2 个 READY 版本：v1（正式版 7）与 v2（资源源版本 8），无旧测试版本",
+      "ok": true,
+      "detail": "{\"head\":\"项目版本project 7\",\"versionItems\":[\"v2历史版本模型生成示例 · READY · 2026/12/10 15:10:27\",\"v1活动hybrid_five_unit_gpr_engineering_20261204 · READY · 2026/12/10 00:53:37\"],\"allItems\":[\"v2历史版本模型生成示例 · READY · 2026/12/10 15:10:27\",\"v1活动hybrid_five_unit_gpr_engineering_20261204 · READY · 2026/12/10 00:53:37\",\"回到活动版本\"]}"
+    },
+    {
+      "name": "资源树：地层 8 / 钻孔 182，展开显示「展示快照 · 版本 ID 8 · 3268 层段」与 182 孔全量实测",
+      "ok": true,
+      "detail": "{\"treeCounts\":{\"stratum\":\"地层 8/8\",\"borehole\":\"钻孔 按需\",\"roadway\":\"巷道 按需\",\"workingFace\":\"工作面 按需\"},\"treeCountsAfter\":{\"stratum\":\"地层 8/8\",\"borehole\":\"钻孔 0/182\",\"roadway\":\"巷道 按需\",\"workingFace\":\"工作面 按需\"},\"boreholeHeader\":\"钻孔 按需\",\"boreholeHeaderAfter\":\"钻孔 0/182\",\"holeSource\":\"展示快照 · 版本 ID 8 · 3268 层段 剖面/虚拟孔分析使用当前展示的 182 孔全量实测层段\"}"
+    },
+    {
+      "name": "版本选择器切换到版本 8：/workspace/7?version=8，rail v2 · READY · 历史版本",
+      "ok": true,
+      "detail": "{\"v8State\":{\"url\":\"/workspace/7?version=8\",\"railVersion\":\"v2\",\"versionTrigger\":\"v2 · READY · 历史版本\",\"contextKey\":\"java|7|8|7\",\"bodyText\":\"G\\nGEOMINE\\nV2\\nACTIVE PROJECT\\n锦界煤矿三维地质模型\\nv2 · READY · 历史版本\\n01\\n模型\\n02\\n分析\\n03\\n统计\\nv2\\nWORKBENCH / 模型\\n资源与图层\\n8 / 8 已载\\n一键加载 · 1 组\\n配置\\n合并地层\\n地层\\n8/8\\n加载\\n◉\\nL01\\n风积砂层\\n已载\\n↻\\n×\\n◉\\nL02\\n土层\\n已载\\n↻\\n×\\n◉\\nU04F1\\n砂岩\\n已载\\n↻\\n×\\n◉\\nU04F2\\n粉砂岩\\n已载\\n↻\\n×\\n◉\\nU04F3\\n泥岩\\n已载\\n↻\\n×\\n◉\\nC22\\n局部煤2-2\\n已\"},\"previousContextKey\":\"java|7|7|7\"}"
+    },
+    {
+      "name": "「回到活动版本」回到版本 7（?version=7，v1 · READY · 活动）",
+      "ok": true,
+      "detail": "{\"backClicked\":true,\"backState\":{\"url\":\"/workspace/7?version=7\",\"railVersion\":\"v1\",\"versionTrigger\":\"v1 · READY · 活动\"}}"
+    },
+    {
+      "name": "统计视图 mine：加载完成，来源 RESOURCE · 版本 7 · 全量实测来自版本 8（182 孔 / 3268 段），无错误",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE\",\"ds\":{\"view\":\"mine\",\"source\":\"RESOURCE\",\"sourceVersion\":\"8\",\"boreholes\":\"182\",\"segments\":\"3268\",\"assets\":\"8\",\"roadways\":\"1\",\"workingFaces\":\"1\",\"settlement\":\"1\"},\"kpiHoles\":\"\",\"kpiSegments\":\"\",\"holeSourceNote\":\"\",\"java\":13,\"legacy\":0}"
+    },
+    {
+      "name": "统计视图 holes：加载完成，来源 RESOURCE · 版本 7 · 全量实测来自版本 8（182 孔 / 3268 段），无错误",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE\",\"ds\":{\"view\":\"holes\",\"source\":\"RESOURCE\",\"sourceVersion\":\"8\",\"boreholes\":\"182\",\"segments\":\"3268\",\"assets\":\"8\",\"roadways\":\"1\",\"workingFaces\":\"1\",\"settlement\":\"1\"},\"kpiHoles\":\"钻孔数 182孔 全量实测 · RESOURCE\",\"kpiSegments\":\"层段数 3268段 全部层段（含零厚）\",\"holeSourceNote\":\"当前模型 7 · 全量实测来自版本 8\",\"java\":13,\"legacy\":0}"
+    },
+    {
+      "name": "统计视图 strata：加载完成，来源 RESOURCE · 版本 7 · 全量实测来自版本 8（182 孔 / 3268 段），无错误",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE\",\"ds\":{\"view\":\"strata\",\"source\":\"RESOURCE\",\"sourceVersion\":\"8\",\"boreholes\":\"182\",\"segments\":\"3268\",\"assets\":\"8\",\"roadways\":\"1\",\"workingFaces\":\"1\",\"settlement\":\"1\"},\"kpiHoles\":\"\",\"kpiSegments\":\"\",\"holeSourceNote\":\"\",\"java\":13,\"legacy\":0}"
+    },
+    {
+      "name": "统计视图 engineering：加载完成，来源 RESOURCE · 版本 7 · 全量实测来自版本 8（182 孔 / 3268 段），无错误",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE\",\"ds\":{\"view\":\"engineering\",\"source\":\"RESOURCE\",\"sourceVersion\":\"8\",\"boreholes\":\"182\",\"segments\":\"3268\",\"assets\":\"8\",\"roadways\":\"1\",\"workingFaces\":\"1\",\"settlement\":\"1\"},\"kpiHoles\":\"\",\"kpiSegments\":\"\",\"holeSourceNote\":\"\",\"java\":13,\"legacy\":0}"
+    },
+    {
+      "name": "剖面 B—B' 就绪：剖面图 canvas + 走廊 16 / 305（资源树全量实测）",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=section\",\"readout\":\"选层 L01 风积砂层 里程 — 顶/底 — / — m 合计厚 — 已算 0 m 目标 0 m 走廊 16 孔 / 305 段 全剖面净面积：全部对象\",\"panelText\":\"Java 正式版本分析\\nA(37421672.485, 4300144.085) → B(37434472.485, 4300144.085) · 12800.00 m · ±300 m\\n导出 PNG\\n全屏读图\\nSECTION OBJECTS\\n风积砂层\\n326,773\\n土层\\n219,799\\n砂岩\\n391,214\\n粉砂岩\"}"
+    },
+    {
+      "name": "书签列表仅 1 条正式书签「B—B′ 主剖面」（12800.00 m · 左侧 · 20×）",
+      "ok": true,
+      "detail": "{\"bmCount\":1,\"bmItems\":[\"B—B′ 主剖面 12800.00 m · 左侧 · 20×\"]}"
+    },
+    {
+      "name": "点击书签恢复成功：列表项激活、无告警/错误、剖面读数仍在",
+      "ok": true,
+      "detail": "{\"restored\":1,\"active\":\"B—B′ 主剖面 12800.00 m · 左侧 · 20×\",\"warn\":\"\",\"note\":\"\",\"error\":\"\",\"readout\":\"选层 L02 土层 里程 — 顶/底 — / — m 合计厚 — 已算 0 m 目标 0 m 走廊 16 孔 / 305 段 全剖面净面积：全部对象\"}"
+    },
+    {
+      "name": "刷新后状态保持：/workspace/7?version=7、v1、单一项目、书签 B—B′ 主剖面仍可读",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=section\",\"railVersion\":\"v1\",\"projectIdentity\":\"锦界煤矿三维地质模型\",\"bmCount\":1,\"bmText\":\"B—B′ 主剖面 12800.00 m · 左侧 · 20×\",\"sectionReady\":true,\"warn\":\"\"}"
+    },
+    {
+      "name": "沉陷场面板可用：显示最大下沉量/阶段与正式沉陷场（formal_8obj_pim_v1）",
+      "ok": true,
+      "detail": "{\"url\":\"/workspace/7?version=7&mode=settlement\",\"stageMax\":\"3.906 m\",\"panelText\":\"ANALYSIS / SETTLEMENT 沉陷对比 可用 模拟数据 · 非实测 数据源：Java 版本 7 · 1 份场 启用沉陷对比 启用后按阶段切换位移场 阶段动画 已暂停 播放 0/3/6/12 月 速度 1.00× 导出 0/3/6/12 月帧序列 只在沉陷对比开启时可用；关闭沉陷或切版本立即停止。画面持续标注“模拟数据 · 非实测”。 阶段 12 个月 0 月 3 月 6 月 12 月 阶段最大 |dz| 3.906 m 曲线当前层 L01 基线对比 基线开关只把位移与着色 uniform 置零，几何、机位与阶段选择都保持不变。 显示 8× 夸大 着色 |dz| 真实米 合位移 地层原色 0 3.906 m 色带与读数按真实米归一化；竖向 20× 仅作用于场景显示。 对象 / 顶点 8 / 344,047 绑定层 / 顶点 0 / 0 最终最大 |dz| 3.906 m 数据哈希 413309872f…f13418 几何基准 基线网格（拾取/剖切） 沉陷曲线 12800.0 m · L01 开启后按有效 A/B（无编辑即 B—B′）自动按当前层采样；曲线按场哈希/线/层/期\",\"hasFieldName\":false,\"hasLayerSelect\":false,\"hasPlayback\":true}"
+    },
+    {
+      "name": "虚拟孔面板可用：低栏出现并完成取样（result=1、选中层/顶底深、邻孔列表）",
+      "ok": true,
+      "detail": "{\"dataset\":{\"vBa5519d0\":\"\",\"v-6acadf13\":\"\",\"testid\":\"virtual-borehole-panel\",\"pointX\":\"37428072.485\",\"pointY\":\"4300144.085\",\"selectedLayer\":\"煤3-1\",\"selectedTop\":\"104.83\",\"selectedBottom\":\"108.08\",\"selectedNeighbor\":\"\",\"neighborMark\":\"none\",\"neighborsEmpty\":\"0\",\"result\":\"1\"},\"hasNeighbors\":8,\"error\":\"\",\"panelText\":\"虚拟孔分层柱（深度向下） 煤3-1 · 3.24 m 深度 0 → 146.87 m · 选段 煤3-1 最近 8 邻孔 · 距离条形图（点击标记同源实孔） J707 186.95 m 最近 J607 937.47 m J807 1086.40 m J706 1146.31 m J608 1230.04 m J808 \"}"
+    },
+    {
+      "name": "全程 Java-only：无 /api、/static、/data、fixture/v2-mock 旧路径请求",
+      "ok": true,
+      "detail": "{\"legacyCount\":0,\"legacy\":[]}"
+    },
+    {
+      "name": "全程无页面异常与 console error",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "routes": [
+    {
+      "step": "stats-mine",
+      "state": {
+        "url": "/workspace/7?version=7&mode=statistics&stat=mine&scope=RESOURCE",
+        "dataset": {
+          "vA22aebbf": "",
+          "v-31a08cab": "",
+          "testid": "statistics-panel",
+          "view": "mine",
+          "source": "RESOURCE",
+          "unit": "m",
+          "binCount": "8",
+          "loading": "0",
+          "loaded": "1",
+          "assetsCount": "8",
+          "layersCount": "8",
+          "boreholesCount": "182",
+          "segmentsCount": "3268",
+          "roadwaysCount": "1",
+          "workingfacesCount": "1",
+          "settlementCount": "1",
+          "thicknessValid": "3268",
+          "thicknessMissing": "0",
+          "thicknessNegative": "0",
+          "thicknessZero": "4",
+          "thicknessBinTotal": "3268",
+          "thicknessMin": "0",
+          "thicknessMax": "107.01",
+          "thicknessBins": "[{\"index\":0,\"start\":0,\"end\":13.37625,\"startM\":0,\"endM\":13.37625,\"label\":\"0.0–13.4\",\"count\":2746},{\"index\":1,\"start\":13.37625,\"end\":26.7525,\"startM\":13.37625,\"endM\":26.7525,\"label\":\"13.4–26.8\",\"count\":329},{\"index\":2,\"start\":26.7525,\"end\":40.128750000000004,\"startM\":26.7525,\"endM\":40.128750000000004,\"label\":\"26.8–40.1\",\"count\":100},{\"index\":3,\"start\":40.128750000000004,\"end\":53.505,\"startM\":40.128750000000004,\"endM\":53.505,\"label\":\"40.1–53.5\",\"count\":36},{\"index\":4,\"start\":53.505,\"end\":66.88125000000001,\"startM\":53.505,\"endM\":66.88125000000001,\"label\":\"53.5–66.9\",\"count\":31},{\"index\":5,\"start\":66.88125000000001,\"end\":80.25750000000001,\"startM\":66.88125000000001,\"endM\":80.25750000000001,\"label\":\"66.9–80.3\",\"count\":16},{\"index\":6,\"start\":80.25750000000001,\"end\":93.63375,\"startM\":80.25750000000001,\"endM\":93.63375,\"label\":\"80.3–93.6\",\"count\":8},{\"index\":7,\"start\":93.63375,\"end\":107.01,\"startM\":93.63375,\"endM\":107.01,\"label\":\"93.6–107.0\",\"count\":2}]",
+          "elevationValid": "182",
+          "elevationMissing": "0",
+          "elevationBinTotal": "182",
+          "elevationMin": "1145.66",
+          "elevationMax": "1303.7",
+          "elevationBins": "[{\"index\":0,\"start\":1145.66,\"end\":1165.415,\"startM\":1145.66,\"endM\":1165.415,\"label\":\"1145.7–1165.4\",\"count\":11},{\"index\":1,\"start\":1165.415,\"end\":1185.17,\"startM\":1165.415,\"endM\":1185.17,\"label\":\"1165.4–1185.2\",\"count\":23},{\"index\":2,\"start\":1185.17,\"end\":1204.9250000000002,\"startM\":1185.17,\"endM\":1204.9250000000002,\"label\":\"1185.2–1204.9\",\"count\":39},{\"index\":3,\"start\":1204.9250000000002,\"end\":1224.68,\"startM\":1204.9250000000002,\"endM\":1224.68,\"label\":\"1204.9–1224.7\",\"count\":35},{\"index\":4,\"start\":1224.68,\"end\":1244.435,\"startM\":1224.68,\"endM\":1244.435,\"label\":\"1224.7–1244.4\",\"count\":35},{\"index\":5,\"start\":1244.435,\"end\":1264.19,\"startM\":1244.435,\"endM\":1264.19,\"label\":\"1244.4–1264.2\",\"count\":23},{\"index\":6,\"start\":1264.19,\"end\":1283.9450000000002,\"startM\":1264.19,\"endM\":1283.9450000000002,\"label\":\"1264.2–1283.9\",\"count\":10},{\"index\":7,\"start\":1283.9450000000002,\"end\":1303.7,\"startM\":1283.9450000000002,\"endM\":1303.7,\"label\":\"1283.9–1303.7\",\"count\":6}]",
+          "contextKey": "java|7|7|7",
+          "projectId": "7",
+          "versionId": "7",
+          "sourceVersion": "8",
+          "lastLoaded": "1797400586419",
+          "filterActive": "0",
+          "filterHit": "182",
+          "filterTotal": "182",
+          "assetsError": "0",
+          "boreholesError": "0",
+          "auxiliaryError": "0",
+          "settlementError": "0"
+        },
+        "viewPresent": true,
+        "viewText": "MINE / VERSION 矿区与版本 READY 锦界煤矿三维地质模型 Gauss-Kruger · 竖向 20× 项目 ID 7 版本 ID 7 版本号 1 状态 READY 工程原点 / m X 37428072.485 · Y 4300144.085 · Z 1149.659 显示倍率 20× 目录哈希 0f335cc82a03… 孔快照哈希 6dbdabd62f34… 当前模型 7 · 全量实测来自版本 8 RESOURCE TOTALS 资源总数 全量实测 地层对象 8个 /assets · 过滤辅助资产 层位去重 8层 /assets · 正式编码优先 钻孔 182孔 /boreholes · RESOURCE 层段",
+        "kpiHoles": "",
+        "kpiSegments": "",
+        "holeSourceNote": "",
+        "errorsEl": false,
+        "errorAttrs": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "javaRequests": 13,
+      "legacyRequests": 0
+    },
+    {
+      "step": "stats-holes",
+      "state": {
+        "url": "/workspace/7?version=7&mode=statistics&stat=holes&scope=RESOURCE",
+        "dataset": {
+          "vA22aebbf": "",
+          "v-31a08cab": "",
+          "testid": "statistics-panel",
+          "view": "holes",
+          "source": "RESOURCE",
+          "unit": "m",
+          "binCount": "8",
+          "loading": "0",
+          "loaded": "1",
+          "assetsCount": "8",
+          "layersCount": "8",
+          "boreholesCount": "182",
+          "segmentsCount": "3268",
+          "roadwaysCount": "1",
+          "workingfacesCount": "1",
+          "settlementCount": "1",
+          "thicknessValid": "3268",
+          "thicknessMissing": "0",
+          "thicknessNegative": "0",
+          "thicknessZero": "4",
+          "thicknessBinTotal": "3268",
+          "thicknessMin": "0",
+          "thicknessMax": "107.01",
+          "thicknessBins": "[{\"index\":0,\"start\":0,\"end\":13.37625,\"startM\":0,\"endM\":13.37625,\"label\":\"0.0–13.4\",\"count\":2746},{\"index\":1,\"start\":13.37625,\"end\":26.7525,\"startM\":13.37625,\"endM\":26.7525,\"label\":\"13.4–26.8\",\"count\":329},{\"index\":2,\"start\":26.7525,\"end\":40.128750000000004,\"startM\":26.7525,\"endM\":40.128750000000004,\"label\":\"26.8–40.1\",\"count\":100},{\"index\":3,\"start\":40.128750000000004,\"end\":53.505,\"startM\":40.128750000000004,\"endM\":53.505,\"label\":\"40.1–53.5\",\"count\":36},{\"index\":4,\"start\":53.505,\"end\":66.88125000000001,\"startM\":53.505,\"endM\":66.88125000000001,\"label\":\"53.5–66.9\",\"count\":31},{\"index\":5,\"start\":66.88125000000001,\"end\":80.25750000000001,\"startM\":66.88125000000001,\"endM\":80.25750000000001,\"label\":\"66.9–80.3\",\"count\":16},{\"index\":6,\"start\":80.25750000000001,\"end\":93.63375,\"startM\":80.25750000000001,\"endM\":93.63375,\"label\":\"80.3–93.6\",\"count\":8},{\"index\":7,\"start\":93.63375,\"end\":107.01,\"startM\":93.63375,\"endM\":107.01,\"label\":\"93.6–107.0\",\"count\":2}]",
+          "elevationValid": "182",
+          "elevationMissing": "0",
+          "elevationBinTotal": "182",
+          "elevationMin": "1145.66",
+          "elevationMax": "1303.7",
+          "elevationBins": "[{\"index\":0,\"start\":1145.66,\"end\":1165.415,\"startM\":1145.66,\"endM\":1165.415,\"label\":\"1145.7–1165.4\",\"count\":11},{\"index\":1,\"start\":1165.415,\"end\":1185.17,\"startM\":1165.415,\"endM\":1185.17,\"label\":\"1165.4–1185.2\",\"count\":23},{\"index\":2,\"start\":1185.17,\"end\":1204.9250000000002,\"startM\":1185.17,\"endM\":1204.9250000000002,\"label\":\"1185.2–1204.9\",\"count\":39},{\"index\":3,\"start\":1204.9250000000002,\"end\":1224.68,\"startM\":1204.9250000000002,\"endM\":1224.68,\"label\":\"1204.9–1224.7\",\"count\":35},{\"index\":4,\"start\":1224.68,\"end\":1244.435,\"startM\":1224.68,\"endM\":1244.435,\"label\":\"1224.7–1244.4\",\"count\":35},{\"index\":5,\"start\":1244.435,\"end\":1264.19,\"startM\":1244.435,\"endM\":1264.19,\"label\":\"1244.4–1264.2\",\"count\":23},{\"index\":6,\"start\":1264.19,\"end\":1283.9450000000002,\"startM\":1264.19,\"endM\":1283.9450000000002,\"label\":\"1264.2–1283.9\",\"count\":10},{\"index\":7,\"start\":1283.9450000000002,\"end\":1303.7,\"startM\":1283.9450000000002,\"endM\":1303.7,\"label\":\"1283.9–1303.7\",\"count\":6}]",
+          "contextKey": "java|7|7|7",
+          "projectId": "7",
+          "versionId": "7",
+          "sourceVersion": "8",
+          "lastLoaded": "1797400587389",
+          "filterActive": "0",
+          "filterHit": "182",
+          "filterTotal": "182",
+          "assetsError": "0",
+          "boreholesError": "0",
+          "auxiliaryError": "0",
+          "settlementError": "0"
+        },
+        "viewPresent": true,
+        "viewText": "BOREHOLES / SEGMENTS 钻孔与层段 当前模型 7 · 全量实测来自版本 8 钻孔数 182孔 全量实测 · RESOURCE 层段数 3268段 全部层段（含零厚） 总进尺 25399.53m 有效孔深 182 孔 · 缺失 0 孔 孔深均值 / 范围 139.558m 均值 · 42.35–287.70 m 数据不全 0孔 缺 segments 的孔单列 COLLAR ELEVATION · 每孔 1 样本 孔口高程分布 有效 182 缺失 0 均值 1216.617 m 范围 1145.66–1303.70 m THICKNESS · bottomDepthM − topDepthM 层厚分布 有效 3268 ",
+        "kpiHoles": "钻孔数 182孔 全量实测 · RESOURCE",
+        "kpiSegments": "层段数 3268段 全部层段（含零厚）",
+        "holeSourceNote": "当前模型 7 · 全量实测来自版本 8",
+        "errorsEl": false,
+        "errorAttrs": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "javaRequests": 13,
+      "legacyRequests": 0
+    },
+    {
+      "step": "stats-strata",
+      "state": {
+        "url": "/workspace/7?version=7&mode=statistics&stat=strata&scope=RESOURCE",
+        "dataset": {
+          "vA22aebbf": "",
+          "v-31a08cab": "",
+          "testid": "statistics-panel",
+          "view": "strata",
+          "source": "RESOURCE",
+          "unit": "m",
+          "binCount": "8",
+          "loading": "0",
+          "loaded": "1",
+          "assetsCount": "8",
+          "layersCount": "8",
+          "boreholesCount": "182",
+          "segmentsCount": "3268",
+          "roadwaysCount": "1",
+          "workingfacesCount": "1",
+          "settlementCount": "1",
+          "thicknessValid": "3268",
+          "thicknessMissing": "0",
+          "thicknessNegative": "0",
+          "thicknessZero": "4",
+          "thicknessBinTotal": "3268",
+          "thicknessMin": "0",
+          "thicknessMax": "107.01",
+          "thicknessBins": "[{\"index\":0,\"start\":0,\"end\":13.37625,\"startM\":0,\"endM\":13.37625,\"label\":\"0.0–13.4\",\"count\":2746},{\"index\":1,\"start\":13.37625,\"end\":26.7525,\"startM\":13.37625,\"endM\":26.7525,\"label\":\"13.4–26.8\",\"count\":329},{\"index\":2,\"start\":26.7525,\"end\":40.128750000000004,\"startM\":26.7525,\"endM\":40.128750000000004,\"label\":\"26.8–40.1\",\"count\":100},{\"index\":3,\"start\":40.128750000000004,\"end\":53.505,\"startM\":40.128750000000004,\"endM\":53.505,\"label\":\"40.1–53.5\",\"count\":36},{\"index\":4,\"start\":53.505,\"end\":66.88125000000001,\"startM\":53.505,\"endM\":66.88125000000001,\"label\":\"53.5–66.9\",\"count\":31},{\"index\":5,\"start\":66.88125000000001,\"end\":80.25750000000001,\"startM\":66.88125000000001,\"endM\":80.25750000000001,\"label\":\"66.9–80.3\",\"count\":16},{\"index\":6,\"start\":80.25750000000001,\"end\":93.63375,\"startM\":80.25750000000001,\"endM\":93.63375,\"label\":\"80.3–93.6\",\"count\":8},{\"index\":7,\"start\":93.63375,\"end\":107.01,\"startM\":93.63375,\"endM\":107.01,\"label\":\"93.6–107.0\",\"count\":2}]",
+          "elevationValid": "182",
+          "elevationMissing": "0",
+          "elevationBinTotal": "182",
+          "elevationMin": "1145.66",
+          "elevationMax": "1303.7",
+          "elevationBins": "[{\"index\":0,\"start\":1145.66,\"end\":1165.415,\"startM\":1145.66,\"endM\":1165.415,\"label\":\"1145.7–1165.4\",\"count\":11},{\"index\":1,\"start\":1165.415,\"end\":1185.17,\"startM\":1165.415,\"endM\":1185.17,\"label\":\"1165.4–1185.2\",\"count\":23},{\"index\":2,\"start\":1185.17,\"end\":1204.9250000000002,\"startM\":1185.17,\"endM\":1204.9250000000002,\"label\":\"1185.2–1204.9\",\"count\":39},{\"index\":3,\"start\":1204.9250000000002,\"end\":1224.68,\"startM\":1204.9250000000002,\"endM\":1224.68,\"label\":\"1204.9–1224.7\",\"count\":35},{\"index\":4,\"start\":1224.68,\"end\":1244.435,\"startM\":1224.68,\"endM\":1244.435,\"label\":\"1224.7–1244.4\",\"count\":35},{\"index\":5,\"start\":1244.435,\"end\":1264.19,\"startM\":1244.435,\"endM\":1264.19,\"label\":\"1244.4–1264.2\",\"count\":23},{\"index\":6,\"start\":1264.19,\"end\":1283.9450000000002,\"startM\":1264.19,\"endM\":1283.9450000000002,\"label\":\"1264.2–1283.9\",\"count\":10},{\"index\":7,\"start\":1283.9450000000002,\"end\":1303.7,\"startM\":1283.9450000000002,\"endM\":1303.7,\"label\":\"1283.9–1303.7\",\"count\":6}]",
+          "contextKey": "java|7|7|7",
+          "projectId": "7",
+          "versionId": "7",
+          "sourceVersion": "8",
+          "lastLoaded": "1797400588384",
+          "filterActive": "0",
+          "filterHit": "182",
+          "filterTotal": "182",
+          "assetsError": "0",
+          "boreholesError": "0",
+          "auxiliaryError": "0",
+          "settlementError": "0"
+        },
+        "viewPresent": true,
+        "viewText": "STRATA / CATALOG 地层模型 全部类型 MODEL COMPOSITION · 经 domain/geology.ts 过滤 模型构成 /assets · 辅助资产不计入 地层对象 8个 过滤 roadway / workingFace 等辅助资产 层位去重 8层 正式 layerCode → 目录名称 → 对象 code 显式对象 5个 kind = explicit 隐式对象 3个 kind = implicit 其他对象 0个 其他 kind 哈希齐备 8/ 8 render + shell 均已登记 共享几何 8个 sharedGeometry=true 未识别对象 0个 缺全部标识单列，不合并成一层 LAYE",
+        "kpiHoles": "",
+        "kpiSegments": "",
+        "holeSourceNote": "",
+        "errorsEl": false,
+        "errorAttrs": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "javaRequests": 13,
+      "legacyRequests": 0
+    },
+    {
+      "step": "stats-engineering",
+      "state": {
+        "url": "/workspace/7?version=7&mode=statistics&stat=engineering&scope=RESOURCE",
+        "dataset": {
+          "vA22aebbf": "",
+          "v-31a08cab": "",
+          "testid": "statistics-panel",
+          "view": "engineering",
+          "source": "RESOURCE",
+          "unit": "m",
+          "binCount": "8",
+          "loading": "0",
+          "loaded": "1",
+          "assetsCount": "8",
+          "layersCount": "8",
+          "boreholesCount": "182",
+          "segmentsCount": "3268",
+          "roadwaysCount": "1",
+          "workingfacesCount": "1",
+          "settlementCount": "1",
+          "thicknessValid": "3268",
+          "thicknessMissing": "0",
+          "thicknessNegative": "0",
+          "thicknessZero": "4",
+          "thicknessBinTotal": "3268",
+          "thicknessMin": "0",
+          "thicknessMax": "107.01",
+          "thicknessBins": "[{\"index\":0,\"start\":0,\"end\":13.37625,\"startM\":0,\"endM\":13.37625,\"label\":\"0.0–13.4\",\"count\":2746},{\"index\":1,\"start\":13.37625,\"end\":26.7525,\"startM\":13.37625,\"endM\":26.7525,\"label\":\"13.4–26.8\",\"count\":329},{\"index\":2,\"start\":26.7525,\"end\":40.128750000000004,\"startM\":26.7525,\"endM\":40.128750000000004,\"label\":\"26.8–40.1\",\"count\":100},{\"index\":3,\"start\":40.128750000000004,\"end\":53.505,\"startM\":40.128750000000004,\"endM\":53.505,\"label\":\"40.1–53.5\",\"count\":36},{\"index\":4,\"start\":53.505,\"end\":66.88125000000001,\"startM\":53.505,\"endM\":66.88125000000001,\"label\":\"53.5–66.9\",\"count\":31},{\"index\":5,\"start\":66.88125000000001,\"end\":80.25750000000001,\"startM\":66.88125000000001,\"endM\":80.25750000000001,\"label\":\"66.9–80.3\",\"count\":16},{\"index\":6,\"start\":80.25750000000001,\"end\":93.63375,\"startM\":80.25750000000001,\"endM\":93.63375,\"label\":\"80.3–93.6\",\"count\":8},{\"index\":7,\"start\":93.63375,\"end\":107.01,\"startM\":93.63375,\"endM\":107.01,\"label\":\"93.6–107.0\",\"count\":2}]",
+          "elevationValid": "182",
+          "elevationMissing": "0",
+          "elevationBinTotal": "182",
+          "elevationMin": "1145.66",
+          "elevationMax": "1303.7",
+          "elevationBins": "[{\"index\":0,\"start\":1145.66,\"end\":1165.415,\"startM\":1145.66,\"endM\":1165.415,\"label\":\"1145.7–1165.4\",\"count\":11},{\"index\":1,\"start\":1165.415,\"end\":1185.17,\"startM\":1165.415,\"endM\":1185.17,\"label\":\"1165.4–1185.2\",\"count\":23},{\"index\":2,\"start\":1185.17,\"end\":1204.9250000000002,\"startM\":1185.17,\"endM\":1204.9250000000002,\"label\":\"1185.2–1204.9\",\"count\":39},{\"index\":3,\"start\":1204.9250000000002,\"end\":1224.68,\"startM\":1204.9250000000002,\"endM\":1224.68,\"label\":\"1204.9–1224.7\",\"count\":35},{\"index\":4,\"start\":1224.68,\"end\":1244.435,\"startM\":1224.68,\"endM\":1244.435,\"label\":\"1224.7–1244.4\",\"count\":35},{\"index\":5,\"start\":1244.435,\"end\":1264.19,\"startM\":1244.435,\"endM\":1264.19,\"label\":\"1244.4–1264.2\",\"count\":23},{\"index\":6,\"start\":1264.19,\"end\":1283.9450000000002,\"startM\":1264.19,\"endM\":1283.9450000000002,\"label\":\"1264.2–1283.9\",\"count\":10},{\"index\":7,\"start\":1283.9450000000002,\"end\":1303.7,\"startM\":1283.9450000000002,\"endM\":1303.7,\"label\":\"1283.9–1303.7\",\"count\":6}]",
+          "contextKey": "java|7|7|7",
+          "projectId": "7",
+          "versionId": "7",
+          "sourceVersion": "8",
+          "lastLoaded": "1797400589463",
+          "filterActive": "0",
+          "filterHit": "182",
+          "filterTotal": "182",
+          "assetsError": "0",
+          "boreholesError": "0",
+          "auxiliaryError": "0",
+          "settlementError": "0"
+        },
+        "viewPresent": true,
+        "viewText": "ENGINEERING / SETTLEMENT 工程与沉陷 只读元数据 · 不操作三维动画 · 不下载位移二进制 AUXILIARY MODELS · /auxiliary-models 工程模型 roadway 资产 1 份 workingFace 资产 1 份 巷道 roadway 1份资产 工作面 workingFace 1份资产 kind code shiftM / m shiftApplied roadway roadways 0.321506 m 是（true） workingFace working_faces 0.321506 m 是（true） 每份文件可含多个实体；只统计资产数与位移配准字段，不据此报巷道条数、",
+        "kpiHoles": "",
+        "kpiSegments": "",
+        "holeSourceNote": "",
+        "errorsEl": false,
+        "errorAttrs": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "javaRequests": 13,
+      "legacyRequests": 0
+    }
+  ],
+  "network": {
+    "totalRequests": 1759,
+    "javaRequests": 169,
+    "legacyRequests": [],
+    "javaEndpoints": [
+      "POST /java-api/v1/auth/login",
+      "GET /java-api/v1/projects/7",
+      "GET /java-api/v1/projects/7/versions",
+      "GET /java-api/v1/projects",
+      "GET /java-api/v1/projects/7/section-bookmarks",
+      "GET /java-api/v1/projects/7/versions/7/visual-preferences/me",
+      "GET /java-api/v1/projects/7/versions/7/settlement-fields",
+      "GET /java-api/v1/projects/7/versions/7/assets",
+      "GET /java-api/v1/projects/7/versions/7/assets/35/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/36/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/37/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/38/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/39/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/40/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/41/file",
+      "GET /java-api/v1/projects/7/versions/7/assets/42/file",
+      "GET /java-api/v1/projects/7/versions/7/boreholes",
+      "GET /java-api/v1/projects/7/versions/8/visual-preferences/me",
+      "GET /java-api/v1/projects/7/versions/8/settlement-fields",
+      "GET /java-api/v1/projects/7/versions/8/assets",
+      "GET /java-api/v1/projects/7/versions/8/assets/43/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/44/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/45/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/46/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/47/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/48/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/49/file",
+      "GET /java-api/v1/projects/7/versions/8/assets/50/file",
+      "GET /java-api/v1/projects/7/versions/7",
+      "GET /java-api/v1/projects/7/versions/7/auxiliary-models",
+      "POST /java-api/v1/projects/7/analysis/section",
+      "POST /java-api/v1/projects/7/analysis/section-boreholes",
+      "POST /java-api/v1/projects/7/analysis/virtual-borehole"
+    ]
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-12-16T05:56:35.943Z",
+  "ok": true
+}

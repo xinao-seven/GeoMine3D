@@ -7,6 +7,8 @@
 - 证据目录：`docs/v2-p7/p7b/`（`inventory-before.json`、`keep-list.json`、`remove-list.json`、`bookmark-review.json`、`backup-manifest.json`、`minio-objects-before.json`、`minio-verify.json`、`counts-diff.json`、`dryrun-result.json`、`api-verify-result.json`）
 - 清理脚本：`backend-java/scripts/p7b_cleanup.py`（`--dry-run` 默认；`--execute` 强制校验备份；生产库 `--execute` 需 `--confirm-delivery`）
 
+> **2026-12-16 执行更新（最终口径：方案 B）**：业主已确认采用**方案 B** —— 交付库保留项目 7 与 2 个 READY 版本（正式版 7 为活动版本；版本 8 作为 P5 钻孔资源源版本保留，连同 182 孔 / 3268 段资源树、建模任务 1、发布记录 9（from=8→to=7）、v8 视觉配置与审计及 MinIO `modeling-tasks/1/` 输入）。本文档以下 §0/§2/§5/§8 中按方案 A（移除版本 8）的演练计数与预期仅作为准备阶段记录；**实际已按方案 B 执行**，清理脚本 `backend-java/scripts/p7b_cleanup.py` 已更新支持方案 B（含 `--verify-only` 只读复核），实际执行结果、前后计数、备份路径与 SHA-256、验证与回滚见 `docs/v2-p7/p7b/EXECUTE.md`。
+
 ## 0. 结论摘要
 
 | 项 | 结果 |
@@ -289,6 +291,8 @@ P3/P4 正式追加（保留，均绑定 project 7 / version 7）：
 3. **MinIO 孤儿对象回收时机**：本阶段未删除任何 MinIO 对象；建议执行阶段先只做 DB 清理并保留 15 个孤儿 blob 行/22 个 MinIO 对象观察，确认演示通过后再执行第二阶段回收（`--purge-orphan-blobs --purge-minio`）。如执行 `--purge-minio`，请先备份 `geomine3d-java_minio-data` 卷或确认源文件可用于恢复，否则回滚仅能恢复 DB，MinIO 孤儿对象无法还原（保留集 17 个对象不受影响）。
 4. **测试账号**：`app_users` 保留 4 个账号（`admin`、`viewer-e2e`、`editor-e2e`、`editor2-e2e`）。它们是 W6/权限回归使用的账号，不属于项目/版本选择器可见数据；本方案不删除。如需交付仅留 `admin`，请另行确认（删除前需确认无外键引用，当前正式记录均由 user 1 创建）。
 5. **备份刷新**：P7b 备份时间 2026-12-16 00:50（本地）。若从本报告到执行之间发生新写入（例如业主走查新建正式书签/配置），执行前请重新 mysqldump 并校验新备份，再重跑脚本 `--dry-run`（脚本会拒绝清理不在审计清单内的新项目/版本，并保留不在测试清单内的新书签）。
+
+> **业主裁定记录（2026-12-16）**：业主选择**方案 B**（保留版本 8 作为资源源版本），并授权执行清理与在项目 7 / 版本 7 新建正式 B—B′ 书签。已按方案 B 执行完成，执行前重新做了全新备份（`E:/orca_work/GeoMine3D/backups/p7b-exec-20261216-134500/`），详情见 `docs/v2-p7/p7b/EXECUTE.md`。以上 §5 中方案 A 的演练结论仅作历史记录。
 
 ---
 

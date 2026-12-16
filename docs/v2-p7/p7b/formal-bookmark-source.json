@@ -1,0 +1,100 @@
+{
+  "schema": "p7b-formal-bookmark-source-v1",
+  "sourceBookmarkId": 84,
+  "sourceBookmark": {
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "id": 84,
+    "name": "W7 实机 B—B′",
+    "camera": {
+      "up": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "zoom": 1.5,
+      "targetM": {
+        "x": 37428072.485,
+        "y": 4300344.085,
+        "z": 1100.0
+      },
+      "positionM": {
+        "x": 37428072.485,
+        "y": 4300144.085,
+        "z": 1500.0
+      }
+    },
+    "ownerId": 1,
+    "createdAt": "2026-12-15 16:01:06.664508",
+    "projectId": 8,
+    "updatedAt": "2026-12-15 16:01:06.664508",
+    "layerStates": [
+      {
+        "opacity": 0.4,
+        "visible": false,
+        "objectCode": "L01"
+      },
+      {
+        "opacity": 0.65,
+        "visible": true,
+        "objectCode": "L02"
+      }
+    ],
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "modelVersionId": 9,
+    "corridorHalfWidthM": 300.0
+  },
+  "plannedCreatePayload": {
+    "modelVersionId": "7",
+    "name": "B—B′ 主剖面",
+    "a": {
+      "x": 37421672.485,
+      "y": 4300144.085
+    },
+    "b": {
+      "x": 37434472.485,
+      "y": 4300144.085
+    },
+    "corridorHalfWidthM": 300.0,
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "camera": {
+      "up": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "zoom": 1.5,
+      "targetM": {
+        "x": 37428072.485,
+        "y": 4300344.085,
+        "z": 1100.0
+      },
+      "positionM": {
+        "x": 37428072.485,
+        "y": 4300144.085,
+        "z": 1500.0
+      }
+    },
+    "layerStates": [
+      {
+        "opacity": 0.4,
+        "visible": false,
+        "objectCode": "L01"
+      },
+      {
+        "opacity": 0.65,
+        "visible": true,
+        "objectCode": "L02"
+      }
+    ]
+  },
+  "note": "Geometry copied byte-for-byte from bookmark 84 (W7 实机 B—B′ on project 8/version 9); created on project 7 / version 7 as admin (ownerId=1)."
+}

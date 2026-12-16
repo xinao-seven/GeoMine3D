@@ -1,0 +1,66 @@
+{
+  "phase1_preparation": {
+    "dir": "E:\\orca_work\\GeoMine3D\\backups\\p7b-20261216-005021",
+    "verified": true,
+    "manifestSha256": "8f1d2e9cd128b5f7412b0e07b1d3528a2686d61acd7246ef792f78f7636e1149",
+    "files": [
+      {
+        "path": "geomine3d-full.sql",
+        "bytes": 585078713,
+        "sha256": "9bc801eb9e3bf209ac5c6350c34f5007209b861419a7e9aad6620c70200db142"
+      },
+      {
+        "path": "counts-before.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "counts-after-backup.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "minio-objects.json",
+        "bytes": 10531,
+        "sha256": "7a85923a4347017a3ff1c766a435d77c9da5a2523da989ab52601f24838386be"
+      },
+      {
+        "path": "minio-verify.json",
+        "bytes": 9328,
+        "sha256": "f62bfa312fa8339992e27398f1eeb3a5bdcd1c4459e6bb556f8affa2a9f76b5c"
+      },
+      {
+        "path": "inventory-before.json",
+        "bytes": 83122,
+        "sha256": "346e0e19bebb52e83478fe788602b276229368e4f24324dcf0947de570f86cb9"
+      }
+    ]
+  },
+  "pre_execution": {
+    "dir": "E:\\orca_work\\GeoMine3D\\backups\\p7b-exec-20261216-134500",
+    "verified": true,
+    "manifestSha256": "30084fbfabc01c485da911c2f4b370b069a9290b26bbc752f160320a7300911c",
+    "files": [
+      {
+        "path": "geomine3d-full.sql",
+        "bytes": 585078713,
+        "sha256": "07cb77e089cb8d3bccd6bae801101e2c247834a8804f5fa438263faec2afb819"
+      },
+      {
+        "path": "counts-before.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "counts-after-backup.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "minio-objects.json",
+        "bytes": 10361,
+        "sha256": "a7342eb876b71b14670057cf4411d210b91d84370aa3d40eb94707374e00fcd8"
+      }
+    ]
+  }
+}

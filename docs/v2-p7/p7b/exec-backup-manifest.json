@@ -1,0 +1,42 @@
+{
+  "schema": "p7b-backup-v1",
+  "createdAtUtc": "2026-12-16T05:45:15Z",
+  "source": {
+    "mysqlContainer": "geomine3d-java-mysql",
+    "database": "geomine3d",
+    "minioBucket": "geomine3d"
+  },
+  "files": [
+    {
+      "path": "geomine3d-full.sql",
+      "bytes": 585078713,
+      "sha256": "07cb77e089cb8d3bccd6bae801101e2c247834a8804f5fa438263faec2afb819"
+    },
+    {
+      "path": "counts-before.json",
+      "bytes": 519,
+      "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+    },
+    {
+      "path": "counts-after-backup.json",
+      "bytes": 519,
+      "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+    },
+    {
+      "path": "minio-objects.json",
+      "bytes": 10361,
+      "sha256": "a7342eb876b71b14670057cf4411d210b91d84370aa3d40eb94707374e00fcd8"
+    }
+  ],
+  "minioIndex": {
+    "path": "minio-objects.json",
+    "objectCount": 39,
+    "totalBytes": 58967446,
+    "sha256PrefixCount": 32,
+    "modelingTasksPrefixCount": 7
+  },
+  "countsTables": 20,
+  "countsBeforeAfterBackupEqual": true,
+  "minioUnchangedFromPreviousBackup": true,
+  "notes": "Fresh pre-execution backup (Plan B): mysqldump --single-transaction + MinIO object index; counts equal before/after; delivery DB/MinIO untouched at backup time."
+}

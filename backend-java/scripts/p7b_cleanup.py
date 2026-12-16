@@ -1,25 +1,36 @@
 #!/usr/bin/env python3
-"""P7b §6 data cleanup for the GeoMine3D Java delivery database.
+"""P7b §6 data cleanup for the GeoMine3D Java delivery database (owner-approved Plan B).
+
+Plan B keeps project 7 "锦界煤矿三维地质模型" plus TWO READY versions:
+  * version 7 - the formal 12-04 package (active version, 8 assets / 12 boreholes /
+    268 segments, P3 auxiliary models, P4 settlement field, visual preference id=1,
+    publication id=9, import run id=7, section cache 2439, audits 13/14/20/21/22/24/25);
+  * version 8 - the P5 borehole resource source version (8 assets / 182 boreholes /
+    765 segments, borehole_resource_sources 7->8, borehole_log_segments 3268,
+    modeling task id=1, import run id=9, visual preference id=2, section cache 60,
+    audits 16/17/18/19, and the MinIO modeling-tasks/1/ inputs).
 
 Two-phase, auditable operational cleanup (no public delete API is added):
 
   Phase 1 (single transaction):
-    Removes test projects/versions, test bookmarks, the modeling example
-    version and its dependent records, test audit/import/publication
-    references, and the P5 borehole resource-tree rows whose source version
-    is the removed version 8. The demo project (7) and the 12-04 formal
-    READY version (7) plus its P3/P4 auxiliary models and settlement field
-    are preserved byte-for-byte.
+    Removes test projects 1-6/8 and their versions, project 7 versions other than
+    7/8 (1-6, 9), test bookmarks 6/8/9/84, test-only audit/import/publication rows
+    and section cache for removed versions. Publication id=9 keeps from=8 -> to=7
+    (version 8 is retained, so it is no longer nulled). Test project-level rows
+    outside the kept versions are removed; kept versions 7/8 stay byte-for-byte.
 
   Phase 2 (only with --purge-orphan-blobs, after phase 1 commit and
-    verification): deletes file_blobs rows that are no longer referenced by
-    any retained record. With --purge-minio (only allowed on the delivery DB
-    with --confirm-delivery) the matching MinIO objects and removed modeling
-    task input prefixes are deleted through the S3 API.
+    verification): deletes file_blobs rows that are no longer referenced by any
+    retained record (Plan B: 8 orphan rows / 85,021 bytes). With --purge-minio
+    (only allowed on the delivery DB with --confirm-delivery) the matching MinIO
+    objects are deleted through the S3 API. modeling-tasks/1/ is retained under
+    Plan B because modeling task 1 is kept.
 
 Safety:
   * --dry-run (default) runs the whole transaction and verification, prints
     the result, then ROLLBACKs.
+  * --verify-only is a read-only verification of the post-cleanup state
+    (expects the formal bookmark and zero orphan blobs).
   * --execute requires --backup-dir whose manifest.json SHA-256 hashes are
     verified before any statement runs. Against the production database name
     (geomine3d) it additionally requires --confirm-delivery (owner approval).
@@ -36,7 +47,11 @@ Usage:
   # Only after owner confirmation, in a low-write window:
   python backend-java/scripts/p7b_cleanup.py --execute --confirm-delivery \
       --backup-dir E:/orca_work/GeoMine3D/backups/p7b-... \
-      --purge-orphan-blobs --purge-minio --json-out docs/v2-p7/p7b/execute-result.json
+      --purge-orphan-blobs --json-out docs/v2-p7/p7b/execute-result.json
+
+  # Read-only post-execution verification:
+  python backend-java/scripts/p7b_cleanup.py --verify-only \
+      --json-out docs/v2-p7/p7b/verify-after.json
 """
 from __future__ import annotations
 
@@ -53,21 +68,66 @@ import urllib.request
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Audited P7b constants (see docs/v2-p7/p7b/PLAN.md)
+# Audited P7b constants (owner-approved Plan B; see docs/v2-p7/p7b/PLAN.md)
 # ---------------------------------------------------------------------------
 FORMAL_PROJECT_ID = 7
 FORMAL_VERSION_ID = 7
+RESOURCE_SOURCE_VERSION_ID = 8
+KEPT_VERSION_IDS = [FORMAL_VERSION_ID, RESOURCE_SOURCE_VERSION_ID]
 PRODUCTION_DB = "geomine3d"
 
 REMOVABLE_PROJECT_IDS = [1, 2, 3, 4, 5, 6, 8]
-REMOVABLE_VERSION_IDS = [1, 2, 3, 4, 5, 6, 8, 9]
+# Audit starting point: versions 1-6 and 9 are removed; version 8 is kept under Plan B.
+REMOVABLE_VERSION_IDS = [1, 2, 3, 4, 5, 6, 9]
 TEST_BOOKMARK_IDS = [6, 8, 9, 84]
-# project 7 audit rows that are test-only: 15 = failed import test, 16 = modeling example submit
-# (model_version_id NULL), 23 = failed aux register test
-TEST_AUDIT_EVENT_IDS = [15, 16, 23]
-# project 7 failed test import run (id 8); id 9 references removed version 8
+# project 7 test-only audit rows: 15 = failed import test, 23 = failed aux register test.
+# v8 formal/modeling rows 16/17/18/19 are kept under Plan B.
+TEST_AUDIT_EVENT_IDS = [15, 23]
+REMOVABLE_AUDIT_EVENT_IDS = [15, 23]
+# project 7 failed test import run (id 8); import run 9 (v8 modeling) is kept.
 TEST_IMPORT_RUN_IDS = [8]
-REMOVED_MODELING_TASK_IDS = [1]
+# Modeling task 1 ("模型生成示例", v8, import 9) is kept under Plan B.
+KEPT_MODELING_TASK_IDS = [1]
+REMOVED_MODELING_TASK_IDS: list[int] = []
+
+# Orphan file_blobs expected after Plan B phase 1 (test project blobs only):
+# 32 total - 17 kept (v7 formal records) - 7 kept (v8 identity/assets) = 8 rows / 85,021 bytes.
+KNOWN_TEST_ORPHAN_HASHES = {
+    "16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",  # 21 B, version 1 asset
+    "6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",  # 14 B, version 1 asset
+    "f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8",  # 20 B, version 1 asset
+    "b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",  # 13 B, version 1 asset
+    "d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",  # 4473 B, versions 3/4 manifest
+    "dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",  # 75976 B, versions 3/4 snapshot
+    "5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",  # 31 B, version 5 snapshot
+    "a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",  # 4473 B, version 5 manifest
+}
+EXPECTED_TEST_ORPHAN_COUNT = 8
+EXPECTED_TEST_ORPHAN_BYTES = 85021
+
+FORMAL_BOOKMARK = {
+    "name": "B—B′ 主剖面",
+    "projectId": FORMAL_PROJECT_ID,
+    "modelVersionId": FORMAL_VERSION_ID,
+    "ownerId": 1,
+    "ax": 37421672.485,
+    "ay": 4300144.085,
+    "bx": 37434472.485,
+    "by": 4300144.085,
+    "corridorHalfWidthM": 300.0,
+    "retainedSide": "LEFT",
+    "displayZScale": 20.0,
+    "camera": {
+        "up": {"x": 0.0, "y": 0.0, "z": 1.0},
+        "zoom": 1.5,
+        "targetM": {"x": 37428072.485, "y": 4300344.085, "z": 1100.0},
+        "positionM": {"x": 37428072.485, "y": 4300144.085, "z": 1500.0},
+    },
+    "layerStates": [
+        {"opacity": 0.4, "visible": False, "objectCode": "L01"},
+        {"opacity": 0.65, "visible": True, "objectCode": "L02"},
+    ],
+}
 
 EXPECTED = {
     "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
@@ -102,6 +162,31 @@ EXPECTED = {
     "assetCount": 8,
     "boreholeCount": 12,
     "boreholeSegmentCount": 268,
+    "keptAuditEventIds": [13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25],
+    "keptImportRunIds": [7, 9],
+    "keptVisualPreferenceIds": [1, 2],
+    "sectionResultsByVersion": {"7": 2439, "8": 60},
+    "resourceSourceLogSegments": 3268,
+}
+
+# Version 8 ("模型生成示例", P5/P6 resource-source version) retained under Plan B.
+V8_EXPECTED = {
+    "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+    "packageManifestSha256": "59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c",
+    "boreholeSnapshotSha256": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2",
+    "assetHashes": {
+        "L01": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "L02": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "U04F1": "2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+        "U04F2": "b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+        "U04F3": "c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+        "C22": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "L06": "bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+        "L07": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+    },
+    "assetCount": 8,
+    "boreholeCount": 182,
+    "boreholeSegmentCount": 765,
 }
 
 
@@ -206,8 +291,29 @@ SELECT 'P7B','JSON','settlementFields',COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
   'npzSha256',LOWER(HEX(npz_sha256))
 )),JSON_ARRAY()) FROM settlement_fields;
 SELECT 'P7B','JSON','bookmarks',COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
-  'id',id,'projectId',project_id,'modelVersionId',model_version_id,'ownerId',owner_id,'name',name
+  'id',id,'projectId',project_id,'modelVersionId',model_version_id,'ownerId',owner_id,'name',name,
+  'ax',ax_m,'ay',ay_m,'bx',bx_m,'by',by_m,
+  'corridorHalfWidthM',corridor_half_width_m,'retainedSide',retained_side,
+  'displayZScale',display_z_scale,
+  'cameraState',CAST(camera_state AS CHAR),'layerState',CAST(layer_state AS CHAR)
 )),JSON_ARRAY()) FROM section_bookmarks;
+SELECT 'P7B','JSON','modelingTasks',COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
+  'id',id,'projectId',project_id,'modelVersionId',model_version_id,'label',label,
+  'status',status,'importRunId',import_run_id,'inputSha256',LOWER(input_sha256)
+)),JSON_ARRAY()) FROM modeling_tasks;
+SELECT 'P7B','JSON','resourceSources',COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
+  'projectId',project_id,'modelVersionId',model_version_id,'sourceVersionId',source_version_id
+)),JSON_ARRAY()) FROM borehole_resource_sources;
+SELECT 'P7B','JSON','boreholesByVersion',COALESCE(JSON_OBJECTAGG(mv, c), JSON_OBJECT()) FROM (
+  SELECT CAST(model_version_id AS CHAR) mv, COUNT(*) c FROM boreholes GROUP BY model_version_id
+) x;
+SELECT 'P7B','JSON','boreholeSegmentsByVersion',COALESCE(JSON_OBJECTAGG(mv, c), JSON_OBJECT()) FROM (
+  SELECT CAST(b.model_version_id AS CHAR) mv, COUNT(*) c
+  FROM borehole_segments s JOIN boreholes b ON b.id = s.borehole_id GROUP BY b.model_version_id
+) x;
+SELECT 'P7B','JSON','sectionResultsByVersion',COALESCE(JSON_OBJECTAGG(mv, c), JSON_OBJECT()) FROM (
+  SELECT CAST(model_version_id AS CHAR) mv, COUNT(*) c FROM section_results GROUP BY model_version_id
+) x;
 SELECT 'P7B','JSON','publications',COALESCE(JSON_ARRAYAGG(JSON_OBJECT(
   'id',id,'projectId',project_id,'fromVersionId',from_version_id,'toVersionId',to_version_id,'action',action
 )),JSON_ARRAY()) FROM version_publications;
@@ -263,7 +369,15 @@ def precheck(mysql: Mysql) -> dict:
         "'catalogSha256',LOWER(HEX(catalog_sha256)),'packageManifestSha256',LOWER(HEX(package_manifest_sha256)),"
         "'boreholeSnapshotSha256',LOWER(HEX(borehole_snapshot_sha256)))),JSON_ARRAY()) FROM model_versions;"
     )
-    bk = mysql.json_value("SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id',id,'projectId',project_id,'name',name)),JSON_ARRAY()) FROM section_bookmarks;")
+    bk = mysql.json_value(
+        "SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id',id,'projectId',project_id,'modelVersionId',model_version_id,'name',name)),JSON_ARRAY()) FROM section_bookmarks;"
+    )
+    tasks = mysql.json_value(
+        "SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id',id,'projectId',project_id,'modelVersionId',model_version_id)),JSON_ARRAY()) FROM modeling_tasks;"
+    )
+    resources = mysql.json_value(
+        "SELECT COALESCE(JSON_ARRAYAGG(JSON_OBJECT('projectId',project_id,'modelVersionId',model_version_id,'sourceVersionId',source_version_id)),JSON_ARRAY()) FROM borehole_resource_sources;"
+    )
     errors = []
     p7 = next((p for p in projects if p["id"] == FORMAL_PROJECT_ID), None)
     if not p7:
@@ -277,12 +391,26 @@ def precheck(mysql: Mysql) -> dict:
         for key in ("catalogSha256", "packageManifestSha256", "boreholeSnapshotSha256"):
             if v7[key] != EXPECTED[key]:
                 errors.append(f"version 7 {key} mismatch: {v7[key]}")
+    v8 = next((v for v in versions if v["id"] == RESOURCE_SOURCE_VERSION_ID and v["projectId"] == FORMAL_PROJECT_ID), None)
+    if not v8 or v8["state"] != "READY":
+        errors.append("resource-source version 8 is missing or not READY (Plan B requires keeping version 8)")
+    else:
+        for key in ("catalogSha256", "packageManifestSha256", "boreholeSnapshotSha256"):
+            if v8[key] != V8_EXPECTED[key]:
+                errors.append(f"version 8 {key} mismatch: {v8[key]}")
     unexpected_p = sorted(p["id"] for p in projects if p["id"] != FORMAL_PROJECT_ID and p["id"] not in REMOVABLE_PROJECT_IDS)
     if unexpected_p:
         errors.append(f"unexpected projects not in audited removal list: {unexpected_p}")
-    unexpected_v = sorted(v["id"] for v in versions if v["id"] != FORMAL_VERSION_ID and v["id"] not in REMOVABLE_VERSION_IDS)
+    unexpected_v = sorted(v["id"] for v in versions if v["id"] not in KEPT_VERSION_IDS and v["id"] not in REMOVABLE_VERSION_IDS)
     if unexpected_v:
         errors.append(f"unexpected versions not in audited removal list: {unexpected_v}")
+    expected_resources = [{"projectId": FORMAL_PROJECT_ID, "modelVersionId": FORMAL_VERSION_ID,
+                           "sourceVersionId": RESOURCE_SOURCE_VERSION_ID}]
+    if sorted(resources, key=lambda r: (r["projectId"], r["modelVersionId"], r["sourceVersionId"])) != expected_resources:
+        errors.append(f"borehole_resource_sources is not the expected 7->8 link: {resources}")
+    task_ids = sorted(t["id"] for t in tasks)
+    if task_ids != sorted(KEPT_MODELING_TASK_IDS):
+        errors.append(f"unexpected modeling_tasks (Plan B keeps only ids {KEPT_MODELING_TASK_IDS}): {task_ids}")
     unexpected_b = sorted(b["id"] for b in bk if b["id"] not in TEST_BOOKMARK_IDS)
     # bookmarks outside the test list are preserved, not an error; report them
     return {
@@ -292,61 +420,70 @@ def precheck(mysql: Mysql) -> dict:
         "versionIds": sorted(v["id"] for v in versions),
         "bookmarkIds": sorted(b["id"] for b in bk),
         "preservedBookmarkIds": unexpected_b,
+        "modelingTaskIds": task_ids,
+        "resourceSources": resources,
     }
 
 
 CLEANUP_SQL = f"""
 START TRANSACTION;
-DELETE FROM section_bookmarks WHERE id IN ({','.join(map(str, TEST_BOOKMARK_IDS))}) OR project_id <> {FORMAL_PROJECT_ID};
+DELETE FROM section_bookmarks
+ WHERE project_id <> {FORMAL_PROJECT_ID}
+    OR id IN ({','.join(map(str, TEST_BOOKMARK_IDS))})
+    OR model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_bookmarks',ROW_COUNT();
-DELETE FROM section_jobs WHERE model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM section_jobs WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_section_jobs',ROW_COUNT();
-DELETE FROM section_results WHERE model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM section_results WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_section_results',ROW_COUNT();
 DELETE FROM borehole_log_segments
- WHERE model_version_id IN (SELECT model_version_id FROM borehole_resource_sources
-                            WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id <> {FORMAL_VERSION_ID} OR source_version_id <> {FORMAL_VERSION_ID})
-    OR model_version_id <> {FORMAL_VERSION_ID}
-    OR borehole_id IN (SELECT id FROM boreholes WHERE model_version_id <> {FORMAL_VERSION_ID});
+ WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))})
+    OR NOT EXISTS (SELECT 1 FROM borehole_resource_sources r
+                    WHERE r.project_id = {FORMAL_PROJECT_ID}
+                      AND r.model_version_id = borehole_log_segments.model_version_id
+                      AND r.source_version_id = {RESOURCE_SOURCE_VERSION_ID})
+    OR borehole_id NOT IN (SELECT id FROM boreholes WHERE model_version_id = {RESOURCE_SOURCE_VERSION_ID});
 SELECT 'P7B','AFFECTED','delete_borehole_log_segments',ROW_COUNT();
 DELETE FROM borehole_resource_sources
- WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id <> {FORMAL_VERSION_ID} OR source_version_id <> {FORMAL_VERSION_ID};
+ WHERE NOT (project_id = {FORMAL_PROJECT_ID}
+            AND model_version_id = {FORMAL_VERSION_ID}
+            AND source_version_id = {RESOURCE_SOURCE_VERSION_ID});
 SELECT 'P7B','AFFECTED','delete_borehole_resource_sources',ROW_COUNT();
-DELETE FROM visual_preferences WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM visual_preferences WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_visual_preferences',ROW_COUNT();
-DELETE FROM auxiliary_models WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM auxiliary_models WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_auxiliary_models',ROW_COUNT();
-DELETE FROM settlement_fields WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM settlement_fields WHERE project_id <> {FORMAL_PROJECT_ID} OR model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_settlement_fields',ROW_COUNT();
 DELETE FROM modeling_tasks
- WHERE project_id <> {FORMAL_PROJECT_ID}
-    OR (model_version_id IS NOT NULL AND model_version_id <> {FORMAL_VERSION_ID})
-    OR id IN ({','.join(map(str, REMOVED_MODELING_TASK_IDS))});
+ WHERE NOT (id IN ({','.join(map(str, KEPT_MODELING_TASK_IDS))})
+            AND project_id = {FORMAL_PROJECT_ID}
+            AND model_version_id = {RESOURCE_SOURCE_VERSION_ID});
 SELECT 'P7B','AFFECTED','delete_modeling_tasks',ROW_COUNT();
 DELETE FROM import_runs
  WHERE project_id <> {FORMAL_PROJECT_ID}
-    OR (model_version_id IS NOT NULL AND model_version_id <> {FORMAL_VERSION_ID})
+    OR (model_version_id IS NOT NULL AND model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))}))
     OR id IN ({','.join(map(str, TEST_IMPORT_RUN_IDS))});
 SELECT 'P7B','AFFECTED','delete_import_runs',ROW_COUNT();
-DELETE FROM version_publications WHERE project_id <> {FORMAL_PROJECT_ID} OR to_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM version_publications
+ WHERE project_id <> {FORMAL_PROJECT_ID}
+    OR to_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))})
+    OR (from_version_id IS NOT NULL AND from_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))}));
 SELECT 'P7B','AFFECTED','delete_publications_other',ROW_COUNT();
-UPDATE version_publications SET from_version_id = NULL
- WHERE from_version_id IS NOT NULL AND from_version_id <> {FORMAL_VERSION_ID};
-SELECT 'P7B','AFFECTED','null_publication_from_version',ROW_COUNT();
 DELETE FROM audit_events
  WHERE project_id <> {FORMAL_PROJECT_ID}
-    OR (model_version_id IS NOT NULL AND model_version_id <> {FORMAL_VERSION_ID})
-    OR id IN ({','.join(map(str, TEST_AUDIT_EVENT_IDS))});
+    OR (model_version_id IS NOT NULL AND model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))}))
+    OR id IN ({','.join(map(str, REMOVABLE_AUDIT_EVENT_IDS))});
 SELECT 'P7B','AFFECTED','delete_audit_events',ROW_COUNT();
-DELETE FROM model_assets WHERE model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM model_assets WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_model_assets',ROW_COUNT();
-DELETE FROM borehole_segments WHERE borehole_id IN (SELECT id FROM boreholes WHERE model_version_id <> {FORMAL_VERSION_ID});
+DELETE FROM borehole_segments WHERE borehole_id IN (SELECT id FROM boreholes WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))}));
 SELECT 'P7B','AFFECTED','delete_borehole_segments',ROW_COUNT();
-DELETE FROM boreholes WHERE model_version_id <> {FORMAL_VERSION_ID};
+DELETE FROM boreholes WHERE model_version_id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_boreholes',ROW_COUNT();
 UPDATE projects SET active_version_id = NULL WHERE id <> {FORMAL_PROJECT_ID} AND active_version_id IS NOT NULL;
 SELECT 'P7B','AFFECTED','clear_removed_active_versions',ROW_COUNT();
-DELETE FROM model_versions WHERE id <> {FORMAL_VERSION_ID};
+DELETE FROM model_versions WHERE id NOT IN ({','.join(map(str, KEPT_VERSION_IDS))});
 SELECT 'P7B','AFFECTED','delete_model_versions',ROW_COUNT();
 DELETE FROM projects WHERE id <> {FORMAL_PROJECT_ID};
 SELECT 'P7B','AFFECTED','delete_projects',ROW_COUNT();
@@ -363,7 +500,28 @@ SELECT 'P7B','AFFECTED','purge_orphan_blobs',ROW_COUNT();
 """
 
 
-def verify_snapshot(snap: dict) -> dict:
+def _approx_equal(a, b, tol: float = 1e-9) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_approx_equal(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_approx_equal(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b)) <= tol
+    return a == b
+
+
+def _asset_set_matches(version_id: int, expected_hashes: dict, assets: list) -> tuple[bool, dict]:
+    subset = {a["code"]: a for a in assets if a["modelVersionId"] == version_id}
+    ok = (len(subset) == len(expected_hashes) and set(subset) == set(expected_hashes)
+          and all(a["renderSha256"] == expected_hashes[code] and a["shellSha256"] == expected_hashes[code]
+                  for code, a in subset.items()))
+    return ok, subset
+
+
+def verify_snapshot(snap: dict, *, expect_formal_bookmark: bool = False,
+                    expect_no_orphans: bool = False) -> dict:
     projects = snap.get("projects", [])
     versions = snap.get("versions", [])
     assets = snap.get("assets", [])
@@ -374,8 +532,14 @@ def verify_snapshot(snap: dict) -> dict:
     imports = snap.get("importRuns", [])
     audits = snap.get("auditEvents", [])
     prefs = snap.get("visualPreferences", [])
+    tasks = snap.get("modelingTasks", [])
+    resources = snap.get("resourceSources", [])
+    boreholes_by_version = snap.get("boreholesByVersion", {})
+    segments_by_version = snap.get("boreholeSegmentsByVersion", {})
+    section_by_version = snap.get("sectionResultsByVersion", {})
     counts = snap.get("counts", {})
     fk = snap.get("fkViolations", [])
+    orphans = snap.get("orphanBlobs", [])
 
     def check(name, ok, detail=""):
         return {"name": name, "ok": bool(ok), "detail": detail}
@@ -387,63 +551,146 @@ def verify_snapshot(snap: dict) -> dict:
     checks.append(check("active pointer is version 7", p7 and p7["activeVersionId"] == FORMAL_VERSION_ID,
                         f"activeVersionId={p7['activeVersionId'] if p7 else None}"))
     checks.append(check("project 7 not archived", p7 and p7["archivedAt"] is None))
-    v7 = versions[0] if len(versions) == 1 else None
-    checks.append(check("only one version (id 7, READY)",
-                        len(versions) == 1 and v7["id"] == FORMAL_VERSION_ID and v7["projectId"] == 7 and v7["state"] == "READY",
-                        f"versions={[(v['id'], v['state']) for v in versions]}"))
+
+    version_ids = sorted(v["id"] for v in versions)
+    checks.append(check("exactly two kept READY versions (7 formal, 8 resource source)",
+                        version_ids == KEPT_VERSION_IDS and all(
+                            v["projectId"] == FORMAL_PROJECT_ID and v["state"] == "READY" for v in versions),
+                        f"versions={[(v['id'], v['projectId'], v['state']) for v in versions]}"))
+    v7 = next((v for v in versions if v["id"] == FORMAL_VERSION_ID and v["projectId"] == FORMAL_PROJECT_ID), None)
+    v8 = next((v for v in versions if v["id"] == RESOURCE_SOURCE_VERSION_ID and v["projectId"] == FORMAL_PROJECT_ID), None)
     if v7:
         for key in ("catalogSha256", "packageManifestSha256", "boreholeSnapshotSha256"):
             checks.append(check(f"version 7 {key}", v7[key] == EXPECTED[key], v7[key]))
-    checks.append(check("8 formal assets", len(assets) == EXPECTED["assetCount"] and counts.get("model_assets") == 8, f"count={len(assets)}"))
-    asset_map = {a["code"]: a for a in assets}
-    checks.append(check("asset codes/layer hashes match formal 12-04 package",
-                        set(asset_map) == set(EXPECTED["assetHashes"]) and all(
-                            a["modelVersionId"] == 7 and a["renderSha256"] == EXPECTED["assetHashes"][code]
-                            and a["shellSha256"] == EXPECTED["assetHashes"][code] for code, a in asset_map.items()),
-                        f"codes={sorted(asset_map)}"))
-    checks.append(check("12 formal boreholes", counts.get("boreholes") == EXPECTED["boreholeCount"], f"count={counts.get('boreholes')}"))
-    checks.append(check("268 formal borehole segments", counts.get("borehole_segments") == EXPECTED["boreholeSegmentCount"], f"count={counts.get('borehole_segments')}"))
+    else:
+        checks.append(check("version 7 present", False))
+    if v8:
+        for key in ("catalogSha256", "packageManifestSha256", "boreholeSnapshotSha256"):
+            checks.append(check(f"version 8 {key}", v8[key] == V8_EXPECTED[key], v8[key]))
+    else:
+        checks.append(check("version 8 present", False))
+
+    checks.append(check("16 assets total (8 per kept version)",
+                        len(assets) == 16 and counts.get("model_assets") == 16, f"count={len(assets)}"))
+    v7_assets_ok, v7_assets = _asset_set_matches(FORMAL_VERSION_ID, EXPECTED["assetHashes"], assets)
+    checks.append(check("version 7 asset codes/layer hashes match formal 12-04 package",
+                        len(v7_assets) == 8 and v7_assets_ok, f"codes={sorted(v7_assets)}"))
+    v8_assets_ok, v8_assets = _asset_set_matches(RESOURCE_SOURCE_VERSION_ID, V8_EXPECTED["assetHashes"], assets)
+    checks.append(check("version 8 asset codes/layer hashes match resource-source package",
+                        len(v8_assets) == 8 and v8_assets_ok, f"codes={sorted(v8_assets)}"))
+
+    def _bv(version_id, mapping):
+        return mapping.get(str(version_id), mapping.get(version_id))
+
+    checks.append(check("version 7 boreholes 12 / segments 268",
+                        _bv(7, boreholes_by_version) == EXPECTED["boreholeCount"]
+                        and _bv(7, segments_by_version) == EXPECTED["boreholeSegmentCount"]
+                        and counts.get("boreholes") == 194 and counts.get("borehole_segments") == 1033,
+                        f"holes={boreholes_by_version}, segs={segments_by_version}, totals={counts.get('boreholes')}/{counts.get('borehole_segments')}"))
+    checks.append(check("version 8 boreholes 182 / segments 765",
+                        _bv(8, boreholes_by_version) == V8_EXPECTED["boreholeCount"]
+                        and _bv(8, segments_by_version) == V8_EXPECTED["boreholeSegmentCount"],
+                        f"holes={boreholes_by_version}, segs={segments_by_version}"))
+
     aux_map = {a["kind"]: a for a in aux}
-    checks.append(check("2 P3 auxiliary models with formal hashes",
+    checks.append(check("2 P3 auxiliary models with formal hashes on version 7",
                         len(aux) == 2 and set(aux_map) == set(EXPECTED["auxiliary"]) and all(
-                            aux_map[k]["modelVersionId"] == 7
+                            aux_map[k]["projectId"] == FORMAL_PROJECT_ID and aux_map[k]["modelVersionId"] == FORMAL_VERSION_ID
                             and aux_map[k]["fileSha256"] == EXPECTED["auxiliary"][k]["fileSha256"]
                             and aux_map[k]["alignmentSha256"] == EXPECTED["auxiliary"][k]["alignmentSha256"] for k in aux_map),
                         f"kinds={sorted(aux_map)}"))
     s = settle[0] if len(settle) == 1 else None
-    checks.append(check("1 P4 settlement field with formal hashes",
-                        s is not None and s["modelVersionId"] == 7 and s["fieldName"] == EXPECTED["settlement"]["fieldName"]
+    checks.append(check("1 P4 settlement field with formal hashes on version 7",
+                        s is not None and s["projectId"] == FORMAL_PROJECT_ID and s["modelVersionId"] == FORMAL_VERSION_ID
+                        and s["fieldName"] == EXPECTED["settlement"]["fieldName"]
                         and s["dataSha256"] == EXPECTED["settlement"]["dataSha256"]
                         and s["manifestSha256"] == EXPECTED["settlement"]["manifestSha256"]
                         and s["npzSha256"] == EXPECTED["settlement"]["npzSha256"],
                         f"fields={[(x['fieldName'], x['modelVersionId']) for x in settle]}"))
-    # Bookmarks: test bookmarks must be gone; a bookmark created by the owner on
-    # version 7 after P7b is preserved and reported.
-    bad_bk = [b for b in bookmarks if b["modelVersionId"] != 7 or b["projectId"] != 7 or b["id"] in TEST_BOOKMARK_IDS]
+
+    # Bookmarks: test bookmarks must be gone; anything else must stay on a kept version.
+    bad_bk = [b for b in bookmarks
+              if b["projectId"] != FORMAL_PROJECT_ID or b["modelVersionId"] not in KEPT_VERSION_IDS
+              or b["id"] in TEST_BOOKMARK_IDS]
     checks.append(check("no test bookmarks / no bookmark references removed versions", not bad_bk,
-                        f"bookmarks={[b['id'] for b in bookmarks]}"))
-    checks.append(check("publications reference only kept version 7",
-                        len(pubs) >= 1 and all(p["projectId"] == 7 and p["toVersionId"] == 7 and p["fromVersionId"] in (None, 7) for p in pubs)
-                        and any(p["id"] == 9 for p in pubs),
+                        f"bookmarks={[(b['id'], b['modelVersionId']) for b in bookmarks]}"))
+    if expect_formal_bookmark:
+        formal = [b for b in bookmarks if b["name"] == FORMAL_BOOKMARK["name"]]
+        match = len(formal) == 1 and len(bookmarks) == 1
+        if match:
+            b = formal[0]
+            camera = json.loads(b.get("cameraState") or "null")
+            layers = json.loads(b.get("layerState") or "null")
+            expected_layers = sorted(FORMAL_BOOKMARK["layerStates"], key=lambda x: x["objectCode"])
+            actual_layers = sorted(layers or [], key=lambda x: x["objectCode"])
+            match = (b["projectId"] == FORMAL_PROJECT_ID and b["modelVersionId"] == FORMAL_VERSION_ID
+                     and b["ownerId"] == FORMAL_BOOKMARK["ownerId"]
+                     and _approx_equal({"ax": b["ax"], "ay": b["ay"], "bx": b["bx"], "by": b["by"]},
+                                       {k: FORMAL_BOOKMARK[k] for k in ("ax", "ay", "bx", "by")})
+                     and _approx_equal(b["corridorHalfWidthM"], FORMAL_BOOKMARK["corridorHalfWidthM"])
+                     and b["retainedSide"] == FORMAL_BOOKMARK["retainedSide"]
+                     and _approx_equal(b["displayZScale"], FORMAL_BOOKMARK["displayZScale"])
+                     and _approx_equal(camera, FORMAL_BOOKMARK["camera"])
+                     and _approx_equal(actual_layers, expected_layers))
+        checks.append(check("formal bookmark 'B—B′ 主剖面' on project 7/version 7 owned by admin matches bookmark 84 geometry",
+                            match, f"bookmarks={[(b['id'], b['name'], b['ownerId'], b['modelVersionId']) for b in bookmarks]}"))
+
+    checks.append(check("publication record 9 is the only publication (from=8 -> to=7)",
+                        len(pubs) == 1 and all(p["projectId"] == FORMAL_PROJECT_ID for p in pubs)
+                        and pubs[0]["id"] == 9 and pubs[0]["toVersionId"] == FORMAL_VERSION_ID
+                        and pubs[0]["fromVersionId"] == RESOURCE_SOURCE_VERSION_ID
+                        and pubs[0]["action"] == "PUBLISH",
                         f"publications={pubs}"))
-    checks.append(check("import_runs reference only kept version 7",
-                        len(imports) >= 1 and all(i["projectId"] == 7 and i["modelVersionId"] in (7, None) for i in imports)
-                        and any(i["id"] == 7 for i in imports),
+    import_map = {i["id"]: i for i in imports}
+    checks.append(check("import_runs kept are 7 (v7) and 9 (v8 modeling)",
+                        sorted(import_map) == EXPECTED["keptImportRunIds"]
+                        and all(i["projectId"] == FORMAL_PROJECT_ID and i["status"] == "SUCCESS" for i in imports)
+                        and import_map[7]["modelVersionId"] == FORMAL_VERSION_ID
+                        and import_map[9]["modelVersionId"] == RESOURCE_SOURCE_VERSION_ID,
                         f"imports={[(i['id'], i['modelVersionId'], i['status']) for i in imports]}"))
-    checks.append(check("audit_events reference only kept project/version 7 or project-level rows",
-                        len(audits) >= 7 and all(a["projectId"] == 7 and a["modelVersionId"] in (7, None) and a["id"] not in TEST_AUDIT_EVENT_IDS for a in audits),
-                        f"auditIds={[a['id'] for a in audits]}"))
-    checks.append(check("modeling_tasks emptied",
-                        counts.get("modeling_tasks") == 0, f"count={counts.get('modeling_tasks')}"))
-    checks.append(check("visual_preferences reference only kept version 7",
-                        all(p["projectId"] == 7 and p["modelVersionId"] == 7 for p in prefs), f"prefs={prefs}"))
-    checks.append(check("borehole resource-tree rows removed with removed source version 8",
-                        counts.get("borehole_resource_sources") == 0 and counts.get("borehole_log_segments") == 0,
-                        f"resource_sources={counts.get('borehole_resource_sources')}, log_segments={counts.get('borehole_log_segments')}"))
+    audit_ids = sorted(a["id"] for a in audits)
+    checks.append(check("audit_events kept are the 11 project 7 formal/modeling rows",
+                        audit_ids == EXPECTED["keptAuditEventIds"]
+                        and all(a["projectId"] == FORMAL_PROJECT_ID
+                                and a["modelVersionId"] in KEPT_VERSION_IDS + [None]
+                                and a["id"] not in TEST_AUDIT_EVENT_IDS for a in audits),
+                        f"auditIds={audit_ids}"))
+    t = tasks[0] if len(tasks) == 1 else None
+    checks.append(check("modeling task 1 kept (project 7, version 8, import run 9, SUCCEEDED)",
+                        t is not None and t["id"] == 1 and t["projectId"] == FORMAL_PROJECT_ID
+                        and t["modelVersionId"] == RESOURCE_SOURCE_VERSION_ID
+                        and t["importRunId"] == 9 and t["status"] == "SUCCEEDED",
+                        f"tasks={[(x['id'], x['projectId'], x['modelVersionId'], x['status'], x['importRunId']) for x in tasks]}"))
+    pref_pairs = sorted((p["id"], p["modelVersionId"]) for p in prefs)
+    checks.append(check("visual_preferences kept are id 1 (v7) and id 2 (v8) for user 1",
+                        len(prefs) == 2 and pref_pairs == [(1, 7), (2, 8)]
+                        and all(p["projectId"] == FORMAL_PROJECT_ID and p["userId"] == 1 for p in prefs),
+                        f"prefs={prefs}"))
+    checks.append(check("borehole resource tree kept: 1 source link (7->8) + 3268 log segments",
+                        len(resources) == 1
+                        and resources[0]["projectId"] == FORMAL_PROJECT_ID
+                        and resources[0]["modelVersionId"] == FORMAL_VERSION_ID
+                        and resources[0]["sourceVersionId"] == RESOURCE_SOURCE_VERSION_ID
+                        and counts.get("borehole_resource_sources") == 1
+                        and counts.get("borehole_log_segments") == EXPECTED["resourceSourceLogSegments"],
+                        f"resources={resources}, log_segments={counts.get('borehole_log_segments')}"))
+    expected_section = {str(k): v for k, v in EXPECTED["sectionResultsByVersion"].items()}
+    checks.append(check("section cache kept for v7/v8 (2439 + 60) and no section jobs",
+                        {str(k): v for k, v in section_by_version.items()} == expected_section
+                        and counts.get("section_results") == 2499 and counts.get("section_jobs") == 0,
+                        f"byVersion={section_by_version}, total={counts.get('section_results')}, jobs={counts.get('section_jobs')}"))
     bad_fk = [x for x in fk if x["count"] != 0]
     checks.append(check("referential integrity (all FK checks zero)", not bad_fk, json.dumps(bad_fk, ensure_ascii=False)))
-    checks.append(check("orphan blobs listed", isinstance(snap.get("orphanBlobs"), list),
-                        f"count={len(snap.get('orphanBlobs', []))}"))
+    if expect_no_orphans:
+        checks.append(check("orphan file_blobs zero", orphans == [], f"count={len(orphans)}"))
+    else:
+        orphan_hashes = {o["sha256"] for o in orphans}
+        orphan_bytes = sum(o["sizeBytes"] for o in orphans)
+        checks.append(check("orphan file_blobs are exactly the 8 test-project blobs",
+                            len(orphans) == EXPECTED_TEST_ORPHAN_COUNT
+                            and orphan_hashes == KNOWN_TEST_ORPHAN_HASHES
+                            and orphan_bytes == EXPECTED_TEST_ORPHAN_BYTES,
+                            f"count={len(orphans)}, bytes={orphan_bytes}"))
     return {"ok": all(c["ok"] for c in checks), "checks": checks}
 
 
@@ -530,10 +777,12 @@ class S3:
 # Main
 # ---------------------------------------------------------------------------
 def main() -> int:
-    ap = argparse.ArgumentParser(description="P7b GeoMine3D Java DB cleanup (backup-gated, two-phase)")
+    ap = argparse.ArgumentParser(description="P7b GeoMine3D Java DB cleanup, Plan B (backup-gated, two-phase)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="run cleanup in a transaction, verify, then ROLLBACK (default)")
     mode.add_argument("--execute", action="store_true", help="commit cleanup (requires verified --backup-dir)")
+    mode.add_argument("--verify-only", action="store_true",
+                      help="read-only verification of the post-cleanup state (expects the formal bookmark and zero orphan blobs)")
     ap.add_argument("--db", default=PRODUCTION_DB, help="target MySQL database (default: geomine3d)")
     ap.add_argument("--mysql-container", default="geomine3d-java-mysql")
     ap.add_argument("--mysql-user", default=os.environ.get("DB_USERNAME", "root"))
@@ -543,11 +792,12 @@ def main() -> int:
     ap.add_argument("--purge-orphan-blobs", action="store_true",
                     help="phase 2: after phase 1 commit + verification, delete unreferenced file_blobs rows")
     ap.add_argument("--purge-minio", action="store_true",
-                    help="phase 2: delete orphan MinIO sha256 objects and removed modeling-task prefixes (delivery DB only; requires orphan file_blobs to be zero or purged in the same run)")
+                    help="phase 2: delete orphan MinIO sha256 objects (delivery DB only; requires orphan file_blobs to be zero or purged in the same run)")
     ap.add_argument("--json-out", help="write the full result JSON to this path")
     args = ap.parse_args()
 
     execute = bool(args.execute)
+    verify_only = bool(args.verify_only)
     db = args.db
     if execute and db == PRODUCTION_DB and not args.confirm_delivery:
         print("REFUSED: --execute on production database requires --confirm-delivery (owner approval)", file=sys.stderr)
@@ -572,8 +822,8 @@ def main() -> int:
     mysql = Mysql(args.mysql_container, db, args.mysql_user, password)
 
     result = {
-        "schema": "p7b-cleanup-v1",
-        "mode": "execute" if execute else "dry-run",
+        "schema": "p7b-cleanup-v2-plan-b",
+        "mode": "verify-only" if verify_only else ("execute" if execute else "dry-run"),
         "db": db,
         "startedAtUtc": now_utc(),
         "backup": backup,
@@ -588,9 +838,44 @@ def main() -> int:
 
     tables = mysql.base_tables()
     snap_sql = snapshot_sql(tables)
+    if verify_only:
+        output = mysql.run(snap_sql)
+        _, snap = parse_tags(output)
+        verification = verify_snapshot(snap, expect_formal_bookmark=True, expect_no_orphans=True)
+        result["snapshot"] = snap
+        result["counts"] = snap.get("counts", {})
+        result["orphanBlobs"] = snap.get("orphanBlobs", [])
+        result["verification"] = verification
+        result["ok"] = verification["ok"]
+        result["finishedAtUtc"] = now_utc()
+        text = json.dumps(result, ensure_ascii=False, indent=2)
+        if args.json_out:
+            path = Path(args.json_out)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text + "\n", encoding="utf-8")
+        summary = {
+            "ok": result["ok"],
+            "mode": result["mode"],
+            "db": db,
+            "counts": result["counts"],
+            "verification": verification,
+            "orphanBlobs": result["orphanBlobs"],
+            "jsonOut": args.json_out,
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0 if result["ok"] else 1
+
     before_output = mysql.run(snap_sql)
     _, before_snap = parse_tags(before_output)
     result["countsBefore"] = before_snap.get("counts", {})
+    # Already-cleaned state (idempotent re-run, e.g. optional post-demo --purge-minio):
+    # cleanup statements affect 0 rows and orphan file_blobs are already zero.
+    before_clean = (
+        len(before_snap.get("projects", [])) == 1
+        and sorted(v["id"] for v in before_snap.get("versions", [])) == KEPT_VERSION_IDS
+        and not before_snap.get("orphanBlobs")
+    )
+    result["beforeStateAlreadyClean"] = before_clean
 
     # Transaction: cleanup + in-transaction snapshot
     txn = "BEGIN;\n" + CLEANUP_SQL + snap_sql
@@ -599,7 +884,8 @@ def main() -> int:
     affected, values = parse_tags(out)
     result["affected"] = affected
     result["snapshotInTransaction"] = values
-    planned_verify = verify_snapshot(values)
+    planned_verify = verify_snapshot(values, expect_formal_bookmark=False,
+                                     expect_no_orphans=before_clean)
     result["verificationInTransaction"] = planned_verify
     if not planned_verify["ok"]:
         # If execute already committed, surface the failure loudly. For dry-run
@@ -635,7 +921,10 @@ def main() -> int:
             _, post_snap = parse_tags(post_purge_output)
             result["snapshotAfter"] = post_snap
             result["orphanBlobsAfterPurge"] = post_snap.get("orphanBlobs", [])
-        final_verify = verify_snapshot(post_snap)
+        final_verify = verify_snapshot(
+            post_snap, expect_formal_bookmark=False,
+            expect_no_orphans=(bool(args.purge_orphan_blobs)
+                               or (before_clean and not post_snap.get("orphanBlobs"))))
         result["verification"] = final_verify
         result["countsAfter"] = post_snap.get("counts", {})
         minio_result = None
@@ -676,7 +965,7 @@ def main() -> int:
                 diff[t] = {"before": b, "after": a, "delta": a - b}
         result["countsDiff"] = diff
 
-    if not execute:
+    if not execute and not verify_only:
         diff = {}
         planned = result["snapshotInTransaction"].get("counts", {})
         for t in sorted(set(result["countsBefore"]) | set(planned)):

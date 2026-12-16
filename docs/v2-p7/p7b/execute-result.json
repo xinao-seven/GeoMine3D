@@ -1,0 +1,1517 @@
+{
+  "schema": "p7b-cleanup-v2-plan-b",
+  "mode": "execute",
+  "db": "geomine3d",
+  "startedAtUtc": "2026-12-16T05:45:29Z",
+  "backup": {
+    "dir": "E:\\orca_work\\GeoMine3D\\backups\\p7b-exec-20261216-134500",
+    "verified": true,
+    "manifestSha256": "30084fbfabc01c485da911c2f4b370b069a9290b26bbc752f160320a7300911c",
+    "files": [
+      {
+        "path": "geomine3d-full.sql",
+        "bytes": 585078713,
+        "sha256": "07cb77e089cb8d3bccd6bae801101e2c247834a8804f5fa438263faec2afb819"
+      },
+      {
+        "path": "counts-before.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "counts-after-backup.json",
+        "bytes": 519,
+        "sha256": "709c2bdbae08208af7ceacd669541c80ae7b83d79aaf047afdbb204e0d7685be"
+      },
+      {
+        "path": "minio-objects.json",
+        "bytes": 10361,
+        "sha256": "a7342eb876b71b14670057cf4411d210b91d84370aa3d40eb94707374e00fcd8"
+      }
+    ]
+  },
+  "precheck": {
+    "ok": true,
+    "errors": [],
+    "projectIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "versionIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "bookmarkIds": [
+      6,
+      8,
+      9,
+      84
+    ],
+    "preservedBookmarkIds": [],
+    "modelingTaskIds": [
+      1
+    ],
+    "resourceSources": [
+      {
+        "projectId": 7,
+        "modelVersionId": 7,
+        "sourceVersionId": 8
+      }
+    ]
+  },
+  "countsBefore": {
+    "projects": 8,
+    "app_users": 4,
+    "boreholes": 242,
+    "file_blobs": 32,
+    "import_runs": 10,
+    "audit_events": 27,
+    "model_assets": 58,
+    "section_jobs": 0,
+    "model_versions": 9,
+    "modeling_tasks": 1,
+    "section_results": 2501,
+    "auxiliary_models": 2,
+    "borehole_segments": 2105,
+    "section_bookmarks": 4,
+    "settlement_fields": 1,
+    "visual_preferences": 2,
+    "version_publications": 8,
+    "borehole_log_segments": 3268,
+    "flyway_schema_history": 11,
+    "borehole_resource_sources": 1
+  },
+  "affected": {
+    "delete_bookmarks": 4,
+    "delete_section_jobs": 0,
+    "delete_section_results": 2,
+    "delete_borehole_log_segments": 0,
+    "delete_borehole_resource_sources": 0,
+    "delete_visual_preferences": 0,
+    "delete_auxiliary_models": 0,
+    "delete_settlement_fields": 0,
+    "delete_modeling_tasks": 0,
+    "delete_import_runs": 8,
+    "delete_publications_other": 7,
+    "delete_audit_events": 16,
+    "delete_model_assets": 42,
+    "delete_borehole_segments": 1072,
+    "delete_boreholes": 48,
+    "clear_removed_active_versions": 4,
+    "delete_model_versions": 7,
+    "delete_projects": 7
+  },
+  "snapshotInTransaction": {
+    "projects": [
+      {
+        "id": 7,
+        "name": "锦界煤矿三维地质模型",
+        "archivedAt": null,
+        "activeVersionId": 7
+      }
+    ],
+    "versions": [
+      {
+        "id": 7,
+        "label": "hybrid_five_unit_gpr_engineering_20261204",
+        "state": "READY",
+        "projectId": 7,
+        "versionNo": 1,
+        "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+        "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+        "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+      },
+      {
+        "id": 8,
+        "label": "模型生成示例",
+        "state": "READY",
+        "projectId": 7,
+        "versionNo": 2,
+        "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+        "packageManifestSha256": "59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c",
+        "boreholeSnapshotSha256": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2"
+      }
+    ],
+    "assets": [
+      {
+        "id": 35,
+        "code": "L01",
+        "name": "风积砂层",
+        "vtuSha256": null,
+        "layerIndex": 1,
+        "shellSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "renderSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "modelVersionId": 7
+      },
+      {
+        "id": 36,
+        "code": "L02",
+        "name": "土层",
+        "vtuSha256": null,
+        "layerIndex": 2,
+        "shellSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "renderSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "modelVersionId": 7
+      },
+      {
+        "id": 37,
+        "code": "U04F1",
+        "name": "砂岩",
+        "vtuSha256": null,
+        "layerIndex": 3,
+        "shellSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+        "renderSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+        "modelVersionId": 7
+      },
+      {
+        "id": 38,
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "vtuSha256": null,
+        "layerIndex": 4,
+        "shellSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+        "renderSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+        "modelVersionId": 7
+      },
+      {
+        "id": 39,
+        "code": "U04F3",
+        "name": "泥岩",
+        "vtuSha256": null,
+        "layerIndex": 5,
+        "shellSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+        "renderSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+        "modelVersionId": 7
+      },
+      {
+        "id": 40,
+        "code": "C22",
+        "name": "局部煤2-2",
+        "vtuSha256": null,
+        "layerIndex": 6,
+        "shellSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "renderSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "modelVersionId": 7
+      },
+      {
+        "id": 41,
+        "code": "L06",
+        "name": "煤3-1",
+        "vtuSha256": null,
+        "layerIndex": 7,
+        "shellSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+        "renderSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+        "modelVersionId": 7
+      },
+      {
+        "id": 42,
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "vtuSha256": null,
+        "layerIndex": 8,
+        "shellSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "renderSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "modelVersionId": 7
+      },
+      {
+        "id": 43,
+        "code": "L01",
+        "name": "风积砂层",
+        "vtuSha256": null,
+        "layerIndex": 1,
+        "shellSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "renderSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "modelVersionId": 8
+      },
+      {
+        "id": 44,
+        "code": "L02",
+        "name": "土层",
+        "vtuSha256": null,
+        "layerIndex": 2,
+        "shellSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "renderSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "modelVersionId": 8
+      },
+      {
+        "id": 45,
+        "code": "U04F1",
+        "name": "砂岩",
+        "vtuSha256": null,
+        "layerIndex": 3,
+        "shellSha256": "2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+        "renderSha256": "2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+        "modelVersionId": 8
+      },
+      {
+        "id": 46,
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "vtuSha256": null,
+        "layerIndex": 4,
+        "shellSha256": "b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+        "renderSha256": "b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+        "modelVersionId": 8
+      },
+      {
+        "id": 47,
+        "code": "U04F3",
+        "name": "泥岩",
+        "vtuSha256": null,
+        "layerIndex": 5,
+        "shellSha256": "c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+        "renderSha256": "c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+        "modelVersionId": 8
+      },
+      {
+        "id": 48,
+        "code": "C22",
+        "name": "局部煤2-2",
+        "vtuSha256": null,
+        "layerIndex": 6,
+        "shellSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "renderSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "modelVersionId": 8
+      },
+      {
+        "id": 49,
+        "code": "L06",
+        "name": "煤3-1",
+        "vtuSha256": null,
+        "layerIndex": 7,
+        "shellSha256": "bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+        "renderSha256": "bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+        "modelVersionId": 8
+      },
+      {
+        "id": 50,
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "vtuSha256": null,
+        "layerIndex": 8,
+        "shellSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "renderSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "modelVersionId": 8
+      }
+    ],
+    "auxiliaryModels": [
+      {
+        "id": 1,
+        "kind": "roadway",
+        "projectId": 7,
+        "fileSha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+        "modelVersionId": 7,
+        "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+      },
+      {
+        "id": 2,
+        "kind": "workingFace",
+        "projectId": 7,
+        "fileSha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+        "modelVersionId": 7,
+        "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+      }
+    ],
+    "settlementFields": [
+      {
+        "id": 1,
+        "fieldName": "formal_8obj_pim_v1",
+        "npzSha256": "beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+        "projectId": 7,
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "stageCount": 4,
+        "manifestSha256": "9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+        "maxSubsidenceM": 3.9059722423553467,
+        "modelVersionId": 7
+      }
+    ],
+    "bookmarks": [],
+    "modelingTasks": [
+      {
+        "id": 1,
+        "label": "模型生成示例",
+        "status": "SUCCEEDED",
+        "projectId": 7,
+        "importRunId": 9,
+        "inputSha256": "6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259",
+        "modelVersionId": 8
+      }
+    ],
+    "resourceSources": [
+      {
+        "projectId": 7,
+        "modelVersionId": 7,
+        "sourceVersionId": 8
+      }
+    ],
+    "boreholesByVersion": {
+      "7": 12,
+      "8": 182
+    },
+    "boreholeSegmentsByVersion": {
+      "7": 268,
+      "8": 765
+    },
+    "sectionResultsByVersion": {
+      "7": 2439,
+      "8": 60
+    },
+    "publications": [
+      {
+        "id": 9,
+        "action": "PUBLISH",
+        "projectId": 7,
+        "toVersionId": 7,
+        "fromVersionId": 8
+      }
+    ],
+    "importRuns": [
+      {
+        "id": 7,
+        "status": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 9,
+        "status": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      }
+    ],
+    "auditEvents": [
+      {
+        "id": 13,
+        "action": "PACKAGE_IMPORT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 14,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 16,
+        "action": "MODELING_TASK_SUBMIT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": null
+      },
+      {
+        "id": 17,
+        "action": "PACKAGE_IMPORT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 18,
+        "action": "MODELING_TASK_FINISHED",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 19,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 20,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 21,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 22,
+        "action": "SETTLEMENT_FIELD_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 24,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 25,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      }
+    ],
+    "visualPreferences": [
+      {
+        "id": 1,
+        "userId": 1,
+        "revision": 299,
+        "projectId": 7,
+        "formatVersion": 4,
+        "modelVersionId": 7
+      },
+      {
+        "id": 2,
+        "userId": 1,
+        "revision": 70,
+        "projectId": 7,
+        "formatVersion": 4,
+        "modelVersionId": 8
+      }
+    ],
+    "counts": {
+      "projects": 1,
+      "app_users": 4,
+      "boreholes": 194,
+      "file_blobs": 32,
+      "import_runs": 2,
+      "audit_events": 11,
+      "model_assets": 16,
+      "section_jobs": 0,
+      "model_versions": 2,
+      "modeling_tasks": 1,
+      "section_results": 2499,
+      "auxiliary_models": 2,
+      "borehole_segments": 1033,
+      "section_bookmarks": 0,
+      "settlement_fields": 1,
+      "visual_preferences": 2,
+      "version_publications": 1,
+      "borehole_log_segments": 3268,
+      "flyway_schema_history": 11,
+      "borehole_resource_sources": 1
+    },
+    "orphanBlobs": [
+      {
+        "sha256": "16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+        "sizeBytes": 21
+      },
+      {
+        "sha256": "5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+        "sizeBytes": 31
+      },
+      {
+        "sha256": "6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+        "sizeBytes": 14
+      },
+      {
+        "sha256": "a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+        "sizeBytes": 4473
+      },
+      {
+        "sha256": "b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+        "sizeBytes": 13
+      },
+      {
+        "sha256": "d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+        "sizeBytes": 4473
+      },
+      {
+        "sha256": "dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+        "sizeBytes": 75976
+      },
+      {
+        "sha256": "f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8",
+        "sizeBytes": 20
+      }
+    ],
+    "fkViolations": [
+      {
+        "name": "model_versions.project",
+        "count": 0
+      },
+      {
+        "name": "model_versions.file_blobs",
+        "count": 0
+      },
+      {
+        "name": "projects.active_version",
+        "count": 0
+      },
+      {
+        "name": "model_assets.version",
+        "count": 0
+      },
+      {
+        "name": "model_assets.file_blobs",
+        "count": 0
+      },
+      {
+        "name": "boreholes.version",
+        "count": 0
+      },
+      {
+        "name": "borehole_segments.borehole",
+        "count": 0
+      },
+      {
+        "name": "borehole_resource_sources.versions",
+        "count": 0
+      },
+      {
+        "name": "borehole_log_segments.refs",
+        "count": 0
+      },
+      {
+        "name": "visual_preferences.refs",
+        "count": 0
+      },
+      {
+        "name": "section_bookmarks.refs",
+        "count": 0
+      },
+      {
+        "name": "section_results.refs",
+        "count": 0
+      },
+      {
+        "name": "section_jobs.refs",
+        "count": 0
+      },
+      {
+        "name": "import_runs.refs",
+        "count": 0
+      },
+      {
+        "name": "modeling_tasks.refs",
+        "count": 0
+      },
+      {
+        "name": "version_publications.refs",
+        "count": 0
+      },
+      {
+        "name": "audit_events.refs",
+        "count": 0
+      },
+      {
+        "name": "auxiliary_models.refs",
+        "count": 0
+      },
+      {
+        "name": "settlement_fields.refs",
+        "count": 0
+      }
+    ]
+  },
+  "verificationInTransaction": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "only one project (id 7)",
+        "ok": true,
+        "detail": "projects=[(7, '锦界煤矿三维地质模型')]"
+      },
+      {
+        "name": "active pointer is version 7",
+        "ok": true,
+        "detail": "activeVersionId=7"
+      },
+      {
+        "name": "project 7 not archived",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "exactly two kept READY versions (7 formal, 8 resource source)",
+        "ok": true,
+        "detail": "versions=[(7, 7, 'READY'), (8, 7, 'READY')]"
+      },
+      {
+        "name": "version 7 catalogSha256",
+        "ok": true,
+        "detail": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa"
+      },
+      {
+        "name": "version 7 packageManifestSha256",
+        "ok": true,
+        "detail": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53"
+      },
+      {
+        "name": "version 7 boreholeSnapshotSha256",
+        "ok": true,
+        "detail": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+      },
+      {
+        "name": "version 8 catalogSha256",
+        "ok": true,
+        "detail": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339"
+      },
+      {
+        "name": "version 8 packageManifestSha256",
+        "ok": true,
+        "detail": "59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c"
+      },
+      {
+        "name": "version 8 boreholeSnapshotSha256",
+        "ok": true,
+        "detail": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2"
+      },
+      {
+        "name": "16 assets total (8 per kept version)",
+        "ok": true,
+        "detail": "count=16"
+      },
+      {
+        "name": "version 7 asset codes/layer hashes match formal 12-04 package",
+        "ok": true,
+        "detail": "codes=['C22', 'L01', 'L02', 'L06', 'L07', 'U04F1', 'U04F2', 'U04F3']"
+      },
+      {
+        "name": "version 8 asset codes/layer hashes match resource-source package",
+        "ok": true,
+        "detail": "codes=['C22', 'L01', 'L02', 'L06', 'L07', 'U04F1', 'U04F2', 'U04F3']"
+      },
+      {
+        "name": "version 7 boreholes 12 / segments 268",
+        "ok": true,
+        "detail": "holes={'7': 12, '8': 182}, segs={'7': 268, '8': 765}, totals=194/1033"
+      },
+      {
+        "name": "version 8 boreholes 182 / segments 765",
+        "ok": true,
+        "detail": "holes={'7': 12, '8': 182}, segs={'7': 268, '8': 765}"
+      },
+      {
+        "name": "2 P3 auxiliary models with formal hashes on version 7",
+        "ok": true,
+        "detail": "kinds=['roadway', 'workingFace']"
+      },
+      {
+        "name": "1 P4 settlement field with formal hashes on version 7",
+        "ok": true,
+        "detail": "fields=[('formal_8obj_pim_v1', 7)]"
+      },
+      {
+        "name": "no test bookmarks / no bookmark references removed versions",
+        "ok": true,
+        "detail": "bookmarks=[]"
+      },
+      {
+        "name": "publication record 9 is the only publication (from=8 -> to=7)",
+        "ok": true,
+        "detail": "publications=[{'id': 9, 'action': 'PUBLISH', 'projectId': 7, 'toVersionId': 7, 'fromVersionId': 8}]"
+      },
+      {
+        "name": "import_runs kept are 7 (v7) and 9 (v8 modeling)",
+        "ok": true,
+        "detail": "imports=[(7, 7, 'SUCCESS'), (9, 8, 'SUCCESS')]"
+      },
+      {
+        "name": "audit_events kept are the 11 project 7 formal/modeling rows",
+        "ok": true,
+        "detail": "auditIds=[13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25]"
+      },
+      {
+        "name": "modeling task 1 kept (project 7, version 8, import run 9, SUCCEEDED)",
+        "ok": true,
+        "detail": "tasks=[(1, 7, 8, 'SUCCEEDED', 9)]"
+      },
+      {
+        "name": "visual_preferences kept are id 1 (v7) and id 2 (v8) for user 1",
+        "ok": true,
+        "detail": "prefs=[{'id': 1, 'userId': 1, 'revision': 299, 'projectId': 7, 'formatVersion': 4, 'modelVersionId': 7}, {'id': 2, 'userId': 1, 'revision': 70, 'projectId': 7, 'formatVersion': 4, 'modelVersionId': 8}]"
+      },
+      {
+        "name": "borehole resource tree kept: 1 source link (7->8) + 3268 log segments",
+        "ok": true,
+        "detail": "resources=[{'projectId': 7, 'modelVersionId': 7, 'sourceVersionId': 8}], log_segments=3268"
+      },
+      {
+        "name": "section cache kept for v7/v8 (2439 + 60) and no section jobs",
+        "ok": true,
+        "detail": "byVersion={'7': 2439, '8': 60}, total=2499, jobs=0"
+      },
+      {
+        "name": "referential integrity (all FK checks zero)",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "name": "orphan file_blobs are exactly the 8 test-project blobs",
+        "ok": true,
+        "detail": "count=8, bytes=85021"
+      }
+    ]
+  },
+  "snapshotAfter": {
+    "projects": [
+      {
+        "id": 7,
+        "name": "锦界煤矿三维地质模型",
+        "archivedAt": null,
+        "activeVersionId": 7
+      }
+    ],
+    "versions": [
+      {
+        "id": 7,
+        "label": "hybrid_five_unit_gpr_engineering_20261204",
+        "state": "READY",
+        "projectId": 7,
+        "versionNo": 1,
+        "catalogSha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+        "packageManifestSha256": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+        "boreholeSnapshotSha256": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+      },
+      {
+        "id": 8,
+        "label": "模型生成示例",
+        "state": "READY",
+        "projectId": 7,
+        "versionNo": 2,
+        "catalogSha256": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+        "packageManifestSha256": "59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c",
+        "boreholeSnapshotSha256": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2"
+      }
+    ],
+    "assets": [
+      {
+        "id": 35,
+        "code": "L01",
+        "name": "风积砂层",
+        "vtuSha256": null,
+        "layerIndex": 1,
+        "shellSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "renderSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "modelVersionId": 7
+      },
+      {
+        "id": 36,
+        "code": "L02",
+        "name": "土层",
+        "vtuSha256": null,
+        "layerIndex": 2,
+        "shellSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "renderSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "modelVersionId": 7
+      },
+      {
+        "id": 37,
+        "code": "U04F1",
+        "name": "砂岩",
+        "vtuSha256": null,
+        "layerIndex": 3,
+        "shellSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+        "renderSha256": "e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+        "modelVersionId": 7
+      },
+      {
+        "id": 38,
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "vtuSha256": null,
+        "layerIndex": 4,
+        "shellSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+        "renderSha256": "f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+        "modelVersionId": 7
+      },
+      {
+        "id": 39,
+        "code": "U04F3",
+        "name": "泥岩",
+        "vtuSha256": null,
+        "layerIndex": 5,
+        "shellSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+        "renderSha256": "cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+        "modelVersionId": 7
+      },
+      {
+        "id": 40,
+        "code": "C22",
+        "name": "局部煤2-2",
+        "vtuSha256": null,
+        "layerIndex": 6,
+        "shellSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "renderSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "modelVersionId": 7
+      },
+      {
+        "id": 41,
+        "code": "L06",
+        "name": "煤3-1",
+        "vtuSha256": null,
+        "layerIndex": 7,
+        "shellSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+        "renderSha256": "ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+        "modelVersionId": 7
+      },
+      {
+        "id": 42,
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "vtuSha256": null,
+        "layerIndex": 8,
+        "shellSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "renderSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "modelVersionId": 7
+      },
+      {
+        "id": 43,
+        "code": "L01",
+        "name": "风积砂层",
+        "vtuSha256": null,
+        "layerIndex": 1,
+        "shellSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "renderSha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+        "modelVersionId": 8
+      },
+      {
+        "id": 44,
+        "code": "L02",
+        "name": "土层",
+        "vtuSha256": null,
+        "layerIndex": 2,
+        "shellSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "renderSha256": "02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+        "modelVersionId": 8
+      },
+      {
+        "id": 45,
+        "code": "U04F1",
+        "name": "砂岩",
+        "vtuSha256": null,
+        "layerIndex": 3,
+        "shellSha256": "2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+        "renderSha256": "2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+        "modelVersionId": 8
+      },
+      {
+        "id": 46,
+        "code": "U04F2",
+        "name": "粉砂岩",
+        "vtuSha256": null,
+        "layerIndex": 4,
+        "shellSha256": "b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+        "renderSha256": "b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+        "modelVersionId": 8
+      },
+      {
+        "id": 47,
+        "code": "U04F3",
+        "name": "泥岩",
+        "vtuSha256": null,
+        "layerIndex": 5,
+        "shellSha256": "c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+        "renderSha256": "c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+        "modelVersionId": 8
+      },
+      {
+        "id": 48,
+        "code": "C22",
+        "name": "局部煤2-2",
+        "vtuSha256": null,
+        "layerIndex": 6,
+        "shellSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "renderSha256": "7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+        "modelVersionId": 8
+      },
+      {
+        "id": 49,
+        "code": "L06",
+        "name": "煤3-1",
+        "vtuSha256": null,
+        "layerIndex": 7,
+        "shellSha256": "bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+        "renderSha256": "bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+        "modelVersionId": 8
+      },
+      {
+        "id": 50,
+        "code": "L07",
+        "name": "下伏岩层（理论层）",
+        "vtuSha256": null,
+        "layerIndex": 8,
+        "shellSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "renderSha256": "5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+        "modelVersionId": 8
+      }
+    ],
+    "auxiliaryModels": [
+      {
+        "id": 1,
+        "kind": "roadway",
+        "projectId": 7,
+        "fileSha256": "f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+        "modelVersionId": 7,
+        "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+      },
+      {
+        "id": 2,
+        "kind": "workingFace",
+        "projectId": 7,
+        "fileSha256": "e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+        "modelVersionId": 7,
+        "alignmentSha256": "eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce"
+      }
+    ],
+    "settlementFields": [
+      {
+        "id": 1,
+        "fieldName": "formal_8obj_pim_v1",
+        "npzSha256": "beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+        "projectId": 7,
+        "dataSha256": "413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+        "stageCount": 4,
+        "manifestSha256": "9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+        "maxSubsidenceM": 3.9059722423553467,
+        "modelVersionId": 7
+      }
+    ],
+    "bookmarks": [],
+    "modelingTasks": [
+      {
+        "id": 1,
+        "label": "模型生成示例",
+        "status": "SUCCEEDED",
+        "projectId": 7,
+        "importRunId": 9,
+        "inputSha256": "6d55db63450d1a166d41b46aae2cbfc08afd1092f8f40f67082f2190c923c259",
+        "modelVersionId": 8
+      }
+    ],
+    "resourceSources": [
+      {
+        "projectId": 7,
+        "modelVersionId": 7,
+        "sourceVersionId": 8
+      }
+    ],
+    "boreholesByVersion": {
+      "7": 12,
+      "8": 182
+    },
+    "boreholeSegmentsByVersion": {
+      "7": 268,
+      "8": 765
+    },
+    "sectionResultsByVersion": {
+      "7": 2439,
+      "8": 60
+    },
+    "publications": [
+      {
+        "id": 9,
+        "action": "PUBLISH",
+        "projectId": 7,
+        "toVersionId": 7,
+        "fromVersionId": 8
+      }
+    ],
+    "importRuns": [
+      {
+        "id": 7,
+        "status": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 9,
+        "status": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      }
+    ],
+    "auditEvents": [
+      {
+        "id": 13,
+        "action": "PACKAGE_IMPORT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 14,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 16,
+        "action": "MODELING_TASK_SUBMIT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": null
+      },
+      {
+        "id": 17,
+        "action": "PACKAGE_IMPORT",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 18,
+        "action": "MODELING_TASK_FINISHED",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 19,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 8
+      },
+      {
+        "id": 20,
+        "action": "VERSION_PUBLISH",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 21,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 22,
+        "action": "SETTLEMENT_FIELD_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 24,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      },
+      {
+        "id": 25,
+        "action": "AUXILIARY_REGISTER",
+        "result": "SUCCESS",
+        "projectId": 7,
+        "modelVersionId": 7
+      }
+    ],
+    "visualPreferences": [
+      {
+        "id": 1,
+        "userId": 1,
+        "revision": 299,
+        "projectId": 7,
+        "formatVersion": 4,
+        "modelVersionId": 7
+      },
+      {
+        "id": 2,
+        "userId": 1,
+        "revision": 70,
+        "projectId": 7,
+        "formatVersion": 4,
+        "modelVersionId": 8
+      }
+    ],
+    "counts": {
+      "projects": 1,
+      "app_users": 4,
+      "boreholes": 194,
+      "file_blobs": 24,
+      "import_runs": 2,
+      "audit_events": 11,
+      "model_assets": 16,
+      "section_jobs": 0,
+      "model_versions": 2,
+      "modeling_tasks": 1,
+      "section_results": 2499,
+      "auxiliary_models": 2,
+      "borehole_segments": 1033,
+      "section_bookmarks": 0,
+      "settlement_fields": 1,
+      "visual_preferences": 2,
+      "version_publications": 1,
+      "borehole_log_segments": 3268,
+      "flyway_schema_history": 11,
+      "borehole_resource_sources": 1
+    },
+    "orphanBlobs": [],
+    "fkViolations": [
+      {
+        "name": "model_versions.project",
+        "count": 0
+      },
+      {
+        "name": "model_versions.file_blobs",
+        "count": 0
+      },
+      {
+        "name": "projects.active_version",
+        "count": 0
+      },
+      {
+        "name": "model_assets.version",
+        "count": 0
+      },
+      {
+        "name": "model_assets.file_blobs",
+        "count": 0
+      },
+      {
+        "name": "boreholes.version",
+        "count": 0
+      },
+      {
+        "name": "borehole_segments.borehole",
+        "count": 0
+      },
+      {
+        "name": "borehole_resource_sources.versions",
+        "count": 0
+      },
+      {
+        "name": "borehole_log_segments.refs",
+        "count": 0
+      },
+      {
+        "name": "visual_preferences.refs",
+        "count": 0
+      },
+      {
+        "name": "section_bookmarks.refs",
+        "count": 0
+      },
+      {
+        "name": "section_results.refs",
+        "count": 0
+      },
+      {
+        "name": "section_jobs.refs",
+        "count": 0
+      },
+      {
+        "name": "import_runs.refs",
+        "count": 0
+      },
+      {
+        "name": "modeling_tasks.refs",
+        "count": 0
+      },
+      {
+        "name": "version_publications.refs",
+        "count": 0
+      },
+      {
+        "name": "audit_events.refs",
+        "count": 0
+      },
+      {
+        "name": "auxiliary_models.refs",
+        "count": 0
+      },
+      {
+        "name": "settlement_fields.refs",
+        "count": 0
+      }
+    ]
+  },
+  "orphanBlobs": [
+    {
+      "sha256": "16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+      "sizeBytes": 21
+    },
+    {
+      "sha256": "5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+      "sizeBytes": 31
+    },
+    {
+      "sha256": "6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+      "sizeBytes": 14
+    },
+    {
+      "sha256": "a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+      "sizeBytes": 4473
+    },
+    {
+      "sha256": "b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+      "sizeBytes": 13
+    },
+    {
+      "sha256": "d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+      "sizeBytes": 4473
+    },
+    {
+      "sha256": "dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+      "sizeBytes": 75976
+    },
+    {
+      "sha256": "f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8",
+      "sizeBytes": 20
+    }
+  ],
+  "minioOrphans": {
+    "sha256Keys": [
+      "sha256/16/16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+      "sha256/5c/5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+      "sha256/6c/6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+      "sha256/a6/a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+      "sha256/b9/b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+      "sha256/d7/d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+      "sha256/da/dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+      "sha256/f5/f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8"
+    ],
+    "modelingTaskPrefixes": []
+  },
+  "blobPurge": {
+    "purge_orphan_blobs": 8
+  },
+  "orphanBlobsAfterPurge": [],
+  "verification": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "only one project (id 7)",
+        "ok": true,
+        "detail": "projects=[(7, '锦界煤矿三维地质模型')]"
+      },
+      {
+        "name": "active pointer is version 7",
+        "ok": true,
+        "detail": "activeVersionId=7"
+      },
+      {
+        "name": "project 7 not archived",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "exactly two kept READY versions (7 formal, 8 resource source)",
+        "ok": true,
+        "detail": "versions=[(7, 7, 'READY'), (8, 7, 'READY')]"
+      },
+      {
+        "name": "version 7 catalogSha256",
+        "ok": true,
+        "detail": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa"
+      },
+      {
+        "name": "version 7 packageManifestSha256",
+        "ok": true,
+        "detail": "ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53"
+      },
+      {
+        "name": "version 7 boreholeSnapshotSha256",
+        "ok": true,
+        "detail": "6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69"
+      },
+      {
+        "name": "version 8 catalogSha256",
+        "ok": true,
+        "detail": "e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339"
+      },
+      {
+        "name": "version 8 packageManifestSha256",
+        "ok": true,
+        "detail": "59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c"
+      },
+      {
+        "name": "version 8 boreholeSnapshotSha256",
+        "ok": true,
+        "detail": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2"
+      },
+      {
+        "name": "16 assets total (8 per kept version)",
+        "ok": true,
+        "detail": "count=16"
+      },
+      {
+        "name": "version 7 asset codes/layer hashes match formal 12-04 package",
+        "ok": true,
+        "detail": "codes=['C22', 'L01', 'L02', 'L06', 'L07', 'U04F1', 'U04F2', 'U04F3']"
+      },
+      {
+        "name": "version 8 asset codes/layer hashes match resource-source package",
+        "ok": true,
+        "detail": "codes=['C22', 'L01', 'L02', 'L06', 'L07', 'U04F1', 'U04F2', 'U04F3']"
+      },
+      {
+        "name": "version 7 boreholes 12 / segments 268",
+        "ok": true,
+        "detail": "holes={'7': 12, '8': 182}, segs={'7': 268, '8': 765}, totals=194/1033"
+      },
+      {
+        "name": "version 8 boreholes 182 / segments 765",
+        "ok": true,
+        "detail": "holes={'7': 12, '8': 182}, segs={'7': 268, '8': 765}"
+      },
+      {
+        "name": "2 P3 auxiliary models with formal hashes on version 7",
+        "ok": true,
+        "detail": "kinds=['roadway', 'workingFace']"
+      },
+      {
+        "name": "1 P4 settlement field with formal hashes on version 7",
+        "ok": true,
+        "detail": "fields=[('formal_8obj_pim_v1', 7)]"
+      },
+      {
+        "name": "no test bookmarks / no bookmark references removed versions",
+        "ok": true,
+        "detail": "bookmarks=[]"
+      },
+      {
+        "name": "publication record 9 is the only publication (from=8 -> to=7)",
+        "ok": true,
+        "detail": "publications=[{'id': 9, 'action': 'PUBLISH', 'projectId': 7, 'toVersionId': 7, 'fromVersionId': 8}]"
+      },
+      {
+        "name": "import_runs kept are 7 (v7) and 9 (v8 modeling)",
+        "ok": true,
+        "detail": "imports=[(7, 7, 'SUCCESS'), (9, 8, 'SUCCESS')]"
+      },
+      {
+        "name": "audit_events kept are the 11 project 7 formal/modeling rows",
+        "ok": true,
+        "detail": "auditIds=[13, 14, 16, 17, 18, 19, 20, 21, 22, 24, 25]"
+      },
+      {
+        "name": "modeling task 1 kept (project 7, version 8, import run 9, SUCCEEDED)",
+        "ok": true,
+        "detail": "tasks=[(1, 7, 8, 'SUCCEEDED', 9)]"
+      },
+      {
+        "name": "visual_preferences kept are id 1 (v7) and id 2 (v8) for user 1",
+        "ok": true,
+        "detail": "prefs=[{'id': 1, 'userId': 1, 'revision': 299, 'projectId': 7, 'formatVersion': 4, 'modelVersionId': 7}, {'id': 2, 'userId': 1, 'revision': 70, 'projectId': 7, 'formatVersion': 4, 'modelVersionId': 8}]"
+      },
+      {
+        "name": "borehole resource tree kept: 1 source link (7->8) + 3268 log segments",
+        "ok": true,
+        "detail": "resources=[{'projectId': 7, 'modelVersionId': 7, 'sourceVersionId': 8}], log_segments=3268"
+      },
+      {
+        "name": "section cache kept for v7/v8 (2439 + 60) and no section jobs",
+        "ok": true,
+        "detail": "byVersion={'7': 2439, '8': 60}, total=2499, jobs=0"
+      },
+      {
+        "name": "referential integrity (all FK checks zero)",
+        "ok": true,
+        "detail": "[]"
+      },
+      {
+        "name": "orphan file_blobs zero",
+        "ok": true,
+        "detail": "count=0"
+      }
+    ]
+  },
+  "countsAfter": {
+    "projects": 1,
+    "app_users": 4,
+    "boreholes": 194,
+    "file_blobs": 24,
+    "import_runs": 2,
+    "audit_events": 11,
+    "model_assets": 16,
+    "section_jobs": 0,
+    "model_versions": 2,
+    "modeling_tasks": 1,
+    "section_results": 2499,
+    "auxiliary_models": 2,
+    "borehole_segments": 1033,
+    "section_bookmarks": 0,
+    "settlement_fields": 1,
+    "visual_preferences": 2,
+    "version_publications": 1,
+    "borehole_log_segments": 3268,
+    "flyway_schema_history": 11,
+    "borehole_resource_sources": 1
+  },
+  "minioPurge": null,
+  "ok": true,
+  "countsDiff": {
+    "audit_events": {
+      "before": 27,
+      "after": 11,
+      "delta": -16
+    },
+    "borehole_segments": {
+      "before": 2105,
+      "after": 1033,
+      "delta": -1072
+    },
+    "boreholes": {
+      "before": 242,
+      "after": 194,
+      "delta": -48
+    },
+    "file_blobs": {
+      "before": 32,
+      "after": 24,
+      "delta": -8
+    },
+    "import_runs": {
+      "before": 10,
+      "after": 2,
+      "delta": -8
+    },
+    "model_assets": {
+      "before": 58,
+      "after": 16,
+      "delta": -42
+    },
+    "model_versions": {
+      "before": 9,
+      "after": 2,
+      "delta": -7
+    },
+    "projects": {
+      "before": 8,
+      "after": 1,
+      "delta": -7
+    },
+    "section_bookmarks": {
+      "before": 4,
+      "after": 0,
+      "delta": -4
+    },
+    "section_results": {
+      "before": 2501,
+      "after": 2499,
+      "delta": -2
+    },
+    "version_publications": {
+      "before": 8,
+      "after": 1,
+      "delta": -7
+    }
+  },
+  "finishedAtUtc": "2026-12-16T05:45:31Z"
+}

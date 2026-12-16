@@ -1,0 +1,301 @@
+{
+  "schema": "p7b-minio-after-cleanup-v1",
+  "listedAtUtc": "2026-12-16T05:57:27Z",
+  "endpoint": "http://localhost:9000",
+  "bucket": "geomine3d",
+  "objectCount": 39,
+  "totalBytes": 58967446,
+  "keptCount": 31,
+  "keptBytes": 58882425,
+  "keptSha256Objects": 24,
+  "keptModelingTaskObjects": 7,
+  "orphanCount": 8,
+  "orphanBytes": 85021,
+  "orphanKeys": [
+    "sha256/16/16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+    "sha256/5c/5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+    "sha256/6c/6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+    "sha256/a6/a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+    "sha256/b9/b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+    "sha256/d7/d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+    "sha256/da/dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+    "sha256/f5/f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8"
+  ],
+  "minioUntouched": true,
+  "objects": [
+    {
+      "key": "modeling-tasks/1/engine/borehole-snapshot.json",
+      "size": 201238,
+      "etag": "d29c92c6721a5b41d7d6336245df21cc",
+      "last_modified": "2026-12-10T07:09:23.484Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/engine/location.csv",
+      "size": 6497,
+      "etag": "8830189a4d4a2cb72cba3a13a1fc700d",
+      "last_modified": "2026-12-10T07:09:23.368Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/engine/params.json",
+      "size": 103,
+      "etag": "3a3ba98c4a043c39ae43f5959fcb0fbe",
+      "last_modified": "2026-12-10T07:09:23.493Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/engine/strata.csv",
+      "size": 19289,
+      "etag": "4afb68e219f86be512302c3ae0f910ae",
+      "last_modified": "2026-12-10T07:09:23.425Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/normalized/location.csv",
+      "size": 6504,
+      "etag": "e923cb0ee226bc904ce18055a73dcb6f",
+      "last_modified": "2026-12-10T07:09:23.276Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/normalized/strata.csv",
+      "size": 19301,
+      "etag": "db773acfad1bd7d2128bc37a357c9209",
+      "last_modified": "2026-12-10T07:09:23.329Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "modeling-tasks/1/normalized/summary.json",
+      "size": 226444,
+      "etag": "20e5be052043ef03e1921e64eeea07d2",
+      "last_modified": "2026-12-10T07:09:23.351Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/02/02c7be684645062f0c1f637dab92bfd6c34b935659daa629dc13dd7d9677953a",
+      "size": 325896,
+      "etag": "d93c4cb84c688aae509b73c6554e7ab3",
+      "last_modified": "2026-12-09T14:18:53.909Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/0f/0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+      "size": 10628,
+      "etag": "fa7541a706491f1c4b383719ca49131b",
+      "last_modified": "2026-12-09T14:18:53.803Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/16/16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+      "size": 21,
+      "etag": "ff0270acde5aa0324a97f8f287669fde",
+      "last_modified": "2026-12-09T13:15:16.054Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/2a/2a1d475f009f0a4140390663ce5bbe306d3ef21422280aeb6bf16b99568eb6df",
+      "size": 4880860,
+      "etag": "0fa28716b0b3b76feae9009b311581f1",
+      "last_modified": "2026-12-10T07:10:26.794Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/41/413309872fdd10ff1cc3c2f03ebd51179bac29d7b4e6eb481cbf20753af13418",
+      "size": 16514256,
+      "etag": "ed8dc39c4f07bb1b57eda4318d78f794-4",
+      "last_modified": "2026-12-14T06:00:17.662Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/59/59f6922b580eff65bcd1af0d269ea4000e1a9ebdad8bebc1d651b7cc349f496c",
+      "size": 4473,
+      "etag": "6696d73d10bfe23f6501aaa81e295064",
+      "last_modified": "2026-12-10T07:10:27.100Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/5b/5bd24bb5b77c226bac3954cd3835fa5da56ce337ecb900c84e6425bb8b670ed6",
+      "size": 338908,
+      "etag": "12e47095c397f23c3851dc2222ba6d13",
+      "last_modified": "2026-12-09T14:18:54.217Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/5c/5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+      "size": 31,
+      "etag": "877607697eae8e63ba718990ea96a44f",
+      "last_modified": "2026-12-09T14:26:16.139Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/6c/6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+      "size": 337340,
+      "etag": "6ce63f19515ae66e7558c1ef63626e49",
+      "last_modified": "2026-12-09T14:18:53.857Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/6c/6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+      "size": 14,
+      "etag": "db92eba8088b62e25780008f5a89ef37",
+      "last_modified": "2026-12-09T13:15:16.070Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/6d/6dbdabd62f3479176e4aadec93ff48b476983b9a6ba82cb3cc6550f6c7854d69",
+      "size": 78282,
+      "etag": "61116284baa170cedeafc0c0183a033f",
+      "last_modified": "2026-12-09T16:45:47.445Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/79/7980cab2274e0df96f0783392ab4975005290a6399e3ae0e594d11bb2605e836",
+      "size": 176592,
+      "etag": "7c860433f917089439cff5be8a411a4d",
+      "last_modified": "2026-12-09T14:18:54.113Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/92/929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2",
+      "size": 201238,
+      "etag": "d29c92c6721a5b41d7d6336245df21cc",
+      "last_modified": "2026-12-10T07:10:27.093Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/9f/9fb7c856c69328fa72e0f5a82c9ecd10b8631695e35e0692a28cacd91590080f",
+      "size": 34062,
+      "etag": "ccd5279f9516a0ad081bba51b462c7e8",
+      "last_modified": "2026-12-14T06:00:17.422Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/a6/a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+      "size": 4473,
+      "etag": "6c9e0e2562d9ec26b4d18aee6a3d703e",
+      "last_modified": "2026-12-09T14:26:16.148Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/b2/b243d14f22056c94975b46005212cd1f6492c9b746da871f90c7efe31dc2d44d",
+      "size": 4244172,
+      "etag": "30c54ab0abebc22b91129033a3135103",
+      "last_modified": "2026-12-10T07:10:26.895Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/b9/b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+      "size": 13,
+      "etag": "c377be07ae67d30ae46b6591041658ed",
+      "last_modified": "2026-12-09T13:15:16.216Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/be/beed41e0ae854a38e08a7753eae45d4f1138a225069f8922d2dfd65cbaf6715d",
+      "size": 5988622,
+      "etag": "d30baffecf1fe3077bf4083ff2cb432a-2",
+      "last_modified": "2026-12-14T06:00:17.802Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/bf/bf5cdf6d8c5eeee31a189f88bb682de73990551be5b8705847e9ab08f6afb2a3",
+      "size": 318700,
+      "etag": "c4f7754fa5bdc13b11d0b86a525cc9a1",
+      "last_modified": "2026-12-10T07:10:27.037Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/c8/c83bbcfafba6a8d143fedf7b8c2ec8e9a03250efcaaebb12fa94e4c1ba930c86",
+      "size": 3205176,
+      "etag": "21c5b061eb95e9aa16d18ab85c1c896c",
+      "last_modified": "2026-12-10T07:10:26.979Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/cd/cd397ba1277f1ff74972a99f4ef9a6d585d6ee8e3b7ea0e56c94c1520f41ac83",
+      "size": 3197848,
+      "etag": "0257c8dfb7b2993cd5d955e556a2000d",
+      "last_modified": "2026-12-09T14:18:54.100Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/d7/d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+      "size": 4473,
+      "etag": "d2d95d45307f817af5c063c17de73769",
+      "last_modified": "2026-12-09T14:18:54.234Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/da/dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+      "size": 75976,
+      "etag": "ac1885afa47c75124b236d6b896e1b4a",
+      "last_modified": "2026-12-09T14:18:54.225Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/dd/ddff4c53b1dcba1cd452521e95b0508a5d121c02b5cc9b5581f915e13e8bc924",
+      "size": 318700,
+      "etag": "5ad3c9aee5503ae0c777e750a2c61eb6",
+      "last_modified": "2026-12-09T14:18:54.165Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/e0/e033ba4688fce65fca2dabdabf616e020db7ded817e072df2404778db8a37e70",
+      "size": 4880356,
+      "etag": "b6aa03837c9737abca740fb7e31c4df7",
+      "last_modified": "2026-12-09T14:18:53.996Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/e0/e07684004648cc79b66dfdccb5f145d5588702b558ed8295e1d77babb96caca8",
+      "size": 639800,
+      "etag": "2e28b8e296a54fcdc469c915f9793ed4",
+      "last_modified": "2026-12-14T06:00:12.945Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/e2/e28d93c49cc2338a8d0acda4feca96e33a4ec21028dcada6636d76584d642339",
+      "size": 10556,
+      "etag": "c1fa40dacba67ffada8967df97b71801",
+      "last_modified": "2026-12-10T07:10:26.670Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/ea/eac2566fc069c173ffdfee091e5312f07d0b96895977f9733b41c660326524ce",
+      "size": 403,
+      "etag": "c6296bb2929bf8465aa269fbc61209b0",
+      "last_modified": "2026-12-14T06:00:12.951Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/eb/ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53",
+      "size": 4473,
+      "etag": "19023e2e0f1b7e46c2ff3fad6bfe86a6",
+      "last_modified": "2026-12-09T16:45:47.454Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/f4/f48bbabbce3c0412295d60f652811f13384298cbc92542aa3672f90649425799",
+      "size": 4245108,
+      "etag": "4cbadd8a108e8a063fa629b89164f33f",
+      "last_modified": "2026-12-09T14:18:54.067Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/f5/f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8",
+      "size": 20,
+      "etag": "3cd8c34da07fa3ac15648dce6c646b22",
+      "last_modified": "2026-12-09T13:15:16.062Z",
+      "storage_class": "STANDARD"
+    },
+    {
+      "key": "sha256/f5/f5cd2701f0bf3c43b23e39e3b9f2b90811267b7cdd19fd73d4554e772c86ecab",
+      "size": 8446600,
+      "etag": "1a4c0b4f9afc498098d2eba4342ba66a-2",
+      "last_modified": "2026-12-14T06:00:12.884Z",
+      "storage_class": "STANDARD"
+    }
+  ],
+  "note": "DB cleanup deleted 8 orphan file_blobs rows; MinIO objects are not deleted by default. 8 sha256 orphan objects / 85,021 bytes remain for optional post-demo --purge-minio; 24 referenced sha256 objects + modeling-tasks/1/* 7 objects are retained."
+}
