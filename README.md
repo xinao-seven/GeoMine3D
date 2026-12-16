@@ -5,17 +5,6 @@
 <h1 align="center">GeoMine3D</h1>
 <p align="center"><strong>矿区三维地质可视化分析平台</strong></p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Vue_3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" />
-  <img src="https://img.shields.io/badge/ECharts-AA344D?style=flat-square&logo=apacheecharts&logoColor=white" alt="ECharts" />
-  <img src="https://img.shields.io/badge/Element_Plus-409EFF?style=flat-square&logo=element&logoColor=white" alt="Element Plus" />
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Pinia-FFD859?style=flat-square&logo=pinia&logoColor=black" alt="Pinia" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
-</p>
-
 ---
 
 ## 目录
@@ -25,24 +14,26 @@
 - [技术栈](#技术栈)
 - [工程结构](#工程结构)
 - [快速开始](#快速开始)
-- [配置与日志](#配置与日志)
+- [配置、日志与守护](#配置日志与守护)
 - [API 概览](#api-概览)
 - [数据与坐标约定](#数据与坐标约定)
+- [故障排查](#故障排查)
 - [相关文档](#相关文档)
 
 ---
 
 ## 项目介绍
 
-GeoMine3D 是一个面向煤矿行业的**三维地质可视化分析平台原型**，将地质勘探数据以三维形式直观呈现，辅助矿山工程人员对地层结构、钻孔信息和工作面状态进行可视化分析与浏览。
+GeoMine3D 是一个面向煤矿行业的**三维地质可视化分析平台原型**，将地质勘探数据以三维形式直观呈现，辅助矿山工程人员对地层结构、钻孔信息、工作面状态和沉陷场进行可视化分析与浏览。
+
+当前交付链路为 **Vue 3 前端 + Java（Spring Boot）唯一业务后端 + Docker 依赖（MySQL 8 / Redis 7 / MinIO）**。Python 仅作为 Java 编排的建模引擎计算服务内部使用，浏览器不再直连 Python 业务代理（旧 8000 端口已停用）。
 
 ### 项目亮点
 
-- **三维场景交互** — 基于 Three.js 构建完整三维场景，支持地层、钻孔、工作面的模型加载与实时操控
-- **钻孔数据驱动** — 通过 Excel 导入钻孔分层数据，自动解析并生成三维钻孔柱状图
-- **场景工具集** — 提供剖切、测量、标注、炸开、高亮等多种三维分析工具
-- **业务联动分析** — 三维场景与二维图表双向联动，点击地层/钻孔即可查看对应属性与统计数据
-- **前后端分离架构** — Vue 3 前端 + FastAPI 后端，使用 SQLAlchemy 和 MySQL 持久化业务数据
+- **三维场景交互** — 基于 Three.js 构建完整三维场景，支持地层、钻孔、工作面、巷道等模型加载与实时操控
+- **业务联动分析** — 三维场景与剖面、统计、工程量、沉陷等分析面板双向联动
+- **前后端分离架构** — Vue 3 前端 + Java Spring Boot 后端，MySQL / Redis / MinIO 持久化与对象存储
+- **统一启动入口** — 根目录 `start.bat`（`scripts/start.ps1`）一键拉起 Docker 依赖、Java 后端、前端开发服与登录自启守护
 
 ---
 
@@ -50,20 +41,20 @@ GeoMine3D 是一个面向煤矿行业的**三维地质可视化分析平台原�
 
 | 功能模块 | 说明 |
 |---------|------|
-| **三维场景展示** | 加载并展示地层 (strata)、钻孔 (borehole)、工作面 (working face) 的 3D 模型，支持拖拽 `.glb` 文件到场景直接加载 |
+| **三维场景展示** | 加载并展示地层 (strata)、钻孔 (borehole)、工作面/巷道 (auxiliary) 等三维模型，支持拖拽 `.glb` 文件到场景直接加载 |
 | **场景交互控制** | 轨道控制（旋转/平移/缩放）、对象拾取与高亮、相机复位与飞行定位 |
-| **图层管理** | 按类型控制显隐与透明度，支持地层子层的单独控制（显隐、颜色、透明度、边线） |
-| **三维分析工具** | 剖切工具（X/Y/Z 轴剖切、位置调节）、测量工具（两点距离）、标注工具（文本标签）、地层炸开工具、包围盒、坐标轴 |
-| **钻孔可视化** | 从 Excel 解析钻孔分层数据，生成带地层颜色的三维柱状图，点击查看详情 |
-| **钻孔柱状图分析** | 底部分析 Dock 展示钻孔摘要（总深度、层数等指标）与 ECharts 地层柱状图，自适应尺寸 |
-| **项目中心** | 基于 MySQL 持久化的项目与模型资源列表，一键进入对应三维工作台 |
-| **沉陷位移场** | 通过静态位移场数据集驱动单模型顶点变形演示 |
+| **图层管理** | 按类型控制显隐与透明度，支持地层子层、工程对象与表达方式设置 |
+| **三维分析工具** | 剖切、测距、剖面线、虚拟钻孔、沉陷场、统计与出图等 |
+| **钻孔与层段分析** | 全量实测 182 孔 / 3268 层段，支持冻结快照、版本统计、柱状图、表格筛选与表达方式切换 |
+| **项目与版本管理** | 项目 / 版本 / 资产资源树、版本发布与回滚、导入审计、剖面书签 |
+| **沉陷位移场** | 模拟沉陷场数据驱动单模型顶点变形，支持剖面与阶段对比 |
+| **交付构建** | 静态分发构建自动剔除夹具与调试入口；开发服 `--mode java` 仅代理 `/java-api` 到 Java 后端 |
 
 ---
 
 ## 技术栈
 
-### 前端
+### 前端（`GeoMine3D/`）
 
 | 技术 | 用途 |
 |------|------|
@@ -71,265 +62,232 @@ GeoMine3D 是一个面向煤矿行业的**三维地质可视化分析平台原�
 | **TypeScript** | 类型安全 |
 | **Vite** | 构建工具与开发服务器 |
 | **Three.js** + GLTF/DRACOLoader + EffectComposer | 三维场景渲染与后期处理 |
-| **ECharts** | 统计图表 |
+| **ECharts** | 统计与剖面图表 |
 | **Element Plus** | UI 组件库 |
 | **Pinia** | 状态管理 |
 | **Vue Router** | 路由管理 |
 | **axios** | HTTP 客户端 |
 
-### 后端
+### 后端（`backend-java/`）
 
 | 技术 | 用途 |
 |------|------|
-| **Python 3.10+** + **FastAPI** | Web 框架与 REST API |
-| **SQLAlchemy 2.0** + **MySQL 8** | ORM 与业务数据持久化（异步 asyncmy 驱动） |
-| **Alembic** | 数据库版本迁移 |
-| **openpyxl** | Excel 钻孔数据解析 |
-| **pyproj** | 地理坐标投影转换 |
+| **Java 21 + Spring Boot 3.3** | 业务后端（端口 `18080`） |
+| **Spring Security + JJWT** | JWT 登录与 RBAC 权限 |
+| **MyBatis-Plus + Flyway** | 数据访问与数据库迁移 |
+| **MySQL 8** | 业务元数据持久化（`geomine3d-java-mysql`） |
+| **Redis 7** | 分析结果缓存与任务状态（`geomine3d-java-redis`） |
+| **MinIO** | 模型与交付物对象存储（`geomine3d-java-minio`，桶 `geomine3d`） |
+| **Spring Boot Actuator** | `/actuator/health/readiness`、`/actuator/health/liveness` |
 
 ---
 
 ## 工程结构
 
-```
-GeoMine3D/
-├── GeoMine3D/                           # 前端项目 (Vue 3 + TS + Vite)
+```text
+GeoMine3D/                              # 仓库根目录（主项目 E:\code\GeoMine3D）
+├── GeoMine3D/                          # 前端项目 (Vue 3 + TS + Vite)
 │   ├── src/
-│   │   ├── api/                         # API 接口层
-│   │   │   └── workspace.ts             # FastAPI /api/v1 统一接口模块
-│   │   ├── components/
-│   │   │   ├── workspace/               # 工作台面板：资源树、属性、检查器、分析 Dock、钻孔图表
-│   │   │   └── three/                   # 3D 场景画布组件
-│   │   ├── views/
-│   │   │   ├── ProjectCenterView.vue    # 项目中心 (/projects)
-│   │   │   └── GeoWorkspaceView.vue     # 三维地质工作台 (/workspace/:projectId)
-│   │   ├── three/                       # Three.js 引擎模块
-│   │   │   ├── core/                    # 场景/相机/渲染器/控制器/灯光
-│   │   │   ├── loaders/                 # 模型加载器
-│   │   │   ├── managers/                # 模型/图层/高亮/选择管理
-│   │   │   └── tools/                   # 剖切/测量/标注/炸开/包围盒/坐标轴
-│   │   ├── stores/                      # Pinia 状态管理 (scene / borehole / workspace)
-│   │   ├── router/                      # 路由配置
-│   │   └── types/                       # TypeScript 类型定义
-│   └── vite.config.ts                   # /api /static /data 代理至后端
+│   │   ├── api/                        # Java API 客户端（/java-api/v1）
+│   │   ├── analysis/                   # 剖面/几何分析绘制
+│   │   ├── components/                 # 工作台面板与 Three.js 画布组件
+│   │   ├── stores/                     # Pinia 状态管理
+│   │   ├── three/                      # Three.js 引擎（core/loaders/managers/tools）
+│   │   ├── views/                      # 工作台、论文出图等视图
+│   │   └── router/                     # 路由与旧深链兼容跳转
+│   ├── .env.java                       # 交付模式默认前端配置（不含真实生产密钥）
+│   └── vite.config.ts                  # dev:java 代理 /java-api → 18080
 │
-├── backend/                             # FastAPI 后端项目
-│   ├── app/
-│   │   ├── api/                         # HTTP 路由与依赖注入
-│   │   ├── core/                        # 配置、数据库、日志、异常处理
-│   │   ├── models/                      # SQLAlchemy 实体
-│   │   ├── repositories/                # 查询封装
-│   │   ├── schemas/                      # Pydantic 输入输出模型
-│   │   ├── services/                    # 业务规则与事务边界
-│   │   └── main.py                      # 应用入口、中间件、静态资源挂载
-│   ├── alembic/                         # 数据库迁移
-│   ├── scripts/import_server_data.py    # 历史数据导入
-│   ├── tests/                           # 后端测试 (pytest)
-│   ├── docker-compose.yml               # 本地 MySQL
-│   └── .env.example                     # 环境变量样例
+├── backend-java/                       # Java 业务后端（Spring Boot）
+│   ├── src/main/java/com/geomine3d/    # api / application / domain / infra
+│   ├── src/main/resources/             # application.yml、Flyway 迁移
+│   ├── docker-compose.yml              # MySQL 8 / Redis 7 / MinIO 依赖
+│   ├── scripts/delivery/               # 后端启动、守护安装/卸载/状态脚本
+│   ├── logs/                           # 运行期日志与 guard-config.json（gitignore）
+│   └── target/                         # mvn package 产物（gitignore）
 │
-├── server/                              # 保留的交付数据目录（不修改）
-│   ├── data/                            # 钻孔、坐标和工作面源数据
-│   └── static/models/                   # 本地 GLB 模型与沉陷位移场
-│
-├── start.sh / start.bat                 # 一键构建前端并在单端口启动服务
-├── REFACTOR_ISSUES.md                   # 重构问题记录
-└── AGENTS.md / CLAUDE.md                # 协作约定
+├── scripts/start.ps1                   # 主项目统一启动脚本（PowerShell 5+ / 7+）
+├── start.bat                           # Windows 一键入口（双击或 start.bat <命令>）
+├── start.sh                            # Git Bash 包装（等价命令）
+├── backend/                            # 历史 Python/FastAPI 代码（交付链路已停用）
+├── modeling-engine/                    # 建模引擎（Java 编排的计算服务）
+├── server/                             # 数据与模型源文件
+│   ├── data/                           # 钻孔、坐标、工作面源数据
+│   └── static/models/                  # 模型根目录（web_package、projects、uploads）
+├── docs/v2-p7/                         # P7 交付运行手册、验收记录与日志
+├── logs/                               # 启动脚本运行期前端日志（gitignore）
+└── README.md / AGENTS.md / CLAUDE.md
 ```
 
 ---
 
 ## 快速开始
 
-### 前置准备
+### 前置准备（Windows）
 
-- **Node.js** v18+
-- **Python** 3.10+（推荐 Conda 或 venv 虚拟环境）
-- **Docker**（用于启动本地 MySQL 8）
+- **Windows 10/11 + PowerShell 5.1+**（`start.bat` 自动调用）
+- **Docker Desktop**（需先启动 Docker 引擎，`docker info` 成功）
+- **JDK 21 + Maven**（仅缺失 `backend-java/target/geomine3d-backend-*.jar` 时自动构建）
+- **Node.js 18+ / npm**（前端 `GeoMine3D/node_modules` 缺失时脚本会提示/安装）
 
-### 方式一：一键启动（推荐）
+### 一键启动（推荐）
 
-`start.sh` / `start.bat` 会在 `dist` 缺失时自动构建前端，然后用后端单端口托管整个应用：
-
-```bash
-# Git Bash / Linux / macOS
-./start.sh          # dist 缺失时自动构建，再启动服务
-./start.sh build    # 强制重新构建前端
-./start.sh server   # 跳过构建，仅启动服务
-```
+在仓库根目录 `E:\code\GeoMine3D` 双击 `start.bat`，或在命令行执行：
 
 ```bat
-REM Windows CMD
-start.bat
-start.bat build
-start.bat server
+start.bat                 :: 默认 start：检查 Docker → 拉起依赖容器(healthy) → 启动 Java 后端(18080) → 启动前端(5185) → 等待健康检查
+start.bat status          :: 查看状态 JSON（守护/后端/容器/前端；后端或前端异常时退出码 1）
+start.bat stop            :: 停止前端 5185、守护与后端 18080（保留 Docker 容器）
+start.bat stop-all        :: 同 stop，并额外停止 Docker 依赖容器（保留数据卷）
+start.bat restart         :: stop 后重新 start（已安装的守护会恢复运行）
+start.bat install-guard   :: 安装登录自启守护（Windows 计划任务，失败回退 HKCU Run）并立即启动
+start.bat uninstall-guard :: 卸载守护（默认保留运行中的后端；加 -StopBackend 一并停止后端）
+start.bat help            :: 显示帮助
 ```
 
-启动后访问：`http://127.0.0.1:8000`（局域网同网段可用打印出的 LAN 地址），接口文档 `http://127.0.0.1:8000/docs`。
+`start` 行为（可重复执行、幂等）：
 
-### 方式二：前后端分离开发
+1. 校验 Docker 引擎 → `docker compose -f backend-java/docker-compose.yml up -d` 并等待 `geomine3d-java-{mysql,redis,minio}` 全部 `healthy`；
+2. 校验后端 jar；缺失时自动执行 `mvn -q -DskipTests package`（已有则复用）；
+3. 以 `SERVER_PORT=18080` 启动 `java -jar`（已健康则跳过）并等待 `/actuator/health/readiness` 200 且 `UP`；
+4. 在 `GeoMine3D/` 后台启动 `npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort`；5185 已监听且页面 200 则复用；
+5. 等待 18080 readiness 与 `http://127.0.0.1:5185/` 均 200，打印访问地址、日志路径与演示项目信息；若已安装守护则恢复其运行。
 
-#### 1. 后端
+Git Bash / Windows 下也可使用 `./start.sh [命令]`（等价命令与端口，内部调用 `scripts/start.ps1`）。
 
-```bash
-cd backend
+### 访问地址与演示数据
 
-# 安装依赖
-pip install -r requirements.txt
+| 项 | 地址 / 值 |
+|---|---|
+| 前端入口 | `http://127.0.0.1:5185/`（自动进入演示工作台 `/workspace/7?version=7`） |
+| 演示项目 | 项目 `7`「锦界煤矿三维地质模型」；版本 `7`（活动，v1）/ 版本 `8`（v2） |
+| 演示数据口径 | 当前模型版本 7（冻结快照 12 孔）；资源树全量实测 `scope=RESOURCE` 182 孔 / 3268 层段 |
+| 示例书签 | 剖面书签 id `91`（项目 7） |
+| Java 后端 | `http://127.0.0.1:18080`；readiness `http://127.0.0.1:18080/actuator/health/readiness`，liveness `/actuator/health/liveness` |
+| 前端到后端代理 | 前端 `/java-api/*` → `http://127.0.0.1:18080/api/*`（`dev:java` 模式） |
+| 静态预览（可选） | `cd GeoMine3D; npm run build; npm run preview -- --host 127.0.0.1 --port 5190 --strictPort` |
 
-# 准备环境变量
-cp .env.example .env
+> 默认本地演示账号由 Java 启动时自动创建（见 `backend-java/README.md`）；生产请通过环境变量或未入库的本地文件覆盖密钥，不要把密钥提交到仓库或写进脚本。
 
-# 启动 MySQL 并初始化数据库
-docker compose up -d mysql
-alembic upgrade head
+### 开发/构建检查
 
-# 导入 server 下的钻孔、地层、工作面与模型元数据
-python scripts/import_server_data.py
-
-# 启动 FastAPI
-uvicorn app.main:app --reload --port 8000
-```
-
-后端 API：`http://localhost:8000/api/v1/`，接口文档：`http://localhost:8000/docs`
-
-#### 2. 前端
-
-```bash
+```powershell
+# 前端类型检查与构建（产物 GeoMine3D/dist）
 cd GeoMine3D
+npm run build
 
-npm install
-npm run dev        # 开发服务器 http://localhost:5173
-npm run build      # 类型检查 + 生产构建，产物在 GeoMine3D/dist
-npm run preview    # 预览生产构建
-```
-
-Vite 已把 `/api`、`/static`、`/data` 代理到 `http://127.0.0.1:8000`（可用 `VITE_BACKEND_URL` 覆盖）。
-
-### 数据准备
-
-- `.glb` 模型放入 `server/static/models/`，钻孔/坐标源数据放入 `server/data/`；
-- 执行 `python scripts/import_server_data.py` 将业务元数据同步到 MySQL；
-- 模型按 `server/static/models/web_package/catalog.json` 逐层注册，不扫描静态目录；命令可重复执行，业务记录按项目与业务键更新，并新增 `import_runs` 审计记录。
-
-### 运行测试
-
-```bash
-cd backend
-pytest
+# 后端打包（产物 backend-java/target/geomine3d-backend-*.jar）
+cd backend-java
+mvn -q -DskipTests package
 ```
 
 ---
 
-## 配置与日志
+## 配置、日志与守护
 
-### 环境变量
+### 端口与容器
 
-后端配置通过 `backend/.env`（参考 `.env.example`）注入，常用变量：
+| 组件 | 地址 / 端口 | 说明 |
+|---|---|---|
+| Java 业务后端 | `127.0.0.1:18080` | `SERVER_PORT=18080`，由 `backend-java/scripts/delivery/start-backend.ps1` 启动 |
+| 前端开发服 | `127.0.0.1:5185` | `npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort` |
+| 静态预览（可选） | `127.0.0.1:5190` | `npm run preview` 临时验收用 |
+| MySQL / Redis / MinIO | 3306 / 6379 / 9000（控制台 9001） | Docker 卷持久化，由 `backend-java/docker-compose.yml` 管理 |
 
-| 变量 | 默认值 | 说明 |
-|------|--------|------|
-| `APP_ENV` | `development` | 运行环境标识 |
-| `DEBUG` | `false` | FastAPI 调试模式（影响异常详情，**不再连带打印 SQL**） |
-| `LOG_LEVEL` | `INFO` | 应用日志级别（`DEBUG` / `INFO` / `WARNING` / `ERROR`） |
-| `ACCESS_LOG` | `true` | 是否输出 HTTP 访问日志 |
-| `DB_ECHO` | `false` | 是否打印 SQLAlchemy 生成的 SQL 语句 |
-| `DATABASE_URL` | MySQL asyncmy 连接串 | 数据库连接 |
-| `CORS_ORIGINS` | `localhost:5173` | 允许跨域来源（JSON 数组） |
-| `SOURCE_DATA_DIR` | `../server/data` | 源数据目录 |
-| `SOURCE_MODEL_DIR` | `../server/static/models` | 模型目录 |
-| `SOURCE_MODEL_CATALOG` | `.../web_package/catalog.json` | 模型清单 |
-| `BOREHOLE_LOCATION_FILE` | `location/钻孔位置.xlsx` | 钻孔坐标表（相对源数据目录） |
-| `BOREHOLE_STRATA_FILE` | `boreholes/地层汇总14层.xlsx` | 钻孔分层表 |
-| `SERVE_FRONTEND` | `true` | 是否由后端托管前端 `dist` |
-| `FRONTEND_DIST_DIR` | `../GeoMine3D/dist` | 前端构建产物目录 |
+### 日志与 PID 文件
 
-### 日志规范
+| 日志/文件 | 路径 | 说明 |
+|---|---|---|
+| 前端 stdout | `logs/frontend-5185.log` | Vite 输出（主项目根目录下） |
+| 前端 stderr | `logs/frontend-5185.err.log` | Vite / npm 错误 |
+| 前端 PID | `logs/frontend-5185.pid` | 启动脚本记录的包装进程 PID |
+| 后端 stdout | `backend-java/logs/backend-stdout.log` | Java 应用日志（启动/请求/鉴权等） |
+| 后端 stderr | `backend-java/logs/backend-stderr.log` | 后端启动错误 |
+| 后端 PID | `backend-java/logs/backend-java.pid` | Java 进程 PID |
+| 守护日志 | `backend-java/logs/backend-guard.log` | 守护拉起/健康复核/重启记录 |
+| 守护 PID | `backend-java/logs/backend-guard.pid` | 守护 PowerShell 进程 PID |
+| 守护配置 | `backend-java/logs/guard-config.json` | 仅 Java/Docker/Jar 路径与端口，不含密钥 |
+| 守护模式 | `backend-java/logs/guard-mode.txt` | `scheduled-task` 或 `hkcu-run` |
 
-日志由 `app/core/logging.py` 统一配置，输出到 **stdout**，格式固定、列对齐，便于检索：
+`logs/`、`*.log`、`*.local` 均被 `.gitignore` 忽略。
 
-```
-2026-09-16 16:54:23 | INFO    | app.access                 | rid=8fcaa177 | GET /health -> 200 0.3ms
-```
+### 登录自启守护
 
-要点：
+`start.bat install-guard` 调用 `backend-java/scripts/delivery/install-guard.ps1`：
 
-- **统一格式** — `时间 | 级别 | logger 名称 | rid | 内容`，级别与 logger 名称定宽对齐；
-- **统一出口** — 全部写 stdout，方便容器收集与重定向，不额外写文件；
-- **分层命名** — 业务日志按模块走 `app.*`（如 `app.api`、`app.services`），一眼看出来源；
-- **请求关联** — 每个请求自动分配 `requestId`（前 8 位写入日志，完整值通过响应头 `X-Request-ID` 返回），可与业务日志串联；
-- **SQL 默认关闭** — SQL 语句由 `DB_ECHO` 单独控制，`DEBUG=true` 不再刷屏；开启后 SQL 走 `sqlalchemy.engine` logger；
-- **访问日志去重** — 禁用 uvicorn 自带 access 日志，由 `app.access` 输出一行结构化访问日志；API 请求记 `INFO`，静态资源记 `DEBUG`；
-- **第三方压噪** — SQLAlchemy、asyncmy、watchfiles、multipart、httpx 等默认仅保留 `WARNING` 及以上。
+- 首选注册 Windows 计划任务 `GeoMine3D-Backend-Guard`（当前用户登录触发、无超时、Java 退出或 readiness 连续失败自动拉起，每 60s 校验依赖容器）；
+- 无权限注册计划任务时自动回退到当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 启动项；
+- `start.bat status` 复用 `status-guard.ps1` 输出（计划任务状态、守护 PID、Java PID、readiness/liveness、Docker 容器）并附加前端 5185 检查；
+- `start.bat uninstall-guard` 移除计划任务/HKCU Run 与守护进程（默认保留 Java 后端，可加 `-StopBackend` 一并停止）；
+- `start.bat stop` 停止前端、守护任务运行实例与后端，但保留守护注册与 Docker 容器；再次 `start` 会恢复守护任务。
 
-### 静态资源与缓存
+### 密钥配置
 
-- `/static/models` 由后端托管 `server/static/models`（交付包资产、沉陷位移场等），统一加 `Cache-Control: no-cache`，避免模型/位移场更新后被浏览器启发式缓存；
-- 模型文件本体不写入 MySQL，数据库只保存路径、版本、hash、包围盒等元数据；所有模型文件（锦界交付包、上传建模交付包、手动上传版本、沉陷位移场）都在 `server/static/models` 一个目录下，统一挂在 `/static/models`。
+脚本、配置与日志**不包含任何明文密钥**：
+
+- Java 侧生产密钥通过环境变量注入（`JWT_SECRET`、`ADMIN_PASSWORD`、`DB_PASSWORD`、`MINIO_ACCESS_KEY`、`MINIO_SECRET_KEY` 等），或放在未入库的 `backend-java/.env.guard.local`（`KEY=VALUE`，已被 `*.local` 忽略）；
+- 前端本地开发联调凭据放在未入库的 `GeoMine3D/.env.java.local`（`VITE_JAVA_USERNAME` / `VITE_JAVA_PASSWORD` / `VITE_JAVA_PROJECT_ID` 等，已被 `*.local` 忽略）；默认模板见 `.env.java.example`；
+- 交付静态构建不烘焙明文口令，由部署侧运行期 `runtime-config.js` 或反向代理注入。
 
 ---
 
 ## API 概览
 
-### 响应格式
-
-成功响应统一包裹在 `data` 字段中（列表接口为 `data` + `meta` 分页元信息）：
-
-```json
-{ "data": ... }
-```
-
-```json
-{ "data": [...], "meta": { "page": 1, "page_size": 20, "total": 182 } }
-```
-
-失败响应携带业务错误码与请求 ID，便于与日志中的 `rid` 对齐：
-
-```json
-{
-  "code": "PROJECT_NOT_FOUND",
-  "message": "项目不存在",
-  "details": null,
-  "requestId": "d40841a6429846ada884d7c1fcfcfb2e"
-}
-```
+Java 后端统一前缀 `/api/v1`，前端经 `/java-api` 代理访问；成功响应包裹在 `data` 中（列表接口带 `meta`），错误返回 `{code, message, details, requestId}`，响应头包含 `X-Trace-Id`。
 
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| GET / POST | `/api/v1/projects` | 项目列表与创建 |
-| GET / PATCH / DELETE | `/api/v1/projects/{project_id}` | 项目详情、更新与删除 |
-| GET / POST | `/api/v1/projects/{project_id}/models` | 项目模型列表与创建 |
-| GET / PATCH / DELETE | `/api/v1/models/{model_id}` | 模型元数据管理 |
-| GET | `/api/v1/models/{model_id}/file` | 获取模型文件 |
-| POST | `/api/v1/models/{model_id}/versions` | 上传模型版本 |
-| GET / POST | `/api/v1/projects/{project_id}/boreholes` | 钻孔列表与创建 |
-| GET / PATCH / DELETE | `/api/v1/boreholes/{borehole_id}` | 钻孔详情与管理 |
-| PUT | `/api/v1/boreholes/{borehole_id}/segments` | 替换钻孔分层数据 |
-| GET / POST | `/api/v1/projects/{project_id}/scenes` | 场景配置列表与创建 |
-| GET / PUT / DELETE | `/api/v1/scenes/{scene_id}` | 场景配置管理 |
-| GET | `/api/v1/projects/{project_id}/working-faces` | 工作面列表 |
-| GET | `/api/v1/projects/{project_id}/imports` | 数据导入审计记录 |
-| GET | `/health` | 健康检查 |
+|---|---|---|
+| POST | `/api/v1/auth/login` | 登录获取 JWT（`{username, password}` → `data.accessToken`） |
+| GET | `/api/v1/auth/me` | 当前登录账户 |
+| GET/POST | `/api/v1/projects` | 项目列表与创建 |
+| GET/PATCH/DELETE | `/api/v1/projects/{projectId}` | 项目详情、更新、归档 |
+| GET/POST | `/api/v1/projects/{projectId}/versions` | 版本列表、创建草稿 |
+| GET/POST | `/api/v1/projects/{p}/versions/{v}/assets` | 版本资产列表、上传 |
+| GET | `/api/v1/projects/{p}/versions/{v}/boreholes[?scope=RESOURCE]` | 钻孔与层段（默认 `SNAPSHOT` 冻结快照；`RESOURCE` 返回全量实测 182/3268） |
+| POST | `/api/v1/projects/{p}/analysis/section` | 剖面分析（任意线 / B—B′） |
+| POST | `/api/v1/projects/{p}/analysis/section-boreholes` | 剖面走廊钻孔 |
+| POST | `/api/v1/projects/{p}/analysis/virtual-borehole` | 虚拟钻孔 |
+| GET/POST | `/api/v1/projects/{p}/versions/{v}/settlement-fields` | 沉陷场列表 / 登记 |
+| GET/POST/PUT/DELETE | `/api/v1/projects/{p}/section-bookmarks` | 剖面书签 CRUD（示例 id=91） |
+| GET | `/api/v1/projects/{p}/versions/{v}/visual-preferences/me` | 个人显示偏好 |
+| GET | `/actuator/health/readiness` / `liveness` | 健康探针（MySQL/Redis/MinIO/Flyway 就绪） |
+
+完整接口与权限矩阵见 `backend-java/README.md`；Swagger UI 默认在 `http://127.0.0.1:18080/swagger-ui.html`（如启用）。
 
 ---
 
 ## 数据与坐标约定
 
-- 业务元数据持久化在 MySQL；源数据从 `server/data/` 导入，模型文件保留在 `server/static/models/`；
+- 业务元数据持久化在 MySQL（容器 `geomine3d-java-mysql`）；缓存与任务状态在 Redis；模型/交付物对象存储于 MinIO（桶 `geomine3d`）；源数据与模型文件在 `server/`。
 - 钻孔分层 Excel 存在两种列语义，导入时按文件自动判定：
   - `bottom_thickness`（旧表）：深度 = 层底深度，厚度 = 层厚 → `topDepth = 深度 - 厚度`；
-  - `top_bottom`（当前表 `地层汇总14层.xlsx`）：深度 = 层顶深度，厚度列实际为层底深度 → `thickness = 厚度 - 深度`；
-- 仅在分层表中出现的钻孔会被导入/展示，只有坐标而无分层的孔在重导时跳过并移除；
-- 位置坐标为高斯-克吕格，需归一化后供 Three.js 使用（项目原点由 catalog `origin_restore` 提供，20× 垂直缩放）：
+  - `top_bottom`（当前表）：深度 = 层顶深度，厚度列实际为层底深度 → `thickness = 厚度 - 深度`；
+- 位置坐标为高斯-克吕格，项目原点与竖向倍率由 `web_package/catalog.json` 的 `origin_restore` 提供（当前演示竖向 `20×`），归一化后供 Three.js 使用：
   - `three_x = geo_x - cx`，`three_y = geo_z - cz`（高程向上），`three_z = geo_y - cy`；
 - 相机远裁剪面 `500000`，初始位置 `(0, 6000, 9000)`，轨道最大距离 `200000`。
+
+---
+
+## 故障排查
+
+| 现象 | 排查 / 处理 |
+|---|---|
+| `start.bat` 提示 Docker 引擎不可用 | 先启动 Docker Desktop，执行 `docker info`；再执行 `docker ps` 确认 `geomine3d-java-{mysql,redis,minio}` 为 `healthy` |
+| 后端 18080 未就绪 / readiness 非 200 | 查看 `backend-java/logs/backend-stdout.log`、`backend-stderr.log`、`backend-guard.log`；常见原因是依赖容器未 healthy 或 Flyway 校验失败；可执行 `start.bat stop` 后 `start.bat start` |
+| 前端 5185 页面打不开或白屏 | 查看 `logs/frontend-5185.err.log` 与 `logs/frontend-5185.log`；确认 `GeoMine3D/node_modules` 已安装；执行 `start.bat restart` |
+| 缺少后端 jar | 重新执行 `start.bat install-guard` 或 `start.bat start` 会自动 `mvn -q -DskipTests package`；也可手动 `cd backend-java; mvn -DskipTests package` |
+| 端口 18080 / 5185 被占用 | 执行 `Get-NetTCPConnection -State Listen -LocalPort 18080,5185` 查看 OwningProcess 与进程命令行；`start.bat stop` 会停止本项目对应的进程并提示异常占用 |
+| 守护未随登录启动或状态异常 | `start.bat status` 查看 `scheduledTask.state` / `mode`；重新执行 `start.bat install-guard`；非管理员会回退 HKCU Run |
+| 演示项目看不到 / 数据数量异常 | 确认 `/java-api/v1/auth/login` 返回 200；`scope=RESOURCE` 应返回 182 孔 / 3268 层段、项目 7、版本 7/8、书签 91；必要时查看 `docs/v2-p7/RUNBOOK.md` |
+| 需要连 Docker 容器一起停 | `start.bat stop-all`（数据卷保留）；下次 `start.bat start` 会自动 `docker compose up -d` 恢复 |
 
 ---
 
 ## 相关文档
 
 | 文档 | 说明 |
-|------|------|
-| [backend/README.md](./backend/README.md) | 后端目录职责、数据导入与开发说明 |
-| [REFACTOR_ISSUES.md](./REFACTOR_ISSUES.md) | 重构期间的问题、决策与处理记录 |
-| [AGENTS.md](./AGENTS.md) | 仓库结构与开发约定速查 |
+|---|---|
+| [backend-java/README.md](./backend-java/README.md) | Java 后端接口、权限矩阵、配置项与测试说明 |
+| [docs/v2-p7/RUNBOOK.md](./docs/v2-p7/RUNBOOK.md) | 第五章 V2 交付运行手册（后端启动/守护/前端/静态分发/验收脚本） |
+| [docs/v2-p7/README.md](./docs/v2-p7/README.md) | P7 交付验收总结与证据索引 |
+| [CLAUDE.md](./CLAUDE.md) / [AGENTS.md](./AGENTS.md) | 仓库结构与协作约定速查 |

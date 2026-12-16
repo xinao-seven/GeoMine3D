@@ -1,51 +1,27 @@
 #!/usr/bin/env bash
-# GeoMine3D quick start (Git Bash / Linux / macOS)
-# Rebuilds the frontend every time, then serves everything from the backend port
-# (0.0.0.0:8000, reachable from the LAN).
-#
-# Usage:
-#   ./start.sh          - rebuild frontend, then start server on 0.0.0.0:8000
-#   ./start.sh server   - skip the build and start the server only
-set -e
-cd "$(dirname "$0")"
+# GeoMine3D 启动脚本（Windows Git Bash 包装；实际逻辑在 scripts/start.ps1）
+# 等价命令：start | stop | stop-all | restart | status | install-guard | uninstall-guard | help
+# 端口：Java 后端 18080，前端 dev:java 5185。
+set -euo pipefail
 
-BUILD=1
-if [ "${1:-}" = "server" ]; then
-    BUILD=0
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [ "$BUILD" = "1" ]; then
-    echo "[GeoMine3D] Building frontend..."
-    (cd GeoMine3D && npm run build)
+case "${1:-}" in
+  -h|--help|/?|/h)
+    set -- help
+    ;;
+esac
+
+PS_EXE=""
+if command -v powershell.exe >/dev/null 2>&1; then
+  PS_EXE="powershell.exe"
+elif [ -x "/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe" ]; then
+  PS_EXE="/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+elif command -v pwsh >/dev/null 2>&1; then
+  PS_EXE="pwsh"
 else
-    echo "[GeoMine3D] Skipping frontend build (server mode)"
+  echo "[GeoMine3D] 未找到 PowerShell。本启动脚本仅支持 Windows（请使用 start.bat 或安装 PowerShell 7+）。" >&2
+  exit 1
 fi
 
-cd backend
-PY=python
-if [ -x .venv/Scripts/python.exe ]; then
-    PY=.venv/Scripts/python.exe
-elif [ -x .venv/bin/python ]; then
-    PY=.venv/bin/python
-fi
-
-# LAN IPv4 for the banner: python helper first, then hostname resolution fallback.
-LAN_IP=""
-if [ -f ../tools/lan_ip.py ]; then
-    LAN_IP=$("$PY" ../tools/lan_ip.py 2>/dev/null || true)
-fi
-if [ -z "$LAN_IP" ]; then
-    LAN_IP="127.0.0.1"
-fi
-
-echo
-echo "============================================================"
-echo "  GeoMine3D is starting..."
-echo "  Local:    http://127.0.0.1:8000"
-echo "  LAN:      http://${LAN_IP}:8000"
-echo "  API docs: http://${LAN_IP}:8000/docs"
-echo "  Press Ctrl+C to stop."
-echo "============================================================"
-echo
-
-"$PY" -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+exec "$PS_EXE" -NoProfile -ExecutionPolicy Bypass -File "$SCRIPT_DIR/scripts/start.ps1" "$@"

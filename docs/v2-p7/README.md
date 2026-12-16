@@ -1,7 +1,7 @@
 # P7a · 旧路径移除、交付洁净、后端守护与全量回归
 
 实施日期：2026-12-16
-工作区：`gemine3d-phase2-delivery`（分支 `xinao-seven/gemine3d-phase2-delivery`，基线 `103711c`）
+工作区：主项目 `E:\code\GeoMine3D`（`main` 分支，含交付线 `xinao-seven/gemine3d-phase2-delivery`，基线 `103711c`）
 服务：Java `18080`（由守护托管）、交付前端 `5185`（`vite --mode java`）保持运行；静态预览 `5190` 仅验收临时使用。
 数据纪律：**未执行 §6 数据清理，未删除任何项目/版本/书签/blob 记录**；清理交接见 `p7b-handoff.md`。
 

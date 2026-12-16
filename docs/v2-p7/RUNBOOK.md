@@ -1,7 +1,27 @@
 # GeoMine3D 第五章 V2 交付运行手册（P7a）
 
-适用范围：`gemine3d-phase2-delivery` 分支，`backend-java`（Spring Boot，唯一业务后端）与 `GeoMine3D`（Vue 3 Vite 前端）。
+适用范围：主项目 `E:\code\GeoMine3D` 的 `main` 分支（已并入交付分支 `xinao-seven/gemine3d-phase2-delivery` 及规划文档分支），`backend-java`（Spring Boot，唯一业务后端）与 `GeoMine3D`（Vue 3 Vite 前端）。
 Python 仅在 Java 编排的计算服务内部使用，浏览器不再直连 Python 业务代理（8000）。
+
+## 0. 主项目一键启动（推荐）
+
+主项目根目录提供统一入口 `start.bat`（实现脚本 `scripts/start.ps1`，PowerShell 5+ / 7+；`start.sh` 为 Git Bash 等价包装）：
+
+```bat
+start.bat                  :: 默认 start：Docker 引擎 → 依赖容器 healthy → Java 18080 → 前端 5185 → 等待健康检查
+start.bat status           :: 状态 JSON（复用 status-guard.ps1 + 前端 5185 检查 + 容器状态；异常退出码 1）
+start.bat stop             :: 停前端 5185、守护运行实例与后端 18080（保留 Docker 容器）
+start.bat stop-all         :: 额外停止 MySQL/Redis/MinIO 容器（数据卷保留）
+start.bat restart          :: stop 后 start（已安装守护自动恢复）
+start.bat install-guard    :: 安装/启动登录自启守护（指向主项目 E:\code\GeoMine3D）
+start.bat uninstall-guard  :: 卸载守护（默认保留运行中的后端；加 -StopBackend 一并停止）
+```
+
+- 访问：前端 `http://127.0.0.1:5185/`（演示项目 `/workspace/7?version=7`）；后端 `http://127.0.0.1:18080`。
+- 前端日志：主项目根目录 `logs/frontend-5185.log`、`logs/frontend-5185.err.log`、`logs/frontend-5185.pid`。
+- 后端/守护日志：`backend-java/logs/backend-stdout.log`、`backend-stderr.log`、`backend-guard.log`、`backend-java.pid`、`backend-guard.pid`、`guard-config.json`。
+- 演示数据：项目 7「锦界煤矿三维地质模型」，版本 7（活动）/ 版本 8（v2），全量实测 `scope=RESOURCE` 182 孔 / 3268 层段，示例书签 id=91。
+- 脚本幂等、不写明文密钥；jar 缺失时自动 `mvn -q -DskipTests package`，已有则复用；已监听且 HTTP 200 的前端/已健康的后端直接复用。
 
 ## 1. 端口与组件
 
@@ -29,6 +49,12 @@ Python 仅在 Java 编排的计算服务内部使用，浏览器不再直连 Pyt
 ### 常用命令
 
 ```powershell
+# 推荐：主项目根目录统一入口（自动串联依赖/后端/前端）
+.\start.bat status
+.\start.bat start
+.\start.bat stop
+
+# 也可直接调用交付脚本（路径相对主项目根目录 E:\code\GeoMine3D）
 # 一键拉起依赖 + 后端（可反复执行）
 powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/delivery/start-backend.ps1
 
@@ -42,8 +68,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/deliver
 powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/delivery/uninstall-guard.ps1
 ```
 
-日志：`backend-java/logs/backend-guard.log`、`backend-stdout.log`、`backend-stderr.log`、`backend-guard.pid`、`backend-java.pid`（均被 `.gitignore` 的 `logs` 忽略）。
-配置：`backend-java/logs/guard-config.json` 记录本机 java/docker/jar 绝对路径；Java 启动时自动读取（无则按 `JAVA_HOME` / PATH 解析）。
+日志：`backend-java/logs/backend-guard.log`、`backend-stdout.log`、`backend-stderr.log`、`backend-guard.pid`、`backend-java.pid`（均被 `.gitignore` 的 `logs` 忽略）；前端日志在根目录 `logs/frontend-5185*.log`。
+配置：`backend-java/logs/guard-config.json` 记录本机 java/docker/jar 绝对路径与主项目路径；Java 启动时自动读取（无则按 `JAVA_HOME` / PATH 解析）。
 
 ### 密钥
 
@@ -126,4 +152,4 @@ cd backend-java; mvn test
 
 - 守护实测：停止 Java PID 33760 后，约 13 秒内守护自动拉起新进程（PID 28132）并恢复 readiness/liveness 200；日志见 `docs/v2-p7/logs/guard-selfheal.log`、`status-guard-after.json`。
 - 自启方式：Windows 计划任务 `GeoMine3D-Backend-Guard`（当前用户 `XINAO\xinao` 登录触发，状态 Running）。
-- 服务保持：前端 `5185`（`--mode java`）、Java `18080`。静态预览 `5190` 仅验收时临时使用。
+- 服务保持：主项目 `E:\code\GeoMine3D` 启动的前端 `5185`（`--mode java`）、Java `18080` 与登录守护；`backend-java/logs/guard-config.json`、计划任务动作与日志路径均指向主项目。静态预览 `5190` 仅验收时临时使用。
