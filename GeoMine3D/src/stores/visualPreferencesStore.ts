@@ -135,15 +135,68 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         applyToScene()
     }
 
+    /** 对象键以 `<kind>:` 归组，如 stratum:L01、workingFace:working_faces。 */
+    function keyInKind(key: string, kind: Kind) {
+        return key.startsWith(`${kind}:`)
+    }
+
+    /**
+     * 全局/类别作用域操作后，清除该类别对象覆盖中的对应字段。
+     * fields 为 null 表示删除整条对象覆盖（重置类别）。
+     */
+    function clearObjectOverrides(
+        sources: Record<string, Partial<VisualStyle>> | undefined,
+        kind: Kind,
+        fields: string[] | null,
+    ): Record<string, Partial<VisualStyle>> {
+        const next: Record<string, Partial<VisualStyle>> = {}
+        for (const [key, style] of Object.entries(sources ?? {})) {
+            if (!style || !keyInKind(key, kind)) {
+                next[key] = style
+                continue
+            }
+            if (fields === null) continue
+            const rest = { ...style }
+            for (const field of fields) Reflect.deleteProperty(rest, field)
+            if (Object.keys(rest).length) next[key] = rest
+        }
+        return next
+    }
+
     // 对象只记录修改过的字段，未改字段随类别默认值变化。
     function changeStyle(kind: Kind, key: string | undefined, patch?: Partial<VisualStyle>) {
         const config = preferences.value.representation
-        const bucket = key ? 'objects' : 'categories'
-        const id = key ?? kind
-        const map: Record<string, Partial<VisualStyle>> = { ...config[bucket] }
-        if (patch) map[id] = { ...map[id], ...patch }
-        else delete map[id]
-        setRepresentation({ ...config, [bucket]: map })
+        // 对象作用域：仅合并该对象的差异字段；重置时删除该对象覆盖。
+        if (key) {
+            const objects: Record<string, Partial<VisualStyle>> = { ...config.objects }
+            if (patch) {
+                const merged = JSON.parse(JSON.stringify({ ...objects[key], ...patch })) as Partial<VisualStyle>
+                if (Object.keys(merged).length) objects[key] = merged
+                else delete objects[key]
+            } else delete objects[key]
+            setRepresentation({ ...config, objects })
+            return
+        }
+        // 全局/类别作用域（界面「类别默认」/组操作）：写入类别默认，并清除该类别
+        // 对象覆盖里的同名字段，保证所有对象立即采用新的全局值、不留旧 override。
+        const categories: Representation['categories'] = { ...(config.categories ?? {}) }
+        let objects: Record<string, Partial<VisualStyle>> = config.objects ?? {}
+        if (patch) {
+            const fields = Object.keys(patch)
+            const merged = JSON.parse(JSON.stringify({ ...(categories[kind] ?? {}), ...patch })) as Partial<VisualStyle>
+            if (Object.keys(merged).length) categories[kind] = merged
+            else delete categories[kind]
+            objects = clearObjectOverrides(objects, kind, fields)
+        } else {
+            delete categories[kind]
+            objects = clearObjectOverrides(objects, kind, null)
+        }
+        const next: Representation = { ...config }
+        if (Object.keys(categories).length) next.categories = categories
+        else delete next.categories
+        if (Object.keys(objects).length) next.objects = objects
+        else delete next.objects
+        setRepresentation(next)
     }
 
     function setRepresentation(config: Representation) {
@@ -152,34 +205,52 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
 
     // ==================== P5-3a：标量着色 / 透明度 / 标签 / 图例 ====================
 
-    /** 修改着色规则：target 为 null 时改类别默认，否则改对象覆盖。 */
+    /** 只保留其他类别的对象覆盖；类别作用域（针对全部地层）操作时用于清空单层覆盖。 */
+    function withoutKind<T>(sources: Record<string, T> | undefined, kind: Kind): Record<string, T> {
+        const next: Record<string, T> = {}
+        for (const [key, value] of Object.entries(sources ?? {})) {
+            if (!keyInKind(key, kind)) next[key] = value
+        }
+        return next
+    }
+
+    /** 修改着色规则：target 为 null 时改类别默认（针对全部地层，清除单层覆盖），否则改对象覆盖。 */
     function updateScalarRule(target: string | null, patch: Partial<ScalarRule>) {
         const current = preferences.value.scalarColoring ?? {
             category: { ...DEFAULT_SCALAR_RULE }, objects: {},
         }
         const config = JSON.parse(JSON.stringify(current))
         if (target) config.objects[target] = { ...(config.objects[target] ?? {}), ...patch }
-        else config.category = { ...config.category, ...patch }
+        else {
+            config.category = { ...config.category, ...patch }
+            config.objects = withoutKind(config.objects, 'stratum')
+        }
         preferences.value = normalizeVisualPreferences({ ...preferences.value, scalarColoring: config })
     }
 
-    /** 删除对象覆盖，或把类别默认恢复为纯色。 */
+    /** 删除对象覆盖；类别默认重置时一并清除全部地层对象覆盖，避免单层残留。 */
     function resetScalarRule(target: string | null) {
         const current = preferences.value.scalarColoring ?? { category: { ...DEFAULT_SCALAR_RULE }, objects: {} }
         const config = JSON.parse(JSON.stringify(current))
         if (target) delete config.objects[target]
-        else config.category = { ...DEFAULT_SCALAR_RULE }
+        else {
+            config.category = { ...DEFAULT_SCALAR_RULE }
+            config.objects = withoutKind(config.objects, 'stratum')
+        }
         preferences.value = normalizeVisualPreferences({ ...preferences.value, scalarColoring: config })
     }
 
-    /** 修改透明度映射：target 为 null 时改类别默认，否则改对象覆盖。 */
+    /** 修改透明度映射：target 为 null 时改类别默认（针对全部地层，清除单层覆盖），否则改对象覆盖。 */
     function updateOpacityRule(target: string | null, patch: Partial<OpacityRule>) {
         const current = preferences.value.opacityMapping ?? {
             category: { ...DEFAULT_OPACITY_RULE }, objects: {},
         }
         const config = JSON.parse(JSON.stringify(current))
         if (target) config.objects[target] = { ...(config.objects[target] ?? {}), ...patch }
-        else config.category = { ...config.category, ...patch }
+        else {
+            config.category = { ...config.category, ...patch }
+            config.objects = withoutKind(config.objects, 'stratum')
+        }
         preferences.value = normalizeVisualPreferences({ ...preferences.value, opacityMapping: config })
     }
 
@@ -187,7 +258,10 @@ export const useVisualPreferencesStore = defineStore('visualPreferences', () => 
         const current = preferences.value.opacityMapping ?? { category: { ...DEFAULT_OPACITY_RULE }, objects: {} }
         const config = JSON.parse(JSON.stringify(current))
         if (target) delete config.objects[target]
-        else config.category = { ...DEFAULT_OPACITY_RULE }
+        else {
+            config.category = { ...DEFAULT_OPACITY_RULE }
+            config.objects = withoutKind(config.objects, 'stratum')
+        }
         preferences.value = normalizeVisualPreferences({ ...preferences.value, opacityMapping: config })
     }
 

@@ -1,0 +1,54 @@
+[PASS] 工作台、远程桥、8 个地层模型与 StyleEditor 就绪
+[PASS] 资源目录含 8 个地层键  stratum:L01,stratum:L02,stratum:U04F1,stratum:U04F2,stratum:U04F3,stratum:C22,stratum:L06,stratum:L07
+[PASS] 初始表达方式为 8 层统一 Surface  [["stratum:L01","Surface"],["stratum:L02","Surface"],["stratum:U04F1","Surface"],["stratum:U04F2","Surface"],["stratum:U04F3","Surface"],["stratum:C22","Surface"],["stratum:L06","Surface"],["stratum:L07","Surface"]]
+[PASS] 初始 StyleEditor 在检查器中可见且目标为地层类别  {"exists":true,"target":"stratum","mode":"Surface","text":"地层 · 类别默认\n表示方式\nSurface\n不透明度\n100%\n表面颜色\n边缘颜色\n显示\n参与剖切\n三角线框\n边缘\n边线宽度 / px\n点大小 / px\n特征角 / °\n未覆盖的对象属性随类别变化\n重置类别\n重新加载\n保存设置","numbers":[1,3,30],"switches":{"visible":true,"clip":true,"wireframe":false,"edges":false},"swatches":["transparent","rgb(113, 229, 255)"],"bold":["100%"]}
+[PASS] 界面选中单层 A  L01 · 风积砂层 target=stratum:L01
+[PASS] 单层 A 设 Wireframe 仅影响 A  {"pick":true,"a":{"key":"stratum:L01","code":"L01","visible":true,"clip":true,"meshVisible":true,"wireframe":true,"color":"ead4aa","opacity":1,"edges":false,"edgeCount":0,"edgeColor":null,"lineWidth":null,"points":false,"pointSize":null,"pointColor":null,"outline":false,"style":{"mode":"Wireframe","visible":true,"opacity":1,"wireframe":true,"edges":false,"clip":true,"edgeColor":"#71e5ff","lineWidth":1,"pointSize":3,"
+[PASS] 单层 A 高亮：对象仅记录 mode/wireframe/edges 差异  {"mode":"Wireframe","wireframe":true,"edges":false}
+[PASS] 界面切到「地层 · 类别默认」（全部）入口
+[PASS] 全局 Surface With Edges 覆盖单层 A：全部 8 层实际值一致  {"pick":true,"modes":[["stratum:L01","Surface With Edges"],["stratum:L02","Surface With Edges"],["stratum:U04F1","Surface With Edges"],["stratum:U04F2","Surface With Edges"],["stratum:U04F3","Surface With Edges"],["stratum:C22","Surface With Edges"],["stratum:L06","Surface With Edges"],["stratum:L07","Surface With Edges"]]}
+[PASS] 全局操作后不残留单层 mode/wireframe/edges 覆盖  {"stale":[]}
+[PASS] 3D 八层均为 Surface With Edges（含 A 的旧 Wireframe 已清除）  [{"key":"stratum:L01","wireframe":false,"edges":true,"count":554},{"key":"stratum:L02","wireframe":false,"edges":true,"count":613},{"key":"stratum:U04F1","wireframe":false,"edges":true,"count":33190},{"key":"stratum:U04F2","wireframe":false,"edges":true,"count":35489},{"key":"stratum:U04F3","wireframe":false,"edges":true,"count":32123},{"key":"stratum:C22","wireframe":false,"edges":true,"count":459},{"key":"stratum:L
+[PASS] 界面选中 A 时显示 Surface With Edges（与 3D/草稿一致）  {"mode":"Surface With Edges","target":"stratum:L01"}
+[PASS] 全局后再单层 A 设 Points 仅 A 变，其余保持 Surface With Edges  {"pick":true,"a":{"key":"stratum:L01","code":"L01","visible":true,"clip":true,"meshVisible":false,"wireframe":false,"color":"ead4aa","opacity":1,"edges":false,"edgeCount":0,"edgeColor":null,"lineWidth":null,"points":true,"pointSize":3,"pointColor":"ead4aa","outline":false,"style":{"mode":"Points","visible":true,"opacity":1,"wireframe":false,"edges":false,"clip":true,"edgeColor":"#71e5ff","lineWidth":1,"pointSize":3,"
+[PASS] 全局 Feature Edges 覆盖单层 A Points：全部 8 层变 Feature Edges  {"pick":true,"modes":[["stratum:L01","Feature Edges"],["stratum:L02","Feature Edges"],["stratum:U04F1","Feature Edges"],["stratum:U04F2","Feature Edges"],["stratum:U04F3","Feature Edges"],["stratum:C22","Feature Edges"],["stratum:L06","Feature Edges"],["stratum:L07","Feature Edges"]]}
+[PASS] 全局 Feature Edges 后单层 Points 覆盖已清空  {"stale":[]}
+[PASS] 3D 八层均无 Points 缓存并保留特征边  [{"key":"stratum:L01","points":false,"edges":true},{"key":"stratum:L02","points":false,"edges":true},{"key":"stratum:U04F1","points":false,"edges":true},{"key":"stratum:U04F2","points":false,"edges":true},{"key":"stratum:U04F3","points":false,"edges":true},{"key":"stratum:C22","points":false,"edges":true},{"key":"stratum:L06","points":false,"edges":true},{"key":"stratum:L07","points":false,"edges":true}]
+[PASS] 检查器「保存设置」将全局表示写入 Java  rev 327 → 328
+[PASS] Java 侧持久化类别默认 Feature Edges 且无单层 mode/wireframe/edges 残留  {"categories":{"stratum":{"mode":"Feature Edges","edges":true,"wireframe":false}}}
+[PASS] 保存请求经 visual-preferences/me PUT  PUT=1
+[PASS] 刷新后按账号+版本恢复全局 Feature Edges  {"rev":328,"modes":[["stratum:L01","Feature Edges"],["stratum:L02","Feature Edges"],["stratum:U04F1","Feature Edges"],["stratum:U04F2","Feature Edges"],["stratum:U04F3","Feature Edges"],["stratum:C22","Feature Edges"],["stratum:L06","Feature Edges"],["stratum:L07","Feature Edges"]]}
+[PASS] 刷新后界面选中 A 显示 Feature Edges 且对象无旧覆盖  {"mode":"Feature Edges","override":null}
+[PASS] 单层 A 设表面颜色仅影响 A  {"a":"12abef","b":"ad7954"}
+[PASS] 全局设表面颜色覆盖单层 A：8 层实际颜色均为 #3366cc  {"colors":[["stratum:L01","3366cc"],["stratum:L02","3366cc"],["stratum:U04F1","3366cc"],["stratum:U04F2","3366cc"],["stratum:U04F3","3366cc"],["stratum:C22","3366cc"],["stratum:L06","3366cc"],["stratum:L07","3366cc"]]}
+[PASS] 全局颜色后界面选中 A 色块与类别一致（rgb(51, 102, 204)）  ["rgb(51, 102, 204)","rgb(113, 229, 255)"]
+[PASS] 全局后再单层 A 设颜色仅 A 变（#aa3366）  [["stratum:L01","aa3366"],["stratum:L02","3366cc"],["stratum:U04F1","3366cc"],["stratum:U04F2","3366cc"],["stratum:U04F3","3366cc"],["stratum:C22","3366cc"],["stratum:L06","3366cc"],["stratum:L07","3366cc"]]
+[PASS] 单层 A 设不透明度 50% 仅影响 A  {"a":0.5,"b":1}
+[PASS] 单层透明度界面实际读数 50%  L01 · 风积砂层 几何轨 渲染 闭合壳 表示方式 Feature Edges 不透明度 50% 表面颜色 边缘颜色 显示 参与剖切 三角线框 边缘 边线宽度 / px 点大小 / px 特征角 / ° 实际显示 · 不透明度 50%（类别 × 对象） 重置对象 重新加载 保存设置
+[PASS] 全局不透明度 80% 覆盖单层 A：8 层均为 80%（不残留 0.8×0.5=0.4）  {"opacities":[["stratum:L01",0.8],["stratum:L02",0.8],["stratum:U04F1",0.8],["stratum:U04F2",0.8],["stratum:U04F3",0.8],["stratum:C22",0.8],["stratum:L06",0.8],["stratum:L07",0.8]]}
+[PASS] 全局不透明度后界面 A 无旧单项覆盖（实际 80%，不显示 40%）  L01 · 风积砂层 几何轨 渲染 闭合壳 表示方式 Feature Edges 不透明度 100% 表面颜色 边缘颜色 显示 参与剖切 三角线框 边缘 边线宽度 / px 点大小 / px 特征角 / ° 实际显示 · 不透明度 80%（类别 × 对象） 重置对象 重新加载 保存设置
+[PASS] 全局后再单层 A 设不透明度 50%：A=0.4，其余仍 0.8  {"a":0.4,"b":0.8}
+[PASS] 单层 A 隐藏仅 A 不可见  [["stratum:L01",false],["stratum:L02",true],["stratum:U04F1",true],["stratum:U04F2",true],["stratum:U04F3",true],["stratum:C22",true],["stratum:L06",true],["stratum:L07",true]]
+[PASS] 资源树组标题眼睛：全局隐藏覆盖单项，再次显示后 8 层全部可见且无 visible 残留  {"flags":{"cat":true,"objA":{"color":"#aa3366","opacity":0.5}}}
+[PASS] 全局「参与剖切」覆盖单层 A：8 层 clip 均为 true 且无残留  [["stratum:L01",true],["stratum:L02",true],["stratum:U04F1",true],["stratum:U04F2",true],["stratum:U04F3",true],["stratum:C22",true],["stratum:L06",true],["stratum:L07",true]]
+[PASS] 单层 A 点大小 11 仅 A 变，其余为默认 3  [["stratum:L01",11],["stratum:L02",3],["stratum:U04F1",3],["stratum:U04F2",3],["stratum:U04F3",3],["stratum:C22",3],["stratum:L06",3],["stratum:L07",3]]
+[PASS] 全局点大小 6 覆盖单层 A：8 层 Points 材质 size 均为 6，无 object 残留  [["stratum:L01",6],["stratum:L02",6],["stratum:U04F1",6],["stratum:U04F2",6],["stratum:U04F3",6],["stratum:C22",6],["stratum:L06",6],["stratum:L07",6]]
+[PASS] 全局特征角 5° 覆盖单层 A=85°：8 层实际特征角均 5°，A 边数按新角度增多  edgeCount A: 554 → 1257
+[PASS] 全局边线宽 2 / 边缘色 #00ff88 覆盖单层 A：8 层 3D 与解析值一致，无残留  [{"key":"stratum:L01","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:L02","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:U04F1","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:U04F2","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:U04F3","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:C22","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratum:L06","lineWidth":2,"edgeColor":"00ff88"},{"key":"stratu
+[PASS] 「重置类别」清除类别默认与全部地层对象覆盖，8 层回到默认 Surface  {}
+[PASS] 标量着色类别默认（全部地层）操作清除对象覆盖  {"scalarObjectWritten":true,"objects":{},"a":"elevation"}
+[PASS] 透明度映射类别默认（全部地层）操作清除对象覆盖  {"opacityObjectWritten":true,"objects":{},"a":false}
+[PASS] 全局后再单项覆盖组合正确：A 为 Points/#aa3366/0.4，其余为 Feature Edges/全局色/0.8  {"cat":{"mode":"Feature Edges","wireframe":false,"edges":true,"color":"#3366cc","opacity":0.8,"clip":true,"visible":true,"edgeColor":"#00ff88","lineWidth":2,"pointSize":6,"featureAngle":5},"objA":{"color":"#aa3366","opacity":0.5,"mode":"Points","wireframe":false,"edges":false},"a":{"mode":"Points","color":"aa3366","opacity":0.4,"pointSize":6},"b":{"mode":"Feature Edges","color":"3366cc","opacity":0.8}}
+[PASS] 最终状态界面 A：Points / 实际 40% / 色块 #aa3366 / 数值 [2,6,5]  {"mode":"Points","numbers":[2,6,5],"swatches":["rgb(170, 51, 102)","rgb(0, 255, 136)"],"switches":{"visible":true,"clip":true,"wireframe":false,"edges":false}}
+[PASS] 最终组合显式保存到 Java（revision 推进）  rev 328 → 329
+[PASS] Java 持久化：类别全局值完整，仅 A 保留 color/opacity/mode 单项覆盖  {"keys":["stratum:L01"],"objA":{"mode":"Points","color":"#aa3366","edges":false,"opacity":0.5,"wireframe":false},"cat":{"clip":true,"mode":"Feature Edges","color":"#3366cc","edges":true,"opacity":0.8,"visible":true,"edgeColor":"#00ff88","lineWidth":2,"pointSize":6,"wireframe":false,"featureAngle":5}}
+[PASS] 切账号隔离：editor-e2e 读取同版本个人配置不含 admin 的表达方式覆盖  {"revision":0,"rep":{}}
+[PASS] 刷新后恢复最终全局值 + A 单项覆盖（界面/解析/3D 一致）  {"a":{"mode":"Points","color":"aa3366","opacity":0.4},"b":{"mode":"Feature Edges","color":"3366cc","opacity":0.8}}
+[PASS] 刷新后界面 A 仍显示单项覆盖 Points / 40% / #aa3366  {"mode":"Points","swatches":["rgb(170, 51, 102)","rgb(0, 255, 136)"],"text":"L01 · 风积砂层 几何轨 渲染 闭合壳 表示方式 Points 不透明度 50% 表面颜色 边缘颜色 显示 参与剖切 三角线框 边缘 边线宽度 / px 点大小 / px 特征角 / ° 实际显示 · 不透明度 40%（类别 × 对象） 重置对象 重新加载 保存设置"}
+[PASS] 设置模态框全局 Wireframe 同样覆盖单层 A 的 Points 覆盖  {"opened":1,"ready":1,"category":true,"modePick":true,"changed":1,"cat":{"clip":true,"mode":"Wireframe","color":"#3366cc","edges":false,"opacity":0.8,"visible":true,"edgeColor":"#00ff88","lineWidth":2,"pointSize":6,"wireframe":true,"featureAngle":5},"objA":{"color":"#aa3366","opacity":0.5}}
+[PASS] 取消设置模态框后恢复已保存的全局 Feature Edges + A Points 覆盖  {"cat":"Feature Edges","objA":{"mode":"Points","color":"#aa3366","edges":false,"opacity":0.5,"wireframe":false}}
+[PASS] 切版本到 v8：上下文、revision 与个人表达方式独立（不继承 v7 全局值/单层覆盖）  {"rev":74,"rep":{},"baseline":{"revision":74,"representation":{}}}
+[PASS] 1280×800 无横向溢出，界面/3D 仍一致显示全局值 + A 单项覆盖  {"documentOverflowX":false,"editor":true,"editorWidth":266,"canvases":1,"errors":[]}
+[PASS] 验收结束恢复默认个人配置  status=200
+
+P7 表达方式全局覆盖: 52/52 checks passed
