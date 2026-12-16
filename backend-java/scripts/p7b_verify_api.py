@@ -310,9 +310,9 @@ def main() -> int:
     for vid, rev in (("7", 299), ("8", 70)):
         st, body, _ = req("GET", f"/api/v1/projects/7/versions/{vid}/visual-preferences/me", token=token)
         pref = data_of(body) or {}
-        check(f"GET visual-preferences/me v{vid} -> 200 revision {rev}",
-              st == 200 and pref.get("revision") == rev and pref.get("versionId") == vid
-              and pref.get("userId") == "1",
+        check(f"GET visual-preferences/me v{vid} -> 200 revision >= {rev} (live edits allowed)",
+              st == 200 and isinstance(pref.get("revision"), int) and pref.get("revision") >= rev
+              and pref.get("versionId") == vid and pref.get("userId") == "1",
               f"status={st} rev={pref.get('revision')}")
     st, _, _ = req("GET", "/api/v1/projects/7/versions/9/visual-preferences/me", token=token)
     check("GET visual-preferences for removed version 9 -> 404", st == 404, f"status={st}")

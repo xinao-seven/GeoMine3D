@@ -3,7 +3,9 @@
 - 日期：2026-12-16（UTC 执行窗口 `2026-12-16T05:45:29Z`–`2026-12-16T05:45:31Z`）
 - 工作区：`gemine3d-phase2-delivery`（分支 `xinao-seven/gemine3d-phase2-delivery`，执行前基线 `ada4ab6`）
 - 依据：`docs/v2-p7/p7b/PLAN.md`、`docs/v2-p7/p7b-handoff.md`、`FRONTEND_V2_BREAKDOWN.md` §6、业主确认的**方案 B**
-- 结论：**已按方案 B 完成交付库 `geomine3d` 清理（含 DB 阶段孤儿 `file_blobs` 回收）并新建正式书签「B—B′ 主剖面」（id=91）**。最终交付库为 1 个项目、2 个 READY 版本（正式版 7 活动；资源源版本 8 保留）、1 条正式书签；数据库检查 28/28、API 58/58、前端 5185 UI 19/19 全部通过；服务 5185/18080 保持可用；MinIO 对象未删除（仅保留孤儿清单供演示后可选清理）。
+- 结论：**已按方案 B 完成交付库 `geomine3d` 清理（含 DB 阶段孤儿 `file_blobs` 回收）并新建正式书签「B—B′ 主剖面」（id=91）**。最终交付库为 1 个项目、2 个 READY 版本（正式版 7 活动；资源源版本 8 保留）、1 条正式书签；数据库检查 28/28、API 58/58、前端 5185 UI 19/19 全部通过；服务 5185/18080 保持可用。清理执行时 MinIO 未删除对象（39 对象）；**业主最终走查通过后的收尾已删除清单内 8 个孤儿 `sha256/` 对象，MinIO 剩余 31 对象 / 58,882,425 字节**（详见 §6.5、§8 与 §11）。
+
+> **2026-12-16 收尾记录（业主最终走查通过后）**：按本文件 §6.5 / `minio-objects-after.json` 清单重新列举并核对（39 对象 / 58,967,446 字节，与清单逐项一致），随后仅删除清单内 8 个孤儿 `sha256/` 对象（85,021 字节），保留其余 31 对象（24 个 `sha256/` + 7 个 `modeling-tasks/1/` 输入，58,882,425 字节）；删除前后索引与抽验保留对象内容哈希见 `minio-objects-before-purge.json`、`minio-purge-result.json`、`minio-objects-final.json`。收尾复核：DB 只读 28/28（`verify-after-final.json`）、API 58/58（`api-verify-final.json`）；MinIO 容器 healthy；18080/5185 保持 200。业主走查期间前端产生了合法的 v7 剖面缓存新增与视觉配置 revision 推进（见 §6.5 收尾说明），不影响清理不变量。
 
 ## 0. 最终状态摘要（方案 B）
 
@@ -18,10 +20,10 @@
 | 附属资产 / 沉陷场 | 2（roadway、workingFace，绑定 v7）/ 1（`formal_8obj_pim_v1`，绑定 v7） |
 | 书签 | 1：id `91`「B—B′ 主剖面」（project 7 / version 7，owner admin=1，几何沿用原书签 84） |
 | 发布 / 导入 / 审计 / 建模任务 | 发布 1（id 9，`from=8→to=7`，未置 NULL）/ 导入 2（id 7、9）/ 审计 11（id 13,14,16,17,18,19,20,21,22,24,25）/ 建模任务 1（id 1，v8，import 9，SUCCEEDED） |
-| 视觉配置 | 2（id 1 → v7 rev 299；id 2 → v8 rev 70，均 user 1） |
-| 剖面缓存 | `section_results` 2499（v7 2439 + v8 60）；`section_jobs` 0 |
+| 视觉配置 | 2（id 1 → v7；id 2 → v8，均 user 1；执行时为 rev 299 / 70，业主走查后为 rev 331 / 74） |
+| 剖面缓存 | `section_results` 执行时 2499（v7 2439 + v8 60）；业主走查后 v7 新增 14 条合法缓存 → 2513（v7 2453 + v8 60），无已移除版本缓存；`section_jobs` 0 |
 | `file_blobs` | 24（已删除 8 条无引用测试 blob 记录，孤儿清零） |
-| MinIO | 39 对象 / 58,967,446 字节（与执行前一致，未删除）：保留 31 对象（24 个 `sha256/` + 7 个 `modeling-tasks/1/` 输入）；孤儿 8 个 `sha256/` 对象 / 85,021 字节，待演示后可选 `--purge-minio` |
+| MinIO | **最终 31 对象 / 58,882,425 字节**（保留 24 个 `sha256/` + 7 个 `modeling-tasks/1/` 输入）；清理执行时为 39 对象 / 58,967,446 字节，收尾已按清单删除 8 个孤儿 `sha256/` 对象 / 85,021 字节 |
 | 外键检查 | 16 组外键违例全部为 0 |
 | 服务 | `18080` readiness=200；`5185` 前端=200；MySQL / Redis / MinIO 容器均 healthy（清理未停服务、未重启后端） |
 
@@ -193,6 +195,26 @@ MYSQL_PWD=<root password> python backend-java/scripts/p7b_cleanup.py \
 | `sha256/da/dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585` | 75976 |
 | `sha256/f5/f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8` | 20 |
 
+#### 6.5.1 收尾：孤儿对象已删除（2026-12-16 业主最终走查通过后）
+
+- **删除前复核**：通过 MinIO S3 `ListObjectsV2` 重新列举，当前 39 对象 / 58,967,446 字节，key/size/etag 与 `minio-objects-after.json` 逐项一致（`minio-objects-before-purge.json`）；确认孤儿恰为上表 8 个 `sha256/` 对象 / 85,021 字节，保留集 31 对象 / 58,882,425 字节。
+- **删除**：**仅对清单内 8 个 key 执行 S3 DELETE**，未触碰任何保留对象（过程记录见 `minio-purge-result.json` 的 `deleted` 数组，含逐 key 字节数）。
+- **删除后复核**：
+  - 剩余 **31 对象 / 58,882,425 字节** = 24 个 `sha256/` + 7 个 `modeling-tasks/1/`，key 集合与期望保留清单完全一致；孤儿剩余 0、无多余对象、无缺失保留对象（`minio-objects-final.json`、`minio-purge-result.json`）。
+  - 抽验保留对象内容哈希可读且一致（4/4 通过）：
+    | 对象 | 状态 / 字节 | 内容 SHA-256 | 校验 |
+    |---|---|---|---|
+    | `sha256/6c/6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583`（v7 L01） | 200 / 337,340 | `6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583` | 与 key 及 v7 资产哈希一致 |
+    | `sha256/0f/0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa`（v7 catalog） | 200 / 10,628 | `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` | 与 key 及 v7 catalog 哈希一致 |
+    | `modeling-tasks/1/engine/borehole-snapshot.json` | 200 / 201,238 | `929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2` | 与 v8 boreholeSnapshot 哈希一致 |
+    | `modeling-tasks/1/engine/params.json` | 200 / 103 | `a7c50f10dd59c595fdfeaa5077350b00724406189c53f3116c928c626f6f58ae` | 可读且字节数匹配 |
+  - `geomine3d-java-minio` 容器状态 `healthy`；MySQL / Redis 仍 `healthy`。
+- **收尾 DB/API 复核**（只读）：
+  - `p7b_cleanup.py --verify-only` → **28/28**（`verify-after-final.json`）：1 项目 / 2 READY 版本 / 16 资产 / 194 孔 / 1033 段 / 3268 日志段 / 24 blobs / 1 书签 / 孤儿 `file_blobs` 0 / 16 组外键违例 0。
+  - `p7b_verify_api.py` → **58/58**（`api-verify-final.json`）：含 1 项目、版本 7 活动 + 版本 8 资源源、v7/v8 资产哈希与文件、`12/268` 冻结与 `182/3268` 资源树、剖面 8/27、走廊 12/268、虚拟孔、附属 2、沉陷场 1、正式书签 id=91 可读、导入/审计/发布/建模任务/视觉配置正常、已删项目/版本/书签 404。
+  - 业主走查产生的合法实时变化：`section_results` v7 由 2439 增至 2453（新增 14 条剖面缓存，v8 仍 60，总 2513；无已移除版本缓存，`section_jobs=0`）；admin 视觉配置 revision v7 299→331、v8 70→74。已调整复核脚本对这两类「只增/推进」状态采用基线不变量断言（`section_results` 仅含 v7/v8 且不低于基线、视觉配置 revision ≥ 执行时基线）；未删除或回退业主走查数据。
+  - 服务：`18080` readiness=200、`5185` 前端=200。
+
 ## 7. 回滚说明
 
 两个备份均在且已验证（`backup-verification.json`）：
@@ -220,17 +242,22 @@ MYSQL_PWD=<root password> python backend-java/scripts/p7b_cleanup.py \
    ```
    （该 SQL 已在临时库 `geomine3d_p7_restorecheck` 实际恢复并通过 20 张表行数比对。）
 4. **清理缓存**：清空 Redis 分析缓存（仅缓存数据），例如 `docker exec geomine3d-java-redis redis-cli FLUSHALL`（或重启 `geomine3d-java-redis`）。
-5. **MinIO**：本次清理**未删除任何 MinIO 对象**，DB 恢复后 32 个 `file_blobs` 对应的对象与 `modeling-tasks/1/` 输入全部仍在，无需恢复对象。若后续已执行可选 `--purge-minio`，保留的 31 个对象仍完整，但被回收的 8 个孤儿 `sha256/` 对象需从执行前 MinIO 卷备份或源文件恢复（恢复后用 `minio-objects-after.json` 核对）。
+5. **MinIO**：清理执行时未删除任何 MinIO 对象；**收尾已删除 8 个孤儿 `sha256/` 对象**，保留的 31 个对象（24 个 `sha256/` 对应正式/资源源 24 个 `file_blobs` + 7 个 `modeling-tasks/1/` 输入）仍完整在桶内。若恢复到清理前备份（8 项目 / 32 blobs），正式项目 7 的全部对象仍可读，但已回收的 8 个测试孤儿 `sha256/` 对象需从执行前 MinIO 卷备份或源文件恢复（可对照 `minio-objects-before-purge.json` / `minio-objects-final.json` 核对）。
 6. **重启并复核**：运行 `powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/delivery/start-backend.ps1`，需要时再 `install-guard.ps1` 恢复守护；确认 readiness=200、5185 可访问；只读核对 20 张表行数与 `docs/v2-p7/p7b/counts-before.json` 一致（8 项目 / 9 版本 / 4 书签 / 32 blobs 等），并复核 v7 身份哈希。
 7. 若回滚后仍需交付方案 B，则重新执行 §3 的清理命令并按 `formal-bookmark-source.json` 重新创建书签（或直接使用清理后状态的新备份——本次未额外做清理后备份，如需可另行 `mysqldump`）。
 
-## 8. MinIO 演示后可选清理命令
+## 8. MinIO 孤儿清理（已于 2026-12-16 收尾执行）
 
-演示通过且确认不再需要 8 个测试孤儿对象后，可回收 MinIO 孤儿（先备份 `geomine3d-java_minio-data` 卷或确保源文件可恢复；保留集 31 个对象不受影响）：
+业主最终走查通过并确认后，已按 §6.5 清单完成 MinIO 孤儿清理：
+
+- **实际执行方式**：先重新列举并与 `minio-objects-after.json` 逐项比对，确认桶内 39 对象 / 58,967,446 字节及 8 个孤儿清单（85,021 字节）完全一致，然后**仅对清单内 8 个 `sha256/` key 执行 S3 DELETE**（不扩大匹配范围，确保「仅删清单内对象，保留其余对象」）；删除后重新列举核对 31 对象 / 58,882,425 字节，并抽验 4 个保留对象内容哈希可读（`minio-purge-result.json`、`minio-objects-final.json`）。
+- **删除清单**（8 对象 / 85,021 字节，与 §6.5 表格一致）：`sha256/16/16cfa60f…a13`（21 B）、`sha256/5c/5c5abdf0…229`（31 B）、`sha256/6c/6c5e4d75…3bc`（14 B）、`sha256/a6/a67acb2f…2c7`（4473 B）、`sha256/b9/b9d78dc1…09c`（13 B）、`sha256/d7/d77eba15…8ba`（4473 B）、`sha256/da/dafb5334…585`（75,976 B）、`sha256/f5/f5173b15…8de8`（20 B）。
+- **保留**：31 对象 / 58,882,425 字节 = 24 个 `sha256/`（对应保留 24 个 `file_blobs`）+ 7 个 `modeling-tasks/1/` 输入；`modeling-tasks/1/` 未删除任何对象。`geomine3d-java-minio` 容器 healthy。
+
+（以下为执行前的等价脚本方案，留作参考；本次实际使用精确清单删除，未运行该命令，`execute-purge-minio.json` 不存在。）
 
 ```bash
 cd C:/Users/xinao/orca/workspaces/GeoMine3D/gemine3d-phase2-delivery
-# 先确认演示通过；凭据仅通过运行时环境变量传入
 MYSQL_PWD=<root password> python backend-java/scripts/p7b_cleanup.py \
   --execute --confirm-delivery \
   --backup-dir E:/orca_work/GeoMine3D/backups/p7b-exec-20261216-134500 \
@@ -238,9 +265,7 @@ MYSQL_PWD=<root password> python backend-java/scripts/p7b_cleanup.py \
   --json-out docs/v2-p7/p7b/execute-purge-minio.json
 ```
 
-预期效果：DB 清理语句为 0 影响（幂等，正式书签保留）；`--purge-minio` 删除 8 个孤儿 `sha256/` 对象（85,021 字节），保留 31 个对象（24 个 `sha256/` + 7 个 `modeling-tasks/1/` 输入）。若需保留建模任务输入则不要扩展 `modeling-tasks/` 前缀清理（当前方案 B `--purge-minio` 不删除任何 `modeling-tasks/` 对象）。
-
-- 幂等性预检：已对当前清理后交付库的临时克隆库执行 `--dry-run`（使用同一 `--backup-dir`），结果 `ok=true`、清理语句影响全部为 0、27/27 检查通过、回滚后计数不变（`idempotent-dryrun-result.json`；临时库已 DROP），确认演示后可安全重跑上述命令执行 `--purge-minio`（未实际删除 MinIO 对象）。
+脚本方案的幂等性预检：曾对当时清理后交付库的临时克隆库执行 `--dry-run`（使用同一 `--backup-dir`），结果 `ok=true`、清理语句影响全部为 0、27/27 检查通过、回滚后计数不变（`idempotent-dryrun-result.json`；临时库已 DROP）。
 
 ## 9. 证据文件
 
@@ -255,13 +280,29 @@ MYSQL_PWD=<root password> python backend-java/scripts/p7b_cleanup.py \
 - `dryrun-planb-result.json`、`dryrun-planb-execute-result.json`（临时库演练）
 - `idempotent-dryrun-result.json`（清理后克隆库幂等预检）
 - `exec-backup-manifest.json`、`backup-verification.json`、`minio-objects-after.json`
+- 收尾证据：`minio-objects-before-purge.json`（删除前 39 对象索引与孤儿清单）、`minio-purge-result.json`（删除清单、删除后核对、4 个保留对象哈希抽验、MinIO healthy）、`minio-objects-final.json`（最终 31 对象索引）、`verify-after-final.json`（收尾 DB 只读复核 28/28）、`api-verify-final.json`（收尾 API 复核 58/58）
 - 准备阶段证据（保留）：`PLAN.md`、`inventory-before.json`、`keep-list.json`、`remove-list.json`、`bookmark-review.json`、`counts-before.json`、`counts-diff.json`、`backup-manifest.json`、`minio-objects-before.json`、`minio-verify.json`、`dryrun-result.json`、`api-verify-result.json`
 - 备份（仓库外）：`E:/orca_work/GeoMine3D/backups/p7b-20261216-005021/`、`E:/orca_work/GeoMine3D/backups/p7b-exec-20261216-134500/`
 - 脚本：`backend-java/scripts/p7b_cleanup.py`（方案 B）、`backend-java/scripts/p7b_verify_api.py`、`backend-java/scripts/p7b_verify_ui.mjs`
 
 ## 10. 未处理/后续
 
-- MinIO 8 个孤儿 `sha256/` 对象仍在，演示后按 §8 可选清理；`modeling-tasks/1/` 7 个对象按方案 B 保留。
+- ~~MinIO 8 个孤儿 `sha256/` 对象仍在，演示后按 §8 可选清理~~ → **已完成**：2026-12-16 收尾已删除 8 个清单内孤儿对象（85,021 字节），剩余 31 对象 / 58,882,425 字节；`modeling-tasks/1/` 7 个对象按方案 B 保留。
 - `app_users` 保留 4 个账号（`admin`、`viewer-e2e`、`editor-e2e`、`editor2-e2e`），业主未要求删除，且不影响项目/版本/统计/书签列表；如需交付仅留 `admin` 需另行确认。
 - 同容器旧 Python 库 `geomine3d_py` 不在本次 Java 交付库清理范围，未改动。
 - Redis 运行期分析缓存未清空（旧版本缓存键不可从前端访问，无功能影响）；如需强一致可按 §7 步骤 4 清空。
+- 业主走查期间产生合法的 v7 剖面缓存增量与视觉配置 revision 推进（见 §6.5.1），均属正常使用数据，未作清理。
+
+## 11. 收尾执行记录（2026-12-16 业主最终走查通过后）
+
+| 项 | 结果 |
+|---|---|
+| 授权 | 业主最终走查通过，明确要求清理 MinIO 剩余 8 个孤儿对象并仅删清单内对象 |
+| 删除前 | 39 对象 / 58,967,446 字节（与 `minio-objects-after.json` 逐项一致）；孤儿 8 个 `sha256/` / 85,021 字节；保留 31 对象 / 58,882,425 字节 |
+| 已删除 | 8 个 `sha256/` 对象 / 85,021 字节（仅清单内 key，S3 DELETE 逐 key 成功） |
+| 删除后 | **31 对象 / 58,882,425 字节**（24 个 `sha256/` + 7 个 `modeling-tasks/1/`）；与期望保留清单完全一致，无孤儿、无缺失/多余 key；MinIO 容器 `healthy` |
+| 保留对象抽验 | 4/4 可读且内容 SHA-256 校验通过（v7 L01、v7 catalog、v8 borehole-snapshot 输入、params 输入） |
+| DB 复核 | `p7b_cleanup.py --verify-only`：28/28 通过；1 项目 / 2 READY 版本 / 1 书签 id=91 / 孤儿 `file_blobs` 0 / 外键违例 0 |
+| API 复核 | `p7b_verify_api.py`：58/58 通过（含 182/3268 资源树、12/268 冻结、书签 id=91、已删对象 404） |
+| 服务 | 18080 readiness=200、5185 前端=200、MinIO/MySQL/Redis 容器 healthy |
+| 最终提交 | 见本轮收尾提交（本地提交，未 push） |

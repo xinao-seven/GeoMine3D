@@ -1,0 +1,103 @@
+{
+  "schema": "p7b-minio-purge-result-v1",
+  "executedAtUtc": "2026-12-16T07:46:38Z",
+  "authorization": "Owner final walkthrough passed; cleanup of 8 listed MinIO orphan objects approved (task_09e4565e1e67).",
+  "endpoint": "http://localhost:9000",
+  "bucket": "geomine3d",
+  "before": {
+    "object_count": 39,
+    "total_bytes": 58967446,
+    "orphan_count": 8,
+    "orphan_bytes": 85021,
+    "retained_count": 31,
+    "retained_bytes": 58882425,
+    "evidence": "minio-objects-before-purge.json"
+  },
+  "deleted": [
+    {
+      "key": "sha256/16/16cfa60f90a6bd600026acea00e1743e194b93d7f17e21f564b6b0c69c0e6a13",
+      "size": 21
+    },
+    {
+      "key": "sha256/5c/5c5abdf0768519eb0dd27d125b7243fedaca8c0a357395dd8b691fbc7609c229",
+      "size": 31
+    },
+    {
+      "key": "sha256/6c/6c5e4d7566a0c4f30e6960075018a2404a7461f6b63031c70cf69c8d660a83bc",
+      "size": 14
+    },
+    {
+      "key": "sha256/a6/a67acb2f18ba216480cbdfa97e29a792aba679258702672b0636fb979fc7f2c7",
+      "size": 4473
+    },
+    {
+      "key": "sha256/b9/b9d78dc1bfa9bdf42a7a1af8949523a65d60cc082d0ea8a7523599f0bede009c",
+      "size": 13
+    },
+    {
+      "key": "sha256/d7/d77eba15bbc3ac22a1641afbb8b7d8bde1acf8e766dbb95b93b4ffd06bcfd0bc",
+      "size": 4473
+    },
+    {
+      "key": "sha256/da/dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585",
+      "size": 75976
+    },
+    {
+      "key": "sha256/f5/f5173b15d92cccf72567dc0bf5c27346e4fbbba7af9d5d19e9aa6fabdad68de8",
+      "size": 20
+    }
+  ],
+  "deletedCount": 8,
+  "deletedBytes": 85021,
+  "after": {
+    "object_count": 31,
+    "total_bytes": 58882425,
+    "keys_equal_expected_retained": true,
+    "orphan_remaining": [],
+    "unexpected_keys": [],
+    "missing_kept_keys": []
+  },
+  "retainedObjectCount": 31,
+  "retainedObjectBytes": 58882425,
+  "sampleContentVerification": [
+    {
+      "key": "sha256/6c/6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+      "status": 200,
+      "bytes": 337340,
+      "sha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+      "expected_sha256": "6c42b476829c19d7d030a6b83c833e4e1b874f1792b4cbf557e7ac8cdba17583",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "key": "sha256/0f/0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+      "status": 200,
+      "bytes": 10628,
+      "sha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+      "expected_sha256": "0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "key": "modeling-tasks/1/engine/borehole-snapshot.json",
+      "status": 200,
+      "bytes": 201238,
+      "sha256": "929eeda8dd5861b806564f408f348c316d95a06f42209cec93e213ab0c2843d2",
+      "expected_sha256": null,
+      "ok": true,
+      "note": "content hash equals v8 borehole snapshot 929eeda8…"
+    },
+    {
+      "key": "modeling-tasks/1/engine/params.json",
+      "status": 200,
+      "bytes": 103,
+      "sha256": "a7c50f10dd59c595fdfeaa5077350b00724406189c53f3116c928c626f6f58ae",
+      "expected_sha256": null,
+      "ok": true,
+      "note": ""
+    }
+  ],
+  "samplesAllOk": true,
+  "minioContainerHealthAfter": "healthy",
+  "ok": true
+}

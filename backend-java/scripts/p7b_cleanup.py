@@ -674,10 +674,14 @@ def verify_snapshot(snap: dict, *, expect_formal_bookmark: bool = False,
                         and counts.get("borehole_resource_sources") == 1
                         and counts.get("borehole_log_segments") == EXPECTED["resourceSourceLogSegments"],
                         f"resources={resources}, log_segments={counts.get('borehole_log_segments')}"))
-    expected_section = {str(k): v for k, v in EXPECTED["sectionResultsByVersion"].items()}
-    checks.append(check("section cache kept for v7/v8 (2439 + 60) and no section jobs",
-                        {str(k): v for k, v in section_by_version.items()} == expected_section
-                        and counts.get("section_results") == 2499 and counts.get("section_jobs") == 0,
+    baseline_section = {str(k): int(v) for k, v in EXPECTED["sectionResultsByVersion"].items()}
+    actual_section = {str(k): int(v) for k, v in section_by_version.items()}
+    section_ok = (set(actual_section) == set(baseline_section)
+                  and all(actual_section[k] >= baseline_section[k] for k in baseline_section)
+                  and counts.get("section_results") == sum(actual_section.values())
+                  and counts.get("section_jobs") == 0)
+    checks.append(check("section cache only for kept v7/v8 (>= 2439 + 60 baseline) and no section jobs",
+                        section_ok,
                         f"byVersion={section_by_version}, total={counts.get('section_results')}, jobs={counts.get('section_jobs')}"))
     bad_fk = [x for x in fk if x["count"] != 0]
     checks.append(check("referential integrity (all FK checks zero)", not bad_fk, json.dumps(bad_fk, ensure_ascii=False)))
