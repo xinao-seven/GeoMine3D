@@ -1,23 +1,22 @@
 # 剖面环开发夹具（B—B′）
 
-本目录的 `section-bb-prime.json` 是 F1 剖面轮廓填充面的**开发夹具**，
-在 Java 剖面接口上线前同时驱动三维填充面与二维剖面图。
+本目录的 `section-bb-prime.json` 是剖面轮廓填充面与二维剖面图的**开发/验收夹具**，
+仅用于 `VITE_SECTION_SOURCE=fixture` 或 `/workspace/local` 的本地调试；正式工作台数据由
+Java 后端的 `POST /api/v1/projects/{p}/analysis/section` 与 `section-boreholes` 提供。
 
-## 数据口径（业主已确认）
+## 数据口径
 
-- 保留 12-04 交付包的 **B—B′ 论文口径**：8 对象 / 27 环 / 净面积
-  2,262,880.18 m² / 标高 1041.00~1293.34 m / 剖面长 12800 m。
-- **不**按 `server/static/models/web_package/catalog.json` 的 14 层细化包
-  重新生成；两套包的层号、名称、颜色并不相同，不要拿本夹具去对齐 14 层模型。
-- 夹具由 `tools/generate_section_fixture.py` 调用冻结的 Python 参照实现
-  （`section_service.py` 的平面-三角形求交与端点配对）对 12-04 融合包闭合壳
-  求交后导出，算法与论文 5.3.3 的读数同源。
+- 采用 12-04 正式交付包的 **B—B′ 剖面口径**：8 对象 / 27 环 / 净面积
+  2,262,880.18 m² / 标高 1041.00–1293.34 m / 剖面长 12,800 m。
+- 与 14 层细化包的层号、名称、颜色不同，不要拿本夹具去对齐 14 层模型。
+- 夹具按论文 5.3.3 同一口径冻结导出，内容与 Java Golden 基准一致。
 
-## 端点上线后的切换
+## 正式接口
 
-正式接口为 `POST /api/v1/projects/{p}/analysis/section`。切换点只有
-`GeoMine3D/src/api/section.ts`；DTO 形状沿用后端契约 §2.3，消费方
-（`SectionFillManager` 与 `SectionProfileChart.vue`）无需改动。
+正式剖面接口为 `POST /api/v1/projects/{p}/analysis/section`（详见
+[`backend-java/README.md`](../../../backend-java/README.md)）；前端切换点只在
+`GeoMine3D/src/api/section.ts`，DTO 形状沿用后端契约 §2.3，消费方
+（`SectionFillManager` 与 `SectionProfileChart.vue`）保持一致。
 
 ## 原点基准
 

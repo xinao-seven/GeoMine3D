@@ -6,12 +6,18 @@ F2（three-mesh-bvh 拾取加速）的实测工具，零 npm 依赖：只用 Nod
 
 | 文件 | 作用 |
 |---|---|
-| `serve.mjs` | 静态服务器：`/node_modules/*` → `GeoMine3D/node_modules`，`/static/*` → `server/static`，`/*` → `page/`。 |
+| `serve.mjs` | 静态服务器：`/node_modules/*` → `GeoMine3D/node_modules`，`/static/*` → `$BVH_MODELS_ROOT`（需指向包含 `models/web_package/...` 的模型目录），`/*` → `page/`。 |
 | `run.mjs` | 启动 Chrome（headless=new）+ CDP，打开 bench 页面，等 `window.__benchResult`，保存 JSON 并打印摘要。 |
 | `page/index.html` `/page/bench.js` | 实测页面：加载真实 GLB、生成固定拾取点、测改造前后延迟/FPS/内存/语义/释放。 |
 | `app-smoke.mjs` | 真实应用冒烟：起 Vite dev → `/workspace/local` → 用应用自己的 loader 加载模型 → 点击选中 → 卸载释放。 |
 
 ## 快捷命令
+
+先准备包含 `models/web_package/` 的模型目录，并通过 `BVH_MODELS_ROOT` 指定：
+
+```powershell
+$env:BVH_MODELS_ROOT = 'D:\models\static'
+```
 
 ```bash
 # 完整：282 点 × 3 轮，解除 rAF 上限

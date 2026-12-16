@@ -3,11 +3,12 @@
  *
  * 用途：让浏览器里的 bench 页面能同时访问
  *   /node_modules/*  → GeoMine3D/node_modules（three、three-mesh-bvh）
- *   /static/*        → server/static（真实 GLB 模型）
+ *   /static/*        → BVH_MODELS_ROOT（包含 models/web_package/... 的本地模型目录）
  *   /*               → 本目录 page/（bench 页面）
  *
- * 单独运行：node tools/bvh-benchmark/serve.mjs
- * 也可被 run.mjs 作为模块引入。
+ * 模型目录通过环境变量 BVH_MODELS_ROOT 指定；未指定时 /static/* 返回 404。
+ * 单独运行：BVH_MODELS_ROOT=D:/models/static node tools/bvh-benchmark/serve.mjs
+ * 也可被 run.mjs / app-smoke.mjs 作为模块引入。
  */
 import http from 'node:http'
 import fs from 'node:fs'
@@ -17,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const REPO_ROOT = path.resolve(HERE, '../..')
 const PAGE_DIR = path.join(HERE, 'page')
+const MODEL_ROOT = process.env.BVH_MODELS_ROOT ? path.resolve(process.env.BVH_MODELS_ROOT) : null
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -37,10 +39,8 @@ function resolveRequestPath(urlPath) {
         return path.join(REPO_ROOT, 'GeoMine3D', urlPath)
     }
     if (urlPath.startsWith('/static/')) {
-        return path.join(REPO_ROOT, 'server', urlPath)
-    }
-    if (urlPath.startsWith('/data/')) {
-        return path.join(REPO_ROOT, 'server', urlPath)
+        if (!MODEL_ROOT) return null
+        return path.join(MODEL_ROOT, urlPath.slice('/static/'.length))
     }
     return path.join(PAGE_DIR, urlPath)
 }
@@ -55,8 +55,14 @@ export function startServer({ host = '127.0.0.1', port = 0 } = {}) {
             return
         }
 
-        const filePath = path.resolve(resolveRequestPath(urlPath))
-        const allowed = [PAGE_DIR, path.join(REPO_ROOT, 'GeoMine3D'), path.join(REPO_ROOT, 'server')]
+        const resolved = resolveRequestPath(urlPath)
+        if (!resolved) {
+            res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+            res.end('model root not configured: set BVH_MODELS_ROOT to a directory containing models/web_package/')
+            return
+        }
+        const filePath = path.resolve(resolved)
+        const allowed = [PAGE_DIR, path.join(REPO_ROOT, 'GeoMine3D'), MODEL_ROOT].filter(Boolean)
         if (!allowed.some((root) => filePath.startsWith(path.resolve(root) + path.sep))) {
             res.writeHead(403).end('forbidden')
             return

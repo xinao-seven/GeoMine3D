@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """GeoMine3D Java 后端 W3-01 Golden 基准独立校验脚本。
 
-与 ``generate_golden.py`` 分开：本脚本只读取已冻结的 Golden 文件，用纯标准库
+独立校验脚本：本脚本只读取已冻结的 Golden 文件，用纯标准库
 重新核算环面积、净面积、包围盒、钻孔投影、虚拟孔读数与输入清单哈希，
 不依赖 numpy/trimesh，也不重新求交。任何一项不符即返回非零退出码。
 

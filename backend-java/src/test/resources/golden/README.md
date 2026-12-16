@@ -4,13 +4,13 @@
 Python 参照实现导出，并经论文/QA 硬指标逐项核对通过后冻结；Java 侧 JUnit 与
 运行服务只读取本目录文件或原始输入，不再重新调用 Python。
 
-- 生成脚本：`backend-java/tools/golden/generate_golden.py`
+- 冻结基准：本目录 JSON（`section-bb-prime.json`、`boreholes-corridor.json`、`virtual-borehole-midpoint.json`）
 - 独立校验脚本：`backend-java/tools/golden/verify_golden.py`
 - 输入清单：`input-manifest.json`（包文件、快照、QA 参考、算法源、运行环境、Golden 自身哈希）
 
 **更新纪律**：只在输入包、参照算法或论文口径发生**单独评审**的变更时更新；
 更新必须同时提供复跑证据与本目录 README 的核对表更新。任何一项硬指标对不上时，
-生成脚本会直接中止、不写文件，绝不允许“硬凑”读数。
+不得写入或修改基准文件，绝不允许“硬凑”读数。
 
 ---
 
@@ -162,22 +162,12 @@ QA 逐层一致（顶/底/厚度/颜色/样本数）。
 ### 5.1 环境
 
 记录环境（`input-manifest.json` → `python`）：CPython 3.12.11、numpy 2.3.3、
-trimesh 4.11.0、pyvista 0.46.3。生成脚本只需要 numpy/trimesh；校验脚本只用标准库。
-本机可用 conda 环境 `model_env`，也可用任意满足上述依赖的 Python 3.12 环境：
+trimesh 4.11.0、pyvista 0.46.3。校验脚本只用标准库。
 
-```bash
-pip install "numpy==2.3.3" "trimesh==4.11.0"
-```
+### 5.2 基准说明
 
-### 5.2 重新生成（会先核对硬指标，全部通过才落盘）
-
-```bash
-D:/anaconda/envs/model_env/python.exe backend-java/tools/golden/generate_golden.py
-# 可选参数：--package <包目录> --qa-root <QA 根> --out <输出目录> --repo-root <仓库根>
-```
-
-同一输入与环境下，三份结果文件逐字节稳定（已复跑验证）；仅 `input-manifest.json`
-的 `generatedUtc` 会随运行时间变化。
+三份结果文件已冻结在本目录，作为 Java 侧测试与独立校验脚本的唯一基准；
+同一输入与环境下，三份结果文件逐字节稳定（已复跑验证）。
 
 ### 5.3 独立校验（不依赖 numpy/trimesh）
 
