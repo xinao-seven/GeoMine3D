@@ -1,0 +1,76 @@
+{
+  "training": {
+    "samples": 8946,
+    "holes": 182,
+    "valid_length_m": 8411.8,
+    "source_samples": 10087,
+    "source_length_m": 9467.64,
+    "length_by_facies_m": [
+      5398.26,
+      1859.3,
+      1154.24
+    ]
+  },
+  "compartments": [
+    {
+      "top": 2,
+      "bottom": 3,
+      "slices": 44,
+      "volume_m3": 5635346214.936819,
+      "relative_volume_error": 0.0,
+      "materials": [
+        {
+          "facies": "砂岩",
+          "cells": 917951,
+          "volume_m3": 4844127845.725262,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "粉砂岩",
+          "cells": 183740,
+          "volume_m3": 482019244.21739626,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "泥岩",
+          "cells": 265248,
+          "volume_m3": 309199124.9941615,
+          "max_score_violation": 2.220446049250313e-16
+        }
+      ]
+    },
+    {
+      "top": 4,
+      "bottom": 5,
+      "slices": 29,
+      "volume_m3": 4199481150.0497465,
+      "relative_volume_error": 0.0,
+      "materials": [
+        {
+          "facies": "砂岩",
+          "cells": 290645,
+          "volume_m3": 1007974196.940548,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "粉砂岩",
+          "cells": 564855,
+          "volume_m3": 2266065774.55432,
+          "max_score_violation": 3.3306690738754696e-16
+        },
+        {
+          "facies": "泥岩",
+          "cells": 344198,
+          "volume_m3": 925441178.554879,
+          "max_score_violation": 3.3306690738754696e-16
+        }
+      ]
+    }
+  ],
+  "facies_volume_1e8_m3": {
+    "砂岩": 58.52102,
+    "粉砂岩": 27.48085,
+    "泥岩": 12.346403
+  },
+  "total_material_volume_1e8_m3": 98.348274
+}

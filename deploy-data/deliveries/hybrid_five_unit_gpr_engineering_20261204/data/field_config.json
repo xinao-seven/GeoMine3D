@@ -1,0 +1,18 @@
+{
+  "method": "SandSiltField",
+  "horizontal_m": 850.0,
+  "vertical_m": 10.0,
+  "prior_alpha": 0.5,
+  "nearest_samples": 96,
+  "max_slice_m": 2.0,
+  "train_height": "sample elevation minus model coal3-1 roof elevation",
+  "query_height": "query elevation minus model coal3-1 roof elevation",
+  "samples": {
+    "count": 8946,
+    "holes": 182,
+    "weight_m": 8411.798514127826,
+    "source_count": 10087,
+    "source_weight_m": 9467.64,
+    "clip": "sample elevation minus model coal3-1 roof, kept between model coal roof and soil bottom"
+  }
+}

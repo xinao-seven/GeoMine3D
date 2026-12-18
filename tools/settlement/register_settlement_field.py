@@ -26,7 +26,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 DEFAULT_BASE = "http://127.0.0.1:18080/api/v1"
-DEFAULT_OUT_DIR = Path(__file__).resolve().parents[2] / "tools/settlement/out/formal_8obj"
+# 仓库内已入库的正式生成物（deploy-data/settlement/formal_8obj），可用 --out-dir 覆盖
+DEFAULT_OUT_DIR = Path(__file__).resolve().parents[2] / "deploy-data/settlement/formal_8obj"
 
 
 def login(base: str, username: str, password: str) -> str:

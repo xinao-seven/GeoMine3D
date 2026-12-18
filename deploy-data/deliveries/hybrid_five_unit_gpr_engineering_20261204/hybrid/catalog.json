@@ -1,0 +1,470 @@
+{
+  "schema_version": "1.0",
+  "variant": "hybrid_five_unit_gpr_engineering_20261204",
+  "units": "m; Z-up; stored at true vertical scale",
+  "layers": [
+    {
+      "code": "L01",
+      "index": 1,
+      "name_cn": "风积砂层",
+      "kind": "explicit",
+      "color_hex": "#ead4aa",
+      "bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -39.609261
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          164.274327
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -39.609261
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          164.274327
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -39.609261
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          164.274327
+        ]
+      },
+      "stats": {
+        "cells": 8166,
+        "volume_m3": 3199362035.42,
+        "surface_triangles": 16828,
+        "render_triangles": 16828
+      },
+      "glb": {
+        "path": "L01.glb"
+      },
+      "shell_glb": {
+        "path": "shells/L01_shell.glb"
+      },
+      "scaffold_group": "L01"
+    },
+    {
+      "code": "L02",
+      "index": 2,
+      "name_cn": "土层",
+      "kind": "explicit",
+      "color_hex": "#ad7954",
+      "bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -38.940244
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          152.464251
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -38.940244
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          152.464251
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -38.940244
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          152.464251
+        ]
+      },
+      "stats": {
+        "cells": 7920,
+        "volume_m3": 4106387937.753333,
+        "surface_triangles": 16272,
+        "render_triangles": 16272
+      },
+      "glb": {
+        "path": "L02.glb"
+      },
+      "shell_glb": {
+        "path": "shells/L02_shell.glb"
+      },
+      "scaffold_group": "L02"
+    },
+    {
+      "code": "U04F1",
+      "index": 3,
+      "name_cn": "砂岩",
+      "kind": "implicit",
+      "color_hex": "#e5b65a",
+      "bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -93.55318000003749
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.63471814780367
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -93.55318000003749
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.63471814780367
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -93.55318000003749
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.63471814780367
+        ]
+      },
+      "stats": {
+        "cells": 1208596,
+        "volume_m3": 5852102042.66581,
+        "surface_triangles": 244636,
+        "render_triangles": 244636
+      },
+      "glb": {
+        "path": "U04F1.glb"
+      },
+      "shell_glb": {
+        "path": "shells/U04F1_shell.glb"
+      },
+      "scaffold_group": "L04"
+    },
+    {
+      "code": "U04F2",
+      "index": 4,
+      "name_cn": "粉砂岩",
+      "kind": "implicit",
+      "color_hex": "#59a8a0",
+      "bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -100.55890876521084
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.95983177801668
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -100.55890876521084
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.95983177801668
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -100.55890876521084
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          72.95983177801668
+        ]
+      },
+      "stats": {
+        "cells": 748595,
+        "volume_m3": 2748085018.771716,
+        "surface_triangles": 212524,
+        "render_triangles": 212524
+      },
+      "glb": {
+        "path": "U04F2.glb"
+      },
+      "shell_glb": {
+        "path": "shells/U04F2_shell.glb"
+      },
+      "scaffold_group": "L04"
+    },
+    {
+      "code": "U04F3",
+      "index": 5,
+      "name_cn": "泥岩",
+      "kind": "implicit",
+      "color_hex": "#4a6f9c",
+      "bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -97.2283919758877
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          70.59088255805247
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -97.2283919758877
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          70.59088255805247
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.000000007451,
+          -6399.999999999069,
+          -97.2283919758877
+        ],
+        "max": [
+          6399.999999992549,
+          6400.000000000931,
+          70.59088255805247
+        ]
+      },
+      "stats": {
+        "cells": 609446,
+        "volume_m3": 1234640303.5490403,
+        "surface_triangles": 160538,
+        "render_triangles": 160538
+      },
+      "glb": {
+        "path": "U04F3.glb"
+      },
+      "shell_glb": {
+        "path": "shells/U04F3_shell.glb"
+      },
+      "scaffold_group": "L04"
+    },
+    {
+      "code": "C22",
+      "index": 6,
+      "name_cn": "局部煤2-2",
+      "kind": "explicit",
+      "color_hex": "#68516e",
+      "bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -40.197712
+        ],
+        "max": [
+          5600.0,
+          6400.0,
+          13.16432
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -40.197712
+        ],
+        "max": [
+          5600.0,
+          6400.0,
+          13.16432
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -40.197712
+        ],
+        "max": [
+          5600.0,
+          6400.0,
+          13.16432
+        ]
+      },
+      "stats": {
+        "cells": 4305,
+        "volume_m3": 75807844.88,
+        "surface_triangles": 8782,
+        "render_triangles": 8782
+      },
+      "glb": {
+        "path": "C22.glb"
+      },
+      "shell_glb": {
+        "path": "shells/C22_shell.glb"
+      },
+      "scaffold_group": "C22"
+    },
+    {
+      "code": "L06",
+      "index": 7,
+      "name_cn": "煤3-1",
+      "kind": "explicit",
+      "color_hex": "#30343b",
+      "bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -102.194631
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.830386
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -102.194631
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.830386
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -102.194631
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.830386
+        ]
+      },
+      "stats": {
+        "cells": 7744,
+        "volume_m3": 497452136.0266667,
+        "surface_triangles": 15886,
+        "render_triangles": 15886
+      },
+      "glb": {
+        "path": "L06.glb"
+      },
+      "shell_glb": {
+        "path": "shells/L06_shell.glb"
+      },
+      "scaffold_group": "L06"
+    },
+    {
+      "code": "L07",
+      "index": 8,
+      "name_cn": "下伏岩层（理论层）",
+      "kind": "explicit",
+      "color_hex": "#8492a1",
+      "bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -108.658513
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.114095
+        ]
+      },
+      "display_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -108.658513
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.114095
+        ]
+      },
+      "shell_bounds_local": {
+        "min": [
+          -6400.0,
+          -6400.0,
+          -108.658513
+        ],
+        "max": [
+          6400.0,
+          6400.0,
+          26.114095
+        ]
+      },
+      "stats": {
+        "cells": 8192,
+        "volume_m3": 11478762368.033333,
+        "surface_triangles": 16896,
+        "render_triangles": 16896
+      },
+      "glb": {
+        "path": "L07.glb"
+      },
+      "shell_glb": {
+        "path": "shells/L07_shell.glb"
+      },
+      "scaffold_group": "L07"
+    }
+  ],
+  "origin_restore": {
+    "x_origin_m": 37428072.48500001,
+    "y_origin_m": 4300144.084999999,
+    "z_origin_m": 1149.6585127075148,
+    "display_recommendation": {
+      "z_scale": 20
+    }
+  },
+  "notes": [
+    "五个主体几何单元及单列的局部煤2-2，采用共享200 m TIN。",
+    "钻孔直接GPR先拟合并保序，随后以地形更新地表及风积砂层底，以巷道修正煤3-1顶底，再复核层序。",
+    "煤上混合域用实测岩段中点，按本次骨架包络裁剪并重算煤顶相对高度后构建三类岩性场，在四面体内按得分切分。下伏理论层计算底高程1041 m。",
+    "标准GLB和VTU采用真实比例米制局部坐标，z20副本竖向放大20倍，坐标原点见catalog.json。",
+    "GLB用于三维浏览；尖灭与材料接触可出现非流形边，定量剖切和体积使用VTU。"
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "explicit": {
+    "L01": {
+      "cells": 8166,
+      "volume_m3": 3199362035.42,
+      "min_cell_volume_m3": 2691.9333333333384,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 10
+    },
+    "L02": {
+      "cells": 7920,
+      "volume_m3": 4106387937.753333,
+      "min_cell_volume_m3": 1537.5999999999951,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 17
+    },
+    "L04": {
+      "cells": 45812,
+      "volume_m3": 9834827364.986567,
+      "min_cell_volume_m3": 1000.3463571729299,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 11
+    },
+    "C22": {
+      "cells": 4305,
+      "volume_m3": 75807844.88,
+      "min_cell_volume_m3": 1005.1733333333365,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    },
+    "L06": {
+      "cells": 7744,
+      "volume_m3": 497452136.0266667,
+      "min_cell_volume_m3": 105.95333333333438,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    },
+    "L07": {
+      "cells": 8192,
+      "volume_m3": 11478762368.033333,
+      "min_cell_volume_m3": 133883.57333333336,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    }
+  },
+  "hybrid": {
+    "L01": {
+      "cells": 8166,
+      "volume_m3": 3199362035.42,
+      "min_cell_volume_m3": 2691.9333333333384,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 10
+    },
+    "L02": {
+      "cells": 7920,
+      "volume_m3": 4106387937.753333,
+      "min_cell_volume_m3": 1537.5999999999951,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 17
+    },
+    "U04F1": {
+      "cells": 1208596,
+      "volume_m3": 5852102042.66581,
+      "min_cell_volume_m3": 1.317974814467414e-10,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 1080
+    },
+    "U04F2": {
+      "cells": 748595,
+      "volume_m3": 2748085018.771716,
+      "min_cell_volume_m3": 3.673134201330932e-10,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 596
+    },
+    "U04F3": {
+      "cells": 609446,
+      "volume_m3": 1234640303.5490403,
+      "min_cell_volume_m3": 1.4924936233496077e-10,
+      "shell_watertight": false,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 4087
+    },
+    "C22": {
+      "cells": 4305,
+      "volume_m3": 75807844.88,
+      "min_cell_volume_m3": 1005.1733333333365,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    },
+    "L06": {
+      "cells": 7744,
+      "volume_m3": 497452136.0266667,
+      "min_cell_volume_m3": 105.95333333333438,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    },
+    "L07": {
+      "cells": 8192,
+      "volume_m3": 11478762368.033333,
+      "min_cell_volume_m3": 133883.57333333336,
+      "shell_watertight": true,
+      "shell_open_edges": 0,
+      "shell_nonmanifold_edges": 0
+    }
+  },
+  "shared_layers_byte_identical": [
+    "L01",
+    "L02",
+    "C22",
+    "L06",
+    "L07"
+  ]
+}

@@ -30,17 +30,19 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_settlement_field import (  # noqa: E402 - 同目录工具函数
-    DEFAULT_OUT_DIR,
     DEFAULT_PACKAGE_DIR,
     read_glb_primitives,
     sha256_file,
     sha256_positions,
 )
 
+# 默认核验入库的正式生成物（deploy-data/settlement/formal_8obj）；可用 --out-dir 覆盖
+DEFAULT_VALIDATE_OUT_DIR = Path(__file__).resolve().parents[2] / "deploy-data/settlement/formal_8obj"
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="核验模拟沉陷场数值与绑定")
-    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
+    parser.add_argument("--out-dir", default=str(DEFAULT_VALIDATE_OUT_DIR))
     parser.add_argument("--package-dir", default=str(DEFAULT_PACKAGE_DIR))
     parser.add_argument("--json-out", default="",
                         help="把逐项检查结果写入 JSON（证据用）")

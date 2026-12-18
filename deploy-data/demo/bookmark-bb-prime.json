@@ -1,0 +1,19 @@
+{
+  "modelVersionId": "7",
+  "name": "B—B′ 主剖面",
+  "a": {"x": 37421672.485, "y": 4300144.085},
+  "b": {"x": 37434472.485, "y": 4300144.085},
+  "corridorHalfWidthM": 300,
+  "retainedSide": "LEFT",
+  "displayZScale": 20,
+  "camera": {
+    "positionM": {"x": 37428072.485, "y": 4300144.085, "z": 1500.0},
+    "targetM": {"x": 37428072.485, "y": 4300344.085, "z": 1100.0},
+    "up": {"x": 0.0, "y": 0.0, "z": 1.0},
+    "zoom": 1.5
+  },
+  "layerStates": [
+    {"objectCode": "L01", "visible": false, "opacity": 0.4},
+    {"objectCode": "L02", "visible": true, "opacity": 0.65}
+  ]
+}

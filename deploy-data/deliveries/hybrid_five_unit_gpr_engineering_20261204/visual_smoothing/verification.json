@@ -1,0 +1,94 @@
+{
+  "vertical_exaggeration": 20.0,
+  "triangle_coordinates_and_colors_exact": true,
+  "mesh_layers": {
+    "explicit": {
+      "L01": {
+        "triangles": 16828,
+        "vertices_before": 8403,
+        "vertices_after": 9932,
+        "vertex_normals": true
+      },
+      "L02": {
+        "triangles": 16272,
+        "vertices_before": 8105,
+        "vertices_after": 9554,
+        "vertex_normals": true
+      },
+      "L04": {
+        "triangles": 25796,
+        "vertices_before": 12869,
+        "vertices_after": 12869,
+        "vertex_normals": false
+      },
+      "C22": {
+        "triangles": 8782,
+        "vertices_before": 4391,
+        "vertices_after": 4391,
+        "vertex_normals": false
+      },
+      "L06": {
+        "triangles": 15886,
+        "vertices_before": 7945,
+        "vertices_after": 7945,
+        "vertex_normals": false
+      },
+      "L07": {
+        "triangles": 16896,
+        "vertices_before": 8450,
+        "vertices_after": 8450,
+        "vertex_normals": false
+      }
+    },
+    "hybrid": {
+      "L01": {
+        "triangles": 16828,
+        "vertices_before": 8403,
+        "vertices_after": 9932,
+        "vertex_normals": true
+      },
+      "L02": {
+        "triangles": 16272,
+        "vertices_before": 8105,
+        "vertices_after": 9554,
+        "vertex_normals": true
+      },
+      "U04F1": {
+        "triangles": 244636,
+        "vertices_before": 121485,
+        "vertices_after": 121485,
+        "vertex_normals": false
+      },
+      "U04F2": {
+        "triangles": 212524,
+        "vertices_before": 105866,
+        "vertices_after": 105866,
+        "vertex_normals": false
+      },
+      "U04F3": {
+        "triangles": 160538,
+        "vertices_before": 79402,
+        "vertices_after": 79402,
+        "vertex_normals": false
+      },
+      "C22": {
+        "triangles": 8782,
+        "vertices_before": 4391,
+        "vertices_after": 4391,
+        "vertex_normals": false
+      },
+      "L06": {
+        "triangles": 15886,
+        "vertices_before": 7945,
+        "vertices_after": 7945,
+        "vertex_normals": false
+      },
+      "L07": {
+        "triangles": 16896,
+        "vertices_before": 8450,
+        "vertices_after": 8450,
+        "vertex_normals": false
+      }
+    }
+  }
+}

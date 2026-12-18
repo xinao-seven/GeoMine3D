@@ -58,17 +58,15 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # 12-04 正式包默认位置（只读输入，不复制、不改写）
 DEFAULT_PACKAGE_DIR = Path(__file__).resolve().parents[2] / (
-    "backend-java/src/test/resources/packages/"
+    "deploy-data/deliveries/"
     "hybrid_five_unit_gpr_engineering_20261204/hybrid"
 )
 # 建模方更正后的 QA 运行时工作面（与历史展示包同名但哈希不同，不可混用）
-DEFAULT_WORKING_FACES = Path(
-    r"E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/"
-    r"runtime/engineering_layers/working_faces.glb"
+DEFAULT_WORKING_FACES = Path(__file__).resolve().parents[2] / (
+    "deploy-data/qa/engineering_layers/working_faces.glb"
 )
-DEFAULT_ALIGNMENT = Path(
-    r"E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/"
-    r"runtime/engineering_alignment.json"
+DEFAULT_ALIGNMENT = Path(__file__).resolve().parents[2] / (
+    "deploy-data/qa/engineering_alignment.json"
 )
 # 生成物只作构建输入/证据，不写入 server/static（P4 已删除浏览器静态回退）
 DEFAULT_OUT_DIR = Path(__file__).resolve().parents[2] / "tools/settlement/out/formal_8obj"

@@ -133,6 +133,35 @@ python tools/e2e/main_chain.py \
 
 W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java-backend/W7-PERFORMANCE.md`。
 
+### 2.5 部署数据与一键登记
+
+部署所需的完整数据随仓库保存在 `deploy-data/`，后端不依赖论文机路径：
+
+- `deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/`：12-04 正式交付目录（其中 `hybrid/` 与 `src/test/resources/packages/.../hybrid/` 逐字节一致）；
+- `deploy-data/packages/modeling-demo-v8/`：资源源包（`catalog.json`、8 个渲染 GLB、`shells/`、`borehole_snapshot.json` 182 孔 / 765 段）；
+- `deploy-data/qa/`：`engineering_layers/roadways.glb`、`working_faces.glb`、`engineering_alignment.json`（+0.321506 m）、`raw_records.csv`、`geomine3d_capture.sqlite`；
+- `deploy-data/settlement/formal_8obj/`：`manifest.json`、`settlement_field.bin`、`settlement_field.npz`（模拟数据，4 阶段 / 8 对象 / 344047 顶点）；
+- `deploy-data/sql/borehole_log_segments_3268.sql`：与 `scripts/register-p5b-boreholes.sql` 配套的 3268 条层段 SQL 种子；
+- `deploy-data/demo/bookmark-bb-prime.json`：示例书签「B—B′ 主剖面」（`modelVersionId` 占位由种子脚本替换）。
+
+部署机在全 Docker 启动后执行一次（幂等，可重复执行）：
+
+```powershell
+# 仓库根目录；Python 3 + requests，且本机能 docker exec 访问 MySQL 容器
+start-docker.bat seed
+# 或直接调用种子脚本：
+python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
+```
+
+脚本依次完成：ADMIN 登录 → 探测/创建项目「锦界煤矿三维地质模型」→ 探测/导入 12-04 正式包作为目标版本并在项目无活动版本时发布 → 探测/导入 v8 资源源版本（不改活动版本）→ 通过 `docker exec <container> mysql` 执行 `SET @project_id/@target_id/@source_id` + `register-p5b-boreholes.sql` + `borehole_log_segments_3268.sql` → `POST .../auxiliary-models`（`roadway` / `workingFace` / `alignment`）→ `POST .../settlement-fields`（`formal_8obj_pim_v1`）→ `POST .../section-bookmarks` → 最终断言并输出摘要 JSON。
+
+- 已有项目 `7` / 版本 `7`（12 孔 / 268 段）时直接复用并补齐，不改已有数据；
+- 全新空库时脚本自动建项目、导入两套包并完成全部登记，摘要输出实际 `projectId` / `targetVersionId` 与 `nextSteps`；如 ID 不是 `7/7`，把 `backend-java/.env` 的 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 改成输出值后执行 `start-docker.bat rebuild`；
+- `--mysql-container` 默认 `geomine3d-java-mysql`（可用 `--mysql-user` / `--mysql-password` / `--mysql-db` 覆盖）；`--mysql-container none` 打印完整 SQL 到 stdout 后非零退出，`--sql-only` 只生成/打印 SQL 不执行数据库与后续登记；`--skip-bookmark` 跳过示例书签；`--project-id` / `--version-id` 可显式指定；
+- 验收口径：目标版本 12 孔 / 268 段，资源源版本 182 孔 / 765 段，`scope=RESOURCE` 182 孔 / 3268 段，附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`），沉陷场 4 阶段 / 8 对象 / 344047 顶点（`dataKind=simulated`），示例书签 1 条。
+
+相关工具默认路径同样指向 `deploy-data/`：`scripts/export_borehole_snapshot.py`（`--sqlite` 默认 `deploy-data/qa/geomine3d_capture.sqlite`）、`scripts/verify-p3-auxiliary.mjs`（QA 目录默认 `deploy-data/qa`，可用 `P3_QA` 覆盖）、`tools/settlement/{generate,validate,register}_settlement_field.py`（输入/输出默认 `deploy-data/qa`、`deploy-data/deliveries/.../hybrid`、`deploy-data/settlement/formal_8obj`）。层段 SQL 重新生成：`python backend-java/scripts/prepare-p5b-logs.py deploy-data/qa/raw_records.csv deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid deploy-data/sql/borehole_log_segments_3268.sql`。
+
 ---
 
 ## 3. 配置项
@@ -460,8 +489,8 @@ curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
 导出命令：
 
 ```bash
+# --sqlite 默认指向仓库内 deploy-data/qa/geomine3d_capture.sqlite，可显式覆盖
 python scripts/export_borehole_snapshot.py \
-  --sqlite E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/geomine3d_capture.sqlite \
   --out src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json \
   --expect-holes 12 --expect-segments 268
 ```

@@ -1,0 +1,28 @@
+[
+  {
+    "asset": "roadways.glb",
+    "type": "roadway",
+    "shift_m": [
+      0.0,
+      0.0,
+      0.321506
+    ],
+    "global_z_range_m": [
+      901.0,
+      1175.53
+    ]
+  },
+  {
+    "asset": "working_faces.glb",
+    "type": "working_face",
+    "shift_m": [
+      0.0,
+      0.0,
+      0.321506
+    ],
+    "global_z_range_m": [
+      1048.35,
+      1172.38
+    ]
+  }
+]

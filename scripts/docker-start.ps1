@@ -9,12 +9,18 @@
   VITE_JAVA_* 构建参数与 APP_PORT 配置。
 
   命令：
-    up（默认）/ start / rebuild / down / restart / status / logs / help
+    up（默认）/ start / rebuild / down / restart / status / logs / seed / help
+
+  seed 调用 tools/deploy/seed_demo_data.py 登记完整演示数据（项目/版本、v8 资源、
+  3268 层段 SQL、巷道/工作面/配准、模拟沉陷场、示例书签），幂等可重复执行；
+  附加参数原样传给 Python 脚本（如 --password、--skip-bookmark、--sql-only）。
 #>
 param(
     [Parameter(Position = 0)]
     [string]$Command = 'up',
-    [switch]$Build
+    [switch]$Build,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$ExtraArgs
 )
 
 $ErrorActionPreference = 'Stop'
@@ -150,7 +156,8 @@ function Show-Banner {
     }
     Write-Host "  Java API:   http://127.0.0.1:$($ports.AppPort)/ (经前端 /java-api 代理)"
     Write-Host '  容器:       geomine3d-java-{mysql,redis,minio,app,web}'
-    Write-Host '  常用命令:   start-docker.bat status | rebuild | down | logs'
+    Write-Host '  常用命令:   start-docker.bat seed | status | rebuild | down | logs'
+    Write-Host '  首次部署:   start-docker.bat seed 登记完整演示数据（幂等）'
     Write-Host '============================================================'
     Write-Host ''
 }
@@ -171,6 +178,53 @@ function Invoke-Up {
     Show-Banner -EnvMap $EnvMap
 }
 
+function Resolve-PythonExe {
+    if ($env:PYTHON -and (Test-Path -LiteralPath $env:PYTHON)) { return $env:PYTHON }
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $cmd = Get-Command python3 -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    throw ('找不到 python 命令。请安装 Python 3 并加入 PATH 后重试，或手动执行: ' +
+        'python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:<APP_PORT>/api/v1')
+}
+
+function Invoke-Seed {
+    param([hashtable]$EnvMap, [string[]]$SeedArgs)
+    $pythonExe = Resolve-PythonExe
+    $seedScript = Join-Path $Root 'tools\deploy\seed_demo_data.py'
+    if (-not (Test-Path -LiteralPath $seedScript)) {
+        throw "找不到部署种子脚本: $seedScript"
+    }
+    $ports = Get-Ports -EnvMap $EnvMap
+    $baseUrl = "http://127.0.0.1:$($ports.AppPort)/api/v1"
+    $arguments = @($seedScript, '--base-url', $baseUrl)
+    if ($SeedArgs) { $arguments += $SeedArgs }
+
+    # 默认管理员密码从 .env 读取（ADMIN_PASSWORD 优先，其次 VITE_JAVA_PASSWORD）；
+    # 命令行附加的 --password 会覆盖它。
+    $seedPassword = ''
+    if ($EnvMap.ContainsKey('ADMIN_PASSWORD') -and $EnvMap['ADMIN_PASSWORD']) {
+        $seedPassword = $EnvMap['ADMIN_PASSWORD']
+    } elseif ($EnvMap.ContainsKey('VITE_JAVA_PASSWORD') -and $EnvMap['VITE_JAVA_PASSWORD']) {
+        $seedPassword = $EnvMap['VITE_JAVA_PASSWORD']
+    }
+    $previousPassword = $env:DEMO_ADMIN_PASSWORD
+    if ($seedPassword) { $env:DEMO_ADMIN_PASSWORD = $seedPassword }
+    try {
+        Write-Info "执行部署数据种子: $pythonExe $($arguments -join ' ')"
+        & $pythonExe @arguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "部署数据种子失败（exit=$LASTEXITCODE）。请检查上方错误；可用 start-docker.bat seed --sql-only 查看 SQL。"
+        }
+    } finally {
+        if ($null -eq $previousPassword) {
+            Remove-Item Env:DEMO_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+        } else {
+            $env:DEMO_ADMIN_PASSWORD = $previousPassword
+        }
+    }
+}
+
 function Write-Usage {
     Write-Host @'
 GeoMine3D 全 Docker 一键启动（仓库根目录）
@@ -180,6 +234,11 @@ GeoMine3D 全 Docker 一键启动（仓库根目录）
 
 命令:
   up / start    默认。构建（如缺失）并启动 mysql/redis/minio/app/web，等待全部 healthy
+  seed          登记完整部署数据（tools/deploy/seed_demo_data.py，幂等）：
+                12-04 正式包 + v8 资源包 + 182 孔/3268 层段 + 巷道/工作面/配准
+                + 模拟沉陷场 + 示例书签；后接的参数原样传给脚本，如
+                start-docker.bat seed --skip-bookmark
+                start-docker.bat seed --sql-only > borehole_seed.sql
   rebuild       强制重新构建前端（及后端）镜像后启动；更新了前端代码/环境变量时使用
   down          停止并删除本地容器（保留 MySQL/MinIO 数据卷）
   restart       先 down 再 up（保留数据卷）
@@ -232,6 +291,7 @@ try {
     switch ($cmdName) {
         'up' { Invoke-Up -EnvMap $envMap -Rebuild:$Build.IsPresent; exit 0 }
         'start' { Invoke-Up -EnvMap $envMap -Rebuild:$Build.IsPresent; exit 0 }
+        'seed' { Invoke-Seed -EnvMap $envMap -SeedArgs $ExtraArgs; exit 0 }
         'rebuild' { Invoke-Up -EnvMap $envMap -Rebuild:$true; exit 0 }
         'restart' {
             Invoke-Compose -ComposeArgs @('down', '--remove-orphans')

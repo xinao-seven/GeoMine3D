@@ -1,6 +1,8 @@
 @echo off
 chcp 65001 >nul
 setlocal
+rem 命令: up（默认）/ start / seed / rebuild / down / restart / status / logs / help
+rem 首次部署: start-docker.bat seed 登记完整演示数据（幂等可重复执行）
 
 set "SCRIPT=%~dp0scripts\docker-start.ps1"
 if not exist "%SCRIPT%" (

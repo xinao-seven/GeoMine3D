@@ -1,0 +1,120 @@
+{
+  "mesh_nodes": 4225,
+  "mesh_triangles": 8192,
+  "observed_coal22_markers": 31,
+  "before_final_order_crossing_nodes": 305,
+  "after_final_order_crossing_nodes": 0,
+  "interface_difference_from_drill_only_m": {
+    "地表": {
+      "min": -74.44539956327799,
+      "max": 42.99463272379012,
+      "rms": 12.127737747299177
+    },
+    "风积砂层底": {
+      "min": -46.95349651383549,
+      "max": 37.01123059567317,
+      "rms": 9.886437761110702
+    },
+    "土层底": {
+      "min": -30.635857811021424,
+      "max": 2.2737367544323206e-13,
+      "rms": 1.8752349261129753
+    },
+    "局部煤2-2顶": {
+      "min": -25.62425770197001,
+      "max": 2.136759989001348,
+      "rms": 1.5272345648164176
+    },
+    "局部煤2-2底": {
+      "min": -25.62425770197001,
+      "max": 2.136759989001348,
+      "rms": 1.527099752580118
+    },
+    "煤3-1顶": {
+      "min": -9.158737955870492,
+      "max": 12.620664442106545,
+      "rms": 2.191102820199702
+    },
+    "煤3-1底": {
+      "min": -9.158737955870492,
+      "max": 12.620664442106545,
+      "rms": 2.191102820199702
+    }
+  },
+  "object_count": {
+    "explicit": 6,
+    "hybrid": 8
+  },
+  "volume_m3": {
+    "explicit": 29192599687.0999,
+    "hybrid": 29192599687.0999
+  },
+  "relative_volume_error": 0.0,
+  "domains": [
+    {
+      "top": 2,
+      "bottom": 3,
+      "slices": 44,
+      "volume_m3": 5635346214.936819,
+      "relative_volume_error": 0.0,
+      "materials": [
+        {
+          "facies": "砂岩",
+          "cells": 917951,
+          "volume_m3": 4844127845.725262,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "粉砂岩",
+          "cells": 183740,
+          "volume_m3": 482019244.21739626,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "泥岩",
+          "cells": 265248,
+          "volume_m3": 309199124.9941615,
+          "max_score_violation": 2.220446049250313e-16
+        }
+      ]
+    },
+    {
+      "top": 4,
+      "bottom": 5,
+      "slices": 29,
+      "volume_m3": 4199481150.0497465,
+      "relative_volume_error": 0.0,
+      "materials": [
+        {
+          "facies": "砂岩",
+          "cells": 290645,
+          "volume_m3": 1007974196.940548,
+          "max_score_violation": 2.220446049250313e-16
+        },
+        {
+          "facies": "粉砂岩",
+          "cells": 564855,
+          "volume_m3": 2266065774.55432,
+          "max_score_violation": 3.3306690738754696e-16
+        },
+        {
+          "facies": "泥岩",
+          "cells": 344198,
+          "volume_m3": 925441178.554879,
+          "max_score_violation": 3.3306690738754696e-16
+        }
+      ]
+    }
+  ],
+  "all_cells_positive": true,
+  "z20_scale_verified": true,
+  "material_volume_m3": {
+    "砂岩": 5852102042.66581,
+    "粉砂岩": 2748085018.771716,
+    "泥岩": 1234640303.5490403
+  },
+  "cell_count": {
+    "explicit": 82139,
+    "hybrid": 2602964
+  }
+}

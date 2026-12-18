@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # GeoMine3D 全 Docker 一键启动（Windows Git Bash 包装；实际逻辑在 scripts/docker-start.ps1）
-# 等价命令：up | start | rebuild | down | restart | status | logs | help
+# 等价命令：up | start | seed | rebuild | down | restart | status | logs | help
+# 首次部署：./start-docker.sh seed 登记完整演示数据（幂等，可重复执行）
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

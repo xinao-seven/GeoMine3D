@@ -250,8 +250,10 @@ GeoMine3D/                              # 仓库根目录（主项目）
 ├── scripts/start.ps1                   # 统一启动脚本（PowerShell 5+ / 7+）
 ├── start.bat                           # Windows 入口
 ├── start.sh                            # Git Bash 包装
-├── tools/                              # 浏览器验收脚本、全量回归编排、沉陷/BVH 等辅助工具
-├── logs/                               # 启动脚本运行期前端日志（不入库）
+├── deploy-data/                         # 完整部署数据（12-04 交付包、v8 资源、QA 工程数据、沉陷场、SQL、示例书签）
+├── tools/                               # 浏览器验收脚本、全量回归编排、沉陷/BVH 等辅助工具
+│   └── deploy/seed_demo_data.py         # 部署侧一键登记脚本（幂等）
+├── logs/                                # 启动脚本运行期前端日志（不入库）
 ├── README.md / AGENTS.md / CLAUDE.md   # 项目说明与协作约定
 └── .gitignore
 ```
@@ -366,6 +368,37 @@ Git Bash 或 Windows 命令行也可使用：
   ```
 - 首次启动时 Java 会按 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 创建初始 ADMIN 账户；生产环境请通过环境变量或未入库的本地文件替换默认凭据，**不要把任何密码、密钥或令牌提交到仓库**。
 - 静态分发时由部署方覆盖 `dist/runtime-config.js` 中的 `window.__GEOMINE_RUNTIME_CONFIG__`（构建期不烘焙口令），运行时配置优先于构建期 `VITE_*` 变量。
+
+### 部署数据与一键登记
+
+完整部署数据随仓库保存在 `deploy-data/`（单文件均 < 100 MB），部署机不再依赖论文机或 `E:/thesis` 路径：
+
+| 路径 | 内容 |
+|---|---|
+| `deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/` | 12-04 正式交付包（`README.md`、`data/`、`explicit/`、`hybrid/`、`verification/`、`visual_smoothing/`）；`hybrid/` 与 `backend-java/src/test/resources/packages/.../hybrid/` 逐字节一致 |
+| `deploy-data/packages/modeling-demo-v8/` | 资源源包：`catalog.json`、8 个渲染 GLB、`shells/*_shell.glb`（与渲染轨同字节）、`borehole_snapshot.json`（182 孔 / 765 层段） |
+| `deploy-data/qa/` | QA 工程数据：`engineering_layers/roadways.glb`、`working_faces.glb`、`engineering_alignment.json`（+0.321506 m）、`raw_records.csv`（182 孔 / 3268 段审计导出）、`geomine3d_capture.sqlite` |
+| `deploy-data/settlement/formal_8obj/` | 已登记沉陷场生成物：`manifest.json`、`settlement_field.bin`、`settlement_field.npz`（模拟数据，4 阶段 / 8 对象 / 344047 顶点） |
+| `deploy-data/sql/borehole_log_segments_3268.sql` | 预生成 MySQL 层段种子（3268 条实测层段，配合 `backend-java/scripts/register-p5b-boreholes.sql`） |
+| `deploy-data/demo/bookmark-bb-prime.json` | 示例剖面书签「B—B′ 主剖面」（`modelVersionId` 占位由种子脚本替换为目标版本 ID） |
+
+部署机启动全 Docker 后执行一次即可登记/补齐全部数据（**幂等**，可重复执行）：
+
+```bat
+start-docker.bat up        :: 启动 mysql / redis / minio / app / web
+start-docker.bat seed      :: 登记完整演示数据（等价于 python tools/deploy/seed_demo_data.py）
+```
+
+或直接运行脚本（需要 Python 3 + `requests`，并可通过 `docker exec` 访问 MySQL 容器）：
+
+```bash
+python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
+```
+
+- **已有项目 7 / 版本 7（12 孔 / 268 段）的部署机**：复用已有项目与版本，补齐资源源版本（182 孔 / 765 段）、层段绑定（`scope=RESOURCE` 182 孔 / 3268 段）、巷道 / 工作面 / 配准、沉陷场 `formal_8obj_pim_v1` 与示例书签。
+- **全新空库**：脚本自动创建项目「锦界煤矿三维地质模型」，导入 12-04 正式包生成目标版本并在项目尚无活动版本时发布，再导入 v8 资源源版本并完成其余登记。空库下项目 / 版本 ID 通常不再是 `7`，摘要 JSON 的 `projectId` / `nextSteps` 会给出实际 ID：请把 `backend-java/.env` 的 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 改为输出值后执行 `start-docker.bat rebuild`（`VITE_*` 为前端镜像构建期注入）。
+- 常用参数：`--project-id` / `--version-id` 可显式指定项目或目标版本；`--username` / `--password`（默认环境变量 `DEMO_ADMIN_PASSWORD` / `ADMIN_PASSWORD` 或 `Admin@12345`，`start-docker.bat seed` 会自动读取 `.env`）；`--mysql-container`（默认 `geomine3d-java-mysql`，`none` 时把完整 SQL 打印到 stdout 并以非零退出，`--sql-only` 只生成/打印 SQL 不执行数据库和后续登记）；`--skip-bookmark` 跳过示例书签；`--data-dir` 覆盖 `deploy-data` 位置。
+- 最终验收断言：目标版本 12 孔 / 268 段；资源源版本 182 孔 / 765 段；`scope=RESOURCE` 182 孔 / 3268 段；附属模型 2 条（`roadway` / `workingFace`，`shiftM=0.321506`、`shiftApplied=true`）；沉陷场 `formal_8obj_pim_v1`（4 阶段 / 8 对象 / 344047 顶点，`dataKind=simulated`）；示例书签存在。
 
 ### 常用开发命令
 

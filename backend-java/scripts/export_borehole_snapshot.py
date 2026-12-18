@@ -3,10 +3,11 @@
 
 用法::
 
-    python scripts/export_borehole_snapshot.py \
-        --sqlite E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/geomine3d_capture.sqlite \
+    python backend-java/scripts/export_borehole_snapshot.py \
         --out src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json \
         --expect-holes 12 --expect-segments 268
+
+    # --sqlite 默认指向仓库内 deploy-data/qa/geomine3d_capture.sqlite，可显式覆盖
 
 设计要点：
 * 只读打开（``mode=ro``），不会修改 QA 快照；
@@ -23,6 +24,7 @@ import json
 import os
 import sqlite3
 import sys
+from pathlib import Path
 from typing import Any
 
 
@@ -109,8 +111,12 @@ def read_snapshot(sqlite_path: str) -> dict[str, Any]:
 
 
 def main() -> int:
+    default_sqlite = (
+        Path(__file__).resolve().parents[2] / "deploy-data/qa/geomine3d_capture.sqlite"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sqlite", required=True)
+    parser.add_argument("--sqlite", default=str(default_sqlite),
+                        help="源 SQLite 捕获库（只读；默认仓库内 deploy-data/qa/geomine3d_capture.sqlite）")
     parser.add_argument("--out", required=True)
     parser.add_argument("--expect-holes", type=int, default=None)
     parser.add_argument("--expect-segments", type=int, default=None)

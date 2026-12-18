@@ -1,0 +1,25 @@
+{
+  "variant": "hybrid_five_unit_gpr_engineering_20261204",
+  "interfaces": {
+    "0": "地表",
+    "1": "风积砂层底",
+    "2": "土层底",
+    "4": "局部煤2-2顶",
+    "5": "局部煤2-2底",
+    "9": "煤3-1顶",
+    "10": "煤3-1底",
+    "11": "理论截断底面"
+  },
+  "mesh_spacing_m": 200,
+  "method": "chapter03_comparison:gpr_both",
+  "control_holes": 182,
+  "terrain_support_points": 75539,
+  "roadway_support_points": 2126,
+  "source_sha256": {
+    "experiments/models/deliveries/hybrid_five_unit_three_facies_20261123/data/mesh_support.npz": "6d5b245fdf296935f53974329edd16f4ae1e3dc4eb5fe9c9b6818f6a4a1c48e1",
+    "experiments/models/deliveries/hybrid_five_unit_three_facies_20261123/data/training_samples.csv": "f83be6565dc9a51aac3a6653bb5e067ec18419c3f0bb68a9d14c484d7e7e08ed",
+    "experiments/models/deliveries/hybrid_five_unit_three_facies_20261123/data/interface_controls.csv": "031fa993faf696300c64a45341637e9574c36247080a3485fc831ec8bafb542b",
+    "experiments/validation_20261203/engineering_anchors/results/terrain_support.csv": "023e0ef7c79502994f5767d28f76aa723061631f9e73f2aab4b7e7c5ca90e88b",
+    "experiments/validation_20261203/engineering_anchors/results/road_support.csv": "bfa2ee22cce25e9bce658e460323cb8051cc63e923a3a5171688c14363ef47ac"
+  }
+}
