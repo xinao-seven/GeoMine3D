@@ -38,9 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class RealPackageImportIT extends AbstractApiTest {
 
-    private static final Path HYBRID = Path.of(
-            "E:/thesis/experiments/models/deliveries/"
-                    + "hybrid_five_unit_gpr_engineering_20261204/hybrid");
+    private static final Path HYBRID = Path.of(System.getProperty("geomine3d.package",
+            "src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid"));
     private static final String SNAPSHOT_PATH =
             "boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json";
     private static final String CATALOG_SHA =

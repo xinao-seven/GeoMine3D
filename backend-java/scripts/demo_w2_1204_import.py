@@ -10,7 +10,7 @@
 
     python scripts/demo_w2_1204_import.py \
       --base-url http://localhost:18080 \
-      --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+      --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
       --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 """
 
@@ -21,9 +21,20 @@ import json
 import os
 import sys
 import tempfile
+from pathlib import Path
 from typing import Any
 
 import requests
+
+MODULE_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PACKAGE = str(
+    MODULE_ROOT
+    / "src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid"
+)
+DEFAULT_SNAPSHOT = str(
+    MODULE_ROOT
+    / "src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json"
+)
 
 
 def die(message: str) -> None:
@@ -87,8 +98,8 @@ def get(base: str, token: str, path: str) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://localhost:18080")
-    parser.add_argument("--package", required=True)
-    parser.add_argument("--snapshot", required=True)
+    parser.add_argument("--package", default=DEFAULT_PACKAGE)
+    parser.add_argument("--snapshot", default=DEFAULT_SNAPSHOT)
     parser.add_argument("--username", default="admin")
     parser.add_argument("--password", default="Admin@12345")
     args = parser.parse_args()

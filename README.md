@@ -267,7 +267,44 @@ GeoMine3D/                              # 仓库根目录（主项目）
 - **JDK 21 + Maven**（`backend-java/target/geomine3d-backend-*.jar` 缺失时脚本会自动执行 `mvn -q -DskipTests package`）；
 - **Node.js 18+ / npm**（`GeoMine3D/node_modules` 缺失时脚本会执行 `npm install`）。
 
-### 一键启动
+### 全 Docker 一键启动（推荐：MySQL / Redis / MinIO / Java / 前端 Nginx 全套容器）
+
+只需 Docker Desktop，无需本机 JDK/Maven/Node：
+
+1. 准备未入库的本地配置 **`backend-java/.env`**（模板见 `backend-java/.env.docker.example`，已被 `.gitignore` 忽略，**不要提交**）：
+   ```dotenv
+   VITE_SECTION_SOURCE=java
+   VITE_JAVA_API_BASE=/java-api/v1
+   VITE_JAVA_PROJECT_ID=7
+   VITE_JAVA_VERSION_ID=7
+   VITE_JAVA_USERNAME=admin
+   VITE_JAVA_PASSWORD=<本机演示账号密码>
+   WEB_PORT=80
+   APP_PORT=18080
+   ```
+   这些 `VITE_*` 通过 docker compose build args 在**构建镜像时**注入前端静态包；`ADMIN_PASSWORD` 等 Java 初始管理员配置也可写在同一文件。也可直接从本机 `GeoMine3D/.env.java.local` 复制并补上 `APP_PORT=18080`。
+2. 在仓库根目录双击 `start-docker.bat`，或执行：
+   ```bat
+   start-docker.bat            :: 默认 up：启动全套容器并等待全部 healthy
+   start-docker.bat rebuild    :: 强制重建前端/后端镜像后启动（改了前端代码或 VITE_* 配置后使用）
+   start-docker.bat status     :: 查看容器状态 + 前端/后端探针
+   start-docker.bat logs       :: 跟踪 web / app 日志
+   start-docker.bat down       :: 停止并删除容器（保留 MySQL/MinIO 数据卷）
+   start-docker.bat restart    :: 先 down 再 up（保留数据卷）
+   ```
+   Git Bash 可用 `./start-docker.sh [命令]`。
+3. 等价的原始 Compose 命令（脚本内部就是执行这条，并显式带上未入库 env 文件）：
+   ```bash
+   docker compose -f backend-java/docker-compose.yml --env-file backend-java/.env --profile app up -d --wait
+   # 或先 cd backend-java（会自动读取同目录 .env）：
+   docker compose --profile app up -d --wait
+   # 首次构建或更新镜像时加 --build
+   ```
+   如果仓库根目录也有 `.env`，连 `--env-file` 都可省略：`docker compose -f backend-java/docker-compose.yml --profile app up -d --wait`。
+
+启动后访问 **`http://127.0.0.1/`**（前端 Nginx，80 端口，SPA history fallback，`/java-api/` 反代到同一网络内的 `app:8080/api/`，配置见 `GeoMine3D/nginx.conf`），Java 后端仍在 `http://127.0.0.1:18080`；局域网用 `http://<本机 IPv4>/`。容器名：`geomine3d-java-{mysql,redis,minio,app,web}`，数据卷在 `down` 后保留。
+
+### 一键启动（旧：本机 Java jar + Vite 开发服 5185）
 
 在仓库根目录双击 `start.bat` 或执行：
 
@@ -300,7 +337,8 @@ Git Bash 或 Windows 命令行也可使用：
 
 | 项 | 地址 / 值 |
 |---|---|
-| 前端工作台 | `http://127.0.0.1:5185/`（默认进入 `/workspace/7?version=7`） |
+| 前端工作台（生产 Nginx 容器） | `http://127.0.0.1/`（80 端口，默认进入 `/workspace/7?version=7`；局域网 `http://<本机 IPv4>/`） |
+| 前端工作台（旧 Vite 开发服） | `http://127.0.0.1:5185/`（仅 `start.bat` / `npm run dev:java` 使用） |
 | Java 业务后端 | `http://127.0.0.1:18080` |
 | 健康探针 | `http://127.0.0.1:18080/actuator/health/readiness`、`/actuator/health/liveness` |
 | 接口文档 | `http://127.0.0.1:18080/swagger-ui.html`、`/v3/api-docs` |
@@ -308,7 +346,7 @@ Git Bash 或 Windows 命令行也可使用：
 | 演示版本 | 版本 `7`（活动版本，正式融合包：8 对象 / 12 孔 / 268 段）；版本 `8`（资源源：8 对象 / 182 孔 / 765 段快照）；工作台全量资源 `scope=RESOURCE` 为 182 孔 / 3268 层段（来源版本 `8`） |
 | 示例书签 | 书签 `91`「B—B′ 主剖面」（项目 `7` / 版本 `7`） |
 | 沉陷场 | `formal_8obj_pim_v1`（模拟数据，0 / 3 / 6 / 12 月四期，峰值约 3.906 m） |
-| 前端代理 | `/java-api/*` → `http://127.0.0.1:18080/api/*` |
+| 前端代理 | 生产 Nginx `/java-api/*` → `http://app:8080/api/*`（容器内）；开发 Vite `/java-api/*` → `http://127.0.0.1:18080/api/*` |
 | 静态预览（可选） | `http://127.0.0.1:5190`（`npm run build` 后 `npm run preview -- --host 127.0.0.1 --port 5190 --strictPort`） |
 
 ### 本地凭据配置（`.env.java.local`）
@@ -348,10 +386,10 @@ mvn test
 mvn -q -DskipTests package
 ```
 
-静态分发的 Nginx 反向代理参考：
+静态分发的 Nginx 反向代理参考（容器内使用 compose 服务名 `app`，完整配置见 `GeoMine3D/nginx.conf` / `GeoMine3D/Dockerfile`）：
 
 ```nginx
-location /java-api/ { proxy_pass http://127.0.0.1:18080/api/; }
+location /java-api/ { proxy_pass http://app:8080/api/; }
 location / { try_files $uri $uri/ /index.html; }
 ```
 

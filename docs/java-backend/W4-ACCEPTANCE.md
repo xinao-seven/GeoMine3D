@@ -5,7 +5,7 @@
 不进入任何计算。
 
 - 分支：`xinao-seven/java-backend-w4-interfaces`
-- 正式包：`E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid`
+- 正式包：`backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid`
 - 钻孔快照：`backend-java/src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json`
 - Golden：`backend-java/src/test/resources/golden/`（W3 冻结基准，唯一合同）
 

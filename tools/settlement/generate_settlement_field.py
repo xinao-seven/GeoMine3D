@@ -57,9 +57,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # 12-04 正式包默认位置（只读输入，不复制、不改写）
-DEFAULT_PACKAGE_DIR = Path(
-    r"E:/thesis/experiments/models/deliveries/"
-    r"hybrid_five_unit_gpr_engineering_20261204/hybrid"
+DEFAULT_PACKAGE_DIR = Path(__file__).resolve().parents[2] / (
+    "backend-java/src/test/resources/packages/"
+    "hybrid_five_unit_gpr_engineering_20261204/hybrid"
 )
 # 建模方更正后的 QA 运行时工作面（与历史展示包同名但哈希不同，不可混用）
 DEFAULT_WORKING_FACES = Path(

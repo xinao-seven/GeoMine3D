@@ -334,7 +334,7 @@ python backend-java/tools/e2e/main_chain.py --base-url http://localhost:8080 --b
 ```bash
 python backend-java/scripts/demo_w2_1204_import.py \
   --base-url http://localhost:8080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --snapshot backend-java/src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 # 期望：assets: 8（全部 sharedGeometry=True）；warnings: 8 条 shared_geometry + 1 条未消费辅助文件
 ```
@@ -522,7 +522,7 @@ python -c "import json;d=json.load(open('/tmp/api-docs.json'));print(d['info']['
 # 4) 正式包导入 + 发布（新项目会得到新的 project/version ID）
 python scripts/demo_w2_1204_import.py \
   --base-url http://localhost:8080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 
 # 5) 实机主链 + 性能
@@ -533,7 +533,7 @@ python tools/e2e/main_chain.py \
 
 # 6) Golden（真实包存在时才执行，否则 Assumptions 跳过）
 mvn -q -Dtest=SectionGoldenTest \
-  -Dgeomine3d.package=E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid test
+  -Dgeomine3d.package=backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid test
 mvn -q -Dtest=VtuSliceGoldenTest test
 
 # ---------- 前端（仓库根目录） ----------

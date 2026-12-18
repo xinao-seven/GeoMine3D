@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 依赖外部正式包时跳过；用 -Dgeomine3d.package 指向包目录可在本机复跑。
  */
 class AnalysisGoldenApiIT extends AbstractApiTest {
-    private static final String DEFAULT_PACKAGE = "E:/thesis/experiments/models/deliveries/"
+    private static final String DEFAULT_PACKAGE = "src/test/resources/packages/"
             + "hybrid_five_unit_gpr_engineering_20261204/hybrid";
     private static final String SNAPSHOT_PATH =
             "boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json";

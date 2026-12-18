@@ -1,7 +1,7 @@
 Backend P3 verification, 2026-12-14, base b9adde0
 Java 21.0.12, Maven 3.9.9, MySQL 8.0, Redis 7, Testcontainers
 backend-java/
-mvn clean test "-Dgeomine3d.perf=true" "-Dgeomine3d.package=E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid"
+mvn clean test "-Dgeomine3d.perf=true" "-Dgeomine3d.package=src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid"
 Maven output filtered to test totals and build status
 [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.61 s -- in com.geomine3d.analysis.AnalysisCacheApiTest
 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.456 s -- in com.geomine3d.analysis.AnalysisCacheDegradationIT

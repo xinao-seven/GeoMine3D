@@ -51,7 +51,7 @@ GET  /api/v1/projects/{p}/audit-events?action=&limit=  # 按项目查询审计
 
 | 项 | 值 |
 |---|---|
-| 包目录 | `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/` |
+| 包目录 | `src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/` |
 | 文件数 / 体积 | 35 文件 / 约 100 MB（含首版不消费的 VTU、z20、model_combined） |
 | catalog SHA-256 | `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` |
 | 钻孔快照 SHA-256 | `dafb5334baa2886e3776fd868d8e5d1fdd87fca174d0a8597a90df78a8bc5585` |
@@ -65,7 +65,7 @@ docker compose up -d
 SERVER_PORT=18080 java -jar target/geomine3d-backend-0.1.0-W1.jar
 python scripts/demo_w2_1204_import.py \
   --base-url http://localhost:18080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 ```
 

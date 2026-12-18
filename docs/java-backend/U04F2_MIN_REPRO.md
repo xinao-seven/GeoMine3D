@@ -2,7 +2,7 @@
 
 ## 输入与平面
 
-- 壳：`E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/shells/U04F2_shell.glb`
+- 壳：`backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/shells/U04F2_shell.glb`
 - 端点工程坐标：A `(37421672.485, 4300144.085)`，B `(37434472.485, 4300144.085)`
 - manifest 原点：`x=37428072.48500001, y=4300144.084999999, z=1149.6585127075148`
 - 局部切片端点：`A=(-6400.000000007451, 9.313225746154785e-10, 0)`，`B=(12799.99999999255, 9.313225746154785e-10, 0)`
@@ -13,7 +13,7 @@
 在仓库根目录执行：
 
 ```powershell
-mvn -q -f backend-java/pom.xml '-Dtest=SectionGoldenTest' '-Dgeomine3d.package=E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid' test
+mvn -q -f backend-java/pom.xml '-Dtest=SectionGoldenTest' '-Dgeomine3d.package=backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid' test
 ```
 
 Python 侧（使用冻结环境）可执行：

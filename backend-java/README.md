@@ -120,7 +120,7 @@ mvn test
 # 对已启动的全栈（默认 http://localhost:8080）跑主链并做论文硬指标断言
 python tools/e2e/main_chain.py \
   --base-url http://localhost:8080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --bench --iterations 30
 
 # 输出：stdout 的 PASS 摘要 + target/w7-live-report.json（含 P50/P95/P99）

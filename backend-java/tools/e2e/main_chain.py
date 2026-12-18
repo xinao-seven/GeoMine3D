@@ -12,7 +12,7 @@
 
     python tools/e2e/main_chain.py \
       --base-url http://localhost:8080 \
-      --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+      --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
       --bench --iterations 30
 
 脚本对所有论文硬指标做断言；任一失败以非零码退出，并仍写出报告。
@@ -36,8 +36,8 @@ from typing import Any, Callable
 import requests
 
 MODULE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PACKAGE = (
-    "E:/thesis/experiments/models/deliveries/"
+DEFAULT_PACKAGE = MODULE_ROOT / (
+    "src/test/resources/packages/"
     "hybrid_five_unit_gpr_engineering_20261204/hybrid"
 )
 DEFAULT_SNAPSHOT = (

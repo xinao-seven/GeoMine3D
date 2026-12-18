@@ -115,7 +115,7 @@ VITE_JAVA_PASSWORD=******        # 仅本机 .env.java.local
 
 | 项 | 值 |
 |---|---|
-| 包目录 | `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid` |
+| 包目录 | `src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid` |
 | 包内容 | 35 文件（8 渲染 GLB、8 闭合壳、8 VTU、9 个 `z20/`、`model_combined.glb`、`catalog.json`） |
 | catalog SHA-256 | `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` |
 | 包清单 SHA-256 | `ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53` |
@@ -161,7 +161,7 @@ W3 Golden `input-manifest.json`）：
 
 | 维度 | Java version 7 记录 | 冻结输入 / 参照 | 结论 |
 |---|---|---|---|
-| 包目录 | 导入自 `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid` | W2-ACCEPTANCE §4.1 与 `input-manifest.json → package.root` 为同一目录 | 同一包 |
+| 包目录 | 导入自 `src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid` | W2-ACCEPTANCE §4.1 与 `input-manifest.json → package.root` 为同一目录 | 同一包 |
 | catalog SHA-256 | `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` | `input-manifest.package.catalogSha256`、W2-ACCEPTANCE §4.1 | 一致 |
 | 包清单 | `ebb32e1c6e93472fd48b576e2d1a967ce5ca67f2fbda43108683f7e1d8b39a53`（35 文件） | `input-manifest.package`：35 文件 / 104 316 645 字节 | 一致 |
 | 原点 / 显示倍率 | `originM=(37428072.48500001, 4300144.084999999, 1149.6585127075148)`，`displayZScale=20` | `input-manifest.package.originRestore` 同值 | 一致 |
@@ -476,7 +476,7 @@ SERVER_PORT=18080 java -jar target/geomine3d-backend-0.1.0-W1.jar
 # 2) 导入并发布 12-04 包（新项目会得到新的 project/version ID，需同步 .env.java.local）
 python scripts/demo_w2_1204_import.py \
   --base-url http://localhost:18080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 
 # 3) 前端 java 模式

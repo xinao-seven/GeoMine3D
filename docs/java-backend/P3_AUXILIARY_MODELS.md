@@ -62,7 +62,7 @@ Flyway `V4__auxiliary_models.sql` 新建 `auxiliary_models`，使用项目/版�
 
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/dockerDesktopLinuxEngine'
-mvn clean test "-Dgeomine3d.perf=true" "-Dgeomine3d.package=E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid"
+mvn clean test "-Dgeomine3d.perf=true" "-Dgeomine3d.package=src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid"
 $env:P3_BASE='http://127.0.0.1:28362'
 node scripts/verify-p3-auxiliary.mjs --fixture
 ```

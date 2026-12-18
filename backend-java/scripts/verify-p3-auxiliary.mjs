@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const env = process.env
 const base = env.P3_BASE || 'http://127.0.0.1:8080'
 const fixture = process.argv.includes('--fixture')
 const qa = env.P3_QA || 'E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime'
-const pkg = env.P3_PACKAGE || 'E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid'
+const pkg = env.P3_PACKAGE || fileURLToPath(new URL('../src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid', import.meta.url))
 const golden = JSON.parse(readFileSync(new URL('../src/test/resources/golden/section-bb-prime.json', import.meta.url)))
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const paths = {

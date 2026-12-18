@@ -193,7 +193,7 @@ cd backend-java
 mvn -q -DskipTests package
 java -jar target/geomine3d-backend-0.1.0-W1.jar --server.port=18080 --logging.file.name=target/p5b-live.log
 python scripts/prepare-p5b-logs.py /E:/thesis/docs/raw_backbone_review_20261117/raw_records.csv \
-  /E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid out.sql
+  src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid out.sql
 # out.sql 前加 SET @project_id=7; SET @target_id=7; SET @source_id=8; 后执行
 
 # 前端

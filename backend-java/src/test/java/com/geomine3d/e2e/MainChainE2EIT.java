@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class MainChainE2EIT extends AbstractApiTest {
 
-    private static final String DEFAULT_PACKAGE = "E:/thesis/experiments/models/deliveries/"
+    private static final String DEFAULT_PACKAGE = "src/test/resources/packages/"
             + "hybrid_five_unit_gpr_engineering_20261204/hybrid";
     private static final String SNAPSHOT_PATH =
             "boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json";

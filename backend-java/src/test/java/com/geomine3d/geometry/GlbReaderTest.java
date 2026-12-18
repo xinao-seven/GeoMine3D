@@ -25,8 +25,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class GlbReaderTest {
 
-    private static final String REAL_L01 =
-            "E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/L01.glb";
+    private static final String DEFAULT_PACKAGE = "src/test/resources/packages/"
+            + "hybrid_five_unit_gpr_engineering_20261204/hybrid";
 
     @TempDir
     Path tempDir;
@@ -107,7 +107,8 @@ class GlbReaderTest {
 
     @Test
     void validatesReal1204PackageShell() {
-        Path real = Path.of(REAL_L01);
+        Path real = Path.of(System.getProperty("geomine3d.package", DEFAULT_PACKAGE))
+                .resolve("L01.glb");
         Assumptions.assumeTrue(Files.exists(real), "12-04 正式包不在本机，跳过真实样本核验");
 
         GlbSummary summary = GlbReader.validate(real, new GlbSource("L01", "L01.glb"));

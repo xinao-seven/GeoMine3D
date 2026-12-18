@@ -7,7 +7,7 @@
 
 ### 1.1 正式 12-04 融合包
 
-路径：`E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/`
+路径：`backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/`
 
 - 8 个对象：L01、L02、U04F1、U04F2、U04F3、C22、L06、L07；200 m TIN（65×65、8,192 三角形/界面），
   7 界面，底 1041 m。

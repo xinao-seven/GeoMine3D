@@ -8,7 +8,7 @@
 
 | 文件 | 默认位置 |
 |---|---|
-| 正式包 8 对象 GLB + catalog | `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid` |
+| 正式包 8 对象 GLB + catalog | `backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid` |
 | QA 工作面 | `E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/engineering_layers/working_faces.glb` |
 | 垂向配准 | `…/runtime/engineering_alignment.json`（+0.321506 m） |
 

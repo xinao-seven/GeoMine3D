@@ -33,7 +33,7 @@ Python 参照实现导出，并经论文/QA 硬指标逐项核对通过后冻结
 
 | 项 | 路径 | SHA-256 |
 |---|---|---|
-| 12-04 正式融合包 | `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/` | `catalog.json` = `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` |
+| 12-04 正式融合包 | `backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/` | `catalog.json` = `0f335cc82a032dec637b78509fee294826e237b853bab0d2fb007a855573c7aa` |
 | 钻孔快照 | `E:/thesis/thesis_writing/qa/chapter05_geomine3d_20261204/runtime/geomine3d_capture.sqlite` | `5f8649f9a594f31ab28c12f8f7f0bcfd0f0f3c73e1551200cc19e8c1af27aabf` |
 | 钻孔来源映射 | 同目录 `runtime/drill_sources.json` | `10a4f1c6a4699992c45f7d47c7c35564597ef2d0673854a2fa40ef888a38ba9e` |
 | 剖面 QA | `.../section_geometry_check/section_geometry_check.json` | `3756b6a4c15ffaa9d6438a1fcfbe68e65a670f2bdf4ed603ff62e0d515a828bd` |

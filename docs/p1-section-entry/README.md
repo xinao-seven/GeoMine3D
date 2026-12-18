@@ -15,7 +15,7 @@
 
 > 环境修复说明：本机 `geomine3d-java_minio-data` 卷的 MinIO 元数据已被更新版 MinIO 重新格式化，12-04
 > 包的对象目录仍在但不可寻址。验收前从
-> `E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/`
+> `backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/`
 > 按内容哈希（SHA-256）重新写入了 35 个 GLB/JSON/VTU 对象到 `geomine3d` 桶；这是环境修复，不是代码改动。
 
 ## 2. 本轮实现（P1 范围）

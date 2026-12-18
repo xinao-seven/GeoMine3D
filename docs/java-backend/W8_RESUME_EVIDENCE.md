@@ -64,7 +64,7 @@
 ```bash
 cd backend-java && mvn test
 python scripts/demo_w2_1204_import.py --base-url http://localhost:8080 \
-  --package E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid \
+  --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --snapshot src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json
 ```
 
@@ -109,7 +109,7 @@ python scripts/demo_w2_1204_import.py --base-url http://localhost:8080 \
 ```bash
 cd backend-java && mvn test
 mvn -q -Dtest=SectionGoldenTest \
-  -Dgeomine3d.package=E:/thesis/experiments/models/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid test
+  -Dgeomine3d.package=src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid test
 mvn -q -Dtest=VtuSliceGoldenTest test
 python tools/e2e/main_chain.py --base-url http://localhost:8080 --bench --iterations 30
 ```

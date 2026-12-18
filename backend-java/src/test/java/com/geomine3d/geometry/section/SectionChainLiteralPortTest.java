@@ -21,7 +21,7 @@ class SectionChainLiteralPortTest {
     void formalU04f2LiteralChainCount() throws Exception {
         // 与 SectionGoldenTest 的正式包默认路径保持一致；
         // CI/本机可用 -Dgeomine3d.package 覆盖。正式包未挂载时应跳过，不能将诊断测试变成构建错误。
-        String defaultPackage = "E:/thesis/experiments/models/deliveries/"
+        String defaultPackage = "src/test/resources/packages/"
                 + "hybrid_five_unit_gpr_engineering_20261204/hybrid";
         Path root = Path.of(System.getProperty("geomine3d.package", defaultPackage));
         Path shell = root.resolve("shells/U04F2_shell.glb");
