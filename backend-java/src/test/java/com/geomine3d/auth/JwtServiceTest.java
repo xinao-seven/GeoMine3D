@@ -1,11 +1,11 @@
 package com.geomine3d.auth;
 
-import com.geomine3d.domain.common.DomainException;
-import com.geomine3d.domain.common.ErrorCode;
-import com.geomine3d.domain.identity.AppUser;
-import com.geomine3d.domain.identity.JwtClaims;
-import com.geomine3d.domain.identity.Role;
-import com.geomine3d.infra.security.JwtService;
+import com.geomine3d.common.domain.DomainException;
+import com.geomine3d.common.domain.ErrorCode;
+import com.geomine3d.service.identity.AppUser;
+import com.geomine3d.service.identity.JwtClaims;
+import com.geomine3d.service.identity.Role;
+import com.geomine3d.security.JwtService;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

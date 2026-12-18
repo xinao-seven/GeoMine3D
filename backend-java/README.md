@@ -171,62 +171,73 @@ W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java
 ```text
 backend-java/
   src/main/java/com/geomine3d/
-    api/
-      auth/ project/ version/ asset/          # Controller + HTTP DTO
-      packageimport/ borehole/ audit/         # W2 导入、钻孔、审计 HTTP 入口
-      analysis/                               # W4 剖面 / 走廊 / 虚拟孔分析
-      bookmark/                               # W6-01 剖面书签 CRUD
-      common/                                 # 响应包装、错误映射、traceId、OpenAPI、If-Match
-    domain/
-      common/                                 # 错误码、领域异常、校验、分页
-      identity/                               # AppUser/Role/Permission、登录与账户用例
-      project/ model/                         # 项目、版本、资产、发布/回滚用例
-      packageimport/ borehole/ audit/         # W2 领域值对象与用例
-      analysis/                               # W4 分析用例与 DTO
-      bookmark/                               # W6-01 书签值对象与归属/版本引用规则
-      port/                                   # 仓储、对象存储、事务、JWT、traceId 端口
+    GeoMine3DApplication.java               # 启动类（@MapperScan("com.geomine3d.mapper")）
+    controller/
+      analysis/ asset/ audit/ auth/         # Controller + SSE + HTTP DTO（dto/）
+      bookmark/ borehole/ modeling/         # W2/W4/W6 HTTP 入口与事件流
+      packageimport/ preference/            # 交付包导入、视觉偏好 HTTP 入口
+      project/ settlement/ version/         # 项目/版本/发布/回滚、结算场 HTTP 入口
+    service/
+      identity/                             # AppUser/Role/Permission、登录与账户用例
+      project/ model/                       # 项目、版本、资产、发布/回滚用例
+      packageimport/ borehole/ audit/       # W2 领域值对象与用例
+      analysis/                             # W4 分析用例与 DTO
+      bookmark/                             # W6-01 书签值对象与归属/版本引用规则
+      preference/                           # 视觉偏好校验与用例
+      modeling/                             # 建模任务编排；engine/ 为引擎抽象
+      task/                                 # 导入/建模任务状态用例
+    port/                                   # 仓储、对象存储、事务、JWT、traceId 端口接口
+    mapper/                                 # MyBatis-Plus Mapper 接口
+    entity/                                 # MyBatis-Plus 数据库实体 DO
+    repository/                             # MyBatis 仓储适配、分析结果存储、事务与 UTC 时间辅助
+    common/
+      web/                                  # 统一响应、错误映射、traceId、OpenAPI、If-Match
+      domain/                               # 错误码、领域异常、校验、分页
+    config/                                 # 配置属性、时钟、线程池、MyBatis-Plus、健康指标、MDC
+    security/                               # JWT 过滤器、Security 配置、权限判定、ADMIN 初始化
+    cache/                                  # Redis 分析缓存与编解码
+    storage/                                # MinIO 与内存对象存储
+    engine/                                 # Docker 建模引擎执行器、命令构建、进度解析
+    importer/                               # catalog/快照 Jackson 读取、流式暂存、包清单
+    task/                                   # 启动补偿任务
     geometry/
-      glb/                                    # W2 最小 GLB 解析器（W3 复用）
-      section/                                # W3 交线、拼环、孔洞与双精度环
-      vtu/                                    # W3-04 VTU 离线 QA（不参与生产导入）
-      package-info.java                       # W3/W4 坐标约定
-    infra/
-      persistence/                            # MyBatis-Plus DO、Mapper、仓储适配、UTC 时间
-      objectstore/                            # MinIO 与内存实现
-      packageimport/                          # catalog/快照 Jackson 读取、流式暂存、包清单
-      security/                               # JWT 过滤器、Security 配置、权限判定、ADMIN 初始化
-      config/                                 # 配置属性、时钟、MyBatis-Plus、健康指标、traceId
-  src/main/resources/db/migration/            # Flyway 迁移
-  src/test/                                   # 单元 + Testcontainers + HTTP 契约 + E2E 主链
-  tools/e2e/main_chain.py                     # 实机 E2E + 延迟实测脚本
-  tools/golden/                               # W3 Golden 生成/核验脚本
-  scripts/                                    # W2 实机导入、钻孔快照导出
+      glb/                                  # W2 最小 GLB 解析器（W3 复用）
+      section/                              # W3 交线、拼环、孔洞与双精度环
+      vtu/                                  # W3-04 VTU 离线 QA（不参与生产导入）
+      package-info.java                     # W3/W4 坐标约定
+  src/main/resources/db/migration/          # Flyway 迁移
+  src/test/                                 # 单元 + Testcontainers + HTTP 契约 + E2E 主链
+  tools/e2e/main_chain.py                   # 实机 E2E + 延迟实测脚本
+  tools/golden/                             # W3 Golden 生成/核验脚本
+  scripts/                                  # W2 实机导入、钻孔快照导出
 ```
 
-依赖方向：`api → domain`，`infra → domain`（实现端口），`domain → geometry`（GLB 解析）。
-HTTP DTO 与持久化 DO 相互独立；catalog/快照的 Jackson 方言留在 infra，domain 只接收已校验值对象。
+依赖方向：`controller → service → port ← repository / security / storage / engine / importer / cache`，
+`service → geometry`（GLB 解析）。HTTP DTO 与持久化 DO 相互独立；catalog/快照的 Jackson 方言留在
+`importer`，`service` 只接收已校验值对象。
 
 ### 4.1 组件与主链
 
 ```text
                        ┌─────────────────────────────┐
- 浏览器 / 脚本 ──HTTP──▶│ api/  Controller + DTO      │
+ 浏览器 / 脚本 ──HTTP──▶│ controller/ Controller + DTO│
                        │  auth project version asset  │
                        │  packageimport borehole      │
                        │  audit analysis bookmark     │
                        └──────────────┬──────────────┘
                                       │ 领域用例（事务边界）
                        ┌──────────────▼──────────────┐
-                       │ domain/  Service + 值对象    │
+                       │ service/  Service + 值对象   │
                        │  identity/project/package…   │
                        │  analysis/bookmark           │
                        └───────┬──────────────┬──────┘
                                │              │
                  ┌─────────────▼───┐   ┌──────▼─────────────┐
-                 │ infra/ MyBatis  │   │ geometry/ GLB+剖面  │
-                 │  MySQL / Flyway │   │ 交线、拼环、IDW     │
-                 │ MinIO 内容寻址   │   └────────────────────┘
-                 │ Redis 健康探针   │
+                 │ repository/     │   │ geometry/ GLB+剖面  │
+                 │  mapper/ entity/│   │ 交线、拼环、IDW     │
+                 │  MySQL / Flyway │   └────────────────────┘
+                 │ storage/ MinIO  │
+                 │ cache/ Redis    │
                  └─────────────────┘
 
 主链：登录 ADMIN → POST package-imports（catalog 校验/内容寻址/钻孔快照）
@@ -601,7 +612,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 > W6-01 复核：按 Q08 业主裁决，VIEWER 保持只读，`BOOKMARK_WRITE` 仅 ADMIN/EDITOR；
 > VIEWER 仍可读取自己名下的既有书签，写操作返回 403。书签另按 `owner_id` 隔离。
 
-- 角色到权限的映射集中在 `domain/identity/Role`；接口用
+- 角色到权限的映射集中在 `service/identity/Role`；接口用
   `@PreAuthorize("@authz.has('ASSET_WRITE')")` 声明所需权限点。
 - JWT 每次请求都会回查账户状态，禁用账号后旧令牌立即失效。
 - 过期、错误签名、禁用账号、权限不足、跨项目 ID 均有测试覆盖。

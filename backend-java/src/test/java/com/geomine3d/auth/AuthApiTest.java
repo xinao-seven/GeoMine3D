@@ -3,7 +3,7 @@ package com.geomine3d.auth;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.geomine3d.support.AbstractApiTest;
 import com.geomine3d.support.JwtTestTokens;
-import com.geomine3d.domain.identity.Role;
+import com.geomine3d.service.identity.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;

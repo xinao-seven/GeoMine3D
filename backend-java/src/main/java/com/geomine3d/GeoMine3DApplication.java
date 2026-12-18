@@ -17,7 +17,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
  */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 @ConfigurationPropertiesScan
-@MapperScan("com.geomine3d.infra.persistence.mapper")
+@MapperScan("com.geomine3d.mapper")
 public class GeoMine3DApplication {
 
     public static void main(String[] args) {

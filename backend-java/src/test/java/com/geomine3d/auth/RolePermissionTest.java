@@ -1,7 +1,7 @@
 package com.geomine3d.auth;
 
-import com.geomine3d.domain.identity.Permission;
-import com.geomine3d.domain.identity.Role;
+import com.geomine3d.service.identity.Permission;
+import com.geomine3d.service.identity.Role;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

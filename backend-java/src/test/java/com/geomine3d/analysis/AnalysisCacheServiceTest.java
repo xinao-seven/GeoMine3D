@@ -1,12 +1,12 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.geomine3d.domain.analysis.AnalysisCacheKey;
-import com.geomine3d.domain.analysis.AnalysisCacheService;
-import com.geomine3d.domain.analysis.AnalysisModels.Point2;
-import com.geomine3d.domain.port.AnalysisCache;
-import com.geomine3d.domain.port.AnalysisResultStore;
-import com.geomine3d.domain.port.JsonPayloadCodec;
+import com.geomine3d.service.analysis.AnalysisCacheKey;
+import com.geomine3d.service.analysis.AnalysisCacheService;
+import com.geomine3d.service.analysis.AnalysisModels.Point2;
+import com.geomine3d.port.AnalysisCache;
+import com.geomine3d.port.AnalysisResultStore;
+import com.geomine3d.port.JsonPayloadCodec;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

@@ -1,8 +1,8 @@
 package com.geomine3d.asset;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.geomine3d.domain.model.BlobKeys;
-import com.geomine3d.domain.port.ObjectStore;
+import com.geomine3d.service.model.BlobKeys;
+import com.geomine3d.port.ObjectStore;
 import com.geomine3d.support.AbstractApiTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

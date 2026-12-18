@@ -1,6 +1,6 @@
 package com.geomine3d.support;
 
-import com.geomine3d.domain.port.PendingUpload;
+import com.geomine3d.port.PendingUpload;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;

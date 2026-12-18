@@ -1,6 +1,6 @@
 package com.geomine3d.health;
 
-import com.geomine3d.infra.config.SchemaHealthIndicator;
+import com.geomine3d.config.SchemaHealthIndicator;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.MigrationInfoService;

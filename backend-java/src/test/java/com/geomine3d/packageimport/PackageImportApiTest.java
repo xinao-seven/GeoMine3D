@@ -2,8 +2,8 @@ package com.geomine3d.packageimport;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.geomine3d.domain.model.BlobKeys;
-import com.geomine3d.domain.port.ObjectStore;
+import com.geomine3d.service.model.BlobKeys;
+import com.geomine3d.port.ObjectStore;
 import com.geomine3d.support.AbstractApiTest;
 import com.geomine3d.support.GlbFixtures;
 import com.geomine3d.support.PackageFixtures;

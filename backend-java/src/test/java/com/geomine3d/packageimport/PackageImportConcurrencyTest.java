@@ -1,12 +1,12 @@
 package com.geomine3d.packageimport;
 
-import com.geomine3d.domain.identity.AppUser;
-import com.geomine3d.domain.packageimport.PackageImportResult;
-import com.geomine3d.domain.packageimport.PackageImportService;
-import com.geomine3d.domain.port.PackageUpload;
-import com.geomine3d.domain.port.UserRepository;
-import com.geomine3d.domain.project.Project;
-import com.geomine3d.domain.project.ProjectService;
+import com.geomine3d.service.identity.AppUser;
+import com.geomine3d.service.packageimport.PackageImportResult;
+import com.geomine3d.service.packageimport.PackageImportService;
+import com.geomine3d.port.PackageUpload;
+import com.geomine3d.port.UserRepository;
+import com.geomine3d.service.project.Project;
+import com.geomine3d.service.project.ProjectService;
 import com.geomine3d.support.ByteArrayPendingUpload;
 import com.geomine3d.support.MySqlTestContainer;
 import com.geomine3d.support.PackageFixtures;

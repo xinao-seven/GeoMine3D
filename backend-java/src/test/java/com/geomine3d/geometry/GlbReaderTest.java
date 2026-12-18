@@ -1,7 +1,7 @@
 package com.geomine3d.geometry;
 
-import com.geomine3d.domain.common.DomainException;
-import com.geomine3d.domain.common.ErrorCode;
+import com.geomine3d.common.domain.DomainException;
+import com.geomine3d.common.domain.ErrorCode;
 import com.geomine3d.geometry.glb.GlbMesh;
 import com.geomine3d.geometry.glb.GlbReader;
 import com.geomine3d.geometry.glb.GlbSource;

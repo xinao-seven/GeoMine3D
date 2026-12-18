@@ -1,6 +1,6 @@
 package com.geomine3d.support;
 
-import com.geomine3d.domain.modeling.engine.ModelingEngineRunner;
+import com.geomine3d.service.modeling.engine.ModelingEngineRunner;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;

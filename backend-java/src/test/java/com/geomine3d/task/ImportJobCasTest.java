@@ -1,15 +1,15 @@
 package com.geomine3d.task;
 
-import com.geomine3d.domain.common.FieldIssue;
-import com.geomine3d.domain.identity.AppUser;
-import com.geomine3d.domain.packageimport.ImportRun;
-import com.geomine3d.domain.packageimport.ImportStatus;
-import com.geomine3d.domain.port.ImportRunRepository;
-import com.geomine3d.domain.port.UserRepository;
-import com.geomine3d.domain.project.ModelVersion;
-import com.geomine3d.domain.project.Project;
-import com.geomine3d.domain.project.ProjectService;
-import com.geomine3d.domain.project.VersionService;
+import com.geomine3d.common.domain.FieldIssue;
+import com.geomine3d.service.identity.AppUser;
+import com.geomine3d.service.packageimport.ImportRun;
+import com.geomine3d.service.packageimport.ImportStatus;
+import com.geomine3d.port.ImportRunRepository;
+import com.geomine3d.port.UserRepository;
+import com.geomine3d.service.project.ModelVersion;
+import com.geomine3d.service.project.Project;
+import com.geomine3d.service.project.ProjectService;
+import com.geomine3d.service.project.VersionService;
 import com.geomine3d.support.MySqlTestContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

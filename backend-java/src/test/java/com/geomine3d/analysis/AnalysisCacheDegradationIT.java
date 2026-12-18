@@ -1,7 +1,7 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.geomine3d.domain.port.ObjectStore;
+import com.geomine3d.port.ObjectStore;
 import com.geomine3d.support.AbstractApiTest;
 import com.geomine3d.support.PackageFixtures;
 import org.junit.jupiter.api.Test;

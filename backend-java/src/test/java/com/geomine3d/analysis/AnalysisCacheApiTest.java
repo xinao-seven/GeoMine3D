@@ -1,10 +1,10 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.geomine3d.domain.analysis.AnalysisAlgorithmRevision;
-import com.geomine3d.domain.analysis.AnalysisCacheKey;
-import com.geomine3d.domain.analysis.AnalysisModels.Point2;
-import com.geomine3d.domain.port.ObjectStore;
+import com.geomine3d.service.analysis.AnalysisAlgorithmRevision;
+import com.geomine3d.service.analysis.AnalysisCacheKey;
+import com.geomine3d.service.analysis.AnalysisModels.Point2;
+import com.geomine3d.port.ObjectStore;
 import com.geomine3d.support.AbstractApiTest;
 import com.geomine3d.support.PackageFixtures;
 import com.geomine3d.support.RedisTestContainer;

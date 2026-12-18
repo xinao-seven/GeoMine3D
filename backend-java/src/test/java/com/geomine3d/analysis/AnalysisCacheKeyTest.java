@@ -1,7 +1,7 @@
 package com.geomine3d.analysis;
 
-import com.geomine3d.domain.analysis.AnalysisCacheKey;
-import com.geomine3d.domain.analysis.AnalysisModels.Point2;
+import com.geomine3d.service.analysis.AnalysisCacheKey;
+import com.geomine3d.service.analysis.AnalysisModels.Point2;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

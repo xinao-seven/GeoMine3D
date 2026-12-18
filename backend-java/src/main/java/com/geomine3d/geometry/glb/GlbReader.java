@@ -2,9 +2,9 @@ package com.geomine3d.geometry.glb;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.geomine3d.domain.common.DomainException;
-import com.geomine3d.domain.common.ErrorCode;
-import com.geomine3d.domain.common.FieldIssue;
+import com.geomine3d.common.domain.DomainException;
+import com.geomine3d.common.domain.ErrorCode;
+import com.geomine3d.common.domain.FieldIssue;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

@@ -1,6 +1,6 @@
 package com.geomine3d.analysis;
 
-import com.geomine3d.infra.cache.RedisAnalysisCache;
+import com.geomine3d.cache.RedisAnalysisCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;

@@ -1,9 +1,9 @@
 package com.geomine3d.analysis;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.geomine3d.domain.analysis.AnalysisAlgorithmRevision;
-import com.geomine3d.domain.analysis.AnalysisCacheKey;
-import com.geomine3d.domain.analysis.AnalysisModels.Point2;
+import com.geomine3d.service.analysis.AnalysisAlgorithmRevision;
+import com.geomine3d.service.analysis.AnalysisCacheKey;
+import com.geomine3d.service.analysis.AnalysisModels.Point2;
 import com.geomine3d.support.AbstractWebTest;
 import com.geomine3d.support.RedisTestContainer;
 import org.junit.jupiter.api.Test;

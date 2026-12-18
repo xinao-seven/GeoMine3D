@@ -1,7 +1,7 @@
 package com.geomine3d.trace;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.geomine3d.api.common.TraceIdFilter;
+import com.geomine3d.common.web.TraceIdFilter;
 import com.geomine3d.support.AbstractApiTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

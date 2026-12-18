@@ -1,6 +1,6 @@
 package com.geomine3d.support;
 
-import com.geomine3d.domain.identity.Role;
+import com.geomine3d.service.identity.Role;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 

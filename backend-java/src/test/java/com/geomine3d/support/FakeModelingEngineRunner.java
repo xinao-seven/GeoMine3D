@@ -2,11 +2,11 @@ package com.geomine3d.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.geomine3d.domain.modeling.engine.EngineProgressListener;
-import com.geomine3d.domain.modeling.engine.EngineRunRequest;
-import com.geomine3d.domain.modeling.engine.EngineRunResult;
-import com.geomine3d.domain.modeling.engine.ImageIdentity;
-import com.geomine3d.domain.modeling.engine.ModelingEngineRunner;
+import com.geomine3d.service.modeling.engine.EngineProgressListener;
+import com.geomine3d.service.modeling.engine.EngineRunRequest;
+import com.geomine3d.service.modeling.engine.EngineRunResult;
+import com.geomine3d.service.modeling.engine.ImageIdentity;
+import com.geomine3d.service.modeling.engine.ModelingEngineRunner;
 
 import java.io.IOException;
 import java.nio.file.Files;
