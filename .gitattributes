@@ -3,3 +3,9 @@
 deploy-data/packages/modeling-demo-v8/catalog.json text eol=lf
 deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/vtu/*.vtu text eol=lf
 backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/vtu/*.vtu text eol=lf
+deploy-data/qa/engineering_alignment.json text eol=crlf
+deploy-data/settlement/formal_8obj/manifest.json text eol=crlf
+deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid/catalog.json text eol=crlf
+backend-java/src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid/catalog.json text eol=crlf
+deploy-data/qa/raw_records.csv text eol=crlf
+backend-java/src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261204.boreholes.json text eol=crlf
