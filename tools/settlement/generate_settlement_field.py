@@ -491,6 +491,22 @@ def _read_alignment_shift(alignment_path: Path, asset_name: str = "working_faces
     raise ValueError(f"配准文件里没有 {asset_name}: {alignment_path}")
 
 
+def _read_model_package_identity(package_dir: Path) -> tuple[str, dict[str, float], int]:
+    """读取 catalog 的 variant / origin_restore / 显示倍率；缺省回退 12-04 正式包值。"""
+    catalog_path = package_dir / "catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    variant = str(catalog.get("variant") or "hybrid_five_unit_gpr_engineering_20261204")
+    origin = catalog.get("origin_restore") or {}
+    origin_restore = {
+        "x": float(origin.get("x_origin_m", 37428072.48500001)),
+        "y": float(origin.get("y_origin_m", 4300144.084999999)),
+        "z": float(origin.get("z_origin_m", 1149.6585127075148)),
+    }
+    display = origin.get("display_recommendation") or {}
+    display_z_scale = int(display.get("z_scale", 20))
+    return variant, origin_restore, display_z_scale
+
+
 def _collect_layer_geometry(package_dir: Path) -> tuple[list[dict[str, Any]], dict[str, np.ndarray]]:
     """读取 8 个对象的 GLB，校验编码与顶点数，返回清单和位置数组。"""
     catalog_path = package_dir / "catalog.json"
@@ -571,6 +587,7 @@ def generate(args: argparse.Namespace) -> dict[str, Any]:
     print("=" * 78)
 
     layers, positions_by_code = _collect_layer_geometry(package_dir)
+    package_variant, package_origin, package_z_scale = _read_model_package_identity(package_dir)
     total_vertices = sum(item["vertexCount"] for item in layers)
     print(f"读取 8 个对象，共 {total_vertices:,} 个顶点")
     for item in layers:
@@ -757,15 +774,11 @@ def generate(args: argparse.Namespace) -> dict[str, Any]:
             "version": "1.0.0",
         },
         "modelPackage": {
-            "variant": "hybrid_five_unit_gpr_engineering_20261204",
+            "variant": package_variant,
             "packageDir": package_dir.as_posix(),
             "catalogSha256": sha256_file(package_dir / "catalog.json"),
-            "originRestore": {
-                "x": 37428072.48500001,
-                "y": 4300144.084999999,
-                "z": 1149.6585127075148,
-            },
-            "displayZScale": 20,
+            "originRestore": package_origin,
+            "displayZScale": package_z_scale,
             "codes": [item["code"] for item in ordered_layers],
             "totalVertices": total_vertices,
         },

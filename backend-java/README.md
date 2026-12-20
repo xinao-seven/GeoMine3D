@@ -138,9 +138,11 @@ W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java
 部署所需的完整数据随仓库保存在 `deploy-data/`，后端不依赖论文机路径：
 
 - `deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/`：12-04 正式交付目录（其中 `hybrid/` 与 `src/test/resources/packages/.../hybrid/` 逐字节一致）；
+- `deploy-data/deliveries/ch34_delivery_20261220/`：12-20 ch34 两套交付包 `hybrid_V2.zip`、`hybrid_safe.zip` 原件、`attachments/snapshot.json`（12 孔 / 268 段，sha256 `6dbdabd6…`）与原始 `导入说明.md` / `验收记录.md`（不含 explicit 包与日志）；
 - `deploy-data/packages/modeling-demo-v8/`：资源源包（`catalog.json`、8 个渲染 GLB、`shells/`、`borehole_snapshot.json` 182 孔 / 765 段）；
 - `deploy-data/qa/`：`engineering_layers/roadways.glb`、`working_faces.glb`、`engineering_alignment.json`（+0.321506 m）、`raw_records.csv`、`geomine3d_capture.sqlite`；
 - `deploy-data/settlement/formal_8obj/`：`manifest.json`、`settlement_field.bin`、`settlement_field.npz`（模拟数据，4 阶段 / 8 对象 / 344047 顶点）；
+- `deploy-data/settlement/ch34_hybrid_V2/`、`deploy-data/settlement/ch34_hybrid_safe/`：12-20 两套包的版本专属沉陷场生成物（同三件套，4 阶段 / 8 对象 / 634529 与 616981 顶点，`formal_8obj_pim_v1`）；
 - `deploy-data/sql/borehole_log_segments_3268.sql`：与 `scripts/register-p5b-boreholes.sql` 配套的 3268 条层段 SQL 种子；
 - `deploy-data/demo/bookmark-bb-prime.json`：示例书签「B—B′ 主剖面」（`modelVersionId` 占位由种子脚本替换）。
 
@@ -159,6 +161,16 @@ python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
 - 全新空库时脚本自动建项目、导入两套包并完成全部登记，摘要输出实际 `projectId` / `targetVersionId` 与 `nextSteps`；如 ID 不是 `7/7`，把 `backend-java/.env` 的 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 改成输出值后执行 `start-docker.bat rebuild`；
 - `--mysql-container` 默认 `geomine3d-java-mysql`（可用 `--mysql-user` / `--mysql-password` / `--mysql-db` 覆盖）；`--mysql-container none` 打印完整 SQL 到 stdout 后非零退出，`--sql-only` 只生成/打印 SQL 不执行数据库与后续登记；`--skip-bookmark` 跳过示例书签；`--project-id` / `--version-id` 可显式指定；
 - 验收口径：目标版本 12 孔 / 268 段，资源源版本 182 孔 / 765 段，`scope=RESOURCE` 182 孔 / 3268 段，附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`），沉陷场 4 阶段 / 8 对象 / 344047 顶点（`dataKind=simulated`），示例书签 1 条。
+
+12-20 ch34 两套包（`hybrid_V2.zip` → label `ch34_20261220_hybrid_V2`，`hybrid_safe.zip` → label `ch34_20261220_hybrid_safe`）在已有项目内各建一个新的 READY 版本、默认**不发布**（`activeVersionId` 保持不变，可重复执行且全程幂等）：
+
+```powershell
+# 仓库根目录；Java 后端运行在 18080，Python 3 + requests，且可 docker exec 访问 MySQL 容器
+python tools/deploy/import_ch34_packages.py --base-url http://127.0.0.1:18080/api/v1
+# 密码默认取 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD 或 Admin@12345，也可显式 --password
+```
+
+脚本默认 `--project-id 7`（必须已存在，不新建；省略时按项目名「锦界煤矿三维地质模型」或唯一项目探测）、`--data-dir deploy-data`、MySQL `geomine3d-java-mysql / geomine3d / geomine3d / geomine3d`；对每个包按 `catalogSha256` + `boreholeSnapshotSha256=6dbd…` 复用或上传 ZIP 原件 + `attachments/snapshot.json`，断言 8 个资产、导入 `status=SUCCESS`、`state=READY`（`hybrid_V2` 0 条 shared 警告，`hybrid_safe` 8 条 `shared_geometry=true` 警告），再幂等补齐 182 孔 / 3268 层段资源（绑定资源源版本 8、基线层段版本 7）、2 条附属模型（`roadway` / `workingFace`，`shiftM=0.321506`）与版本专属模拟沉陷场 `formal_8obj_pim_v1`（4 阶段 / 8 对象，顶点数 `hybrid_V2` 634529、`hybrid_safe` 616981；manifest/data 强 ETag 与 304）。脚本只读/只加不删，`--skip-resource` / `--skip-aux` / `--skip-settlement` 可跳过对应步骤；`--publish` 仅显式启用，本次不使用。`QaEngineeringSource.requireTarget` 的允许清单同时包含 12-04 与 12-20 两套包的 `catalogSha256 + packageManifestSha256`，配准与 QA 文件指纹不变。
 
 相关工具默认路径同样指向 `deploy-data/`：`scripts/export_borehole_snapshot.py`（`--sqlite` 默认 `deploy-data/qa/geomine3d_capture.sqlite`）、`scripts/verify-p3-auxiliary.mjs`（QA 目录默认 `deploy-data/qa`，可用 `P3_QA` 覆盖）、`tools/settlement/{generate,validate,register}_settlement_field.py`（输入/输出默认 `deploy-data/qa`、`deploy-data/deliveries/.../hybrid`、`deploy-data/settlement/formal_8obj`）。层段 SQL 重新生成：`python backend-java/scripts/prepare-p5b-logs.py deploy-data/qa/raw_records.csv deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid deploy-data/sql/borehole_log_segments_3268.sql`。
 

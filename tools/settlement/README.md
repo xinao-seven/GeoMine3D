@@ -24,6 +24,13 @@ P3 锁定的 QA 原件（`e0768400…caca8`），历史展示包同名文件哈�
 - `settlement_field.bin`（sha256 `41330987…`）
 - `settlement_field.npz`（sha256 `beed41e0…`）
 
+12-20 ch34 两套交付包（`hybrid_V2` / `hybrid_safe`）的版本专属生成物分别入库于
+`deploy-data/settlement/ch34_hybrid_V2/` 与 `deploy-data/settlement/ch34_hybrid_safe/`
+（同三件套，场名 `formal_8obj_pim_v1`，4 阶段 / 8 对象；顶点数分别为 634529 与 616981）。
+生成时先把 `deploy-data/deliveries/ch34_delivery_20261220/*.zip` 解压到临时目录，再用
+`--package-dir` 指向解压后的包目录（`catalog.json` 与各对象渲染 GLB），`manifest.json`
+的 `modelPackage.variant` / `originRestore` / `displayZScale` 从该包 `catalog.json` 读取。
+
 ## 生成
 
 ```bash
