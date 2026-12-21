@@ -360,6 +360,7 @@ backend-java/
 | GET | `/api/v1/projects/{p}/versions` | 登录 | 版本列表（版本号倒序） |
 | GET | `/api/v1/projects/{p}/versions/{v}` | 登录 | 版本详情 |
 | POST | `/api/v1/projects/{p}/versions` | EDITOR/ADMIN | 创建草稿 `{label}` → 201 |
+| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_WRITE`（EDITOR/ADMIN） | 删除非活动历史版本 → `204`；活动/资源源/最后版本等冲突 `409`（详见 §6.5） |
 
 ### 6.3 资产与文件
 
@@ -480,12 +481,13 @@ curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
 （临时上传目录不跨进程，重新上传即可）。完整契约与取舍见
 `docs/java-backend/W7-02_ASYNC_SSE.md`。
 
-### 6.5 版本发布与回滚（W2-02）
+### 6.5 版本发布、回滚与历史版本删除（W2-02 / 版本管理）
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | POST | `/api/v1/projects/{p}/versions/{v}/publish` | `PUBLISH` | `{expectedRevision}` → `200 Publication` |
 | POST | `/api/v1/projects/{p}/versions/{v}/rollback` | `ROLLBACK` | `{expectedRevision}` → `200 Publication` |
+| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_WRITE`（EDITOR/ADMIN） | 删除非活动历史版本 → `204`；失败沿用统一错误信封 + traceId |
 | GET | `/api/v1/projects/{p}/version-publications` | `PROJECT_READ` | 发布/回滚履历，按时间倒序 |
 
 - 目标版本必须属于项目且为 `READY`；回滚目标还必须在既往发布履历中出现过。
@@ -494,6 +496,38 @@ curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
   （`CONFLICT` / `REVISION_CONFLICT` / `VERSION_NOT_READY` / `ROLLBACK_TARGET_INVALID`）。
 - READY 版本数据不可变：对 READY 版本写资产返回 `409 VERSION_IMMUTABLE`。
 - 归档项目停止发布/回滚（`409 PROJECT_ARCHIVED`）。
+
+**历史版本删除语义（`DELETE /api/v1/projects/{p}/versions/{v}`）**
+
+前端入口：工作台版本下拉中非活动版本的「删除」（红色危险样式，确认后调用）；活动版本不提供可点击的删除。
+权限：`VERSION_WRITE`（ADMIN/EDITOR；VIEWER 返回 `403 FORBIDDEN`）；成功返回 `204` 无响应体。
+
+拒绝规则（均在事务内、锁定项目行后校验，返回统一错误信封与 traceId）：
+
+| 条件 | 状态码 / code |
+|---|---|
+| 项目不存在，或版本不存在/不属于 URL 项目（跨项目不泄露存在性） | `404 NOT_FOUND` |
+| 项目已归档 | `409 PROJECT_ARCHIVED` |
+| 版本是项目当前活动版本（`projects.active_version_id = v`） | `409 CONFLICT`（“活动版本不能删除，请先设为其他版本/切换活动版本”） |
+| 被其他版本的 `borehole_resource_sources.source_version_id` 引用（资源源版本） | `409 CONFLICT` |
+| 删除后项目无任何版本（最后一个 READY/DRAFT） | `409 CONFLICT`（“至少需要保留一个版本”） |
+| 该版本钻孔被其他版本的 `borehole_log_segments` 引用（异常数据保护） | `409 CONFLICT` |
+| 关联的建模任务仍处于 `PENDING/RUNNING`，或被删除范围外的建模任务通过 `retry_of/input_ref_task_id` 引用 | `409 CONFLICT` |
+
+清理顺序（单个事务，子表先删、父表后删）：
+
+1. `section_jobs`（引用 `section_results` 复合外键，必须先删）→ `section_results`；
+2. `modeling_tasks`（先清空删除范围内的 `retry_of`/`input_ref_task_id` 自引用，再删引用该版本或其 `import_runs` 的任务）→ `import_runs`（仅 `model_version_id = v` 的行；与版本无关的失败导入记录保留）；
+3. `version_publications`：`to_version_id = v` 的履历行删除；`from_version_id = v` 的行保留并把 `from_version_id` 置 `NULL`（不留下孤儿，也不丢失其他版本的发布履历）；
+4. `section_bookmarks`、`visual_preferences`、`auxiliary_models`、`settlement_fields`（按 `project_id + model_version_id`）；
+5. `borehole_log_segments`（`model_version_id = v`）→ `borehole_resource_sources`（`model_version_id = v` 的目标行）→ `borehole_segments`（该版本钻孔的层段）→ `boreholes`；
+6. `audit_events`：保留历史审计记录，仅把 `model_version_id = v` 的外键列置 `NULL`；
+7. `model_assets` → `model_versions`；
+8. **blob 回收**：删除前收集被删版本（`catalog/package_manifest/borehole_snapshot`）、`model_assets`（`render/shell/vtu`）、`auxiliary_models`（`file/alignment`）、`settlement_fields`（`data/manifest/npz`）引用的全部 SHA-256；删除 DB 行后按 `file_blobs.countReferences` 统计剩余引用，**仅无任何剩余引用时**删除 `file_blobs` 行并记录待删对象键；事务提交后再调用 `ObjectStore.delete` 删除 MinIO 对象（删除失败只记日志，不影响已提交的删除）。共享对象保留；
+9. 项目 `revision` 自增（不要求 If-Match）；写入 `VERSION_DELETE` 审计事件（`model_version_id = NULL`，detail 记录被删版本 id/label/versionNo/state、各依赖清理计数与回收 blob 数）。
+
+> 无需新增 Flyway 迁移（复用 V1–V12 的可空外键/约束；`audit_events.model_version_id` 与 `version_publications.from_version_id` 均可空）。
+> 前端「设为活动」复用 `POST .../publish`：读取项目最新 `revision` 作为 `expectedRevision`，成功后刷新项目/版本列表；当前查看的版本保持不变。
 
 ### 6.6 钻孔快照（W2-03）
 
@@ -529,9 +563,9 @@ python scripts/export_borehole_snapshot.py \
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| GET | `/api/v1/projects/{p}/audit-events?action=&limit=` | `PROJECT_READ` | 按项目查询导入/发布/回滚审计 |
+| GET | `/api/v1/projects/{p}/audit-events?action=&limit=` | `PROJECT_READ` | 按项目查询导入/发布/回滚/版本删除审计 |
 
-- 动作：`PACKAGE_IMPORT`、`VERSION_PUBLISH`、`VERSION_ROLLBACK`；结果 `SUCCESS` / `FAILED`。
+- 动作：`PACKAGE_IMPORT`、`VERSION_PUBLISH`、`VERSION_ROLLBACK`、`VERSION_DELETE`（以及 `AUXILIARY_REGISTER`、`SETTLEMENT_FIELD_REGISTER` 与建模任务动作）；结果 `SUCCESS` / `FAILED`。
 - 成功审计与业务变更同事务；失败审计在回滚后单独写入，且不得覆盖原始错误（Q07：不作闸门）。
 - `traceId` 与响应头 `X-Trace-Id`、日志 MDC 使用同一个 ID；可按项目核验。
 
@@ -660,7 +694,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 |---|:---:|:---:|:---:|
 | 读项目/版本/资产/文件/钻孔/审计 | ✓ | ✓ | ✓ |
 | 项目与草稿编辑、资产写 | ✓ | ✓ | — |
-| 导入（`VERSION_WRITE`）/ 发布 / 回滚 | ✓ | ✓ | — |
+| 导入（`VERSION_WRITE`）/ 发布 / 回滚 / 删除历史版本 | ✓ | ✓ | — |
 | 书签（仅自己的；ADMIN 可读全部） | ✓ | ✓ | — |
 | 归档项目（`PROJECT_ARCHIVE`） | ✓ | — | — |
 | 账户管理 | ✓ | — | — |
@@ -734,13 +768,18 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 8. **归档权限**：`PROJECT_ARCHIVE` 仅 ADMIN；EDITOR 归档返回 403。
 9. **数据库只存真实工程坐标**：版本原点、钻孔孔口/深度都是工程值；
    `display_z_scale`（正式包 20）只写版本显示属性，不进入任何几何计算。
+10. **历史版本删除**：`VersionDeletionService` 在单事务内锁项目行后按外键顺序清理版本级依赖，
+   保留历史审计（外键置空）与共享 blob，仅回收无引用 blob/对象；活动版本、资源源版本、
+    最后一个版本与进行中/被外部引用的建模任务返回 `409`，不产生 `500`。详见 §6.5。
 
 ---
 
 ## 9. 测试覆盖摘要
 
-当前 `mvn test` 共 **104** 个用例（2 个 Golden 用例在未提供冻结输入时自动跳过），
-全部通过；含 Testcontainers MySQL、真实 12-04 包导入、OpenAPI 完整性与 W7 主链 E2E。
+当前 `mvn test` 共 **267** 个用例（3 个 Golden/实机用例在未提供冻结输入或外部条件时自动跳过），
+含 Testcontainers MySQL、真实 12-04 包导入、OpenAPI 完整性与 W7 主链 E2E。
+本分支新增 `VersionDeletionApiTest`（7 项，全部通过）；dev 基线既有
+`BoreholeSnapshotApiTest.collarOverrideOnlyAffectsTargetVersionResourceView` 因快照中无 `J109` 失败，与本功能无关。
 
 | 测试类 | 覆盖 |
 |---|---|
@@ -759,6 +798,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | `PackageLimitApiTest` | 文件数超限/总体积超限 → `413 PACKAGE_TOO_LARGE` |
 | `RealPackageImportIT` | 12-04 正式 hybrid 包（35 文件）实机导入：8 对象、八对 shared_geometry、12 孔 268 段、发布、审计 |
 | `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
+| `VersionDeletionApiTest` | 历史版本删除：活动版本 409、资源源版本 409、最后版本 409、跨项目 404、VIEWER 403/EDITOR/ADMIN 204；清理资产/钻孔/日志/附属/沉陷/书签/偏好/剖面缓存/导入记录与建模任务；发布履历与审计保留（`VERSION_DELETE`）；共享 blob 保留、唯一 blob 与对象回收；发布切换后删除旧版本 |
 | `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验、`collar_override_z_m` 仅作用于目标版本且不改旧版本 |
 | `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
 | `AnalysisGoldenApiIT` | 12-04 真实包 HTTP Golden：8 对象/27 环、逐对象面积与全精度顶点、走廊 12/268、虚拟孔三项数值 |
@@ -813,8 +853,9 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 - 未实现首登强制改密、最后一个 ADMIN 保护、账户删除（仅启停用）。
 - 旧资产单文件上传接口（`POST/PATCH .../assets`）尚未接 GLB 结构校验；
   最小解析器目前只用于交付包导入。
-- 书签引用的版本当前没有删除接口；`VERSION_REFERENCE_MISSING` 是数据库维护/历史清理后的
-  防御性错误路径，读取时返回 `404` + `details[field=modelVersionId]`。
+- 书签引用的版本可通过 `DELETE /api/v1/projects/{p}/versions/{v}` 删除（仅非活动、非资源源、非最后版本）；
+  删除版本会同步清理该版本书签。数据库维护/历史清理遗留的失效引用仍由
+  `VERSION_REFERENCE_MISSING` 防御性错误路径覆盖，读取时返回 `404` + `details[field=modelVersionId]`。
 - 书签列表默认 `pageSize=50`、上限 100；前端若不做分页，超过 50 条只能看到第一页。
 - `viewState` 等前端视图偏好保存在浏览器 localStorage（按项目+书签 ID），
   跨设备只能恢复书签契约内的字段。

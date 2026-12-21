@@ -11,6 +11,8 @@ public final class AuditAction {
     public static final String SETTLEMENT_FIELD_REGISTER = "SETTLEMENT_FIELD_REGISTER";
     public static final String VERSION_PUBLISH = "VERSION_PUBLISH";
     public static final String VERSION_ROLLBACK = "VERSION_ROLLBACK";
+    /** 删除非活动历史版本；detail 记录被删版本 id/label/versionNo 与各依赖清理计数。 */
+    public static final String VERSION_DELETE = "VERSION_DELETE";
     /** M03：建模任务提交（双表已校验并登记 PENDING）。 */
     public static final String MODELING_TASK_SUBMIT = "MODELING_TASK_SUBMIT";
     /** M03：建模任务终态（成功/失败）；detail 中带 versionId/importRunId 或 errorCode。 */

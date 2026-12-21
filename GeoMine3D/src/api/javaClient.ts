@@ -250,6 +250,18 @@ export interface JavaProjectInfo {
     archivedAt: string | null
 }
 
+/** Java 发布/回滚履历视图（PublicationView） */
+export interface JavaPublicationView {
+    id: string
+    projectId: string
+    fromVersionId: string | null
+    toVersionId: string
+    action: 'PUBLISH' | 'ROLLBACK' | string
+    actorId: string
+    publishedAt: string
+    projectRevision: number | null
+}
+
 /**
  * 读取 Java 项目列表（项目中心区分 Java/Python 来源，总览页“项目切换”也用）。
  * 支持分页与 AbortSignal；仅 PROJECT_READ 权限，失败交给调用方展示，
@@ -315,6 +327,7 @@ export async function getJavaProject(
 /**
  * 读取项目的版本列表（版本选择器用）。
  * 列表里的每个版本顺带写入版本缓存，后续 `getJavaVersion` 不再重复请求。
+ * 同时清理该项目已不在列表中的缓存版本，避免已删除版本继续命中旧缓存。
  */
 export async function listJavaVersions(
     projectId: string = requireJavaProjectId(),
@@ -324,10 +337,70 @@ export async function listJavaVersions(
     if (!Array.isArray(versions)) {
         throw new ApiError({ detail: 'Java 版本列表响应不是数组', path: `/projects/${projectId}/versions` })
     }
+    const seen = new Set<string>()
     for (const version of versions) {
-        versionCache.set(versionCacheKey(projectId, String(version.id)), version)
+        const key = versionCacheKey(projectId, String(version.id))
+        versionCache.set(key, version)
+        seen.add(key)
+    }
+    const prefix = `${projectId}:`
+    for (const key of [...versionCache.keys()]) {
+        if (key.startsWith(prefix) && !seen.has(key)) versionCache.delete(key)
     }
     return versions
+}
+
+/** 清空项目/版本缓存：导入、发布、删除后调用，避免读到过期 revision 或已删版本 */
+export function invalidateJavaProjectCache(projectId?: string) {
+    if (!projectId) {
+        projectCache.clear()
+        versionCache.clear()
+        return
+    }
+    projectCache.delete(String(projectId))
+    const prefix = `${projectId}:`
+    for (const key of [...versionCache.keys()]) {
+        if (key.startsWith(prefix)) versionCache.delete(key)
+    }
+}
+
+/** 绕过项目缓存读取最新项目元数据（发布前需要最新的 revision） */
+export async function getJavaProjectFresh(
+    projectId: string = requireJavaProjectId(),
+    signal?: AbortSignal,
+): Promise<JavaProjectInfo> {
+    const project = await javaRequest<JavaProjectInfo>(`/projects/${projectId}`, { signal })
+    projectCache.set(String(project.id ?? projectId), project)
+    return project
+}
+
+/** 设为活动版本（发布）：body 必须带项目当前 revision，冲突返回 409 REVISION_CONFLICT */
+export async function publishJavaVersion(
+    projectId: string,
+    versionId: string,
+    expectedRevision: number,
+    signal?: AbortSignal,
+): Promise<JavaPublicationView> {
+    return javaRequest<JavaPublicationView>(
+        `/projects/${projectId}/versions/${versionId}/publish`,
+        {
+            method: 'POST',
+            body: JSON.stringify({ expectedRevision }),
+            signal,
+        },
+    )
+}
+
+/** 删除非活动历史版本：成功返回 204（无响应体） */
+export async function deleteJavaVersion(
+    projectId: string,
+    versionId: string,
+    signal?: AbortSignal,
+): Promise<void> {
+    await javaRequest<void>(`/projects/${projectId}/versions/${versionId}`, {
+        method: 'DELETE',
+        signal,
+    })
 }
 
 /**

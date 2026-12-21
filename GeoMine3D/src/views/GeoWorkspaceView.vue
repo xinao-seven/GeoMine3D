@@ -32,6 +32,11 @@
             </div>
 
             <VersionSelector v-if="context.isJava && !context.isLocal" compact />
+            <button v-if="context.isJava && !context.isLocal" class="tb-btn import-btn" type="button"
+                title="手动导入模型包 ZIP" @click="importOpen = true">
+                <el-icon><Upload /></el-icon>
+                <span>导入模型</span>
+            </button>
 
             <span class="tb-spacer"></span>
 
@@ -168,6 +173,9 @@
         <!-- 统一设置模态框：顶栏齿轮打开；按用户 + 版本保存到 Java -->
         <WorkspaceSettingsDialog v-model="settingsOpen" />
 
+        <!-- 手动导入模型包：顶栏「导入模型」打开；成功后由弹窗刷新并切换版本 -->
+        <PackageImportDialog v-model="importOpen" @imported="onPackageImported" />
+
         <!--
           兼容钩子：P1 验收脚本通过可见控件 `.mode-seg button` 进入剖面。
           V2 的可见入口是左侧「分析 → 勘探线剖面」与底部任务页签；
@@ -194,6 +202,7 @@ import WorkbenchToolPanel from '@/components/workspace/WorkbenchToolPanel.vue'
 import WorkbenchResultDock from '@/components/workspace/WorkbenchResultDock.vue'
 import SweepTrend from '@/components/workspace/SweepTrend.vue'
 import WorkspaceSettingsDialog from '@/components/workspace/WorkspaceSettingsDialog.vue'
+import PackageImportDialog from '@/components/workspace/PackageImportDialog.vue'
 import StatisticsNav from '@/components/workspace/StatisticsNav.vue'
 import StatisticsPanel from '@/components/workspace/StatisticsPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
@@ -348,6 +357,12 @@ function taskBadge(task: TaskDef): string {
 }
 
 const settingsOpen = ref(false)
+const importOpen = ref(false)
+
+/** 导入完成：版本与 URL 已由导入弹窗切换；这里同步刷新顶栏项目列表 */
+function onPackageImported(_versionId: string) {
+    void loadProjectSwitcher()
+}
 
 function taskTool(id: WorkspaceDock): AnalysisToolId {
     return (id === 'records' ? 'records' : id) as AnalysisToolId
@@ -854,6 +869,8 @@ onUnmounted(() => {
 .tb-btn, .tb-icon { height: 30px; border: 1px solid transparent; background: transparent; color: #8fa6bd; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 11px; cursor: pointer; }
 .tb-icon { width: 30px; padding: 0; justify-content: center; }
 .tb-btn:hover, .tb-icon:hover, .tb-icon.on { color: #e8f0fa; background: #16263a; border-color: #304760; }
+.import-btn { border-color: #304760; flex: none; white-space: nowrap; }
+.import-btn:hover { color: #57def4; border-color: #57def4; }
 
 /* ==================== 工作台四列 ==================== */
 .workbench {
@@ -999,5 +1016,7 @@ onUnmounted(() => {
 @media (max-width: 1180px) {
     .workbench { grid-template-columns: 52px 220px minmax(0, 1fr) 286px; gap: 6px; padding: 6px; }
     .brand-name { display: none; }
+    .import-btn span { display: none; }
+    .import-btn { padding: 0 8px; }
 }
 </style>

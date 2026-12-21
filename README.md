@@ -45,6 +45,7 @@ GeoMine3D 是面向煤矿地质建模与三维可视化分析的 Web 平台。�
 | 统计分析 | 矿区概况、钻孔与层段、地层模型、工程与沉陷四个互斥视图 |
 | 白底出图 | 规范 URL 与 `window.geomineCapture` 脚本 API，输出 3840×2160 PNG 与 provenance JSON |
 | 书签与偏好 | 剖面书签保存 / 恢复、逐账号逐版本的个人视觉设置、预设视图与动画设置 |
+| 模型包导入与版本管理 | 顶栏「导入模型」手动导入 ZIP 模型包（异步进度、可选钻孔快照/标签/导入后设为活动版本）；版本选择器支持将非活动版本设为活动、删除历史版本（清理版本级依赖与无引用对象） |
 
 ---
 
@@ -159,6 +160,16 @@ const out = await window.geomineCapture.exportPng({ revision: info.revision })
 - **演示示例**：项目 `7` / 版本 `7` 内置正式书签 `91`「B—B′ 主剖面」（ADMIN 所有，支持 GET / PUT / DELETE 往返）。
 - **预设与显示**：六向预设视图、透视 / 正交、比例尺 / 指北针 / 工程坐标轴、显示倍率与动画速度（0.25×–4×）、预设视图过渡动画均可在个人设置中调整并保存。
 
+### 7. 模型包导入与版本管理
+
+- **手动导入模型包**：工作台顶栏 `VersionSelector` 旁的「导入模型」按钮（Java 上下文且非 `/workspace/local` 时显示）打开弹窗：
+  - 选择单个模型包 ZIP（必选），可选钻孔快照 JSON（不传按无钻孔 READY 版本密封），可选版本标签（缺省取 `catalog.variant`，最多 120 字符）；勾选「导入后设为活动版本」时在导入成功后调用发布接口（带项目当前 revision）。
+  - 走现有 `POST /api/v1/projects/{p}/package-imports/async` 创建任务并轮询 `GET .../package-imports/{id}` 显示上传/导入进度；成功后展示版本 ID / 版本号 / 标签 / warnings 与错误明细（含 code / message / details / traceId）。
+  - 导入成功后刷新项目与版本列表，并自动将 URL `?version=` 与当前视图切到新导入版本（同内容复用版本也切到返回的 versionId）。导入只登记模型包版本，不自动登记 182 孔资源、巷道 / 工作面或沉陷场，仍按现有脚本流程处理。
+- **设为活动版本**：版本下拉中非活动 READY 版本提供「设为活动」，调用 `POST /api/v1/projects/{p}/versions/{v}/publish`（body `{expectedRevision}`，使用最新项目 revision）；成功后刷新项目/版本列表并更新 `activeVersionId`，当前查看的版本不变。
+- **删除历史版本**：版本下拉中非活动版本提供红色「删除」（确认框提示删除后资源/书签/设置等不可恢复），调用 `DELETE /api/v1/projects/{p}/versions/{v}`；成功后刷新版本列表，若当前正在查看被删版本则回到活动版本并同步 `?version=`。活动版本不提供可点击的删除（提示活动版本不可删）；最后一个版本、被其他版本引用为钻孔资源源的版本等由后端 `409 CONFLICT` 兜底并展示服务端 message。
+- **后端删除语义**：`DELETE /api/v1/projects/{p}/versions/{v}` 需 `VERSION_WRITE`（ADMIN/EDITOR；VIEWER 403），成功 `204`；项目/版本不存在或跨项目返回 `404 NOT_FOUND`。同事务内清理版本级依赖（剖面任务/结果、建模任务与导入记录、发布履历、书签、视觉偏好、附属模型、沉陷场、钻孔资源源绑定与日志、钻孔与层段、审计外键置空等），仅回收无剩余引用的 `file_blobs` 与 MinIO 对象，并写入 `VERSION_DELETE` 审计事件、自增项目 revision；共享对象保留，清理规则详见 [`backend-java/README.md`](./backend-java/README.md)。
+
 ---
 
 ## 技术栈与架构
@@ -200,6 +211,7 @@ const out = await window.geomineCapture.exportPng({ revision: info.revision })
 - **分析缓存**：剖面 / 走廊 / 虚拟孔按“版本 + 有序端点 + 走廊半宽 + 算法名 + 实现版本”生成缓存键，依次查询 Redis 热层与 `section_results` 冷层；Redis 不可用时降级直算。
 - **交付包导入**：支持同步与异步导入（`/package-imports`、`/package-imports/async` 与 SSE 事件），上限 10 GB / 500 文件；仅登记 8 个对象的渲染轨与闭合壳，VTU / `z20/` / 合并场景等辅助文件计入包清单并给出提示。
 - **版本发布**：READY 版本不可变；发布 / 回滚使用 `expectedRevision` 乐观锁，保留发布履历与审计事件。
+- **版本管理**：版本下拉支持「设为活动」与「删除历史版本」；删除仅允许非活动、非资源源、非最后一个版本，按外键顺序清理依赖并仅回收无引用 blob，审计保留（`VERSION_DELETE`）。
 - **沉陷场**：按版本登记模拟沉陷场，服务端逐项校验 manifest、数组布局、SHA-256、对象哈希与顶点覆盖。
 
 ---
@@ -607,6 +619,7 @@ Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功�
 | GET / PATCH / DELETE | `/api/v1/projects/{projectId}` | 项目详情 / 更新 / 归档 |
 | GET / POST | `/api/v1/projects/{projectId}/versions` | 版本列表 / 创建草稿 |
 | GET | `/api/v1/projects/{projectId}/versions/{versionId}` | 版本详情（标签、展示倍率、原点、资产等） |
+| DELETE | `/api/v1/projects/{projectId}/versions/{versionId}` | 删除非活动历史版本（清理版本级依赖并回收无引用 blob；活动/资源源/最后版本 `409`；`VERSION_WRITE`） |
 | POST | `/api/v1/projects/{projectId}/versions/{versionId}/publish` | 发布版本（READY，乐观锁） |
 | POST | `/api/v1/projects/{projectId}/versions/{versionId}/rollback` | 回滚活动版本 |
 | GET | `/api/v1/projects/{projectId}/version-publications` | 发布 / 回滚履历 |
@@ -676,7 +689,7 @@ mvn test
 ```
 
 - 覆盖 JUnit 5 单元 / 契约测试、Testcontainers MySQL 与 Redis、MockMvc 接口契约、Golden 剖面对照、主链 E2E 与 OpenAPI 完整性。
-- 当前基线：**258 项，255 通过、3 跳过、0 失败**（3 项跳过来自外部正式包 / 训练夹具不在本机时的按需跳过）。
+- 当前基线（含本分支新增 `VersionDeletionApiTest` 7 项）：**267 项，266 通过、3 跳过、1 失败**；该失败为既有 `BoreholeSnapshotApiTest.collarOverrideOnlyAffectsTargetVersionResourceView`（dev 基线快照中无 `J109`，与本次改动无关），3 项跳过来自外部正式包 / 训练夹具不在本机时的按需跳过。
 - Golden 基准校验（纯标准库，不依赖建模引擎）：
 
   ```bash

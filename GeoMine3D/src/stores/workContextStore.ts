@@ -24,10 +24,15 @@ import {
     type WorkSource,
 } from '@/api/workContext'
 import {
+    deleteJavaVersion,
     getJavaProject,
+    getJavaProjectFresh,
     getJavaVersion,
+    invalidateJavaProjectCache,
     listJavaVersions,
+    publishJavaVersion,
     type JavaProjectInfo,
+    type JavaPublicationView,
     type JavaVersionInfo,
 } from '@/api/javaClient'
 import { ApiError, describeApiError, isAbortError, type ApiErrorPresentation } from '@/api/errors'
@@ -267,6 +272,88 @@ export const useWorkContextStore = defineStore('workContext', () => {
         await selectVersion(activeVersionId.value)
     }
 
+    /**
+     * 使项目/版本缓存失效并重新读取项目与版本列表（导入、设为活动、删除版本后调用）。
+     * 不重置 ready/context：仅刷新元数据时不卸载工作台；若当前版本已不存在则清空 version，
+     * 由调用方决定是否回退到活动版本。
+     */
+    async function refreshMetadata(): Promise<{ project: JavaProjectInfo | null; versions: JavaVersionInfo[] }> {
+        if (!isJava.value || !context.projectId) {
+            return { project: project.value, versions: versions.value }
+        }
+        const projectId = context.projectId
+        invalidateJavaProjectCache(projectId)
+        const [projectInfo, versionList] = await Promise.all([
+            getJavaProject(projectId),
+            listJavaVersions(projectId),
+        ])
+        project.value = projectInfo
+        versions.value = versionList
+        activeVersionId.value = projectInfo.activeVersionId ? String(projectInfo.activeVersionId) : null
+        if (context.versionId) {
+            const current = versionList.find(item => String(item.id) === String(context.versionId))
+            version.value = current ?? null
+        }
+        return { project: projectInfo, versions: versionList }
+    }
+
+    /**
+     * 将指定 READY 版本设为项目活动版本：先读取最新项目 revision，再调用发布接口。
+     * 成功后刷新项目/版本列表并更新 activeVersionId；当前查看的版本与 URL 不变。
+     * 若目标已是活动版本（例如同内容复用且原本就活动），跳过发布直接刷新并返回 null。
+     */
+    async function activateVersion(versionId: string): Promise<JavaPublicationView | null> {
+        if (!isJava.value || !context.projectId) {
+            throw new ApiError({ kind: 'validation', detail: 'Java 上下文缺少项目 ID，无法设为活动版本' })
+        }
+        const projectId = context.projectId
+        const fresh = await getJavaProjectFresh(projectId)
+        if (fresh.activeVersionId && String(fresh.activeVersionId) === String(versionId)) {
+            await refreshMetadata()
+            return null
+        }
+        const publication = await publishJavaVersion(projectId, String(versionId), fresh.revision)
+        await refreshMetadata()
+        return publication
+    }
+
+    /**
+     * 删除非活动历史版本。
+     * 删除成功后刷新项目/版本列表；若删除的是当前查看版本，则回退到活动版本
+     * （无活动版本时取最新 READY 版本）并重新加载，返回回退后的版本 ID 供调用方同步 URL。
+     */
+    async function deleteVersion(versionId: string): Promise<{
+        deletedCurrent: boolean
+        nextVersionId: string | null
+    }> {
+        if (!isJava.value || !context.projectId) {
+            throw new ApiError({ kind: 'validation', detail: 'Java 上下文缺少项目 ID，无法删除版本' })
+        }
+        const projectId = context.projectId
+        const target = String(versionId)
+        const wasCurrent = String(context.versionId ?? '') === target
+        await deleteJavaVersion(projectId, target)
+        const { versions: versionList } = await refreshMetadata()
+        if (!wasCurrent) {
+            return { deletedCurrent: false, nextVersionId: context.versionId }
+        }
+        const active = activeVersionId.value
+            ? versionList.find(item => String(item.id) === String(activeVersionId.value))
+            : undefined
+        const fallback = active ?? versionList.find(item => item.state === 'READY')
+        if (fallback) {
+            await selectVersion(String(fallback.id))
+            return { deletedCurrent: true, nextVersionId: context.versionId }
+        }
+        // 理论上活动版本不可删；但项目可能尚未发布任何版本，此时没有可回退的 READY 版本
+        commitVersion(null)
+        version.value = null
+        error.value = null
+        emptyReason.value = '该项目还没有已发布（READY）版本，无法进入分析或出图。'
+        ready.value = true
+        return { deletedCurrent: true, nextVersionId: null }
+    }
+
     /** 重新加载当前上下文（403/404/网络错误后的“重试”） */
     async function retry() {
         await load()
@@ -314,6 +401,9 @@ export const useWorkContextStore = defineStore('workContext', () => {
         load,
         selectVersion,
         selectActiveVersion,
+        refreshMetadata,
+        activateVersion,
+        deleteVersion,
         retry,
         matchesVersion,
     }
