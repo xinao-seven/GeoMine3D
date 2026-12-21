@@ -689,7 +689,7 @@ mvn test
 ```
 
 - 覆盖 JUnit 5 单元 / 契约测试、Testcontainers MySQL 与 Redis、MockMvc 接口契约、Golden 剖面对照、主链 E2E 与 OpenAPI 完整性。
-- 当前基线（含本分支新增 `VersionDeletionApiTest` 7 项）：**267 项，266 通过、3 跳过、1 失败**；该失败为既有 `BoreholeSnapshotApiTest.collarOverrideOnlyAffectsTargetVersionResourceView`（dev 基线快照中无 `J109`，与本次改动无关），3 项跳过来自外部正式包 / 训练夹具不在本机时的按需跳过。
+- 当前基线（含本分支新增 `VersionDeletionApiTest` 7 项）：**267 项，264 通过、3 跳过、0 失败**（3 项跳过来自外部正式包 / 训练夹具不在本机时的按需跳过）。
 - Golden 基准校验（纯标准库，不依赖建模引擎）：
 
   ```bash

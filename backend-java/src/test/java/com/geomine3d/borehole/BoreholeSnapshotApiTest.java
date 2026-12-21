@@ -173,7 +173,7 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
                 .at("/data/version/id").asText();
         String base = "/api/v1/projects/{p}/versions/{v}/boreholes";
         JsonNode sourceBefore = getJson(base, admin, p, source).path("data");
-        double j109Collar = findHole(sourceBefore, "J109").path("collarZM").asDouble();
+        double j207Collar = findHole(sourceBefore, "J207").path("collarZM").asDouble();
         double j107Collar = findHole(sourceBefore, "J107").path("collarZM").asDouble();
         assertThat(j107Collar).isNotEqualTo(1259.34d);
 
@@ -197,9 +197,9 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
         assertThat(j107.at("/segments/0/topElevationM").asDouble()).isEqualTo(1259.34d);
         assertThat(j107.at("/segments/0/bottomElevationM").asDouble())
                 .isEqualTo(1259.34d - 7.88d);
-        JsonNode j109 = findHole(rows, "J109");
-        assertThat(j109.path("collarZM").asDouble()).isEqualTo(j109Collar);
-        assertThat(j109.at("/segments/0/topElevationM").asDouble()).isEqualTo(j109Collar);
+        JsonNode j207 = findHole(rows, "J207");
+        assertThat(j207.path("collarZM").asDouble()).isEqualTo(j207Collar);
+        assertThat(j207.at("/segments/0/topElevationM").asDouble()).isEqualTo(j207Collar);
 
         // 源版本与冻结快照保持原孔口高程，override 不回写旧数据。
         JsonNode sourceAfter = getJson(base, admin, p, source).path("data");

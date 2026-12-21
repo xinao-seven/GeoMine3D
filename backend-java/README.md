@@ -776,10 +776,9 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 ## 9. 测试覆盖摘要
 
-当前 `mvn test` 共 **267** 个用例（3 个 Golden/实机用例在未提供冻结输入或外部条件时自动跳过），
-含 Testcontainers MySQL、真实 12-04 包导入、OpenAPI 完整性与 W7 主链 E2E。
-本分支新增 `VersionDeletionApiTest`（7 项，全部通过）；dev 基线既有
-`BoreholeSnapshotApiTest.collarOverrideOnlyAffectsTargetVersionResourceView` 因快照中无 `J109` 失败，与本功能无关。
+当前 `mvn test` 共 **267** 个用例，**264 通过、3 跳过、0 失败**（3 个 Golden/实机用例在未提供冻结输入或外部条件时自动跳过），
+含 Testcontainers MySQL、真实 12-04 包导入、OpenAPI 完整性与 W7 主链 E2E；本分支新增 `VersionDeletionApiTest`（7 项）并修正
+`BoreholeSnapshotApiTest` 未覆盖孔校验改用快照内存在的 `J207`。
 
 | 测试类 | 覆盖 |
 |---|---|
