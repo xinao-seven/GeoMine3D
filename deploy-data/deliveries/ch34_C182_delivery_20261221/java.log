@@ -1,0 +1,11 @@
+hybrid_V2 validated +/-snapshot files=17 bytes=73042646
+L01 triangles=36796 rings=1 area=278066.50000000093 discarded=0 degenerate=0
+L02 triangles=36322 rings=1 area=278151.499999998 discarded=0 degenerate=0
+U04F1 triangles=755580 rings=17 area=453572.6899000062 discarded=0 degenerate=0
+U04F2 triangles=664616 rings=7 area=141444.81079999777 discarded=0 degenerate=0
+U04F3 triangles=440096 rings=13 area=147007.74310000078 discarded=0 degenerate=0
+C22 triangles=21178 rings=2 area=6318.999999998618 discarded=0 degenerate=0
+L06 triangles=37036 rings=1 area=40986.99999999965 discarded=0 degenerate=0
+L07 triangles=37036 rings=1 area=918037.0000000009 discarded=0 degenerate=0
+BB length=12800.0 rings=43 area=2263586.243800003
+holes=12 segments=268 virtual neighbors=8 nearest=186.95 layers=20

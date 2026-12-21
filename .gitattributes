@@ -13,3 +13,9 @@ backend-java/src/test/resources/boreholes/hybrid_five_unit_gpr_engineering_20261
 deploy-data/deliveries/ch34_delivery_20261220/attachments/snapshot.json text eol=crlf
 deploy-data/settlement/ch34_hybrid_V2/manifest.json text eol=crlf
 deploy-data/settlement/ch34_hybrid_safe/manifest.json text eol=crlf
+deploy-data/deliveries/ch34_C182_delivery_20261221/attachments/snapshot.json text eol=crlf
+deploy-data/deliveries/ch34_C182_delivery_20261221/SHA256SUMS.txt -text
+deploy-data/deliveries/ch34_C182_delivery_20261221/交付说明.md -text
+deploy-data/deliveries/ch34_C182_delivery_20261221/java.log -text
+deploy-data/deliveries/ch34_C182_delivery_20261221/virtual.json -text
+deploy-data/settlement/ch34_C182_hybrid_V2/manifest.json text eol=crlf

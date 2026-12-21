@@ -77,10 +77,18 @@ public class MybatisBoreholeRepository implements BoreholeRepository {
         if (logs.isEmpty()) return findByVersionId(source);
 
         // 孔口沿用经配准的全量坐标。孔深取实测终孔深度，显示贴合量不进入分析。
+        // collar_override_z_m 仅覆盖目标版本资源展示的孔口高程（NULL 走源版本 collar_z_m）。
         Map<Long, List<BoreholeSegment>> segments = new HashMap<>();
         Map<Long, Double> surfaces = new HashMap<>();
+        Map<Long, Double> collarOverrides = new HashMap<>();
         for (var row : logs) {
             surfaces.put(row.boreholeId(), row.surface());
+            if (row.collarOverride() != null) {
+                Double previous = collarOverrides.putIfAbsent(row.boreholeId(), row.collarOverride());
+                if (previous != null && Double.compare(previous, row.collarOverride()) != 0) {
+                    throw new IllegalStateException("同一钻孔日志的孔口高程覆盖不一致");
+                }
+            }
             segments.computeIfAbsent(row.boreholeId(), ignored -> new ArrayList<>()).add(
                     new BoreholeSegment(row.id(), row.boreholeId(), row.sequenceNo(), row.name(),
                             row.asset(), row.top(), row.bottom(), row.color(), row.source()));
@@ -89,8 +97,10 @@ public class MybatisBoreholeRepository implements BoreholeRepository {
         if (segments.size() != rows.size()) throw new IllegalStateException("实测钻孔注册不完整");
         return rows.stream().map(row -> {
             var layers = segments.get(row.getId());
+            Double override = collarOverrides.get(row.getId());
+            double collarZ = override != null ? override : row.getCollarZM();
             return new Borehole(row.getId(), source, row.getCode(), row.getName(), row.getXM(), row.getYM(),
-                    row.getCollarZM(), layers.getLast().bottomDepthM(), surfaces.get(row.getId()),
+                    collarZ, layers.getLast().bottomDepthM(), surfaces.get(row.getId()),
                     row.getSourceRef(), layers);
         }).toList();
     }

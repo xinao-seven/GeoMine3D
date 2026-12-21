@@ -31,6 +31,13 @@ P3 锁定的 QA 原件（`e0768400…caca8`），历史展示包同名文件哈�
 `--package-dir` 指向解压后的包目录（`catalog.json` 与各对象渲染 GLB），`manifest.json`
 的 `modelPackage.variant` / `originRestore` / `displayZScale` 从该包 `catalog.json` 读取。
 
+12-21 ch34 C182 核对版（`hybrid_V2.zip`，catalog sha256 `68a0e547…`）的版本专属生成物入库于
+`deploy-data/settlement/ch34_C182_hybrid_V2/`（同三件套，场名 `formal_8obj_pim_v1`，4 阶段 / 8 对象 /
+1013770 顶点；manifest sha256 `264ae115…`、bin `70c11e8d…`、npz `dcaaabe1…`）。生成时先解压
+`deploy-data/deliveries/ch34_C182_delivery_20261221/hybrid_V2.zip` 到临时目录，再执行
+`generate_settlement_field.py --package-dir <临时目录> --out-dir deploy-data/settlement/ch34_C182_hybrid_V2`，
+并用 `validate_settlement_field.py --out-dir ... --package-dir <临时目录> --check-package` 全部通过。
+
 ## 生成
 
 ```bash

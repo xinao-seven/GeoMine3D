@@ -250,11 +250,12 @@ GeoMine3D/                              # 仓库根目录（主项目）
 ├── scripts/start.ps1                   # 统一启动脚本（PowerShell 5+ / 7+）
 ├── start.bat                           # Windows 入口
 ├── start.sh                            # Git Bash 包装
-├── deploy-data/                         # 完整部署数据（12-04 / 12-20 ch34 交付包、v8 资源、QA 工程数据、沉陷场、SQL、示例书签）
+├── deploy-data/                         # 完整部署数据（12-04 / 12-20 / 12-21 C182 核对版交付包、v8 资源、QA 工程数据、沉陷场、SQL、示例书签）
 ├── tools/                               # 浏览器验收脚本、全量回归编排、沉陷/BVH 等辅助工具
 │   └── deploy/
 │       ├── seed_demo_data.py            # 部署侧一键登记脚本（幂等）
-│       └── import_ch34_packages.py      # 12-20 ch34 hybrid_V2 / hybrid_safe 新版本导入脚本（幂等、默认不发布）
+│       ├── import_ch34_packages.py      # 12-20 ch34 hybrid_V2 / hybrid_safe 新版本导入脚本（幂等、默认不发布）
+│       └── import_ch34_c182.py          # 12-21 ch34 C182 核对版导入脚本（J613 仅新版本覆盖、幂等、默认不发布）
 ├── logs/                                # 启动脚本运行期前端日志（不入库）
 ├── README.md / AGENTS.md / CLAUDE.md   # 项目说明与协作约定
 └── .gitignore
@@ -379,11 +380,13 @@ Git Bash 或 Windows 命令行也可使用：
 |---|---|
 | `deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/` | 12-04 正式交付包（`README.md`、`data/`、`explicit/`、`hybrid/`、`verification/`、`visual_smoothing/`）；`hybrid/` 与 `backend-java/src/test/resources/packages/.../hybrid/` 逐字节一致 |
 | `deploy-data/deliveries/ch34_delivery_20261220/` | 12-20 ch34 两套交付包原件：`hybrid_V2.zip`（44,680,535 B）、`hybrid_safe.zip`（44,469,962 B）、`attachments/snapshot.json`（12 孔 / 268 段，sha256 `6dbdabd6…`）、`导入说明.md`、`验收记录.md`（不含 explicit 包与日志） |
+| `deploy-data/deliveries/ch34_C182_delivery_20261221/` | 12-21 ch34 C182 核对版交付包：`hybrid_V2.zip`（73,042,646 B，catalog sha256 `68a0e547…`，variant `mesh_C182_review_anchor_V2_full`）、`attachments/snapshot.json`（12 孔 / 268 段，sha256 `6dbdabd6…`）、`README.md`、`交付说明.md`、`SHA256SUMS.txt`、`java.log`、`virtual.json` |
 | `deploy-data/packages/modeling-demo-v8/` | 资源源包：`catalog.json`、8 个渲染 GLB、`shells/*_shell.glb`（与渲染轨同字节）、`borehole_snapshot.json`（182 孔 / 765 层段） |
 | `deploy-data/qa/` | QA 工程数据：`engineering_layers/roadways.glb`、`working_faces.glb`、`engineering_alignment.json`（+0.321506 m）、`raw_records.csv`（182 孔 / 3268 段审计导出）、`geomine3d_capture.sqlite` |
 | `deploy-data/settlement/formal_8obj/` | 12-04 版本沉陷场生成物：`manifest.json`、`settlement_field.bin`、`settlement_field.npz`（模拟数据，4 阶段 / 8 对象 / 344047 顶点） |
 | `deploy-data/settlement/ch34_hybrid_V2/` | 12-20 `hybrid_V2` 版本沉陷场生成物：同三件套（模拟数据，4 阶段 / 8 对象 / 634529 顶点，场名 `formal_8obj_pim_v1`） |
 | `deploy-data/settlement/ch34_hybrid_safe/` | 12-20 `hybrid_safe` 版本沉陷场生成物：同三件套（模拟数据，4 阶段 / 8 对象 / 616981 顶点，场名 `formal_8obj_pim_v1`） |
+| `deploy-data/settlement/ch34_C182_hybrid_V2/` | 12-21 C182 核对版沉陷场生成物：同三件套（模拟数据，4 阶段 / 8 对象 / 1013770 顶点，场名 `formal_8obj_pim_v1`；manifest sha256 `264ae115…`、data `70c11e8d…`、npz `dcaaabe1…`） |
 | `deploy-data/sql/borehole_log_segments_3268.sql` | 预生成 MySQL 层段种子（3268 条实测层段，配合 `backend-java/scripts/register-p5b-boreholes.sql`） |
 | `deploy-data/demo/bookmark-bb-prime.json` | 示例剖面书签「B—B′ 主剖面」（`modelVersionId` 占位由种子脚本替换为目标版本 ID） |
 
@@ -424,6 +427,36 @@ python tools/deploy/import_ch34_packages.py \
 - 随后为该版本幂等补齐 182 孔 / 3268 层段资源（绑定资源源版本 8，新版本 `scope=RESOURCE` 为 182 孔 / 3268 段，快照仍 12 孔 / 268 段）、登记巷道 / 工作面 / 配准附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`），并登记该版本专属模拟沉陷场 `formal_8obj_pim_v1`（`deploy-data/settlement/ch34_hybrid_V2` / `ch34_hybrid_safe`，4 阶段 / 8 对象，顶点数分别为 634529 / 616981；回读 manifest/data 强 ETag 与 304）。
 - 脚本默认**不调用 publish**，执行前后校验 `activeVersionId` 不变且无新增发布记录；仅在显式传入 `--publish` 时才发布（本次不启用）。可选 `--skip-resource` / `--skip-aux` / `--skip-settlement` 跳过对应步骤。
 - 辅助模型登记接口允许 12-04 与 12-20 两套 ch34 包的 `catalogSha256 + packageManifestSha256` 组合（其余版本仍拒绝），配准与 QA 文件指纹不变。
+
+### 12-21 ch34 C182 核对版导入（J613 候选高程仅新版本）
+
+12-21 交付的 `hybrid_V2.zip` 为 182 孔核对版（variant `mesh_C182_review_anchor_V2_full`，catalog sha256
+`68a0e547…`，package manifest `d7678290…`，17 文件 / 8 对象含 `C22`、`L07`），V2 展示无减面、未平滑分析壳、
+真实米制、显示 20 倍；快照仍为原 12 孔 / 268 段。可在已有项目中新建一个 READY 版本（默认不发布，幂等）：
+
+```bash
+python tools/deploy/import_ch34_c182.py \
+    --base-url http://127.0.0.1:18080/api/v1
+# 发布并更新前端环境文件（仅显式传入时执行）：
+# python tools/deploy/import_ch34_c182.py --publish --write-env backend-java/.env
+```
+
+- **J613 仅新版本按图件候选孔口高程 `1259.34 m` 处理（旧数据、旧版本不改）**：新迁移
+  `V12__borehole_collar_override.sql` 给 `borehole_log_segments` 增加可空 `collar_override_z_m`；脚本仅在新版本
+  日志行把 J613 的 `surface_z_m` 与 `collar_override_z_m` 设为 `1259.34`，保持原深度（煤3-1 顶 / 底标高
+  `1101.57` / `1098.67 m`）。旧版本 `collar_override_z_m` 为 NULL 走 `boreholes.collar_z_m` 原值，行为不变；
+  资源源版本 8 的 `boreholes` 与旧版本日志均不改写。
+- **J1303、JB15、JB16** 三孔解除零厚煤层高程控制，煤厚为模型外推，零厚原始层段记录在新旧版本间逐行保留且计数一致；
+  仅供研究展示，旧算法 B—B′ 43 环不作面积守恒依据。
+- 脚本断言：版本 READY、8 资产、`scope=RESOURCE` 182 孔 / 3268 段、快照 12 孔 / 268 段；J613 数值与三孔零厚
+  原始记录；附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`）；沉陷场 `formal_8obj_pim_v1`
+  （`deploy-data/settlement/ch34_C182_hybrid_V2`，4 阶段 / 8 对象 / 1013770 顶点，manifest / bin / npz 哈希固定，
+  强 ETag 与 304）。
+- `--publish` 时若新版本已是 `activeVersionId` 则跳过发布；发布成功后可选 `--write-env <path>` 原子更新该文件中的
+  `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID`（保留其它行与编码，不输出凭据）。默认不发布且不改 `activeVersionId`
+  与发布履历。可选 `--skip-resource` / `--skip-aux` / `--skip-settlement`。
+- `QaEngineeringSource.ALLOWED_PACKAGES` 增加 C182 包的 `catalogSha256:packageManifestSha256` 组合（其余版本仍拒绝）；
+  部署机需重新构建后端镜像使 V12 与新允许清单生效。
 
 ### 常用开发命令
 

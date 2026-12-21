@@ -29,7 +29,10 @@ public class QaEngineeringSource {
                     + "36d38d76b16c601e1fe00ddc350deb011fe63aefeb11c299785b0aa30b2086f5",
             // 12-20 ch34 hybrid_safe
             "eb2c2aff076858ee44c1b957a54585308babd425f9a005977bd0c5dccaf887ab:"
-                    + "869e1095eaaad59b63b756b957072a9230299ccd4fcd37bf4d21a9b5a2a7a080");
+                    + "869e1095eaaad59b63b756b957072a9230299ccd4fcd37bf4d21a9b5a2a7a080",
+            // 12-21 C182 核对版 hybrid_V2
+            "68a0e5471956ead2f2e2b7bbf8c7af6f290a0adb0f66212cfb7942436ea786bc:"
+                    + "d767829018b6e04195ba91a5cd10adb7f1168c1af81ceec1676c2844fc35ea46");
 
     record Fingerprint(String part, long size, String sha256) {
         void verify(long bytes, byte[] digest) {

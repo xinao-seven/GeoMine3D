@@ -143,6 +143,8 @@ W7 实机证据与性能表见 `docs/java-backend/W7-ACCEPTANCE.md`、`docs/java
 - `deploy-data/qa/`：`engineering_layers/roadways.glb`、`working_faces.glb`、`engineering_alignment.json`（+0.321506 m）、`raw_records.csv`、`geomine3d_capture.sqlite`；
 - `deploy-data/settlement/formal_8obj/`：`manifest.json`、`settlement_field.bin`、`settlement_field.npz`（模拟数据，4 阶段 / 8 对象 / 344047 顶点）；
 - `deploy-data/settlement/ch34_hybrid_V2/`、`deploy-data/settlement/ch34_hybrid_safe/`：12-20 两套包的版本专属沉陷场生成物（同三件套，4 阶段 / 8 对象 / 634529 与 616981 顶点，`formal_8obj_pim_v1`）；
+- `deploy-data/deliveries/ch34_C182_delivery_20261221/`：12-21 C182 核对版交付包 `hybrid_V2.zip`（73,042,646 B，catalog sha256 `68a0e547…`，package manifest `d7678290…`）、`attachments/snapshot.json`（12 孔 / 268 段，sha256 `6dbdabd6…`）、`README.md`、`交付说明.md`、`SHA256SUMS.txt`、`java.log`、`virtual.json`；
+- `deploy-data/settlement/ch34_C182_hybrid_V2/`：C182 核对版专属模拟沉陷场生成物（同三件套，4 阶段 / 8 对象 / 1013770 顶点，`formal_8obj_pim_v1`；manifest `264ae115…`、bin `70c11e8d…`、npz `dcaaabe1…`）；
 - `deploy-data/sql/borehole_log_segments_3268.sql`：与 `scripts/register-p5b-boreholes.sql` 配套的 3268 条层段 SQL 种子；
 - `deploy-data/demo/bookmark-bb-prime.json`：示例书签「B—B′ 主剖面」（`modelVersionId` 占位由种子脚本替换）。
 
@@ -171,6 +173,21 @@ python tools/deploy/import_ch34_packages.py --base-url http://127.0.0.1:18080/ap
 ```
 
 脚本默认 `--project-id 7`（必须已存在，不新建；省略时按项目名「锦界煤矿三维地质模型」或唯一项目探测）、`--data-dir deploy-data`、MySQL `geomine3d-java-mysql / geomine3d / geomine3d / geomine3d`；对每个包按 `catalogSha256` + `boreholeSnapshotSha256=6dbd…` 复用或上传 ZIP 原件 + `attachments/snapshot.json`，断言 8 个资产、导入 `status=SUCCESS`、`state=READY`（`hybrid_V2` 0 条 shared 警告，`hybrid_safe` 8 条 `shared_geometry=true` 警告），再幂等补齐 182 孔 / 3268 层段资源（绑定资源源版本 8、基线层段版本 7）、2 条附属模型（`roadway` / `workingFace`，`shiftM=0.321506`）与版本专属模拟沉陷场 `formal_8obj_pim_v1`（4 阶段 / 8 对象，顶点数 `hybrid_V2` 634529、`hybrid_safe` 616981；manifest/data 强 ETag 与 304）。脚本只读/只加不删，`--skip-resource` / `--skip-aux` / `--skip-settlement` 可跳过对应步骤；`--publish` 仅显式启用，本次不使用。`QaEngineeringSource.requireTarget` 的允许清单同时包含 12-04 与 12-20 两套包的 `catalogSha256 + packageManifestSha256`，配准与 QA 文件指纹不变。
+
+12-21 C182 核对版（`hybrid_V2.zip` → label `ch34_C182_20261221_hybrid_V2`）在已有项目内新建 READY 版本（默认**不发布**，全程幂等）：
+
+```powershell
+python tools/deploy/import_ch34_c182.py --base-url http://127.0.0.1:18080/api/v1
+# 显式发布并更新前端 env（可选）：
+# python tools/deploy/import_ch34_c182.py --publish --write-env backend-java/.env
+```
+
+- 脚本按 `catalogSha256=68a0e547…` + `boreholeSnapshotSha256=6dbdabd6…` 复用或导入（`archive` + `boreholeSnapshot`），断言 `status=SUCCESS`、`state=READY`、8 个资产（`L01,L02,U04F1,U04F2,U04F3,C22,L06,L07`）。
+- 动态探测资源源版本（READY、182 孔 / 765 段、快照 `929eeda8…`）与 3268 条日志基线版本（部署机通常是 7，也兼容 9/10 等已绑定资源源的 3268 版本）；幂等插入 `borehole_resource_sources` 绑定并复制 3268 条 `borehole_log_segments`。
+- **J613 仅新版本按候选孔口高程 `1259.34 m` 处理**：新版本 J613 日志 `surface_z_m=1259.34`、`collar_override_z_m=1259.34`，保持原深度（煤3-1 顶 / 底标高 `1101.57` / `1098.67 m`）；旧版本与资源源版本 8 的钻孔/日志逐项断言未变（旧版本 `collar_override_z_m` 保持 NULL）。
+- **J1303、JB15、JB16** 零厚原始层段不重写、数量一致（零厚行计数新旧相等），煤厚为模型外推，仅供研究展示。
+- 另登记附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`）与 C182 版本专属沉陷场 `formal_8obj_pim_v1`（`deploy-data/settlement/ch34_C182_hybrid_V2/`，4 阶段 / 8 对象 / 1013770 顶点；manifest/bin/npz 哈希固定，强 ETag 与 304）。
+- `--publish` 时若项目 `activeVersionId` 已是新版本则跳过发布，否则带 `expectedRevision` 调用发布接口并断言 `activeVersionId`；既有发布履历与旧版本数据保留。`--write-env <path>` 仅在发布成功后原子更新 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 行（保留其它行与编码）。`QaEngineeringSource.ALLOWED_PACKAGES` 已加入 C182 包组合，部署前需重建后端镜像。
 
 相关工具默认路径同样指向 `deploy-data/`：`scripts/export_borehole_snapshot.py`（`--sqlite` 默认 `deploy-data/qa/geomine3d_capture.sqlite`）、`scripts/verify-p3-auxiliary.mjs`（QA 目录默认 `deploy-data/qa`，可用 `P3_QA` 覆盖）、`tools/settlement/{generate,validate,register}_settlement_field.py`（输入/输出默认 `deploy-data/qa`、`deploy-data/deliveries/.../hybrid`、`deploy-data/settlement/formal_8obj`）。层段 SQL 重新生成：`python backend-java/scripts/prepare-p5b-logs.py deploy-data/qa/raw_records.csv deploy-data/deliveries/hybrid_five_unit_gpr_engineering_20261204/hybrid deploy-data/sql/borehole_log_segments_3268.sql`。
 
@@ -298,6 +315,7 @@ backend-java/
 |---|---|---|
 | V1 | `V1__core_schema.sql` | `app_users`、`file_blobs`、`projects`、`model_versions`、`model_assets`、`boreholes`、`borehole_segments`、`version_publications`、`section_bookmarks` |
 | V2 | `V2__phase1_tables.sql` | `import_runs`（W2-01）、`section_results` / `section_jobs`（W7-02）、`audit_events`（W2-04） |
+| V12 | `V12__borehole_collar_override.sql` | `borehole_log_segments` 增加可空 `collar_override_z_m`（仅用于目标版本资源覆盖孔口高程；NULL 走 `boreholes.collar_z_m` 原值，不回写源版本；旧版本行为不变） |
 
 - 空库启动自动迁移；重启只校验，不重复应用（`flyway_schema_history`）。
 - V1 中的 `projects.active_version_id` 复合外键在 `model_versions` 建表后通过 `ALTER TABLE` 添加。
@@ -729,8 +747,9 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | `JwtServiceTest` | 签发/解析、24h、过期、错误签名、弱密钥 |
 | `RolePermissionTest` | ADMIN/EDITOR/VIEWER 权限矩阵（含归档仅 ADMIN） |
 | `SchemaHealthIndicatorTest` | Flyway 无迁移/待迁移 → DOWN；正常 → UP |
-| `FlywayMigrationTest` | 空库迁移 2 个版本、重启不重复、validate、13 张表齐全 |
+| `FlywayMigrationTest` | 空库迁移 12 个版本、重启不重复、validate、19 张表齐全 |
 | `SchemaConstraintTest` | 用户名唯一、项目归属复合外键、版本/资产唯一、READY CHECK、钻孔 CHECK/FK |
+| `QaEngineeringSourceTest` | QA 文件指纹单比特/截断拒绝、允许包清单（含 12-21 C182 包）与未知组合拒绝 |
 | `AuthApiTest` | 登录、`/me`、错误密码、过期/错误签名、禁用账号、VIEWER 只读、ADMIN 账户管理、traceId 透传 |
 | `ProjectApiTest` | 项目 CRUD、修订号冲突、归档、草稿版本编号、跨项目 404、EDITOR 归档 403 |
 | `AssetApiTest` | 资产 CRUD、multipart 校验、文件下载/ETag、内容寻址共享、删除回收、READY 不可变、跨项目 404、VIEWER 权限 |
@@ -740,7 +759,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 | `PackageLimitApiTest` | 文件数超限/总体积超限 → `413 PACKAGE_TOO_LARGE` |
 | `RealPackageImportIT` | 12-04 正式 hybrid 包（35 文件）实机导入：8 对象、八对 shared_geometry、12 孔 268 段、发布、审计 |
 | `PublicationApiTest` | 两个 READY 版本交替发布/回滚、指针与履历、修订冲突、回滚目标校验、READY 不可变、归档停止发布、VIEWER 403、跨项目 404 |
-| `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验 |
+| `BoreholeSnapshotApiTest` | 12 孔 268 段、版本绑定、来源标识、顶底深度/标高、同快照复用、无钻孔 READY（Q03）、CRS/深度校验、`collar_override_z_m` 仅作用于目标版本且不改旧版本 |
 | `AuditApiTest` | 导入/发布/回滚审计、action 过滤、traceId 与响应头一致、失败导入 FAILED 记录 |
 | `AnalysisGoldenApiIT` | 12-04 真实包 HTTP Golden：8 对象/27 环、逐对象面积与全精度顶点、走廊 12/268、虚拟孔三项数值 |
 | `BookmarkApiTest` | 书签 CRUD 往返、默认半宽/倍率、分页排序、按所有者隔离、ADMIN 审计读取、VIEWER 写操作 403 且可读自己的书签、跨项目/跨版本 404、草稿版本拒绝、失效版本引用可定位错误、归档项目停止新增/修改、发布新版本后旧书签仍读原版本、相机/图层/端点字段校验 |

@@ -164,6 +164,51 @@ class BoreholeSnapshotApiTest extends AbstractApiTest {
     }
 
     @Test
+    void collarOverrideOnlyAffectsTargetVersionResourceView() throws Exception {
+        String admin = adminToken();
+        String p = createProject(admin, "collar-override", "Gauss-Kruger").path("id").asText();
+        String target = json(importPackage(admin, p, PackageFixtures.singleLayer("L01", 3, true), null))
+                .at("/data/version/id").asText();
+        String source = json(importPackage(admin, p, PackageFixtures.singleLayer("L01", 3, true), snapshot()))
+                .at("/data/version/id").asText();
+        String base = "/api/v1/projects/{p}/versions/{v}/boreholes";
+        JsonNode sourceBefore = getJson(base, admin, p, source).path("data");
+        double j109Collar = findHole(sourceBefore, "J109").path("collarZM").asDouble();
+        double j107Collar = findHole(sourceBefore, "J107").path("collarZM").asDouble();
+        assertThat(j107Collar).isNotEqualTo(1259.34d);
+
+        jdbcTemplate.update("INSERT INTO borehole_resource_sources "
+                + "(project_id, model_version_id, source_version_id) VALUES (?, ?, ?)", p, target, source);
+        jdbcTemplate.update("""
+                INSERT INTO borehole_log_segments (model_version_id,borehole_id,sequence_no,layer_name,
+                  asset_code,top_depth_m,bottom_depth_m,surface_z_m,collar_override_z_m,source_ref)
+                SELECT ?, b.id, 1, '风积砂', 'L01', 0, 7.88,
+                       CASE WHEN b.code = 'J107' THEN 1259.34 ELSE b.collar_z_m - 1 END,
+                       CASE WHEN b.code = 'J107' THEN 1259.34 ELSE NULL END,
+                       'fixture-override'
+                  FROM boreholes b WHERE b.model_version_id = ?
+                """, target, source);
+
+        JsonNode rows = getJson(base + "?scope=RESOURCE", admin, p, target).path("data");
+        assertThat(rows).hasSize(12);
+        JsonNode j107 = findHole(rows, "J107");
+        assertThat(j107.path("collarZM").asDouble()).isEqualTo(1259.34d);
+        assertThat(j107.path("surfaceZM").asDouble()).isEqualTo(1259.34d);
+        assertThat(j107.at("/segments/0/topElevationM").asDouble()).isEqualTo(1259.34d);
+        assertThat(j107.at("/segments/0/bottomElevationM").asDouble())
+                .isEqualTo(1259.34d - 7.88d);
+        JsonNode j109 = findHole(rows, "J109");
+        assertThat(j109.path("collarZM").asDouble()).isEqualTo(j109Collar);
+        assertThat(j109.at("/segments/0/topElevationM").asDouble()).isEqualTo(j109Collar);
+
+        // 源版本与冻结快照保持原孔口高程，override 不回写旧数据。
+        JsonNode sourceAfter = getJson(base, admin, p, source).path("data");
+        assertThat(findHole(sourceAfter, "J107").path("collarZM").asDouble()).isEqualTo(j107Collar);
+        assertThat(getJson(base + "?scope=RESOURCE", admin, p, source).path("data"))
+                .isEqualTo(sourceAfter);
+    }
+
+    @Test
     void resourceSourceMustBelongToSameProject() throws Exception {
         String admin = adminToken();
         String project = createProject(admin, "resource-owner", "Gauss-Kruger").path("id").asText();

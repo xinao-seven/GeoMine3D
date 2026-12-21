@@ -10,11 +10,11 @@ import org.apache.ibatis.annotations.Select;
 public interface BoreholeMapper extends BaseMapper<BoreholeDO> {
 
     record LogRow(long id, long boreholeId, int sequenceNo, String name, String asset, double top,
-                  double bottom, String color, String source, double surface) {}
+                  double bottom, String color, String source, double surface, Double collarOverride) {}
 
     @Select("""
             SELECT l.id, l.borehole_id, l.sequence_no, l.layer_name, l.asset_code, l.top_depth_m,
-                   l.bottom_depth_m, a.color_hex, l.source_ref, l.surface_z_m
+                   l.bottom_depth_m, a.color_hex, l.source_ref, l.surface_z_m, l.collar_override_z_m
               FROM borehole_log_segments l LEFT JOIN model_assets a
                 ON a.model_version_id = l.model_version_id AND a.code = l.asset_code
              WHERE l.model_version_id = #{versionId}
