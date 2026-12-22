@@ -94,17 +94,9 @@ export class AxialCapManager {
         let loopCount = 0
         let triangleCount = 0
         for (const layer of layers.values()) {
-            const loops = chainSegments(layer.segments, 0.05)
-            if (!loops.length) continue
-
-            const positions: number[] = []
-            for (const loop of loops) {
-                const cap = triangulateLoop(loop, plane)
-                if (!cap) continue
-                loopCount += 1
-                positions.push(...cap)
-                triangleCount += cap.length / 9
-            }
+            const { positions, count } = triangulateCap(layer.segments, plane)
+            loopCount += count
+            triangleCount += positions.length / 9
             if (!positions.length) continue
 
             // 世界坐标 → geoRoot 局部坐标：封口面与模型共用同一套显示变换
@@ -271,103 +263,112 @@ function collectModelSegments(
     })
 }
 
-/**
- * 把无序线段按共享端点拼成闭环。
- * 交点来自相邻三角形的同一条边，浮点结果一致；这里仍按 tol 量化端点，
- * 容忍局部坐标换世界坐标后的最后一位误差。
- */
-function chainSegments(segments: CapSegment[], tol: number): THREE.Vector3[][] {
-    const invTol = 1 / tol
-    const keyOf = (p: THREE.Vector3) =>
-        `${Math.round(p.x * invTol)},${Math.round(p.y * invTol)},${Math.round(p.z * invTol)}`
-
-    const adjacency = new Map<string, Array<{ index: number; side: 0 | 1 }>>()
-    segments.forEach((segment, index) => {
-        for (const side of [0, 1] as const) {
-            const key = keyOf(side === 0 ? segment.a : segment.b)
-            const list = adjacency.get(key)
-            if (list) list.push({ index, side })
-            else adjacency.set(key, [{ index, side }])
+// 在二维平面中按极角连接半边。每条有向边只走一次，始终沿左侧的面，
+// 因而 BVH 改变三角形索引顺序时，尖灭共点处仍然沿原来的面行走。
+function capRings(segments: CapSegment[], u: THREE.Vector3, v: THREE.Vector3) {
+    type Node = { point: THREE.Vector2; neighbors: Node[]; visited: Set<Node> }
+    const nodes = new Map<string, Node>()
+    const nodeFor = (p: THREE.Vector3): Node => {
+        const x = p.dot(u), y = p.dot(v)
+        // 仅吸收共享边双向插值的浮点误差，不能把薄层两侧并成同一点。
+        const key = Math.round(x * 1e7) + ',' + Math.round(y * 1e7)
+        let node = nodes.get(key)
+        if (!node) {
+            node = { point: new THREE.Vector2(x, y), neighbors: [], visited: new Set() }
+            nodes.set(key, node)
         }
-    })
-
-    const visited = new Array(segments.length).fill(false)
-    const loops: THREE.Vector3[][] = []
-    for (let start = 0; start < segments.length; start += 1) {
-        if (visited[start]) continue
-        visited[start] = true
-        const chain: THREE.Vector3[] = [segments[start].a, segments[start].b]
-        while (true) {
-            const tail = chain[chain.length - 1]
-            const candidates = (adjacency.get(keyOf(tail)) ?? [])
-                .filter(item => !visited[item.index])
-            if (!candidates.length) break
-            const { index, side } = candidates[0]
-            visited[index] = true
-            const next = side === 0 ? segments[index].b : segments[index].a
-            chain.push(next)
-            if (keyOf(next) === keyOf(chain[0])) break
-        }
-        if (chain.length >= 3) loops.push(chain)
+        return node
     }
-    return loops
+    for (const segment of segments) {
+        const a = nodeFor(segment.a), b = nodeFor(segment.b)
+        if (a === b) continue
+        // 同一层内重合的两侧边界相互抵消，不能把共享边当成分隔两个面的新边。
+        if (a.neighbors.includes(b)) {
+            a.neighbors.splice(a.neighbors.indexOf(b), 1)
+            b.neighbors.splice(b.neighbors.indexOf(a), 1)
+            continue
+        }
+        a.neighbors.push(b)
+        b.neighbors.push(a)
+    }
+    for (const { point, neighbors } of nodes.values()) {
+        const angle = (n: Node) => Math.atan2(n.point.y - point.y, n.point.x - point.x)
+        neighbors.sort((a, b) => angle(a) - angle(b))
+    }
+    const rings: THREE.Vector2[][] = []
+    for (const start of nodes.values()) for (const next of start.neighbors) {
+        if (start.visited.has(next)) continue
+        const path: Node[] = []
+        const index = new Map<Node, number>()
+        let a = start, b = next
+        do {
+            a.visited.add(b)
+            index.set(a, path.length)
+            path.push(a)
+            // 回到已过的节点时拆出简单环。悬边往返形成的两点链不填充。
+            const at = index.get(b)
+            if (at !== undefined) {
+                const loop = path.splice(at)
+                for (const n of loop) index.delete(n)
+                if (loop.length >= 3) {
+                    const points = loop.map(n => n.point)
+                    if (THREE.ShapeUtils.area(points) > 1e-8) rings.push(points)
+                }
+            }
+            const edges = b.neighbors
+            const turn = (edges.indexOf(a) + edges.length - 1) % edges.length
+            a = b
+            b = edges[turn]!
+        } while (!a.visited.has(b))
+    }
+    return rings
 }
 
-/**
- * 在剖切平面上把闭环三角化，返回世界坐标三角形列表。
- * 与剖面填充面同一个思路：先投影到平面二维基，earcut 三角化，再映射回三维。
- */
-function triangulateLoop(loop: THREE.Vector3[], plane: THREE.Plane): number[] | null {
+function insideRing(p: THREE.Vector2, ring: THREE.Vector2[]) {
+    let inside = false
+    let a = ring[ring.length - 1]!
+    for (const b of ring) {
+        if ((a.y > p.y) !== (b.y > p.y)
+            && p.x < a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)) inside = !inside
+        a = b
+    }
+    return inside
+}
+
+function triangulateCap(segments: CapSegment[], plane: THREE.Plane) {
     const normal = plane.normal.clone().normalize()
-    // 选一个与法向不平行的辅助轴，构造平面内正交基
-    const helper = Math.abs(normal.y) < 0.9
-        ? new THREE.Vector3(0, 1, 0)
-        : new THREE.Vector3(1, 0, 0)
+    const helper = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
     const u = new THREE.Vector3().crossVectors(helper, normal).normalize()
     const v = new THREE.Vector3().crossVectors(normal, u).normalize()
-    // 平面上离原点最近的点作为二维原点
-    const anchor = normal.clone().multiplyScalar(-plane.constant)
-
-    const points2: THREE.Vector2[] = []
-    for (const point of loop) {
-        const dx = point.x - anchor.x
-        const dy = point.y - anchor.y
-        const dz = point.z - anchor.z
-        points2.push(new THREE.Vector2(dx * u.x + dy * u.y + dz * u.z, dx * v.x + dy * v.y + dz * v.z))
-    }
-
-    // 关掉重复的闭合点（earcut 自行闭合）
-    const first = points2[0]
-    while (points2.length > 1 && points2[points2.length - 1].distanceTo(first) < 1e-6) {
-        points2.pop()
-    }
-    if (points2.length < 3) return null
-
-    // 丢弃发丝碎环（尖灭面贴合会产生极小环）
-    if (Math.abs(THREE.ShapeUtils.area(points2)) < 0.05) return null
-
-    let triangles: number[][]
-    try {
-        triangles = THREE.ShapeUtils.triangulateShape(points2, [])
-    } catch {
-        return null
-    }
-    if (!triangles.length) return null
-
-    // 沿保留侧偏移半个显示单位，避免与裁剪平面共面闪烁
-    const offset = normal.clone().multiplyScalar(0.5)
-    const flat: THREE.Vector3[] = points2.map(point =>
-        anchor.clone()
-            .addScaledVector(u, point.x)
-            .addScaledVector(v, point.y)
-            .add(offset),
-    )
-    const out: number[] = []
-    for (const triangle of triangles) {
-        for (const index of triangle) {
-            const point = flat[index]
-            out.push(point.x, point.y, point.z)
+    const anchor = normal.clone().multiplyScalar(-plane.constant + 0.5)
+    const rings = capRings(segments, u, v)
+        .map(points => ({ points, area: THREE.ShapeUtils.area(points), depth: 0, parent: -1 }))
+        .sort((a, b) => b.area - a.area)
+    // 只需检验边中点，避开两个分体共用的尖灭顶点。按面积从大到小确定直接父环。
+    rings.forEach((ring, i) => {
+        const probe = ring.points[0]!.clone()
+        for (let j = i - 1; j >= 0; j--) {
+            const outer = rings[j]!.points
+            if (!ring.points.every((p, k) => insideRing(
+                probe.copy(p).lerp(ring.points[(k + 1) % ring.points.length]!, 0.5), outer,
+            ))) continue
+            ring.parent = j
+            ring.depth = rings[j]!.depth + 1
+            break
         }
-    }
-    return out
+    })
+    const positions: number[] = []
+    const world = new THREE.Vector3()
+    rings.forEach((ring, i) => {
+        if (ring.depth % 2) return
+        const holes = rings.filter(child => child.parent === i).map(child => child.points)
+        const faces = THREE.ShapeUtils.triangulateShape(ring.points, holes)
+        const points = [ring.points, ...holes].flat()
+        for (const face of faces) for (const index of face) {
+            const p = points[index]!
+            world.copy(anchor).addScaledVector(u, p.x).addScaledVector(v, p.y)
+            positions.push(world.x, world.y, world.z)
+        }
+    })
+    return { positions, count: rings.length }
 }

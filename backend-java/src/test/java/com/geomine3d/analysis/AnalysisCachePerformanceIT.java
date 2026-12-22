@@ -90,7 +90,7 @@ class AnalysisCachePerformanceIT extends AbstractWebTest {
         Point2 a = new Point2(AX, AY);
         Point2 b = new Point2(BX, BY);
         String sectionKey = redisKey(AnalysisCacheKey.section(versionId, a, b, CORRIDOR_WIDTH,
-                "frozen-python-section-v1", algorithmRevision.value()).fingerprint());
+                "planar-section-v2", algorithmRevision.value()).fingerprint());
         String corridorKey = redisKey(AnalysisCacheKey.corridor(versionId, a, b, CORRIDOR_WIDTH,
                 "corridor-projection-v1", algorithmRevision.value()).fingerprint());
         Point2 point = new Point2(37428072.485, 4300144.085);

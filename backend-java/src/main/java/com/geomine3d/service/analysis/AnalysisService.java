@@ -47,7 +47,7 @@ import java.util.Map;
  */
 @Service
 public class AnalysisService {
-    private static final String SECTION_ALGORITHM = "frozen-python-section-v1";
+    private static final String SECTION_ALGORITHM = "planar-section-v2";
     private static final String CORRIDOR_ALGORITHM = "corridor-projection-v1";
     private static final String VIRTUAL_ALGORITHM = "analysis_service.virtual_borehole@9bbdca6d";
     private final ProjectService projectService;

@@ -51,7 +51,7 @@ class AnalysisCacheApiTest extends AbstractApiTest {
     private static final double AY = PackageFixtures.ORIGIN_Y + 0.25;
     private static final double BX = PackageFixtures.ORIGIN_X + 0.9;
     private static final double BY = PackageFixtures.ORIGIN_Y + 0.25;
-    private static final String SECTION_ALGORITHM = "frozen-python-section-v1";
+    private static final String SECTION_ALGORITHM = "planar-section-v2";
     private static final String REDIS_KEY_PREFIX = "geomine3d:analysis:";
 
     @Autowired
