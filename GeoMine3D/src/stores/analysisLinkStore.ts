@@ -917,7 +917,7 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
     // ==================== 剖线拖动 / 扫掠 ====================
 
     function ensureDockExpanded() {
-        if (!workspaceStore.bottomVisible || workspaceStore.activeDock !== 'section') {
+        if (!workspaceStore.dockShown || workspaceStore.activeDock !== 'section') {
             workspaceStore.openDock('section')
         }
     }
@@ -962,7 +962,8 @@ export const useAnalysisLinkStore = defineStore('analysisLink', () => {
         const base = baseLine.value
         if (!base) return false
         if (origin !== 'sweep' && animationStore.sweep.playing) animationStore.setPlaying(false)
-        ensureDockExpanded()
+        // 播放入口已展开底栏。后续动画帧不能覆盖退出专注时恢复的收起状态。
+        if (origin !== 'sweep' || !animationStore.sweep.playing) ensureDockExpanded()
         showTrendCard('sweep')
         const line = offsetLine(base.a, base.b, d)
         if (animationStore.sweep.target === 'section' && !animationStore.sweep.playing) {

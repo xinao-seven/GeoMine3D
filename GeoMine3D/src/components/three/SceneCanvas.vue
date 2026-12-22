@@ -4446,7 +4446,7 @@ watch(() => sectionStore.sessionEpoch, () => {
 
 // 播放剖面扫掠时自动展开底栏（即使通过远程桥直接触发动画）
 watch(() => animationStore.sweep.playing, (playing) => {
-    if (playing && animationStore.sweep.target === 'section' && !workspaceStore.bottomVisible) {
+    if (playing && animationStore.sweep.target === 'section' && !workspaceStore.dockShown) {
         workspaceStore.openDock('section')
     }
 })
@@ -4761,6 +4761,7 @@ onUnmounted(() => {
 
 // 供工作台外壳（GeoWorkspaceView）调用：截图、场景保存/恢复、地层聚焦
 defineExpose({
+    legendCollapsed,
     captureImage,
     captureSweepFrame,
     exportAnimationFrames,

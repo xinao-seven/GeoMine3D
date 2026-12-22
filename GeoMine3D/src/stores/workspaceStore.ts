@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 // 第五章 V2：底部结果区按分析任务切换，同时保留首版兼容页签 id。
 // 'none' 表示尚未选择分析工具（P5-1：进入分析模块不自动开启任何工具）。
@@ -23,6 +23,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const leftVisible = ref(true)
     const rightVisible = ref(true)
     const bottomVisible = ref(true)
+    // 专注模式单独控制展示，避免触发普通底栏的扫掠暂停监听。
+    const focusDock = ref<boolean | null>(null)
+    const dockShown = computed(() => focusDock.value ?? bottomVisible.value)
+    const sectionFullscreen = ref(false)
+    const objectsOpen = ref(false)
     const activeDock = ref<WorkspaceDock>('none')
     /** 当前工作模块（模型/分析/统计）。放进 store 便于远程桥在启用分析工具时同步切模块。 */
     const activeModule = ref<WorkspaceModule>('model')
@@ -36,7 +41,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     function toggleBottom() { bottomVisible.value = !bottomVisible.value }
     function openDock(dock: WorkspaceDock) {
         activeDock.value = dock
-        bottomVisible.value = true
+        if (focusDock.value === null) bottomVisible.value = true
+        else focusDock.value = true
     }
     function setActiveModule(module: WorkspaceModule) {
         activeModule.value = module
@@ -48,6 +54,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         leftVisible,
         rightVisible,
         bottomVisible,
+        focusDock,
+        dockShown,
+        sectionFullscreen,
+        objectsOpen,
         activeDock,
         activeModule,
         commandPaletteVisible,

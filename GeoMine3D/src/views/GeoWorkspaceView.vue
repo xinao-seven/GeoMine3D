@@ -1,52 +1,93 @@
 <template>
-    <main class="geo-workspace" data-testid="workspace-page" :data-context-key="context.contextKey"
+    <main class="geo-workspace" :class="{ focused }" data-testid="workspace-page" :data-context-key="context.contextKey"
         :data-source="context.context.source">
         <div v-if="context.loading" class="context-progress" aria-hidden="true"></div>
 
         <!-- ==================== 顶栏：品牌 / 短项目选择 / 版本 / 设置 ==================== -->
         <header class="topbar">
-            <div class="brand">
-                <span class="brand-glyph">G</span>
-                <span class="brand-name">GEOMINE</span>
-                <span class="brand-edition">V2</span>
-            </div>
-            <span class="tb-divider"></span>
+            <template v-if="focused">
+                <el-dropdown v-if="activeModule === 'analysis'" trigger="click" @command="selectTask">
+                    <button class="tb-btn" title="切换分析任务">{{ currentTask?.label || '选择任务' }} ▾</button>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item v-for="task in TASKS" :key="task.id" :command="task.id">
+                                {{ task.label }}
+                            </el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
+                <button class="tb-btn float-trigger" title="左栏 (Shift+L)" @click="toggleFloat('left')">{{ leftTitle }}</button>
+                <button class="tb-btn float-trigger" title="右栏 (Shift+R)" @click="toggleFloat('right')">属性与参数</button>
+            </template>
+            <div v-show="!focused" class="project-tools">
+                <div class="brand">
+                    <span class="brand-glyph">G</span>
+                    <span class="brand-name">GEOMINE</span>
+                    <span class="brand-edition">V2</span>
+                </div>
+                <span class="tb-divider"></span>
 
-            <el-dropdown v-if="javaProjects.length > 1" trigger="click" placement="bottom-start"
-                class="project-switch" @command="switchProject">
-                <button class="project-btn" type="button" title="切换项目">
+                <el-dropdown v-if="javaProjects.length > 1" trigger="click" placement="bottom-start"
+                    class="project-switch" @command="switchProject">
+                    <button class="project-btn" type="button" title="切换项目">
+                        <span class="eyebrow">ACTIVE PROJECT</span>
+                        <strong>{{ projectName }}<el-icon><ArrowDown /></el-icon></strong>
+                    </button>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item v-for="item in javaProjects" :key="item.id" :command="String(item.id)">
+                                {{ item.name }}
+                            </el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
+                <div v-else class="project-identity">
                     <span class="eyebrow">ACTIVE PROJECT</span>
-                    <strong>{{ projectName }}<el-icon><ArrowDown /></el-icon></strong>
+                    <strong>{{ projectName }}</strong>
+                </div>
+
+                <VersionSelector v-if="context.isJava && !context.isLocal" compact />
+                <button v-if="context.isJava && !context.isLocal" class="tb-btn import-btn" type="button"
+                    title="手动导入模型包 ZIP" @click="importOpen = true">
+                    <el-icon><Upload /></el-icon>
+                    <span>导入模型</span>
                 </button>
-                <template #dropdown>
-                    <el-dropdown-menu>
-                        <el-dropdown-item v-for="item in javaProjects" :key="item.id" :command="String(item.id)">
-                            {{ item.name }}
-                        </el-dropdown-item>
-                    </el-dropdown-menu>
-                </template>
-            </el-dropdown>
-            <div v-else class="project-identity">
-                <span class="eyebrow">ACTIVE PROJECT</span>
-                <strong>{{ projectName }}</strong>
+
+                <span class="tb-spacer"></span>
             </div>
-
-            <VersionSelector v-if="context.isJava && !context.isLocal" compact />
-            <button v-if="context.isJava && !context.isLocal" class="tb-btn import-btn" type="button"
-                title="手动导入模型包 ZIP" @click="importOpen = true">
-                <el-icon><Upload /></el-icon>
-                <span>导入模型</span>
-            </button>
-
-            <span class="tb-spacer"></span>
-
             <div class="tb-actions">
+                <button v-if="showSweepControl" class="tb-btn"
+                    @click="toggleSweep">
+                    {{ animation.sweep.playing ? '暂停扫掠' : '播放扫掠' }}
+                </button>
+                <button class="tb-btn focus-btn" :title="focused ? '退出专注 (Shift+F)' : '专注 (Shift+F)'" @click="toggleFocus">
+                    <el-icon><FullScreen /></el-icon>{{ focused ? '退出专注' : '专注' }}
+                </button>
+                <el-popover v-if="!focused" :visible="layoutOpen" placement="bottom-end" effect="dark" :width="266"
+                    :teleported="false">
+                    <template #reference>
+                        <button class="tb-btn layout-trigger" title="布局" :aria-expanded="layoutOpen"
+                            @click="layoutOpen = !layoutOpen">布局 ▾</button>
+                    </template>
+                    <div class="layout-menu">
+                        <div v-for="side in sides" :key="side">
+                            <span>{{ side === 'left' ? '左栏' : '右栏' }}</span>
+                            <button v-for="(label, mode) in modes" :key="mode" :aria-pressed="panels[side] === mode"
+                                @click="setPanel(side, mode)">{{ label }}</button>
+                        </div>
+                        <div v-if="activeModule !== 'stats'">
+                            <span>结果区</span>
+                            <button :aria-pressed="dockShown" @click="toggleDock">{{ dockShown ? '收起' : '展开' }}</button>
+                        </div>
+                        <button @click="resetLayout">恢复默认布局</button>
+                    </div>
+                </el-popover>
                 <button class="tb-icon" type="button" :class="{ on: settingsOpen }" title="设置"
                     @click="settingsOpen = true">
                     <el-icon><Setting /></el-icon>
                 </button>
-                <button class="tb-icon" type="button" :class="{ on: bottomVisible }" title="结果区显隐"
-                    @click="workspace.toggleBottom">
+                <button class="tb-icon" type="button" v-show="activeModule !== 'stats'" :class="{ on: dockShown }" title="结果区显隐"
+                    @click="toggleDock">
                     <el-icon><DataAnalysis /></el-icon>
                 </button>
             </div>
@@ -71,10 +112,10 @@
         <!-- ==================== 单工作台：三模块共用同一个 SceneCanvas ==================== -->
         <section v-else class="workbench workspace-grid" :key="context.contextKey"
             :style="{ '--dock-h': `${dockHeight}px` }">
-            <nav class="module-rail" role="tablist" aria-label="模块导航" aria-orientation="vertical">
+            <nav v-show="!focused && left !== 'hidden'" class="module-rail" :class="{ compact: left === 'collapsed' }" role="tablist" aria-label="模块导航" aria-orientation="vertical">
                 <button v-for="(item, index) in MODULES" :key="item.id" type="button" role="tab"
                     :aria-selected="activeModule === item.id" :class="{ on: activeModule === item.id }"
-                    :title="item.label" @click="setModule(item.id)">
+                    :title="item.label" @click="clickModule(item.id)">
                     <span class="rail-index">{{ String(index + 1).padStart(2, '0') }}</span>
                     <el-icon class="rail-icon"><component :is="item.icon" /></el-icon>
                     <span class="rail-label">{{ item.label }}</span>
@@ -84,13 +125,21 @@
             </nav>
 
             <!-- 左列：模型资源树 / 分析任务 / 统计能力 -->
-            <aside class="left-panel">
+            <aside v-show="(!focused && left === 'expanded') || floating === 'left'"
+                class="left-panel" :class="{ floating: floating === 'left' }">
                 <header class="panel-head">
                     <div>
                         <span class="eyebrow">{{ leftKicker }}</span>
                         <h2>{{ leftTitle }}</h2>
                     </div>
                     <span class="panel-meta">{{ leftMeta }}</span>
+                    <button class="tb-icon" :title="panelAction('left')" :aria-label="panelAction('left')" @click="panelButton('left')">
+                        <svg v-if="!focused && floating === 'left'" width="16" height="16" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M7 3h10M9 3v7l-4 4v1h14v-1l-4-4V3m-3 12v7" />
+                        </svg>
+                        <el-icon v-else><component :is="focused ? 'Close' : 'DArrowLeft'" /></el-icon>
+                    </button>
                 </header>
 
                 <ResourceExplorer v-if="activeModule === 'model'" v2 class="left-body" />
@@ -137,23 +186,40 @@
                     <div class="scene-hint">拖动旋转 · 滚轮缩放 · 点击对象可在右侧查看属性</div>
                     <!-- 浮动扫掠趋势卡片（P6d 方案 A）：锚定 3D 视口右上角，独立于底栏 -->
                     <SweepTrend />
+                    <div v-if="notice" class="scene-notice" role="status" :title="notice">{{ notice }}</div>
                 </div>
 
                 <template v-if="activeModule !== 'stats'">
-                    <div v-if="bottomVisible" class="splitter" role="separator" aria-orientation="horizontal"
+                    <div v-show="dockShown" class="splitter" role="separator" aria-orientation="horizontal"
                         tabindex="0" aria-label="拖动调整结果区高度" @pointerdown="startDockResize">
                         <span class="splitter-grip"></span>
                     </div>
 
-                    <WorkbenchResultDock v-if="bottomVisible" :module="activeModule" class="results"
-                        @select-task="selectTask" />
+                    <WorkbenchResultDock v-show="dockShown" :module="activeModule" class="results"
+                        @select-task="selectTask" @collapse="toggleDock" @focus="toggleFocus" />
                 </template>
 
                 <StatisticsPanel v-else class="stats-central" />
             </section>
 
             <!-- 右列：按模块+任务切换 -->
-            <aside class="right-panel">
+            <button v-show="!focused && right === 'collapsed'" class="right-rail" title="属性与工具"
+                aria-label="属性与工具" @click="toggleFloat('right')">
+                <el-icon><Operation /></el-icon><span>属性与工具</span>
+            </button>
+            <aside v-show="(!focused && right === 'expanded') || floating === 'right'"
+                class="right-panel" :class="{ floating: floating === 'right' }">
+                <div class="right-actions">
+                    <button class="tb-icon" :title="panelAction('right')" :aria-label="panelAction('right')" @click="panelButton('right')">
+                        <svg v-if="!focused && floating === 'right'" width="16" height="16" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M7 3h10M9 3v7l-4 4v1h14v-1l-4-4V3m-3 12v7" />
+                        </svg>
+                        <el-icon v-else><component :is="focused ? 'Close' : 'DArrowRight'" /></el-icon>
+                    </button>
+                    <button v-if="currentTask && !focused" class="tb-btn" title="专注此任务 (Shift+F)"
+                        @click="toggleFocus">{{ currentTask.label }} · 专注此任务</button>
+                </div>
                 <WorkbenchToolPanel :module="activeModule" />
             </aside>
         </section>
@@ -207,6 +273,8 @@ import StatisticsNav from '@/components/workspace/StatisticsNav.vue'
 import StatisticsPanel from '@/components/workspace/StatisticsPanel.vue'
 import { useSceneStore, useWorkspaceStore } from '@/stores'
 import type { WorkspaceDock, WorkspaceModule } from '@/stores/workspaceStore'
+import { useAnimationStore } from '@/stores/animationStore'
+import { useAnalysisLinkStore } from '@/stores/analysisLinkStore'
 import { useBookmarkStore } from '@/stores/bookmarkStore'
 import { useSectionStore } from '@/stores/sectionStore'
 import { useVirtualBoreholeStore } from '@/stores/virtualBoreholeStore'
@@ -237,7 +305,7 @@ const visualPreferences = useVisualPreferencesStore()
 const statistics = useStatisticsStore()
 const resources = useResourceStore()
 const context = useProjectContext({ syncUrl: true, resolveVersion: true })
-const { bottomVisible, performance, cursorCoordinate, activeDock, activeModule } = storeToRefs(workspace)
+const { dockShown, focusDock, performance, cursorCoordinate, activeDock, activeModule } = storeToRefs(workspace)
 const { verticalScale } = storeToRefs(sceneStore)
 
 const sceneCanvasRef = ref<InstanceType<typeof SceneCanvas> | null>(null)
@@ -775,22 +843,171 @@ watch(() => [route.query.mode, route.query.module, route.query.stat, route.query
     if (context.ready) applyModeQuery()
 })
 
-function onGlobalKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape') return
-    if (virtualBoreholeStore.scenePicking) {
-        virtualBoreholeStore.cancelScenePick()
-        return
+// 侧栏的可见性沿用 workspace，折叠和浮出只在当前页面生效。
+const sides = ['left', 'right'] as const
+const modes = { expanded: '展开', collapsed: '折叠', hidden: '隐藏' }
+type Side = typeof sides[number]
+type PanelMode = keyof typeof modes
+const collapsed = ref({ left: false, right: false })
+const floating = ref<Side | null>(null)
+const layoutOpen = ref(false)
+const focused = computed(() => focusDock.value !== null)
+const left = computed(() => !workspace.leftVisible ? 'hidden' : collapsed.value.left ? 'collapsed' : 'expanded')
+const right = computed(() => !workspace.rightVisible ? 'hidden' : collapsed.value.right ? 'collapsed' : 'expanded')
+const panels = computed(() => ({ left: left.value, right: right.value }))
+const animation = useAnimationStore()
+const link = useAnalysisLinkStore()
+const showSweepControl = computed(() => animation.sweep.target &&
+    (focused.value || right.value !== 'expanded' || !dockShown.value || activeDock.value !== animation.sweep.target))
+const currentTask = computed(() => activeModule.value === 'analysis'
+    ? TASKS.find(t => t.id === activeDock.value) : undefined)
+const notice = computed(() => {
+    const picking = virtualBoreholeStore.scenePicking ? '虚拟孔取点' : sectionStore.picking ? '剖面选点' : ''
+    const warnings = [picking && picking + ' · Esc 取消']
+    if (!picking && sceneStore.toolState.measureEnabled && (focused.value || right.value !== 'expanded')) {
+        warnings.push('测距取点中 · Esc 取消未完成的测线')
     }
-    if (sectionStore.picking) {
-        sectionStore.cancelPicking()
-        return
+    if (focused.value || right.value !== 'expanded' || left.value !== 'expanded') {
+        warnings.push(Object.values(resources.errors).find(Boolean) || '',
+            Object.values(sceneStore.modelLoadStatus).find(s => s.error)?.error || '',
+            settlementStore.loadError || '', virtualBoreholeStore.error || '')
     }
-    if (sceneStore.toolState.measureEnabled) {
-        sceneCanvasRef.value?.cancelMeasurePending()
+    if (!dockShown.value || activeDock.value !== 'section') {
+        warnings.push(sectionStore.stale ? '剖面已过期' : '', sectionStore.ringError || '', sectionStore.corridorError || '')
+    }
+    return warnings.filter(Boolean).join(' · ')
+})
+
+function setPanel(side: Side, mode: PanelMode) {
+    floating.value = null
+    collapsed.value[side] = mode === 'collapsed'
+    if (side === 'left') workspace.leftVisible = mode !== 'hidden'
+    else workspace.rightVisible = mode !== 'hidden'
+}
+
+function toggleFloat(side: Side) {
+    floating.value = floating.value === side ? null : side
+}
+
+function clickModule(module: WorkspaceModule) {
+    const same = activeModule.value === module
+    if (!same) setModule(module)
+    if (left.value === 'collapsed') floating.value = same && floating.value === 'left' ? null : 'left'
+}
+
+function panelAction(side: Side) {
+    const name = side === 'left' ? '左栏' : '右栏'
+    return (focused.value ? '关闭' : floating.value === side ? '固定' : '折叠') + name
+}
+
+function panelButton(side: Side) {
+    if (focused.value) toggleFloat(side)
+    else setPanel(side, floating.value === side ? 'expanded' : 'collapsed')
+}
+
+function toggleSweep() {
+    if (animation.sweep.target === 'section') {
+        if (animation.sweep.playing) void link.pause('ui')
+        else link.play('ui')
+    } else if (sceneStore.toolState.clipEnabled) {
+        animation.setPlaying(!animation.sweep.playing)
     }
 }
 
+function toggleDock() {
+    if (activeModule.value === 'stats') return
+    if (focusDock.value === null) workspace.toggleBottom()
+    else {
+        focusDock.value = !focusDock.value
+        // 仅用户主动收起时沿用原有暂停逻辑。
+        if (!focusDock.value && link.tool === 'section') link.pauseForUser('dock-collapsed')
+    }
+}
+
+let savedLayout: { height: number; resized: boolean; legend: boolean } | null = null
+function toggleFocus() {
+    layoutOpen.value = false
+    floating.value = null
+    workspace.objectsOpen = false
+    const canvas = sceneCanvasRef.value
+    if (savedLayout) {
+        dockHeight.value = savedLayout.height
+        dockUserResized = savedLayout.resized
+        if (canvas) canvas.legendCollapsed = savedLayout.legend
+        savedLayout = null
+        focusDock.value = null
+    } else {
+        savedLayout = { height: dockHeight.value, resized: dockUserResized, legend: canvas?.legendCollapsed ?? false }
+        if (canvas) canvas.legendCollapsed = true
+        focusDock.value = activeModule.value === 'analysis' && ['section', 'virtual', 'settlement'].includes(activeDock.value)
+    }
+}
+
+function resetLayout() {
+    layoutOpen.value = false
+    for (const side of sides) setPanel(side, 'expanded')
+    workspace.bottomVisible = true
+    dockHeight.value = activeDock.value === 'virtual' ? 384 : preferredSectionDockHeight()
+    dockUserResized = false
+    if (sceneCanvasRef.value) sceneCanvasRef.value.legendCollapsed = false
+}
+
+watch(dockShown, shown => {
+    if (!shown) {
+        workspace.objectsOpen = false
+        workspace.sectionFullscreen = false
+    }
+})
+
+function outsidePanel(event: PointerEvent) {
+    const target = event.target
+    if (!(target instanceof Element) || target.closest('.el-popper, .el-overlay')) return
+    if (!target.closest('.layout-trigger, .layout-menu')) layoutOpen.value = false
+    if (!target.closest('.left-panel.floating, .right-panel.floating, .module-rail, .right-rail, .float-trigger')) {
+        floating.value = null
+    }
+    if (!target.closest('.object-list, [title="对象与书签"]')) workspace.objectsOpen = false
+}
+
+function onGlobalKeydown(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return
+    if (event.key !== 'Escape' && !event.shiftKey) return
+    if (layoutOpen.value && event.key === 'Escape') {
+        layoutOpen.value = false
+        return
+    }
+    if (settingsOpen.value || importOpen.value ||
+        [...document.querySelectorAll('.el-overlay, .el-select__popper, .el-dropdown__popper, .el-popover')].some(el =>
+            el.getClientRects().length && !el.matches('[class*="leave-active"]'))) return
+    const target = event.target
+    const editing = target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [role="combobox"], .el-select'))
+    if (event.key === 'Escape') {
+        if (workspace.sectionFullscreen) workspace.sectionFullscreen = false
+        else if (virtualBoreholeStore.scenePicking) virtualBoreholeStore.cancelScenePick()
+        else if (sectionStore.picking) sectionStore.cancelPicking()
+        else if (sceneStore.toolState.measureEnabled && sceneCanvasRef.value?.cancelMeasurePending()) return
+        else if (editing) return
+        else if (workspace.objectsOpen) workspace.objectsOpen = false
+        else if (floating.value) floating.value = null
+        else if (focused.value) toggleFocus()
+        return
+    }
+    if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || workspace.sectionFullscreen) return
+    if (editing) return
+    const key = event.key.toLowerCase()
+    if (key === 'f') toggleFocus()
+    else if (key === 'b') toggleDock()
+    else if (key === 'l' || key === 'r') {
+        const side = key === 'l' ? 'left' : 'right'
+        if (focused.value) toggleFloat(side)
+        else setPanel(side, panels.value[side] === 'expanded' ? 'collapsed' : 'expanded')
+    } else return
+    event.preventDefault()
+}
+
 onMounted(() => {
+    window.addEventListener('pointerdown', outsidePanel, true)
     window.addEventListener('keydown', onGlobalKeydown)
     void loadProjectSwitcher()
     const unavailable = String(route.query.unavailable ?? '')
@@ -800,7 +1017,9 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+    window.removeEventListener('pointerdown', outsidePanel, true)
     window.removeEventListener('keydown', onGlobalKeydown)
+    focusDock.value = null
     teardownAnalysisSession()
 })
 </script>
@@ -875,11 +1094,8 @@ onUnmounted(() => {
 /* ==================== 工作台四列 ==================== */
 .workbench {
     min-height: 0; min-width: 0;
-    display: grid;
-    grid-template-columns: 58px 272px minmax(0, 1fr) 320px;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px;
+    --rail: 58px; --left: 272px; --right: 320px; --gap: 8px;
+    position: relative; display: flex; gap: var(--gap); padding: 8px;
 }
 .module-rail {
     display: flex; flex-direction: column; align-items: stretch; gap: 4px;
@@ -1006,15 +1222,65 @@ onUnmounted(() => {
 .geo-workspace :deep(.vb-brief) { background: #111d2e; }
 .geo-workspace :deep(.vb-neighbors), .geo-workspace :deep(.vb-chart-wrap) { background: #0d1726; border-color: #1e3149; }
 
+.project-tools { display: contents; }
+.focus-btn { color: #57def4; border-color: #304760; }
+.layout-menu, .layout-menu > div, .right-actions { display: flex; align-items: center; gap: 6px; }
+.layout-menu { flex-direction: column; align-items: stretch; gap: 10px; font-size: 12px; }
+.layout-menu span { width: 52px; }
+.layout-menu button, .right-rail {
+    border: 1px solid #304760; background: #111d2e; color: #a9bed4; padding: 5px 9px;
+    border-radius: 4px; cursor: pointer;
+}
+.layout-menu button[aria-pressed=true], .layout-menu button:hover, .right-rail:hover {
+    color: #57def4; border-color: #57def4;
+}
+.stage { flex: 1; }
+.module-rail { flex: none; width: var(--rail); }
+.module-rail.compact { width: 48px; }
+.left-panel { flex: none; width: var(--left); }
+.right-panel { flex: none; width: var(--right); }
+.right-actions { flex: none; background: #0a111d; border-bottom: 1px solid #1e3149; }
+.right-rail {
+    flex: none; width: 32px; padding: 12px 0; display: flex; flex-direction: column;
+    gap: 10px; align-items: center; font-size: 14px;
+}
+.right-rail span { writing-mode: vertical-rl; letter-spacing: 3px; font-size: 11px; }
+.floating {
+    position: absolute; top: 8px; bottom: 8px; z-index: 500; box-shadow: 0 10px 32px #0009;
+    animation: panel-in .18s ease-out;
+}
+.left-panel.floating { left: calc(56px + var(--gap)); width: max(272px, var(--left)); }
+.right-panel.floating { right: calc(40px + var(--gap)); width: max(320px, var(--right)); }
+@keyframes panel-in { from { opacity: 0; transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .floating { animation: none; } }
+.focused { grid-template-rows: minmax(0, 1fr); }
+.focused .workbench { padding: 0; }
+.focused .statusbar, .focused .scene-hud, .focused .scene-badges, .focused .scene-hint { display: none; }
+.focused .topbar {
+    position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 600;
+    border: 1px solid #304760; border-radius: 6px; box-shadow: 0 4px 18px #0006;
+    padding: 4px; gap: 2px; white-space: nowrap; max-width: 100vw;
+}
+.focused .left-panel.floating { left: 8px; top: 56px; }
+.focused .right-panel.floating { right: 8px; top: 56px; }
+.scene-notice {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 40;
+    max-width: 65%; background: #101a2bef; color: #ffcb78; padding: 5px 10px;
+    font-size: 11px; pointer-events: none; overflow-wrap: anywhere;
+}
+
 /* ==================== 1280 / 窄屏 ==================== */
 @media (max-width: 1440px) {
     /* 1280×800：压窄左栏/右栏（右栏参数可滚动），保证底栏主图≥440 / 趋势≥220 */
-    .workbench { grid-template-columns: 52px 206px minmax(0, 1fr) 268px; gap: 6px; }
+    .workbench { --rail: 52px; --left: 206px; --right: 268px; --gap: 6px; }
     .panel-head h2 { font-size: 13px; }
+    .project-identity strong, .project-btn strong { max-width: 176px; }
+    .brand { gap: 5px; padding-right: 6px; }
+    .topbar { gap: 4px; }
     .hud-title { font-size: 13px; }
 }
 @media (max-width: 1180px) {
-    .workbench { grid-template-columns: 52px 220px minmax(0, 1fr) 286px; gap: 6px; padding: 6px; }
+    .workbench { --left: 220px; --right: 286px; padding: 6px; }
     .brand-name { display: none; }
     .import-btn span { display: none; }
     .import-btn { padding: 0 8px; }

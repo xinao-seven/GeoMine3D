@@ -1,5 +1,5 @@
 <template>
-    <div ref="panelRef" class="section-profile" :class="{ fullscreen }"
+    <div ref="panelRef" class="section-profile" :class="{ fullscreen, 'objects-open': objectsOpen }"
         :data-object-count="objects.length" :data-ring-count="ringCount"
         :data-hole-count="corridorForDisplay?.holeCount ?? 0"
         :data-segment-count="corridorForDisplay?.segmentCount ?? 0"
@@ -11,6 +11,8 @@
                 <el-tag size="small" type="info">Java 正式版本分析</el-tag>
                 <span class="line-meta">A({{ sectionStore.line.a.x.toFixed(3) }}, {{ sectionStore.line.a.y.toFixed(3) }}) →
                     B({{ sectionStore.line.b.x.toFixed(3) }}, {{ sectionStore.line.b.y.toFixed(3) }}) · {{ sectionStore.lineLengthM.toFixed(2) }} m · ±{{ sectionStore.line.corridorHalfWidthM }} m</span>
+                <el-button size="small" title="对象与书签" :aria-expanded="objectsOpen"
+                    @click="objectsOpen = !objectsOpen">对象与书签</el-button>
                 <el-button size="small" @click="exportPng">导出 PNG</el-button>
                 <el-button size="small" @click="toggleFullscreen">{{ fullscreen ? '返回同屏' : '全屏读图' }}</el-button>
             </div>
@@ -26,7 +28,9 @@
             </div>
         </div>
 
-        <aside class="object-list">
+        <aside class="object-list" :class="{ floating: objectsOpen }">
+            <button v-if="objectsOpen" class="objects-close" title="关闭对象与书签"
+                @click="objectsOpen = false">收起对象与书签 ×</button>
             <span class="list-head">SECTION OBJECTS</span>
             <template v-if="objects.length">
                 <button v-for="obj in objects" :key="obj.objectCode" class="object-item"
@@ -124,6 +128,7 @@
  * - 厚度曲线使用 sectionSamples 逐站求交（256–512 站，半开边/洞/多段合并）；
  * - 控件/游标/基准变化通过 analysisLinkStore 调度，不在指针移动时重建全部 series。
  */
+import { useWorkspaceStore } from '@/stores/workspaceStore'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
@@ -149,7 +154,7 @@ const effectiveStates = computed(() => linkStore.objectStatesEffective)
 const panelRef = ref<HTMLDivElement>()
 const chartRef = ref<HTMLDivElement>()
 const thicknessRef = ref<HTMLDivElement>()
-const fullscreen = ref(false)
+const { sectionFullscreen: fullscreen, objectsOpen } = storeToRefs(useWorkspaceStore())
 
 const readout = computed(() => linkStore.readout)
 const notice = computed(() => linkStore.notice)
@@ -622,13 +627,6 @@ function toggleFullscreen() {
     fullscreen.value = !fullscreen.value
 }
 
-function onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && fullscreen.value) {
-        event.stopPropagation()
-        fullscreen.value = false
-    }
-}
-
 // ==================== 选层厚度曲线 ====================
 
 let thicknessChart: echarts.ECharts | null = null
@@ -1023,7 +1021,6 @@ watch(() => sectionStore.sessionEpoch, () => {
 })
 
 onMounted(async () => {
-    window.addEventListener('keydown', onKeydown, true)
     if (chartRef.value) {
         chart = echarts.init(chartRef.value)
         chart.on('click', (params: any) => {
@@ -1106,7 +1103,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-    window.removeEventListener('keydown', onKeydown, true)
+    fullscreen.value = false
+    objectsOpen.value = false
     if (stripSyncTimer !== null) { clearTimeout(stripSyncTimer); stripSyncTimer = null }
     stripObserver?.disconnect(); stripObserver = null
     stripChart?.dispose(); stripChart = null
@@ -1329,5 +1327,16 @@ onUnmounted(() => {
 @media (max-width: 1499px) and (max-height: 900px) {
     .profile-head { gap: 2px; }
     .profile-toolbar :deep(.el-tag) { display: none; }
+}
+.section-profile.objects-open { grid-template-columns: minmax(0, 1fr); }
+.section-profile.objects-open .profile-body { grid-column: 1; }
+.object-list.floating {
+    display: flex; position: fixed; inset: auto 16px 40px auto; z-index: 1100;
+    width: min(320px, 90vw); max-height: calc(100vh - 108px); box-shadow: 0 10px 36px #0009;
+}
+.object-list.floating > * { flex-shrink: 0; }
+.objects-close {
+    position: sticky; top: 0; z-index: 2; margin-bottom: 8px; padding: 7px;
+    color: #57def4; background: #111d2e; border: 1px solid #304760; cursor: pointer;
 }
 </style>

@@ -10,7 +10,9 @@
                 <i v-if="!tools.isEnabled(item.tool)" class="tool-off-tag">未开启</i>
             </button>
             <span class="dock-spacer"></span>
-            <button class="dock-close" title="收起结果区" @click="workspace.toggleBottom">
+            <button v-if="task !== 'none' && workspace.focusDock === null" title="专注此任务 (Shift+F)"
+                aria-label="专注此任务" @click="emit('focus')"><el-icon><FullScreen /></el-icon></button>
+            <button class="dock-close" title="收起结果区" @click="emit('collapse')">
                 <el-icon><ArrowDown /></el-icon>
             </button>
         </header>
@@ -18,7 +20,7 @@
             <span class="dock-kicker">SCENE INFO</span>
             <b>场景可视化信息</b>
             <span class="dock-spacer"></span>
-            <button class="dock-close" title="收起结果区" @click="workspace.toggleBottom">
+            <button class="dock-close" title="收起结果区" @click="emit('collapse')">
                 <el-icon><ArrowDown /></el-icon>
             </button>
         </header>
@@ -220,7 +222,11 @@ const clipHint = computed(() => (toolState.value.clipEnabled
     ? `拖动滑块实时裁切；范围 ${clipRange.value.min.toFixed(1)} ~ ${clipRange.value.max.toFixed(1)}（场景单位）`
     : '在右侧开启「启用剖切平面」'))
 
-const emit = defineEmits<{ (event: 'select-task', id: WorkspaceDock): void }>()
+const emit = defineEmits<{
+    (event: 'select-task', id: WorkspaceDock): void
+    (event: 'collapse'): void
+    (event: 'focus'): void
+}>()
 
 function selectTask(id: WorkspaceDock) {
     emit('select-task', id)
