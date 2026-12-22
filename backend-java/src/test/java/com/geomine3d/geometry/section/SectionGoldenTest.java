@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * W3-01 冻结 Golden 的 Java 逐对象对照。
+ * 平面图 v2 Golden 的 Java 逐对象对照。
  * 正式输入不在仓库中时测试自动跳过；CI/业主验收机通过 -Dgeomine3d.package 指定包根目录。
  */
 class SectionGoldenTest {
@@ -27,10 +27,10 @@ class SectionGoldenTest {
     private static final double BX = 37434472.485, BY = 4300144.085;
 
     @Test
-    void allEightShellsMatchFrozenGolden() throws Exception {
+    void allEightShellsMatchPlanarGolden() throws Exception {
         Path packageRoot = Path.of(System.getProperty("geomine3d.package", ""));
         Assumptions.assumeTrue(Files.isDirectory(packageRoot), "-Dgeomine3d.package 未指定正式 12-04 包，跳过");
-        Path goldenPath = Path.of("src/test/resources/golden/section-bb-prime.json");
+        Path goldenPath = Path.of("src/test/resources/golden/section-bb-prime-planar-v2.json");
         JsonNode golden = JSON.readTree(Files.readString(goldenPath));
         JsonNode origin = JSON.readTree(Files.readString(Path.of("src/test/resources/golden/input-manifest.json")))
                 .path("package").path("originRestore");

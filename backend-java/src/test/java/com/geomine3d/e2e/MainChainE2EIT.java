@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * W7-01 主链端到端：ADMIN 登录 → 导入 12-04 正式包 → 发布 →
- * 剖面（8 对象 / 27 环）→ 走廊（12 孔 / 268 段）→ 虚拟孔（煤3-1 104.80/108.04/3.23）→
+ * 剖面（8 对象 / 26 环）→ 走廊（12 孔 / 268 段）→ 虚拟孔（煤3-1 104.80/108.04/3.23）→
  * 书签保存/读取往返。
  *
  * <p>使用 Testcontainers MySQL + 内存对象存储，与其它 HTTP 契约测试同源；
@@ -141,7 +141,11 @@ class MainChainE2EIT extends AbstractApiTest {
                 "modelVersionId", versionId, "a", Map.of("x", AX, "y", AY),
                 "b", Map.of("x", BX, "y", BY), "corridorHalfWidthM", 300.0)).path("data");
         assertThat(section.path("objectCount").asInt()).isEqualTo(8);
-        assertThat(section.path("ringCount").asInt()).isEqualTo(27);
+        assertThat(section.path("algorithmVersion").asText()).isEqualTo("planar-section-v2");
+        assertThat(section.path("ringCount").asInt()).isEqualTo(26);
+        assertThat(ringCounts(section.path("objects"))).containsExactlyInAnyOrderEntriesOf(
+                Map.of("L01", 1, "L02", 2, "U04F1", 8, "U04F2", 5,
+                        "U04F3", 6, "C22", 2, "L06", 1, "L07", 1));
         assertThat(section.path("lengthM").asDouble()).isEqualTo(12800.0);
         assertThat(section.path("zRangeM").get(0).asDouble()).isEqualTo(1041.0);
         assertThat(section.path("zRangeM").get(1).asDouble()).isEqualTo(1293.34);
