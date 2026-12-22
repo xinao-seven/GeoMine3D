@@ -79,6 +79,8 @@ jobs:
           DEPLOY_PROXY: ${{ vars.DEPLOY_PROXY }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
+          # NOTE: Keep this inline PowerShell ASCII-only. Windows PowerShell 5.1
+          # reads runner temp .ps1 files without BOM as ANSI; non-ASCII text breaks parsing.
           $ErrorActionPreference = 'Stop'
           if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
             $PSNativeCommandUseErrorActionPreference = $false
@@ -89,71 +91,71 @@ jobs:
 
           $dir = $env:DEPLOY_REPO_DIR
           if ([string]::IsNullOrWhiteSpace($dir)) {
-            throw '仓库变量 DEPLOY_REPO_DIR 未设置或为空。请在 GitHub 仓库 Settings -> Secrets and variables -> Actions -> Variables 中配置部署机仓库 checkout 路径。'
+            throw 'Repository variable DEPLOY_REPO_DIR is not set. Configure it in GitHub repo Settings -> Secrets and variables -> Actions -> Variables.'
           }
           $dir = $dir.Trim().TrimEnd('\', '/')
           if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
-            throw "DEPLOY_REPO_DIR 指向的目录不存在: $dir"
+            throw "DEPLOY_REPO_DIR directory does not exist: $dir"
           }
           $dir = (Resolve-Path -LiteralPath $dir).Path
 
           $expected = $env:GITHUB_SHA
           if ([string]::IsNullOrWhiteSpace($expected)) {
-            throw 'GITHUB_SHA 为空，无法确定目标提交。'
+            throw 'GITHUB_SHA is empty; cannot determine target commit.'
           }
           $expected = $expected.Trim().ToLowerInvariant()
 
           if (-not [string]::IsNullOrWhiteSpace($env:DEPLOY_PROXY)) {
             $env:HTTP_PROXY = $env:DEPLOY_PROXY
             $env:HTTPS_PROXY = $env:DEPLOY_PROXY
-            Write-Host '[deploy] 已为当前进程设置 HTTP_PROXY / HTTPS_PROXY（用于 GitHub 访问）。'
+            Write-Host '[deploy] HTTP_PROXY/HTTPS_PROXY set for this process (GitHub access).'
           }
 
           function Invoke-Git {
             param([string[]]$GitArgs)
             & git -C $dir -c "safe.directory=$dir" @GitArgs
             if ($LASTEXITCODE -ne 0) {
-              throw "git $($GitArgs -join ' ') 失败（exit=$LASTEXITCODE）。"
+              throw "git $($GitArgs -join ' ') failed (exit=$LASTEXITCODE)."
             }
           }
 
-          Write-Host "[deploy] 目标提交: $expected"
-          Write-Host "[deploy] 部署机仓库: $dir"
+          Write-Host "[deploy] target commit: $expected"
+          Write-Host "[deploy] deploy repo: $dir"
 
           Invoke-Git @('fetch', 'origin', 'dev')
 
           $branchRaw = & git -C $dir -c "safe.directory=$dir" rev-parse --abbrev-ref HEAD
           if ($LASTEXITCODE -ne 0) {
-            throw "读取部署机仓库当前分支失败（exit=$LASTEXITCODE）。"
+            throw "Failed to read current branch of deploy repo (exit=$LASTEXITCODE)."
           }
           $branch = (@($branchRaw)[0]).ToString().Trim()
           if ($branch -ne 'dev') {
-            Write-Host "[deploy] 当前分支为 $branch，切换到 dev。"
+            Write-Host "[deploy] current branch is $branch; switching to dev."
             Invoke-Git @('checkout', 'dev')
           }
 
-          # 只 reset 已跟踪文件；不使用 git clean，保留未跟踪的 backend-java/.env 等本地文件。
+          # Reset tracked files only; no git clean, keep untracked backend-java/.env and local files.
           Invoke-Git @('reset', '--hard', $expected)
 
           $headRaw = & git -C $dir -c "safe.directory=$dir" rev-parse HEAD
           if ($LASTEXITCODE -ne 0) {
-            throw "读取部署机仓库 HEAD 失败（exit=$LASTEXITCODE）。"
+            throw "Failed to read deploy repo HEAD (exit=$LASTEXITCODE)."
           }
           $head = (@($headRaw)[0]).ToString().Trim().ToLowerInvariant()
           if ($head -ne $expected) {
-            throw "部署机仓库 HEAD ($head) 与目标提交 ($expected) 不一致。"
+            throw "Deploy repo HEAD ($head) does not match target commit ($expected)."
           }
-          Write-Host "[deploy] 已更新到 $head"
+          Write-Host "[deploy] updated to $head"
 
           $deployScript = Join-Path $dir 'scripts\ci-deploy.ps1'
           if (-not (Test-Path -LiteralPath $deployScript -PathType Leaf)) {
-            throw "目标提交 $expected 不包含 scripts/ci-deploy.ps1，无法自动部署。请先推送包含部署脚本的提交（首版部署需目标 commit 含该脚本），或登录部署机手动执行 start-docker.bat rebuild。"
+            throw "Target commit $expected does not contain scripts/ci-deploy.ps1; push a commit with the deploy script or run start-docker.bat rebuild manually on the deploy host."
           }
 
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $deployScript -ExpectedSha $expected -RepoDir $dir
           $deployExit = $LASTEXITCODE
           if ($deployExit -ne 0) {
-            throw "scripts/ci-deploy.ps1 执行失败（exit=$deployExit）。"
+            throw "scripts/ci-deploy.ps1 failed (exit=$deployExit)."
           }
 
       - name: Show deploy record
@@ -162,10 +164,11 @@ jobs:
         env:
           DEPLOY_REPO_DIR: ${{ vars.DEPLOY_REPO_DIR }}
         run: |
+          # ASCII-only inline PowerShell (see note above).
           $ErrorActionPreference = 'Continue'
           $dir = $env:DEPLOY_REPO_DIR
           if ([string]::IsNullOrWhiteSpace($dir)) {
-            Write-Host 'DEPLOY_REPO_DIR 未设置，跳过部署记录读取。'
+            Write-Host 'DEPLOY_REPO_DIR is not set; skipping deploy record.'
             exit 0
           }
           $record = Join-Path ($dir.Trim()) 'logs\ci-deploy.json'
@@ -177,5 +180,5 @@ jobs:
               Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "### Deploy record`n$fence.json`n$content`n$fence" -Encoding UTF8
             }
           } else {
-            Write-Host "未找到部署记录: $record"
+            Write-Host "Deploy record not found: $record"
           }
