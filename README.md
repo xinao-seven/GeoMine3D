@@ -680,6 +680,8 @@ Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功�
 
 ## 测试与验证
 
+> 推送 `dev` 或提交 PR 时，GitHub Actions 会自动执行后端测试与前端构建；`dev` 通过后按需自动部署到部署机，详见 [`docs/CI_CD.md`](./docs/CI_CD.md)。
+
 ### 后端测试
 
 ```powershell
@@ -758,6 +760,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $regression
 | [`docs/F2_BVH拾取加速实测.md`](./docs/F2_BVH拾取加速实测.md) | BVH 拾取加速实测数据与结论 |
 | [`docs/F3_LINKAGE_BOOKMARK.md`](./docs/F3_LINKAGE_BOOKMARK.md) | 剖面联动与书签恢复验证 |
 | [`docs/远程调试MCP指南.md`](./docs/远程调试MCP指南.md) | 本机开发调试指南 |
+| [`docs/CI_CD.md`](./docs/CI_CD.md) | GitHub Actions 持续集成（后端测试 + 前端构建）与部署机 self-hosted runner 自动部署说明 |
 | [`tools/settlement/README.md`](./tools/settlement/README.md) | 模拟沉陷场生成、核验与登记脚本 |
 | [`tools/bvh-benchmark/README.md`](./tools/bvh-benchmark/README.md) | BVH 性能基准工具使用说明 |
 | [`GeoMine3D/public/fixtures/README.md`](./GeoMine3D/public/fixtures/README.md) | B—B′ 剖面开发夹具说明 |

@@ -1,0 +1,181 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一 ref 只保留一个进行中的运行：PR 新推送取消旧 run；
+# dev 分支 push 不取消正在进行的部署，避免 Docker 镜像重建中途被打断。
+concurrency:
+  group: ci-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (mvn test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend-java/pom.xml
+
+      # Testcontainers（MySQL / Redis）直接使用 ubuntu runner 自带的 Docker，
+      # 无需在此 workflow 中额外声明 services。
+      - name: Run backend tests
+        working-directory: backend-java
+        run: mvn -B -ntp test
+
+  frontend:
+    name: Frontend (npm build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: GeoMine3D/package-lock.json
+
+      - name: Install dependencies
+        working-directory: GeoMine3D
+        run: npm ci
+
+      - name: Type-check and build
+        working-directory: GeoMine3D
+        run: npm run build
+
+  deploy:
+    name: Deploy (self-hosted)
+    needs: [backend, frontend]
+    # 仅 dev 分支的 push 或手动触发部署；仓库变量 CD_ENABLED 未设为 true 时安全跳过。
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev' && vars.CD_ENABLED == 'true' }}
+    runs-on: [self-hosted, windows, x64, geomine3d-deploy]
+    timeout-minutes: 40
+    steps:
+      # 不使用 actions/checkout：直接更新部署机既有仓库 checkout，
+      # 保留未跟踪的 backend-java/.env 等本地文件，也不额外拉取大文件到 runner 工作目录。
+      - name: Update deploy checkout and rebuild stack
+        shell: powershell
+        env:
+          DEPLOY_REPO_DIR: ${{ vars.DEPLOY_REPO_DIR }}
+          DEPLOY_PROXY: ${{ vars.DEPLOY_PROXY }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
+            $PSNativeCommandUseErrorActionPreference = $false
+          }
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          [Console]::OutputEncoding = $utf8
+          $OutputEncoding = $utf8
+
+          $dir = $env:DEPLOY_REPO_DIR
+          if ([string]::IsNullOrWhiteSpace($dir)) {
+            throw '仓库变量 DEPLOY_REPO_DIR 未设置或为空。请在 GitHub 仓库 Settings -> Secrets and variables -> Actions -> Variables 中配置部署机仓库 checkout 路径。'
+          }
+          $dir = $dir.Trim().TrimEnd('\', '/')
+          if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+            throw "DEPLOY_REPO_DIR 指向的目录不存在: $dir"
+          }
+          $dir = (Resolve-Path -LiteralPath $dir).Path
+
+          $expected = $env:GITHUB_SHA
+          if ([string]::IsNullOrWhiteSpace($expected)) {
+            throw 'GITHUB_SHA 为空，无法确定目标提交。'
+          }
+          $expected = $expected.Trim().ToLowerInvariant()
+
+          if (-not [string]::IsNullOrWhiteSpace($env:DEPLOY_PROXY)) {
+            $env:HTTP_PROXY = $env:DEPLOY_PROXY
+            $env:HTTPS_PROXY = $env:DEPLOY_PROXY
+            Write-Host '[deploy] 已为当前进程设置 HTTP_PROXY / HTTPS_PROXY（用于 GitHub 访问）。'
+          }
+
+          function Invoke-Git {
+            param([string[]]$GitArgs)
+            & git -C $dir -c "safe.directory=$dir" @GitArgs
+            if ($LASTEXITCODE -ne 0) {
+              throw "git $($GitArgs -join ' ') 失败（exit=$LASTEXITCODE）。"
+            }
+          }
+
+          Write-Host "[deploy] 目标提交: $expected"
+          Write-Host "[deploy] 部署机仓库: $dir"
+
+          Invoke-Git @('fetch', 'origin', 'dev')
+
+          $branchRaw = & git -C $dir -c "safe.directory=$dir" rev-parse --abbrev-ref HEAD
+          if ($LASTEXITCODE -ne 0) {
+            throw "读取部署机仓库当前分支失败（exit=$LASTEXITCODE）。"
+          }
+          $branch = (@($branchRaw)[0]).ToString().Trim()
+          if ($branch -ne 'dev') {
+            Write-Host "[deploy] 当前分支为 $branch，切换到 dev。"
+            Invoke-Git @('checkout', 'dev')
+          }
+
+          # 只 reset 已跟踪文件；不使用 git clean，保留未跟踪的 backend-java/.env 等本地文件。
+          Invoke-Git @('reset', '--hard', $expected)
+
+          $headRaw = & git -C $dir -c "safe.directory=$dir" rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) {
+            throw "读取部署机仓库 HEAD 失败（exit=$LASTEXITCODE）。"
+          }
+          $head = (@($headRaw)[0]).ToString().Trim().ToLowerInvariant()
+          if ($head -ne $expected) {
+            throw "部署机仓库 HEAD ($head) 与目标提交 ($expected) 不一致。"
+          }
+          Write-Host "[deploy] 已更新到 $head"
+
+          $deployScript = Join-Path $dir 'scripts\ci-deploy.ps1'
+          if (-not (Test-Path -LiteralPath $deployScript -PathType Leaf)) {
+            throw "目标提交 $expected 不包含 scripts/ci-deploy.ps1，无法自动部署。请先推送包含部署脚本的提交（首版部署需目标 commit 含该脚本），或登录部署机手动执行 start-docker.bat rebuild。"
+          }
+
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $deployScript -ExpectedSha $expected -RepoDir $dir
+          $deployExit = $LASTEXITCODE
+          if ($deployExit -ne 0) {
+            throw "scripts/ci-deploy.ps1 执行失败（exit=$deployExit）。"
+          }
+
+      - name: Show deploy record
+        if: always()
+        shell: powershell
+        env:
+          DEPLOY_REPO_DIR: ${{ vars.DEPLOY_REPO_DIR }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = $env:DEPLOY_REPO_DIR
+          if ([string]::IsNullOrWhiteSpace($dir)) {
+            Write-Host 'DEPLOY_REPO_DIR 未设置，跳过部署记录读取。'
+            exit 0
+          }
+          $record = Join-Path ($dir.Trim()) 'logs\ci-deploy.json'
+          if (Test-Path -LiteralPath $record) {
+            $content = Get-Content -LiteralPath $record -Raw -Encoding UTF8
+            Write-Host $content
+            if ($env:GITHUB_STEP_SUMMARY) {
+              $fence = '```'
+              Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "### Deploy record`n$fence.json`n$content`n$fence" -Encoding UTF8
+            }
+          } else {
+            Write-Host "未找到部署记录: $record"
+          }
