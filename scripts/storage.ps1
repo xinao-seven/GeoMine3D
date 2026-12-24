@@ -11,7 +11,10 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 function Protect-PrivatePath($path) {
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $rights = if (Test-Path -LiteralPath $path -PathType Container) { '(OI)(CI)F' } else { 'F' }
-    icacls $path /inheritance:r /grant:r "*${sid}:$rights" | Out-Null
+    & {
+        $ErrorActionPreference = 'Continue'
+        icacls $path /inheritance:r /grant:r "*${sid}:$rights" *> $null
+    }
     if ($LASTEXITCODE) { throw 'ACL failed' }
     $rules = (Get-Acl -LiteralPath $path).GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
     foreach ($rule in $rules) {
@@ -20,9 +23,14 @@ function Protect-PrivatePath($path) {
         }
     }
 }
-function Invoke-Engine {
-    & docker @args *> $null
+function Read-EngineOutput {
+    # CI redirects the whole script. Keep PS 5.1 stderr out of JSON and check the exit code.
+    $ErrorActionPreference = 'Continue'
+    & docker @args 2>$null
     if ($LASTEXITCODE) { throw "Docker operation failed ($($args[0]))" }
+}
+function Invoke-Engine {
+    Read-EngineOutput @args | Out-Null
 }
 function New-RandomValue {
     $bytes = New-Object byte[] 32
@@ -44,8 +52,7 @@ function Save-Config($lines) {
     }
 }
 function Require-Image($image) {
-    $installed = docker image ls -q $image
-    if ($LASTEXITCODE) { throw 'Cannot inspect image cache' }
+    $installed = Read-EngineOutput image ls -q $image
     if (!$installed) { Invoke-Engine pull $image }
 }
 function Test-Dependencies {
@@ -65,8 +72,7 @@ function Test-Dependencies {
     }
 }
 function Test-StoppedLegacyStack {
-    $names = @(docker ps -a --format '{{.Names}}')
-    if ($LASTEXITCODE) { throw 'Cannot inspect restore target' }
+    $names = @(Read-EngineOutput ps -a --format '{{.Names}}')
     $present = @($services | Where-Object { $names -contains "$prefix-$_" })
     if (!$present.Count) { return $false }
     if ($present.Count -ne $services.Count -or $config -contains 'SECURITY_SCHEMA=1') {
@@ -74,10 +80,10 @@ function Test-StoppedLegacyStack {
     }
     $project = $null
     foreach ($service in $services) {
-        $info = docker inspect "$prefix-$service" | ConvertFrom-Json
+        $info = Read-EngineOutput inspect "$prefix-$service" | ConvertFrom-Json
         $labels = $info.Config.Labels
         if (!$project) { $project = $labels.'com.docker.compose.project' }
-        if ($LASTEXITCODE -or $info.State.Status -ne 'exited' -or
+        if ($info.State.Status -ne 'exited' -or
             $project -notin $prefix,'geomine3d-java' -or $labels.'com.docker.compose.project' -ne $project -or
             $labels.'com.docker.compose.service' -ne $service) {
             throw 'Unexpected restore target. Check project ownership and run down first'
@@ -91,8 +97,7 @@ function Start-OriginalStack {
         if ($service -in 'app','web') { Invoke-Engine start "$prefix-$service" }
         $ready = $false
         for ($attempt = 0; $attempt -lt 90; $attempt++) {
-            $health = docker inspect --format '{{.State.Health.Status}}' "$prefix-$service"
-            if ($LASTEXITCODE) { throw 'Cannot inspect service health' }
+            $health = Read-EngineOutput inspect --format '{{.State.Health.Status}}' "$prefix-$service"
             if ($health -eq 'healthy') { $ready = $true; break }
             Start-Sleep -Seconds 2
         }
@@ -103,8 +108,8 @@ function New-Snapshot {
     $dir = (New-Item -Type Directory -Path (Join-Path $vault ([guid]::NewGuid().ToString()))).FullName
     $stopping = $false
     try {
-        $containers = docker inspect $prefix-mysql $prefix-minio | ConvertFrom-Json
-        if ($LASTEXITCODE -or $containers.Count -ne 2) { throw 'Start the original stack before backup' }
+        $containers = Read-EngineOutput inspect $prefix-mysql $prefix-minio | ConvertFrom-Json
+        if ($containers.Count -ne 2) { throw 'Start the original stack before backup' }
         $mysql = ($containers[0].Mounts | Where-Object Destination -eq '/var/lib/mysql').Name
         $minio = ($containers[1].Mounts | Where-Object Destination -eq '/data').Name
         if (!$mysql -or !$minio) { throw 'Expected two named volumes' }
@@ -148,12 +153,10 @@ function Undo-Storage {
     if ($key -cnotmatch '^[0-9a-f]{32}$') { throw 'Invalid recovery journal' }
     $old = Join-Path $vault "prior-$key"
     # A forced PowerShell exit can leave the isolated rotation helper holding the clone.
-    $helpers = @(docker ps -a --filter "label=geomine.operation=$key" --format '{{.Names}}')
-    if ($LASTEXITCODE) { throw 'Cannot inspect rotation helper' }
+    $helpers = @(Read-EngineOutput ps -a --filter "label=geomine.operation=$key" --format '{{.Names}}')
     if ($helpers -contains "rotate-$key") { Invoke-Engine rm -f "rotate-$key" }
     if ($state.startup) {
-        $ids = @(docker ps -aq --filter "label=com.docker.compose.project=$prefix-secure" --filter "label=geomine.operation=$key")
-        if ($LASTEXITCODE) { throw 'Cannot inspect pending deployment' }
+        $ids = @(Read-EngineOutput ps -aq --filter "label=com.docker.compose.project=$prefix-secure" --filter "label=geomine.operation=$key")
         foreach ($container in $ids) {
             if ($container -cnotmatch '^[0-9a-f]{12,64}$') { throw 'Invalid operation container' }
             Invoke-Engine rm -f -v $container
@@ -166,8 +169,7 @@ function Undo-Storage {
         Remove-Item -LiteralPath $file -Force
     }
     if ($state.legacy) {
-        $names = @(docker ps -a --format '{{.Names}}')
-        if ($LASTEXITCODE) { throw 'Cannot inspect legacy containers' }
+        $names = @(Read-EngineOutput ps -a --format '{{.Names}}')
         foreach ($service in $services) {
             if ($names -contains "$prefix-$service-$key") {
                 Invoke-Engine rename "$prefix-$service-$key" "$prefix-$service"
@@ -175,8 +177,7 @@ function Undo-Storage {
         }
         Start-OriginalStack
     }
-    $volumes = @(docker volume ls -q --filter "label=geomine.operation=$key")
-    if ($LASTEXITCODE) { throw 'Cannot inspect migration volumes' }
+    $volumes = @(Read-EngineOutput volume ls -q --filter "label=geomine.operation=$key")
     foreach ($volume in $volumes) {
         if ($volume -in "geomine-db-$key","geomine-objects-$key") { Invoke-Engine volume rm $volume }
     }
@@ -241,13 +242,11 @@ if ($Action -eq 'Initialize') {
         }
         return
     }
-    $volumes = @(docker volume ls -q)
-    if ($LASTEXITCODE) { throw 'Cannot inspect volumes' }
+    $volumes = @(Read-EngineOutput volume ls -q)
     if (($prefix -eq 'geomine3d-java' -and $volumes -match '^geomine-(db|objects)-') -or $config -match '^(MYSQL_VOLUME|MINIO_VOLUME|SECURITY_SCHEMA)=.+') {
         throw 'Existing managed storage detected; restore config before continuing'
     }
-    $known = @(docker ps -a --filter "name=$prefix-mysql" --format '{{.Names}}')
-    if ($LASTEXITCODE) { throw 'Cannot inspect deployment' }
+    $known = @(Read-EngineOutput ps -a --filter "name=$prefix-mysql" --format '{{.Names}}')
     $legacy = $known -contains "$prefix-mysql" -or [bool]($volumes -match "^${prefix}_(mysql|minio)-data$")
     Test-Dependencies
     if ($legacy) {
@@ -305,7 +304,10 @@ try {
             try {
                 Invoke-Engine exec "rotate-$id" sh -ec 'for i in $(seq 1 90); do mysqladmin -uroot ping --silent && exit 0; sleep 2; done; exit 1'
                 $sql = "ALTER USER 'root'@'localhost' IDENTIFIED BY '$($secret.MYSQL_ROOT_PASSWORD)', 'geomine3d'@'%' IDENTIFIED BY '$($secret.MYSQL_PASSWORD)'; ALTER USER IF EXISTS 'root'@'%' IDENTIFIED BY '$($secret.MYSQL_ROOT_PASSWORD)';"
-                $sql | docker exec -i "rotate-$id" mysql -uroot *> $null
+                & {
+                    $ErrorActionPreference = 'Continue'
+                    $sql | docker exec -i "rotate-$id" mysql -uroot *> $null
+                }
                 if ($LASTEXITCODE) { throw 'MySQL rotation failed on clone' }
             } finally { Invoke-Engine stop "rotate-$id"; Invoke-Engine rm "rotate-$id" }
         }

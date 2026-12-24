@@ -122,7 +122,10 @@ function Ensure-GeoMineDependencies {
     while ((Get-Date) -lt $deadline) {
         $allHealthy = $true
         foreach ($name in $names) {
-            $status = (& $DockerExe inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' $name 2>$null)
+            $status = & {
+                $ErrorActionPreference = 'Continue'
+                & $DockerExe inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' $name 2>$null
+            }
             if ($LASTEXITCODE -ne 0) { $allHealthy = $false; $status = 'missing' }
             $status = ($status | Select-Object -First 1).ToString().Trim()
             if ($status -ne 'healthy') {

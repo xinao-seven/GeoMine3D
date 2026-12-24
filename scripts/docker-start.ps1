@@ -46,6 +46,7 @@ function Resolve-DockerExe {
 
 function Assert-DockerEngine {
     param([string]$DockerExe)
+    $ErrorActionPreference = 'Continue'
     & $DockerExe info *> $null
     if ($LASTEXITCODE -ne 0) {
         throw 'Docker 引擎不可用。请先启动 Docker Desktop，并确认 docker info 成功。'
@@ -120,6 +121,8 @@ function Get-WebUrl {
 
 function Invoke-Compose {
     param([string[]]$ComposeArgs)
+    # CI redirects this script's streams. PS 5.1 can treat Compose progress as an error.
+    $ErrorActionPreference = 'Continue'
     & $script:DockerExe compose -p "$prefix-secure" -f $ComposeFile --env-file $script:EnvFile --profile app @ComposeArgs
     if ($LASTEXITCODE -ne 0) { throw "docker compose 失败（exit=$LASTEXITCODE）" }
 }

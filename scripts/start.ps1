@@ -130,6 +130,7 @@ function Resolve-DockerExe {
 
 function Test-DockerEngine {
     param([string]$DockerExe)
+    $ErrorActionPreference = 'Continue'
     & $DockerExe info *> $null
     if ($LASTEXITCODE -ne 0) {
         throw 'Docker 引擎不可用。请先启动 Docker Desktop，并确认 `docker info` 成功。'
@@ -334,7 +335,10 @@ function Stop-Backend {
 
 function Stop-DockerContainers {
     $dockerExe = Resolve-DockerExe
-    & $dockerExe info *> $null
+    & {
+        $ErrorActionPreference = 'Continue'
+        & $dockerExe info *> $null
+    }
     if ($LASTEXITCODE -ne 0) {
         Write-WarnMsg 'Docker 引擎不可用，容器无需停止。'
         return
@@ -474,7 +478,10 @@ function Write-StatusReport {
     Assert-ProjectLayout
     $psExe = Get-PowerShellExe
     $statusScript = Join-Path $DeliveryDir 'status-guard.ps1'
-    $raw = & $psExe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $BackendDir -Port $BackendPort 2>$null
+    $raw = & {
+        $ErrorActionPreference = 'Continue'
+        & $psExe -NoProfile -ExecutionPolicy Bypass -File $statusScript -ProjectRoot $BackendDir -Port $BackendPort 2>$null
+    }
     $guardExit = $LASTEXITCODE
     $text = ($raw | Out-String).Trim()
     if (-not $text) {

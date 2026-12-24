@@ -115,35 +115,34 @@ jobs:
             Write-Host '[deploy] HTTP_PROXY/HTTPS_PROXY set for this process (GitHub access).'
           }
 
+          $gitExe = (Get-Command git -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
           function Invoke-Git {
             param([string[]]$GitArgs)
-            & git -C $dir -c "safe.directory=$dir" @GitArgs *> $null
+            # PS 5.1 treats redirected progress on stderr as errors under Stop.
+            # Keep Continue local to this function and check the native exit code.
+            $ErrorActionPreference = 'Continue'
+            $output = & $gitExe -C $dir -c "safe.directory=$dir" @GitArgs 2>$null
             if ($LASTEXITCODE -ne 0) {
               throw "git $($GitArgs -join ' ') failed (exit=$LASTEXITCODE)."
             }
+            return $output
           }
 
           Write-Host "[deploy] target commit: $expected"
 
-          Invoke-Git @('fetch', 'origin', 'dev')
+          $null = Invoke-Git @('fetch', 'origin', 'dev')
 
-          $branchRaw = & git -C $dir -c "safe.directory=$dir" rev-parse --abbrev-ref HEAD
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to read current branch of deploy repo (exit=$LASTEXITCODE)."
-          }
+          $branchRaw = Invoke-Git @('rev-parse', '--abbrev-ref', 'HEAD')
           $branch = (@($branchRaw)[0]).ToString().Trim()
           if ($branch -ne 'dev') {
             Write-Host "[deploy] current branch is $branch; switching to dev."
-            Invoke-Git @('checkout', 'dev')
+            $null = Invoke-Git @('checkout', 'dev')
           }
 
           # Reset tracked files only; no git clean, keep untracked backend-java/.env and local files.
-          Invoke-Git @('reset', '--hard', $expected)
+          $null = Invoke-Git @('reset', '--hard', $expected)
 
-          $headRaw = & git -C $dir -c "safe.directory=$dir" rev-parse HEAD
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to read deploy repo HEAD (exit=$LASTEXITCODE)."
-          }
+          $headRaw = Invoke-Git @('rev-parse', 'HEAD')
           $head = (@($headRaw)[0]).ToString().Trim().ToLowerInvariant()
           if ($head -ne $expected) {
             throw "Deploy repo HEAD ($head) does not match target commit ($expected)."

@@ -171,7 +171,10 @@ try {
 
     $recordPath = Join-Path $resolvedRepo 'logs\ci-deploy.json'
 
-    $headRaw = & git -C $resolvedRepo -c "safe.directory=$resolvedRepo" rev-parse HEAD
+    $headRaw = & {
+        $ErrorActionPreference = 'Continue'
+        & git -C $resolvedRepo -c "safe.directory=$resolvedRepo" rev-parse HEAD 2>$null
+    }
     if ($LASTEXITCODE -ne 0) {
         throw "无法读取仓库 HEAD（git exit=$LASTEXITCODE）: $resolvedRepo"
     }
