@@ -1,8 +1,10 @@
-name: geomine3d-java
+name: ${GEOMINE_PREFIX:-geomine3d-java}-secure
 
 services:
   mysql:
-    image: mysql:8.0.44
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
+    image: mysql:8.0.46
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
@@ -23,6 +25,8 @@ services:
       start_period: 20s
 
   redis:
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
     image: redis:7.4.7-alpine
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-redis
     environment:
@@ -35,7 +39,9 @@ services:
       retries: 20
 
   minio:
-    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
+    image: elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -52,31 +58,46 @@ services:
       start_period: 10s
 
   storage-init:
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
     profiles: ["app"]
-    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    image: elestio/minio@sha256:25348a257f1ece1b192f25f6cd9854618fa86422ac87b494b5d4e629c556d4bd
     depends_on:
       minio:
         condition: service_healthy
     environment:
+      BUCKET: ${MINIO_BUCKET:-geomine3d}
       ROOT_USER: ${MINIO_ROOT_USER:?required}
       ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
       APP_USER: ${MINIO_ACCESS_KEY:?required}
       APP_PASSWORD: ${MINIO_SECRET_KEY:?required}
     volumes:
       - ./bucket-policy.json:/policy.json:ro
-    entrypoint: ["/bin/sh", "-ec"]
+    entrypoint: ["/usr/bin/bash", "-euc"]
     command:
       - |
         exec >/dev/null 2>&1
         mc alias set localstore http://minio:9000 "$$ROOT_USER" "$$ROOT_PASSWORD"
-        mc mb --ignore-existing localstore/geomine3d
-        mc anonymous set none localstore/geomine3d
-        mc admin policy create localstore geomine-app /policy.json
+        [[ "$$BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || exit 1
+        mc mb --ignore-existing "localstore/$$BUCKET"
+        mc anonymous set none "localstore/$$BUCKET"
+        policy=$$(< /policy.json)
+        printf '%s' "$${policy//geomine3d/$$BUCKET}" > /tmp/app-policy.json
+        mc admin policy create localstore geomine-app /tmp/app-policy.json
         mc admin user add localstore "$$APP_USER" "$$APP_PASSWORD"
-        mc admin policy attach localstore geomine-app --user "$$APP_USER" ||
-          mc admin user info localstore "$$APP_USER" | grep -w geomine-app
+        if ! mc admin policy attach localstore geomine-app --user "$$APP_USER"; then
+          case "$$(mc admin user info localstore "$$APP_USER")" in
+            *"PolicyName: geomine-app"*) ;;
+            *) exit 1 ;;
+          esac
+        fi
+        mc alias set verify http://minio:9000 "$$APP_USER" "$$APP_PASSWORD"
+        mc stat "verify/$$BUCKET"
+
 
   app:
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
     profiles: ["app"]
     build:
       context: .
@@ -103,6 +124,8 @@ services:
       MINIO_ENDPOINT: http://minio:9000
       JWT_TTL: ${JWT_TTL:-45m}
       JWT_SECRET: ${JWT_SECRET:?required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-geomine3d}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
       JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75}
@@ -118,6 +141,8 @@ services:
     stop_grace_period: 30s
 
   web:
+    labels:
+      geomine.operation: ${GEOMINE_OPERATION:-manual}
     profiles: ["app"]
     build:
       context: ../GeoMine3D

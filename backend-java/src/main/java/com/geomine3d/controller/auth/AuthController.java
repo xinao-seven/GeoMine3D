@@ -36,10 +36,10 @@ public class AuthController {
         String ip = http.getHeader("X-Real-IP");
         if (ip == null) ip = http.getRemoteAddr();
         AuthService.LoginResult result;
+        throttle.check(request.username(), ip);
         try {
-            throttle.check(request.username(), ip);
             result = authService.login(request.username(), request.password());
-            throttle.success(request.username());
+            throttle.success(request.username(), ip);
         } catch (DomainException ex) {
             throttle.failed(request.username(), ip);
             org.slf4j.LoggerFactory.getLogger(AuthController.class).warn("LOGIN_FAILED");

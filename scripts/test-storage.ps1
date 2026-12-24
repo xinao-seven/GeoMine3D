@@ -2,14 +2,35 @@
 $ErrorActionPreference = 'Stop'
 $fixture = Join-Path $PSScriptRoot ('..\backend-java\target\storage-test-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path "$fixture\scripts","$fixture\backend-java" | Out-Null
+New-Item -ItemType Directory -Path "$fixture\GeoMine3D" | Out-Null
+foreach ($dir in 'backend-java','GeoMine3D') {
+    Copy-Item "$PSScriptRoot\..\$dir\Dockerfile" "$fixture\$dir"
+}
 Copy-Item "$PSScriptRoot\storage.ps1" "$fixture\scripts"
+Copy-Item "$PSScriptRoot\..\backend-java\docker-compose.yml" "$fixture\backend-java"
 $scriptPath = "$fixture\scripts\storage.ps1"
 $file = "$fixture\backend-java\.env"
 $vault = "$fixture\backend-java\.recovery"
+$fixturePrefix = if ($env:GEOMINE_PREFIX) { $env:GEOMINE_PREFIX } else { 'geomine3d-java' }
 $global:mockExisting = $false
+$global:mockVolumes = @{}
+$global:mockStartup = 0
+$global:mockFail = $false
 function docker {
     $global:LASTEXITCODE = 0
-    if ($args[0] -eq 'volume' -and $args[1] -eq 'ls' -and $global:mockExisting) { 'geomine3d-java_mysql-data' }
+    if ($args[0] -eq 'volume') {
+        if ($args[1] -eq 'create') { $global:mockVolumes[$args[-1]] = $args[-2] }
+        if ($args[1] -eq 'rm') { $global:mockVolumes.Remove($args[-1]) }
+        if ($args[1] -eq 'ls' -and $args -contains '--filter') {
+            $argsLabel = $args[-1] -replace "^label=",""
+            $global:mockVolumes.Keys | Where-Object { $global:mockVolumes[$_] -eq $argsLabel }
+        } elseif ($args[1] -eq 'ls' -and $global:mockExisting) { "${fixturePrefix}_mysql-data" }
+    }
+    if ($args[0] -eq 'start' -and $args -contains "$fixturePrefix-web") { $global:mockStartup++ }
+    if ($global:mockFail -and $args[0] -eq 'run' -and ($args -match ':/in:ro$')) {
+        $global:LASTEXITCODE = 1
+        return
+    }
     if ($args[0] -eq 'inspect' -and $args[1] -eq '--format') { return 'healthy' }
     if ($args[0] -eq 'inspect') {
         @(
@@ -38,8 +59,29 @@ Set-Content "$backup\db.tar" 'changed'
 $blocked = $false
 try { & $scriptPath Restore -Snapshot $backup } catch { $blocked = $true }
 if (!$blocked -or (Get-FileHash $file).Hash -ne $restored) { throw 'Checksum guard failed' }
-Set-Content $file 'VITE_JAVA_PROJECT_ID=7'
+Set-Content $file 'VITE_JAVA_PROJECT_ID=7','ADMIN_USERNAME=operator','MINIO_BUCKET=custom-models'
 $global:mockExisting = $true
+$before = (Get-FileHash $file).Hash
+$count = $global:mockVolumes.Count
+$starts = $global:mockStartup
+$global:mockFail = $true
+$blocked = $false
+try { & $scriptPath Initialize } catch { $blocked = $true }
+if (!$blocked -or $global:mockVolumes.Count -ne $count -or $global:mockStartup -lt ($starts+2) -or
+    (Get-FileHash $file).Hash -ne $before) { throw 'Failed to undo clone failure' }
+$global:mockFail = $false
+& $scriptPath Initialize -PendingStartup
+& $scriptPath Finalize
+& $scriptPath Rollback
+if ($global:mockVolumes.Count -ne $count -or (Get-FileHash $file).Hash -ne $before) { throw 'Startup rollback failed' }
+# Simulate interrupted startup; next Initialize must recover before creating another pair.
+& $scriptPath Initialize -PendingStartup
 & $scriptPath Initialize
+if ($global:mockVolumes.Count -ne ($count+2)) { throw 'Interrupted startup leaked volumes' }
 if ((Get-Content $file) -notcontains 'VITE_JAVA_PROJECT_ID=7') { throw 'Lost project' }
+& $scriptPath Finalize
+& $scriptPath Initialize
+foreach ($line in 'ADMIN_USERNAME=operator','MINIO_BUCKET=custom-models') {
+    if ((Get-Content $file) -notcontains $line) { throw 'Custom settings changed' }
+}
 Write-Host 'Storage orchestration OK (mock Docker)'

@@ -49,6 +49,19 @@ class AuthApiTest extends AbstractApiTest {
     }
 
     @Test
+    void incorrectCurrentPasswordKeepsSession() throws Exception {
+        String token = adminToken();
+        mockMvc.perform(post("/api/v1/auth/password").header(HttpHeaders.AUTHORIZATION, bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("currentPassword", "wrong",
+                                "newPassword", UUID.randomUUID().toString()))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+        mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void wrongPasswordReturnsInvalidCredentials() throws Exception {
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

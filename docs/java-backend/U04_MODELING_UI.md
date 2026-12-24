@@ -101,13 +101,14 @@
   - 重试生成 `attemptNo+1` / `retryOf` 新任务并成功登记 mock 版本 `8`；
   - SSE 先发当前快照，状态变化推 `progress`，终态推 `done`/`failed` 后关闭。
 
-启动示例：
+历史 U04 分支的启动示例（当前交付路由已关闭建模页，不能作为当前版本验收命令）。在仓库根目录分别打开两个终端：
 
-```bash
-cd GeoMine3D
-VITE_MODELING_MOCK=1 VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 \
-node tools/verify-u04-modeling.mjs
-```
+    cd GeoMine3D
+    VITE_MODELING_MOCK=1 VITE_MODELING_ENABLED=1 VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 npm run dev -- --port 5179
+
+    node tools/verify-u04-modeling.mjs
+
+当前登录与权限测试请在 GeoMine3D 目录运行 node tests/auth.cjs。
 
 ---
 

@@ -58,7 +58,7 @@ public class AuthService {
         AppUser user = me(id);
         if (current == null || current.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
                 || !passwordEncoder.matches(current, user.passwordHash())) {
-            throw new DomainException(ErrorCode.INVALID_CREDENTIALS, "原密码错误");
+            throw DomainException.invalid("原密码错误", java.util.List.of());
         }
         if (next == null || next.isBlank() || next.length() < 12
                 || next.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72

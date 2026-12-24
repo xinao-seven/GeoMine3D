@@ -23,6 +23,25 @@ class AccountSecurityTest {
         limiter.check("bob", "b");
     }
 
+    @Test void rejectedAttemptsDoNotExtendLockOrLockOtherAccounts() {
+        Clock clock = mock(Clock.class);
+        var throttle = new LoginThrottle(clock);
+        var controller = new com.geomine3d.controller.auth.AuthController(mock(AuthService.class), throttle);
+        var http = new org.springframework.mock.web.MockHttpServletRequest();
+        var request = new com.geomine3d.controller.auth.dto.LoginRequest("alice", "wrong");
+        for (int n = 0; n < 5; n++) throttle.failed("alice", http.getRemoteAddr());
+        when(clock.millis()).thenReturn(900L);
+        for (int n = 0; n < 30; n++) {
+            assertThatThrownBy(() -> controller.login(request, http)).isInstanceOf(DomainException.class);
+        }
+        throttle.check("bob", http.getRemoteAddr());
+        when(clock.millis()).thenReturn(1000L);
+        throttle.check("alice", http.getRemoteAddr());
+        throttle.success("alice", http.getRemoteAddr());
+        for (int n = 0; n < 19; n++) throttle.failed("shared" + n, http.getRemoteAddr());
+        throttle.check("alice", http.getRemoteAddr());
+    }
+
     @Test void logoutAndPasswordChangeInvalidateVersions() {
         var users = mock(UserRepository.class);
         var bcrypt = new BCryptPasswordEncoder(4);

@@ -29,7 +29,10 @@ public class LoginThrottle {
     public synchronized void failed(String account, String ip) {
         long now = clock.millis();
         for (String key : keys(account, ip)) {
-            Failure previous = attempts.remove(key);
+            Failure previous = attempts.get(key);
+            // 另一个并发请求可能已触发等待。等待期间不续期。
+            if (previous != null && previous.until > now) continue;
+            attempts.remove(key);
             int count = previous == null || previous.expires < now ? 1 : previous.count + 1;
             int over = count - (key.startsWith("ip:") ? 20 : 5);
             long delay = over < 0 ? 0 : 1000L << Math.min(8, over);
@@ -38,8 +41,8 @@ public class LoginThrottle {
         }
     }
 
-    public synchronized void success(String account) {
-        attempts.remove(keys(account, "")[0]);
+    public synchronized void success(String account, String ip) {
+        for (String key : keys(account, ip)) attempts.remove(key);
     }
 
     private String[] keys(String account, String ip) {

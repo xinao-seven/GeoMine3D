@@ -1,12 +1,12 @@
 /**
- * U04 建模任务冒烟（mock 适配器，无需 Java/Python 后端）。
+ * 历史 U04 建模任务冒烟（仅用于保留建模页面和 mock 适配器的旧分支）。
  *
  * 前置：
  *   cd GeoMine3D
  *   VITE_MODELING_MOCK=1 VITE_MODELING_ENABLED=1 VITE_SECTION_SOURCE=java \
  *   VITE_JAVA_PROJECT_ID=7 npm run dev -- --port 5179
  *
- * 运行：
+ * 运行（另一个终端，从仓库根目录执行）：
  *   node tools/verify-u04-modeling.mjs
  *   U04_BASE=http://localhost:5179 node tools/verify-u04-modeling.mjs
  *

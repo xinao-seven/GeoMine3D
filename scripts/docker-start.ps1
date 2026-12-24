@@ -55,7 +55,8 @@ function Assert-DockerEngine {
 function Resolve-EnvFile {
     $file = Join-Path $BackendDir '.env'
     if ($cmdName -in 'up','start','rebuild','restart') {
-        & "$PSScriptRoot\storage.ps1" Initialize
+        & "$PSScriptRoot\storage.ps1" Initialize -PendingStartup
+        $script:startupPending = $true
     }
     if (!(Test-Path $file)) { throw 'Initialize with rebuild' }
     return $file
@@ -119,7 +120,7 @@ function Get-WebUrl {
 
 function Invoke-Compose {
     param([string[]]$ComposeArgs)
-    & $script:DockerExe compose -f $ComposeFile --env-file $script:EnvFile --profile app @ComposeArgs
+    & $script:DockerExe compose -p "$prefix-secure" -f $ComposeFile --env-file $script:EnvFile --profile app @ComposeArgs
     if ($LASTEXITCODE -ne 0) { throw "docker compose 失败（exit=$LASTEXITCODE）" }
 }
 
@@ -167,6 +168,11 @@ function Invoke-Up {
         $env:ADMIN_BOOTSTRAP_ENABLED = 'false'
         Invoke-Compose -ComposeArgs @('up','-d','--wait','--no-deps','--force-recreate','app','web')
     }
+    if ((Get-HttpStatus -Url $webUrl) -ne 200 -or (Get-HttpStatus -Url $healthUrl) -ne 200) {
+        throw 'Final probes failed'
+    }
+    & "$PSScriptRoot\storage.ps1" Commit
+    $script:startupPending = $false
     Show-Banner -EnvMap $EnvMap
 }
 
@@ -259,12 +265,26 @@ try {
         exit 0
     }
 
+    $prefix = if ($env:GEOMINE_PREFIX) { $env:GEOMINE_PREFIX } else { 'geomine3d-java' }
+    if ($prefix -cnotmatch '^[a-z0-9][a-z0-9-]{1,48}$') { throw 'Invalid stack prefix' }
     $script:DockerExe = Resolve-DockerExe
     Assert-DockerEngine -DockerExe $script:DockerExe
 
     if ($cmdName -eq 'down') {
-        $script:EnvFile = Resolve-EnvFile
-        Invoke-Compose -ComposeArgs @('down', '--remove-orphans')
+        $script:EnvFile = Join-Path $BackendDir '.env'
+        $current = Read-EnvMap -Path $script:EnvFile
+        if ($current['SECURITY_SCHEMA'] -eq '1') {
+            Invoke-Compose -ComposeArgs @('down', '--remove-orphans')
+        } else {
+            $names = @(& $script:DockerExe ps --format '{{.Names}}')
+            if ($LASTEXITCODE) { throw 'Cannot inspect legacy stack' }
+            foreach ($service in 'web','app','mysql','minio','redis') {
+                if ($names -contains "$prefix-$service") {
+                    & $script:DockerExe stop -t 120 "$prefix-$service" | Out-Null
+                    if ($LASTEXITCODE) { throw 'Cannot stop legacy service' }
+                }
+            }
+        }
         Write-Info '容器已停止（数据卷保留）。'
         exit 0
     }
@@ -273,7 +293,7 @@ try {
     $envMap = Read-EnvMap -Path $script:EnvFile
     if ($cmdName -in 'up','start','rebuild','restart') {
         foreach ($name in $envMap.Keys) {
-            if ($name -match '^(ADMIN_|MYSQL_|MINIO_|JWT_|REDIS_)') {
+            if ($name -match '^(ADMIN_|MYSQL_|MINIO_|JWT_|REDIS_|GEOMINE_OPERATION$)') {
                 [Environment]::SetEnvironmentVariable($name, $envMap[$name], 'Process')
             }
         }
@@ -302,7 +322,11 @@ try {
         }
     }
 } catch {
-    Write-Host "[GeoMine3D] 错误: $($_.Exception.Message)" -ForegroundColor Red
+    if ($script:startupPending) {
+        try { & "$PSScriptRoot\storage.ps1" Rollback }
+        catch { Write-WarnMsg 'Rollback incomplete. Check protected journal before retry.' }
+    }
+    Write-Host "[GeoMine3D] 启动或维护失败，请检查服务状态。" -ForegroundColor Red
     Write-Host '[GeoMine3D] 排障: 先确认 Docker Desktop 已启动；配置见 backend-java/.env（模板 .env.docker.example）；日志: start-docker.bat logs。' -ForegroundColor Yellow
     exit 1
 }

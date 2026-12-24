@@ -28,6 +28,11 @@ runInNewContext(js, {
 async function test() {
   await client.signIn('test', '')
   assert.ok(client.account.value.mustChangePassword)
+  status = 400
+  await assert.rejects(client.changePassword('wrong', ''), /改密失败/)
+  assert.ok(client.account.value.mustChangePassword)
+  assert.equal(reloads, 0)
+  status = 200
   await client.changePassword('', '')
   assert.equal(client.account.value, null)
   forced = false
