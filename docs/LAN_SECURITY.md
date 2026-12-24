@@ -10,6 +10,10 @@
        .\scripts\configure-firewall.ps1 -Subnet 192.168.50.0/24
        Get-NetFirewallRule -Group GeoMine3D-LAN | Get-NetFirewallAddressFilter
 
+   普通用户可先执行 `powershell.exe -NoProfile -File scripts/test-firewall.ps1` 检查地址范围和 NetSecurity 参数绑定。执行 `(.\scripts\configure-firewall.ps1 -Subnet 192.168.50.0/24 -Preview).RemoteAddress` 可查看本次 HTTP 拒绝规则的两段 IPv4 范围和 IPv6 全范围。预览和测试均不写入规则。
+
+   若旧版曾报地址前缀无效，使用批准的网段重新执行管理员命令，核对组内四条规则，尤其是 `GeoMine other networks` 的三段地址。脚本仅替换 GeoMine3D-LAN 组内旧规则。另行核查组外手工补建规则、历史 HTTP 80 宽泛放行规则及 Docker 转发规则，确认归属后禁用已废弃的放行项，避免误删其他服务规则。组策略由管理员在策略源处理。最后分别从授权网段、其他网段和 IPv6 客户端验证实际访问结果。
+
 3. 用 Runner 同一受限账户执行下列命令。已有部署先独立备份一次并异机保存。新装跳过 Backup。旧栈默认 Docker 项目为 geomine3d-java，新栈为 geomine3d-java-secure，严禁通过删除 .env 或卷来修复启动失败。
 
        .\scripts\storage.ps1 Backup
