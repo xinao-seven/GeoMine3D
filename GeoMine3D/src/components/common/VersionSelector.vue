@@ -28,7 +28,7 @@
                                     <template v-if="item.sealedAt"> · {{ formatTime(item.sealedAt) }}</template>
                                 </small>
                             </div>
-                            <span class="vs-item-actions" @click.stop @pointerdown.stop>
+                            <span v-if="isAdmin" class="vs-item-actions" @click.stop @pointerdown.stop>
                                 <template v-if="!isActive(item.id)">
                                     <el-button link size="small" class="vs-action-btn"
                                         :loading="busyVersionId === String(item.id) && busyAction === 'activate'"
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { isAdmin } from '@/api/javaClient'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'

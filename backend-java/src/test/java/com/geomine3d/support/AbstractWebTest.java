@@ -67,7 +67,7 @@ public abstract class AbstractWebTest {
     }
 
     protected String adminToken() throws Exception {
-        return login("admin", "Admin@12345");
+        return login("admin", "FixtureOnly-Account-4242");
     }
 
     protected JsonNode json(MvcResult result) throws Exception {

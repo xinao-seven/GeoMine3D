@@ -71,8 +71,7 @@ app:
     jwt:
       # 生产必须通过环境变量覆盖；至少 32 字节（HS256 要求）
       secret: ${JWT_SECRET:}
-      # W1 业主决策：24 小时有效，不续期
-      ttl: 24h
+      ttl: ${JWT_TTL:45m}
   bootstrap:
     admin:
       enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}

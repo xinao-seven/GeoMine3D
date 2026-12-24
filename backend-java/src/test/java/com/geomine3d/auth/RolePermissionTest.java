@@ -16,12 +16,12 @@ class RolePermissionTest {
     }
 
     @Test
-    void editorCanWriteImportPublishRollbackAndBookmarkButNotManageUsers() {
-        assertThat(Role.EDITOR.allows(Permission.PROJECT_WRITE)).isTrue();
+    void editorCanImportAndBookmarkOnly() {
+        assertThat(Role.EDITOR.allows(Permission.PROJECT_WRITE)).isFalse();
         assertThat(Role.EDITOR.allows(Permission.VERSION_WRITE)).isTrue();
         assertThat(Role.EDITOR.allows(Permission.ASSET_WRITE)).isTrue();
-        assertThat(Role.EDITOR.allows(Permission.PUBLISH)).isTrue();
-        assertThat(Role.EDITOR.allows(Permission.ROLLBACK)).isTrue();
+        assertThat(Role.EDITOR.allows(Permission.PUBLISH)).isFalse();
+        assertThat(Role.EDITOR.allows(Permission.ROLLBACK)).isFalse();
         assertThat(Role.EDITOR.allows(Permission.BOOKMARK_WRITE)).isTrue();
         assertThat(Role.EDITOR.allows(Permission.USER_MANAGE)).isFalse();
         // W2 业主裁决：归档权限收紧为仅 ADMIN

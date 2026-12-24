@@ -35,7 +35,7 @@ public class AuditController {
     @GetMapping
     @Operation(summary = "查询项目审计事件",
             description = "按 action 过滤。AUXILIARY_REGISTER 返回版本附属资产补录、重放和失败记录。")
-    @PreAuthorize("@authz.has('PROJECT_READ')")
+    @PreAuthorize("@authz.has('AUDIT_READ')")
     public ApiResponse<List<AuditEventView>> list(
             @PathVariable long projectId,
             @RequestParam(value = "action", required = false) String action,

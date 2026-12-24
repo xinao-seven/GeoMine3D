@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 public class AppUserDO {
     @TableId(type = IdType.AUTO)
     private Long id;
+    private long tokenVersion;
+    private boolean mustChangePassword;
     private String username;
     private String passwordHash;
     private String role;

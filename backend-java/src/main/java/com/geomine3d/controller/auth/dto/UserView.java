@@ -10,6 +10,7 @@ public record UserView(
         String username,
         String role,
         boolean enabled,
+        boolean mustChangePassword,
         Instant createdAt
 ) {
     public static UserView from(AppUser user) {
@@ -18,6 +19,7 @@ public record UserView(
                 user.username(),
                 user.role().name(),
                 user.enabled(),
+                user.mustChangePassword(),
                 user.createdAt());
     }
 }

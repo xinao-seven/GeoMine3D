@@ -56,7 +56,13 @@ public class MybatisUserRepository implements UserRepository {
 
     @Override
     public void update(AppUser user) {
-        mapper.updateById(toDo(user));
+        AppUserDO row = toDo(user);
+        row.setTokenVersion(user.tokenVersion() + 1);
+        if (mapper.update(row, Wrappers.<AppUserDO>lambdaUpdate()
+                .eq(AppUserDO::getId, user.id())
+                .eq(AppUserDO::getTokenVersion, user.tokenVersion())) != 1) {
+            throw new DomainException(ErrorCode.AUTH_REQUIRED, "账户已变更，请重新登录");
+        }
     }
 
     private static AppUser toDomain(AppUserDO row) {
@@ -66,12 +72,14 @@ public class MybatisUserRepository implements UserRepository {
                 row.getPasswordHash(),
                 Role.valueOf(row.getRole()),
                 Boolean.TRUE.equals(row.getEnabled()),
-                UtcTime.toInstant(row.getCreatedAt()));
+                UtcTime.toInstant(row.getCreatedAt()), row.getTokenVersion(), row.isMustChangePassword());
     }
 
     private static AppUserDO toDo(AppUser user) {
         AppUserDO row = new AppUserDO();
         row.setId(user.id() == 0 ? null : user.id());
+        row.setTokenVersion(user.tokenVersion());
+        row.setMustChangePassword(user.mustChangePassword());
         row.setUsername(user.username());
         row.setPasswordHash(user.passwordHash());
         row.setRole(user.role().name());

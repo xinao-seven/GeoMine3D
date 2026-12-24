@@ -56,14 +56,15 @@ app:
       keep-work: false
       network: none
   bootstrap:
+    require-change: false
     admin:
       enabled: true
       username: admin
-      password: Admin@12345
+      password: FixtureOnly-Account-4242
   security:
     jwt:
       secret: test-only-secret-change-me-0123456789abcdef
-      ttl: 24h
+      ttl: 45m
 
 logging:
   level:

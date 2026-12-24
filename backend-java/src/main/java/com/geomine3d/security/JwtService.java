@@ -27,7 +27,7 @@ import java.util.Date;
  * JWT 签发与校验（HS256）。
  *
  * <p>令牌声明：sub=账户 id，username、role 为辅助声明。每次请求仍会回查数据库确认
- * 账户存在且启用，因此禁用账号后旧令牌立即失效。W1 决策：24 小时有效、不续期。</p>
+ * 账户存在且启用，因此禁用账号后旧令牌立即失效。</p>
  */
 @Component
 public class JwtService implements TokenIssuer {
@@ -42,6 +42,9 @@ public class JwtService implements TokenIssuer {
     @Autowired
     public JwtService(AppProperties properties, Clock clock) {
         this(properties.security().jwt().secret(), properties.security().jwt().ttl(), clock);
+        if (ttl.compareTo(Duration.ofMinutes(30)) < 0 || ttl.compareTo(Duration.ofHours(1)) > 0) {
+            throw new IllegalStateException("JWT_TTL must be 30..60 minutes");
+        }
     }
 
     /** 便于单元测试注入固定时钟或不同密钥。 */
@@ -66,6 +69,7 @@ public class JwtService implements TokenIssuer {
         Instant now = clock.instant();
         String token = Jwts.builder()
                 .subject(Long.toString(user.id()))
+                .claim("ver", user.tokenVersion())
                 .claim("username", user.username())
                 .claim("role", user.role().name())
                 .issuedAt(Date.from(now))
@@ -86,7 +90,7 @@ public class JwtService implements TokenIssuer {
             long userId = Long.parseLong(claims.getSubject());
             String username = claims.get("username", String.class);
             Role role = Role.valueOf(claims.get("role", String.class));
-            return new JwtClaims(userId, username, role);
+            return new JwtClaims(userId, username, role, claims.get("ver", Long.class) == null ? -1 : claims.get("ver", Long.class));
         } catch (ExpiredJwtException e) {
             throw new DomainException(ErrorCode.AUTH_REQUIRED, "认证令牌已过期");
         } catch (JwtException | IllegalArgumentException e) {

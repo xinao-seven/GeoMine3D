@@ -200,7 +200,12 @@ class PublicationApiTest extends AbstractApiTest {
 
         createUser(admin, "pub-editor", "Editor@12345", "EDITOR");
         String editor = login("pub-editor", "Editor@12345");
-        publish(editor, projectId, version.path("id").asText(), revision(admin, projectId));
+        mockMvc.perform(post("/api/v1/projects/{p}/versions/{v}/publish", projectId,
+                        version.path("id").asText())
+                        .header(HttpHeaders.AUTHORIZATION, bearer(editor))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("expectedRevision", 1))))
+                .andExpect(status().isForbidden());
 
         // 跨项目：用另一个项目的 URL 发布本项目版本 → 404
         String otherProject = createProject(admin, "publish-other", "Gauss-Kruger")

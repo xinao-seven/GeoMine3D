@@ -22,5 +22,7 @@ public enum Permission {
     PUBLISH,
     ROLLBACK,
     BOOKMARK_WRITE,
+    VERSION_DELETE,
+    AUDIT_READ,
     USER_MANAGE
 }

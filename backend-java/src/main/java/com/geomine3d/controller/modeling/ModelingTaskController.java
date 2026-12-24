@@ -126,7 +126,7 @@ public class ModelingTaskController {
      * <p>只读；按事件发生顺序返回，detail 中保留版本、导入运行与错误定位信息。</p>
      */
     @GetMapping("/{taskId}/audit")
-    @PreAuthorize("@authz.has('PROJECT_READ')")
+    @PreAuthorize("@authz.has('AUDIT_READ')")
     public ApiResponse<List<AuditEventView>> audit(@PathVariable long projectId,
                                                    @PathVariable long taskId) {
         return ApiResponse.of(taskService.auditChain(projectId, taskId).stream()

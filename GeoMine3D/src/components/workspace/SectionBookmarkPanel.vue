@@ -7,14 +7,14 @@
             </i>
         </header>
 
-        <div class="bm-save">
+        <div v-if="canEdit" class="bm-save">
             <el-input v-model="bookmark.name" size="small" placeholder="书签名称" :disabled="bookmark.saving"
                 @keyup.enter="save" />
             <button class="bm-save-btn" :disabled="bookmark.saving" @click="save">
                 {{ editingName ? '覆盖' : '保存' }}
             </button>
         </div>
-        <p class="bm-hint">同名覆盖。保存端点、保留侧、竖向倍率、相机位姿与图层状态。</p>
+        <p v-if="canEdit" class="bm-hint">同名覆盖。保存端点、保留侧、竖向倍率、相机位姿与图层状态。</p>
 
         <ul v-if="bookmark.list.length" class="bm-list">
             <li v-for="item in bookmark.list" :key="item.id"
@@ -23,7 +23,7 @@
                     <b>{{ item.name }}</b>
                     <small>{{ formatLine(item) }}</small>
                 </button>
-                <button class="bm-del" title="删除书签" @click="remove(item.id)">×</button>
+                <button v-if="canEdit" class="bm-del" title="删除书签" @click="remove(item.id)">×</button>
             </li>
         </ul>
         <p v-else-if="bookmark.loading" class="bm-empty">书签加载中…</p>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { canEdit } from '@/api/javaClient'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'

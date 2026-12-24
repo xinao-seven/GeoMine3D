@@ -74,7 +74,7 @@ public class VersionController {
      * 活动版本、资源源版本、最后一个版本与进行中的建模任务冲突均返回 409。
      */
     @DeleteMapping("/{versionId}")
-    @PreAuthorize("@authz.has('VERSION_WRITE')")
+    @PreAuthorize("@authz.has('VERSION_DELETE')")
     public ResponseEntity<Void> delete(@PathVariable long projectId, @PathVariable long versionId) {
         versionDeletionService.delete(projectId, versionId,
                 SecurityContextUsers.currentUserId());

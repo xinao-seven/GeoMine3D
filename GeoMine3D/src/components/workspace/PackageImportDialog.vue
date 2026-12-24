@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="pi-field pi-check">
-                    <el-checkbox v-model="setActive" :disabled="busy">导入后设为活动版本</el-checkbox>
+                    <el-checkbox v-if="isAdmin" v-model="setActive" :disabled="busy">导入后设为活动版本</el-checkbox>
                     <span class="pi-hint">勾选后在导入校验成功后调用发布接口，使新版本成为项目活动版本。</span>
                 </div>
 
@@ -127,6 +127,7 @@
 </template>
 
 <script setup lang="ts">
+import { isAdmin } from '@/api/javaClient'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'

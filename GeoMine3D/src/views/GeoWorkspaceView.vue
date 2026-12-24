@@ -47,7 +47,7 @@
                 </div>
 
                 <VersionSelector v-if="context.isJava && !context.isLocal" compact />
-                <button v-if="context.isJava && !context.isLocal" class="tb-btn import-btn" type="button"
+                <button v-if="context.isJava && !context.isLocal && canEdit" class="tb-btn import-btn" type="button"
                     title="手动导入模型包 ZIP" @click="importOpen = true">
                     <el-icon><Upload /></el-icon>
                     <span>导入模型</span>
@@ -56,6 +56,8 @@
                 <span class="tb-spacer"></span>
             </div>
             <div class="tb-actions">
+                <button class="tb-btn" title="修改密码" @click="changing = true">{{ account?.username }}</button>
+                <button class="tb-btn" @click="signOut">退出</button>
                 <button v-if="showSweepControl" class="tb-btn"
                     @click="toggleSweep">
                     {{ animation.sweep.playing ? '暂停扫掠' : '播放扫掠' }}
@@ -256,6 +258,7 @@
 </template>
 
 <script setup lang="ts">
+import { account, canEdit, changing, signOut } from '@/api/javaClient'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'

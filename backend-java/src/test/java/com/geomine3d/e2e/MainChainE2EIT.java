@@ -62,7 +62,7 @@ class MainChainE2EIT extends AbstractApiTest {
         report.put("checks", checks);
 
         // 1. ADMIN 登录
-        JsonNode login = loginBody("admin", "Admin@12345");
+        JsonNode login = loginBody("admin", "FixtureOnly-Account-4242");
         String token = login.path("data").path("accessToken").asText();
         JsonNode user = login.path("data").path("user");
         assertThat(user.path("role").asText()).isEqualTo("ADMIN");

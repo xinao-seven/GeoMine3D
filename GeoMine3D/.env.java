@@ -15,8 +15,3 @@ VITE_JAVA_VERSION_ID=
 
 # 开发调试界面（默认关闭；静态构建不启用调试桥）
 # VITE_DEBUG_UI=false
-
-# 鉴权：优先使用 VITE_JAVA_TOKEN；否则用用户名/密码登录换取 JWT。
-# 密码不要提交到仓库，放在 .env.java.local（.gitignore 的 *.local 已覆盖）。
-VITE_JAVA_USERNAME=admin
-VITE_JAVA_PASSWORD=

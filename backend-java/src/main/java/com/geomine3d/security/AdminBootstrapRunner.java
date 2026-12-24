@@ -17,7 +17,7 @@ import java.time.Instant;
 /**
  * 启动时创建初始 ADMIN（对应 Q08 业主决策：由配置/启动脚本创建）。
  *
- * <p>幂等：若同名账户已存在则不改动（不会重置密码、不会提权已有账户）。
+ * <p>幂等：仅轮换一次迁移前的启用管理员，禁止提权。
  * 生产环境应通过 ADMIN_USERNAME / ADMIN_PASSWORD 环境变量注入。</p>
  */
 @Component
@@ -25,6 +25,8 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrapRunner.class);
 
+    @org.springframework.beans.factory.annotation.Value("${app.bootstrap.require-change:true}")
+    private boolean requireChange = true;
     private final AppProperties properties;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -47,15 +49,23 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         }
         String username = admin.username() == null || admin.username().isBlank()
                 ? "admin" : admin.username().trim();
-        if (userRepository.findByUsername(username).isPresent()) {
-            log.info("初始 ADMIN 账户已存在，跳过创建: {}", username);
-            return;
+        boolean production = requireChange;
+        AppUser existing = userRepository.findByUsername(username).orElse(null);
+        if (existing != null && (!production || existing.tokenVersion() != 0)) return;
+        if (admin.password() == null || admin.password().length() < (production ? 32 : 8)) {
+            throw new IllegalStateException("Invalid bootstrap password");
         }
-        if (admin.password() == null || admin.password().length() < 8) {
-            throw new IllegalStateException("ADMIN_PASSWORD 至少需要 8 个字符");
+        String hash = passwordEncoder.encode(admin.password());
+        if (existing == null) {
+            userRepository.insert(new AppUser(0, username, hash, Role.ADMIN, true, Instant.now(clock),
+                    1, production));
+        } else {
+            if (existing.role() != Role.ADMIN || !existing.enabled()) {
+                throw new IllegalStateException("Check bootstrap administrator account");
+            }
+            userRepository.update(new AppUser(existing.id(), username, hash, Role.ADMIN, true,
+                    existing.createdAt(), existing.tokenVersion(), true));
         }
-        userRepository.insert(new AppUser(0, username,
-                passwordEncoder.encode(admin.password()), Role.ADMIN, true, Instant.now(clock)));
-        log.info("已创建初始 ADMIN 账户: {}", username);
+        log.info("ADMIN_BOOTSTRAP completed");
     }
 }

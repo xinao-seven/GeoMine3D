@@ -10,13 +10,9 @@
  * 首版兼容：
  * - `JAVA_PROJECT_ID` / `JAVA_VERSION_ID` 仍导出为环境变量默认值，
  *   旧组件/脚本可以继续 import；
- * - `VITE_JAVA_API_BASE`、`VITE_JAVA_TOKEN`、用户名/密码登录逻辑不变。
  */
 import {
-    ENV_JAVA_PASSWORD,
     ENV_JAVA_PROJECT_ID,
-    ENV_JAVA_TOKEN,
-    ENV_JAVA_USERNAME,
     ENV_JAVA_VERSION_ID,
     JAVA_API_BASE,
     readEnv,
@@ -30,59 +26,68 @@ export { JAVA_API_BASE, readEnv }
 export const JAVA_PROJECT_ID = ENV_JAVA_PROJECT_ID
 export const JAVA_VERSION_ID = ENV_JAVA_VERSION_ID
 
-const JAVA_USERNAME = ENV_JAVA_USERNAME
-const JAVA_PASSWORD = ENV_JAVA_PASSWORD
-const JAVA_STATIC_TOKEN = ENV_JAVA_TOKEN
 
-let accessToken: string | null = JAVA_STATIC_TOKEN || null
-let loginPromise: Promise<string> | null = null
+import { computed, shallowRef } from 'vue'
+import { ElMessage } from 'element-plus'
 
-/** 登录取 JWT；并发调用共享同一次请求 */
-export async function javaLogin(): Promise<string> {
-    if (accessToken) return accessToken
-    if (loginPromise) return loginPromise
-    if (!JAVA_PASSWORD) {
-        throw new Error(
-            'Java 数据源缺少凭据：请设置 VITE_JAVA_TOKEN，或 VITE_JAVA_USERNAME / VITE_JAVA_PASSWORD',
-        )
+interface Account { username: string; role: 'ADMIN' | 'EDITOR' | 'VIEWER'; mustChangePassword: boolean }
+export const changing = shallowRef(false)
+export const account = shallowRef<Account | null>(null)
+export const canEdit = computed(() => ['ADMIN', 'EDITOR'].includes(account.value?.role ?? ''))
+export const isAdmin = computed(() => account.value?.role === 'ADMIN')
+let accessToken = ''
+let expiry: number | undefined
+
+function clearLogin() {
+    window.clearTimeout(expiry)
+    changing.value = false
+    account.value = null
+    accessToken = ''
+}
+
+// 身份请求不进入业务请求记录，避免捕获密码。
+async function auth(path: string, payload?: object) {
+    const response = await fetch(JAVA_API_BASE + '/auth/' + path, {
+        method: payload ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) },
+        body: payload ? JSON.stringify(payload) : undefined,
+        cache: 'no-store',
+    })
+    if (!response.ok) {
+        if (response.status === 401 && path !== 'login') clearLogin()
+        throw new Error(path === 'password' ? '改密失败，请检查原密码和新密码' : '登录失败，请检查账号密码或稍后重试')
     }
-    loginPromise = (async () => {
-        recordJavaRequest({
-            method: 'POST', path: '/auth/login',
-            body: JSON.stringify({ username: JAVA_USERNAME, password: JAVA_PASSWORD }),
-            clientBase: JAVA_API_BASE, login: true,
-        })
-        const response = await fetch(`${JAVA_API_BASE}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ username: JAVA_USERNAME, password: JAVA_PASSWORD }),
-        })
-        const body = await response.json().catch(() => null)
-        if (!response.ok) {
-            throw new ApiError({
-                status: response.status,
-                code: body?.code ?? null,
-                traceId: body?.traceId ?? null,
-                detail: body?.message ?? response.statusText,
-                path: '/auth/login',
-            })
-        }
-        const token = body?.data?.accessToken
-        if (typeof token !== 'string' || !token) {
-            throw new Error('Java 登录响应缺少 accessToken')
-        }
-        accessToken = token
-        return token
-    })()
+    return (await response.json()).data
+}
+
+export async function signIn(username: string, password: string) {
+    clearLogin()
     try {
-        return await loginPromise
-    } finally {
-        loginPromise = null
+        const session = await auth('login', { username, password })
+        accessToken = session.accessToken
+        account.value = await auth('me')
+        expiry = window.setTimeout(() => location.reload(), session.expiresInSeconds * 1000)
+    } catch (error) {
+        clearLogin()
+        throw error
     }
 }
 
+export async function signOut() {
+    const pending = auth('logout', {})
+    clearLogin()
+    try { await pending } catch { ElMessage.warning('服务器未确认撤销') }
+    finally { location.reload() }
+}
+
+export async function changePassword(currentPassword: string, newPassword: string) {
+    await auth('password', { currentPassword, newPassword })
+    clearLogin()
+    location.reload()
+}
+
 /**
- * 带 JWT 的 Java 原始 fetch：只负责鉴权、401 重登与上下文取消，不解析响应体。
+ * 带 JWT 的 Java 原始 fetch：只负责鉴权、401 退出与上下文取消，不解析响应体。
  *
  * 抽出来的原因：剖面/书签读 JSON，而资产 GLB 是二进制（`variant=render`），
  * 两条路径共用同一份登录态与重登逻辑。`init.signal` 与上下文信号合并后透传，
@@ -110,11 +115,14 @@ export async function javaFetch(path: string, init: RequestInit = {}): Promise<R
     }
 
     try {
-        let response = await send(await javaLogin())
-        if (response.status === 401 && !JAVA_STATIC_TOKEN) {
-            accessToken = null
-            response = await send(await javaLogin())
+        const token = accessToken
+        if (!token) throw new Error('请先登录')
+        const response = await send(token)
+        if (response.status === 401 && token === accessToken) {
+            clearLogin()
+            location.reload()
         }
+        if (response.status === 403) ElMessage.error('权限不足，请联系管理员')
         return response
     } catch (error) {
         // 取消请求保持 AbortError 语义，避免界面把“切上下文”显示成失败
@@ -140,7 +148,7 @@ async function javaResponseError(path: string, response: Response): Promise<ApiE
  * 带 JWT 的 Java 请求，统一解包 `{data}` 信封并保留 traceId。
  *
  * `init.signal` 会与上下文信号合并，剖面联动用它来取消已经过期的请求。
- * 401 只在“用户名/密码模式”自动重登一次；静态令牌过期需人工更换。
+ * 401 返回登录界面。
  */
 export async function javaRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await javaFetch(path, init)

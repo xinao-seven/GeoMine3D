@@ -1,0 +1,3 @@
+ALTER TABLE app_users
+    ADD COLUMN token_version BIGINT NOT NULL DEFAULT 0,
+    ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE;

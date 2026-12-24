@@ -185,7 +185,7 @@ class VersionDeletionApiTest extends AbstractApiTest {
     }
 
     @Test
-    void viewerForbiddenEditorAndAdminCanDelete() throws Exception {
+    void onlyAdminCanDelete() throws Exception {
         String admin = adminToken();
         String projectId = createProject(admin, "del-rbac", "Gauss-Kruger").path("id").asText();
         JsonNode v1 = importVersion(admin, projectId, pkg("rbac-1", 38, true), null);
@@ -203,12 +203,12 @@ class VersionDeletionApiTest extends AbstractApiTest {
         String editor = login("del-editor", "Editor@12345");
         mockMvc.perform(delete(VERSION, projectId, v1.path("id").asText())
                         .header(HttpHeaders.AUTHORIZATION, bearer(editor)))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isForbidden());
         mockMvc.perform(delete(VERSION, projectId, v2.path("id").asText())
                         .header(HttpHeaders.AUTHORIZATION, bearer(admin)))
                 .andExpect(status().isNoContent());
         assertThat(count("SELECT COUNT(*) FROM model_versions WHERE project_id = ?", projectId))
-                .isEqualTo(1);
+                .isEqualTo(2);
         assertThat(count("SELECT COUNT(*) FROM model_versions WHERE id = ?",
                 v3.path("id").asLong())).isEqualTo(1);
     }

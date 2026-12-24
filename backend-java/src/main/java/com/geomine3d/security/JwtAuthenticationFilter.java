@@ -53,10 +53,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 JwtClaims claims = jwtService.parse(token);
                 AppUser user = userRepository.findById(claims.userId()).orElse(null);
-                if (user == null || !user.enabled()) {
+                if (user == null || !user.enabled() || user.tokenVersion() != claims.tokenVersion()
+                        || (user.mustChangePassword() && !List.of("/api/v1/auth/me",
+                                "/api/v1/auth/password", "/api/v1/auth/logout").contains(request.getRequestURI()))) {
                     SecurityContextHolder.clearContext();
                     authenticationEntryPoint.commence(request, response,
-                            new BadCredentialsException("账户不存在或已禁用"));
+                            new BadCredentialsException("请重新登录或修改初始密码"));
                     return;
                 }
                 AuthenticatedUser principal = new AuthenticatedUser(user.id(), user.username(), user.role());

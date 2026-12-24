@@ -27,14 +27,14 @@ class AuthApiTest extends AbstractApiTest {
     private static final String WRONG_SECRET = "attacker-secret-key-0123456789abcdef";
 
     @Test
-    void loginReturns24HourBearerTokenAndMeWorks() throws Exception {
+    void loginReturnsShortLivedBearerTokenAndMeWorks() throws Exception {
         MvcResult login = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                Map.of("username", "admin", "password", "Admin@12345"))))
+                                Map.of("username", "admin", "password", "FixtureOnly-Account-4242"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.data.expiresInSeconds").value(86_400))
+                .andExpect(jsonPath("$.data.expiresInSeconds").value(2700))
                 .andExpect(jsonPath("$.data.user.username").value("admin"))
                 .andExpect(jsonPath("$.data.user.role").value("ADMIN"))
                 .andReturn();
@@ -158,5 +158,13 @@ class AuthApiTest extends AbstractApiTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("X-Trace-Id", traceId))
                 .andExpect(jsonPath("$.traceId").value(traceId));
+    }
+    @Test
+    void logoutRevokesBearer() throws Exception {
+        String token = adminToken();
+        mockMvc.perform(post("/api/v1/auth/logout").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isUnauthorized());
     }
 }

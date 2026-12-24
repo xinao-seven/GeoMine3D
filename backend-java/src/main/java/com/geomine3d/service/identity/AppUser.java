@@ -11,17 +11,23 @@ public record AppUser(
         String passwordHash,
         Role role,
         boolean enabled,
-        Instant createdAt
+        Instant createdAt,
+        long tokenVersion,
+        boolean mustChangePassword
 ) {
+    public AppUser(long id, String username, String passwordHash, Role role, boolean enabled, Instant createdAt) {
+        this(id, username, passwordHash, role, enabled, createdAt, 0, false);
+    }
+
     public AppUser withRole(Role newRole) {
-        return new AppUser(id, username, passwordHash, newRole, enabled, createdAt);
+        return new AppUser(id, username, passwordHash, newRole, enabled, createdAt, tokenVersion, mustChangePassword);
     }
 
     public AppUser withEnabled(boolean newEnabled) {
-        return new AppUser(id, username, passwordHash, role, newEnabled, createdAt);
+        return new AppUser(id, username, passwordHash, role, newEnabled, createdAt, tokenVersion, mustChangePassword);
     }
 
     public AppUser withPasswordHash(String newHash) {
-        return new AppUser(id, username, newHash, role, enabled, createdAt);
+        return new AppUser(id, username, newHash, role, enabled, createdAt, tokenVersion, mustChangePassword);
     }
 }

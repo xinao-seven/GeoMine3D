@@ -57,7 +57,9 @@ public class UserService {
         }
         AppUser user = new AppUser(0, normalized, passwordEncoder.encode(rawPassword), role, true,
                 Instant.now(clock));
-        return userRepository.insert(user);
+        AppUser created = userRepository.insert(user);
+        org.slf4j.LoggerFactory.getLogger(UserService.class).info("USER_CREATE id={}", created.id());
+        return created;
     }
 
     public AppUser update(long id, Role role, Boolean enabled, String rawPassword) {
@@ -70,15 +72,16 @@ public class UserService {
             newHash = passwordEncoder.encode(rawPassword);
         }
         AppUser updated = new AppUser(current.id(), current.username(), newHash, newRole, newEnabled,
-                current.createdAt());
+                current.createdAt(), current.tokenVersion(), current.mustChangePassword());
         userRepository.update(updated);
+        org.slf4j.LoggerFactory.getLogger(UserService.class).info("USER_UPDATE id={}", id);
         return updated;
     }
 
     private void validatePassword(String rawPassword) {
         if (rawPassword == null
                 || rawPassword.length() < MIN_PASSWORD_LENGTH
-                || rawPassword.length() > MAX_PASSWORD_LENGTH) {
+                || rawPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_PASSWORD_LENGTH) {
             throw DomainException.invalid("密码长度必须在 " + MIN_PASSWORD_LENGTH + ".."
                             + MAX_PASSWORD_LENGTH + " 之间",
                     List.of(FieldIssue.of("password", "LENGTH_RANGE")));

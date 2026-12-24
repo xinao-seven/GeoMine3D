@@ -16,13 +16,21 @@
  * 运行时配置优先于构建期 `import.meta.env`，避免把管理员口令打进 JS 包。
  */
 export function readEnv(key: string): string {
+    const config: Record<string, string | undefined> = {
+        VITE_JAVA_API_BASE: import.meta.env.VITE_JAVA_API_BASE,
+        VITE_JAVA_PROJECT_ID: import.meta.env.VITE_JAVA_PROJECT_ID,
+        VITE_JAVA_VERSION_ID: import.meta.env.VITE_JAVA_VERSION_ID,
+        VITE_SECTION_SOURCE: import.meta.env.VITE_SECTION_SOURCE,
+        VITE_DEBUG_UI: import.meta.env.VITE_DEBUG_UI,
+    }
+    if (!Object.hasOwn(config, key)) return ''
     if (typeof window !== 'undefined') {
         const runtime = (window as unknown as { __GEOMINE_RUNTIME_CONFIG__?: Record<string, unknown> })
             .__GEOMINE_RUNTIME_CONFIG__
         const value = runtime?.[key]
         if (typeof value === 'string' && value.trim()) return value.trim()
     }
-    const value = (import.meta.env as Record<string, unknown>)[key]
+    const value = config[key]
     return typeof value === 'string' ? value.trim() : ''
 }
 
@@ -43,8 +51,3 @@ export const ENV_JAVA_PROJECT_ID = readEnv('VITE_JAVA_PROJECT_ID')
 
 /** 环境变量里的默认固定版本 ID（可空；空时由项目 activeVersionId 解析） */
 export const ENV_JAVA_VERSION_ID = readEnv('VITE_JAVA_VERSION_ID')
-
-/** Java 登录凭据：优先静态令牌，否则用用户名/密码换取 JWT */
-export const ENV_JAVA_USERNAME = readEnv('VITE_JAVA_USERNAME') || 'admin'
-export const ENV_JAVA_PASSWORD = readEnv('VITE_JAVA_PASSWORD')
-export const ENV_JAVA_TOKEN = readEnv('VITE_JAVA_TOKEN')
