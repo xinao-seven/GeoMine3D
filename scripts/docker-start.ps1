@@ -230,7 +230,7 @@ GeoMine3D 全 Docker 一键启动（仓库根目录）
                 start-docker.bat seed --skip-bookmark
                 start-docker.bat seed --sql-only > borehole_seed.sql
   rebuild       强制重新构建前端（及后端）镜像后启动；更新了前端代码/环境变量时使用
-  down          停止并删除本地容器（保留 MySQL/MinIO 数据卷）
+  down          旧版仅停容器，新版停止并移除容器（保留 MySQL/MinIO 数据卷）
   restart       先 down 再 up（保留数据卷）
   status        输出容器状态并检查前端 / 后端探针
   logs          跟踪 web 与 app 日志

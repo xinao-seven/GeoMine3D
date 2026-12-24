@@ -33,15 +33,21 @@ JWT_TTL 默认 45m，可设 30m 至 60m。刷新页面需重新登录。退出�
 
 运行 .\scripts\storage.ps1 Backup 会短暂停写并重启原容器。检查 readiness 后将 .recovery 下返回的快照目录、当前代码版本、对应镜像（含原 MySQL 镜像）及受限配置一并离线加密保存。快照包含 mysql.sql、db.tar、objects.tar、config、mysql.env、storage.env、image 与 SHA-256 清单。校验和只检查损坏，务必只使用可信备份。定期在隔离的同版本 Docker 环境进行实恢复。
 
-恢复前暂停 CD，保存当前状态。下面的 Restore 校验快照、创建新卷并原子切换配置，保留当前卷。使用原始升级前备份时会重新轮换，引导文件随之更新。受限账户在仓库根执行，替换快照目录。
+恢复前暂停 CD 和人工写入，限制旧端口访问，记录目标快照编号。先另做当前状态的备份，恢复时明确选择目标快照。使用原始升级前备份时会重新轮换，引导文件随之更新。受限账户在仓库根逐条执行，每一步成功后再继续。
 
     .\scripts\storage.ps1 Backup
     .\start-docker.bat down
     .\scripts\storage.ps1 Restore -Snapshot .\backend-java\.recovery\<快照编号>
     .\start-docker.bat rebuild
 
+旧版配置下，down 只停止五个容器。Restore 核对停机状态、Compose 项目和服务归属，将原容器改名并保留原卷。若只有部分同名容器、仍有运行中的容器或归属不符，先人工核对，禁止强删。新版配置下，down 移除应用栈容器，原数据卷保留。
+
+Restore 将指定快照还原到新卷并切换配置，提示 Restore prepared 时还未完成。此时不要改动 .env 或再次 Restore。rebuild 会核对操作编号和卷绑定，继续启动该快照，最终 HTTP 探针通过后才清除 pending 日志。核验项目、版本和对象与目标快照一致，再恢复写入和 CD。
+
+恢复中断时，若配置已写入，可重新执行 rebuild 继续，或运行 .\scripts\storage.ps1 Rollback 放弃此次恢复。恢复或启动失败时，脚本回退配置并清理本次创建的卷。完整的旧版容器会恢复原名并启动。若恢复前为新版且 down 已移除容器，回退后执行 .\start-docker.bat up 让原卷重新上线。若 Docker 不可用，先恢复引擎，确认无并发操作，再执行 Rollback 并核查服务。
+
 若原栈已不可用，跳过无法执行的 Backup，先离线保存故障卷和配置。首次 rebuild 在最终 HTTP 探针通过前保留受限的 pending 日志。迁移或启动失败时，脚本按本次操作标签移除新容器，恢复原配置和容器名，依次启动旧服务并检查健康，清理本次新建的卷和初始密码。完整快照保留。旧版 .env 下 down 仅停止原容器，保留其元数据。回退会恢复旧版端口，请事先限制网络访问。
 
-若进程中断，确认没有其他部署运行后重新执行 rebuild，脚本先恢复未完成操作。也可单独执行 .\scripts\storage.ps1 Rollback。若旧栈健康检查失败，保留受限日志及卷，先修复旧栈再重试。成功切换后旧容器带操作编号保持停止，原数据卷仍在。若必须回旧版，在隔离网络内切回升级前提交、恢复原受限 .env 和旧镜像绑定的原卷，禁止旧版直连已迁移卷或向内网重新开放旧端口。切换后新增的数据需另行对账。不要使用 down -v、volume prune 或清理未跟踪文件。
+首次升级中断时，确认没有其他部署运行后重新执行 rebuild，脚本先回退未完成的迁移。若旧栈健康检查失败，保留受限日志及卷，先修复旧栈再重试。成功切换后旧容器带操作编号保持停止，原数据卷仍在。若必须回旧版，在隔离网络内切回升级前提交、恢复原受限 .env 和旧镜像绑定的原卷，禁止旧版直连已迁移卷或向内网重新开放旧端口。切换后新增的数据需另行对账。不要使用 down -v、volume prune 或清理未跟踪文件。
 
 本地 JVM 开发使用 start.bat 和显式 compose.dev.yml，仅回环映射依赖端口。与生产实例分开运行。开发模式首次创建管理员后执行 .\scripts\storage.ps1 Finalize 并重启，生产脚本自动完成这一步。脚本逻辑可用 powershell -File scripts/test-storage.ps1 检查，该测试模拟 Docker，不能替代真实恢复演练。

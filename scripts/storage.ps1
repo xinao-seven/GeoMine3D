@@ -6,6 +6,7 @@ $vault = Join-Path $backend '.recovery'
 $prefix = if ($env:GEOMINE_PREFIX) { $env:GEOMINE_PREFIX } else { 'geomine3d-java' }
 if ($prefix -cnotmatch '^[a-z0-9][a-z0-9-]{1,48}$') { throw 'Invalid stack prefix' }
 $journal = Join-Path $vault "pending-$prefix.json"
+$services = 'mysql','minio','redis','app','web'
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Protect-PrivatePath($path) {
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -55,7 +56,7 @@ function Test-Dependencies {
     if ($images.Count -ne 3) { throw 'Check pinned dependency images' }
     foreach ($image in $images) { Require-Image $image }
     Require-Image alpine:3.21.5
-    if ($PendingStartup) {
+    if ($PendingStartup -or $Action -eq 'Restore') {
         foreach ($dockerfile in "$backend\Dockerfile","$backend\..\GeoMine3D\Dockerfile") {
             foreach ($line in Get-Content -LiteralPath $dockerfile) {
                 if ($line -match '^FROM (\S+)') { Require-Image $Matches[1] }
@@ -63,9 +64,30 @@ function Test-Dependencies {
         }
     }
 }
+function Test-StoppedLegacyStack {
+    $names = @(docker ps -a --format '{{.Names}}')
+    if ($LASTEXITCODE) { throw 'Cannot inspect restore target' }
+    $present = @($services | Where-Object { $names -contains "$prefix-$_" })
+    if (!$present.Count) { return $false }
+    if ($present.Count -ne $services.Count -or $config -contains 'SECURITY_SCHEMA=1') {
+        throw 'Restore requires a complete stopped legacy stack or free container names'
+    }
+    $project = $null
+    foreach ($service in $services) {
+        $info = docker inspect "$prefix-$service" | ConvertFrom-Json
+        $labels = $info.Config.Labels
+        if (!$project) { $project = $labels.'com.docker.compose.project' }
+        if ($LASTEXITCODE -or $info.State.Status -ne 'exited' -or
+            $project -notin $prefix,'geomine3d-java' -or $labels.'com.docker.compose.project' -ne $project -or
+            $labels.'com.docker.compose.service' -ne $service) {
+            throw 'Unexpected restore target. Check project ownership and run down first'
+        }
+    }
+    return $true
+}
 function Start-OriginalStack {
     Invoke-Engine start $prefix-mysql $prefix-minio $prefix-redis
-    foreach ($service in 'mysql','minio','redis','app','web') {
+    foreach ($service in $services) {
         if ($service -in 'app','web') { Invoke-Engine start "$prefix-$service" }
         $ready = $false
         for ($attempt = 0; $attempt -lt 90; $attempt++) {
@@ -146,7 +168,7 @@ function Undo-Storage {
     if ($state.legacy) {
         $names = @(docker ps -a --format '{{.Names}}')
         if ($LASTEXITCODE) { throw 'Cannot inspect legacy containers' }
-        foreach ($service in 'mysql','minio','redis','app','web') {
+        foreach ($service in $services) {
             if ($names -contains "$prefix-$service-$key") {
                 Invoke-Engine rename "$prefix-$service-$key" "$prefix-$service"
             }
@@ -161,6 +183,8 @@ function Undo-Storage {
     foreach ($path in "$vault\initial-$key",$journal,$old) {
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
     }
+    if ($state.legacy) { Write-Host 'Rollback complete. Original stack healthy.' }
+    else { Write-Host 'Storage rollback complete. Check service startup.' }
 }
 if ($Action -eq 'Rollback') { Undo-Storage; return }
 if ($Action -eq 'Commit') {
@@ -180,6 +204,27 @@ if ($Action -eq 'Backup') {
     return
 }
 if (Test-Path -LiteralPath $journal) {
+    $pending = Get-Content -LiteralPath $journal -Raw | ConvertFrom-Json
+    if ($pending.restore) {
+        if ($Action -ne 'Initialize' -or !$PendingStartup) {
+            throw 'Restore awaiting rebuild or explicit Rollback'
+        }
+        # Restore already prepared the selected snapshot. Never replace it with a fresh migration.
+        try {
+            $key = $pending.id
+            if ($key -cnotmatch '^[0-9a-f]{32}$' -or $config -notcontains "GEOMINE_OPERATION=$key" -or
+                $config -notcontains 'SECURITY_SCHEMA=1' -or $config -notcontains "MYSQL_VOLUME=geomine-db-$key" -or
+                $config -notcontains "MINIO_VOLUME=geomine-objects-$key") {
+                throw 'Interrupted restore or changed volume binding'
+            }
+            Invoke-Engine volume inspect "geomine-db-$key" "geomine-objects-$key"
+            Write-Host 'Resuming protected restore until startup probes pass'
+            return
+        } catch {
+            Undo-Storage
+            throw
+        }
+    }
     Undo-Storage
     $config = @()
     if (Test-Path $file) { $config = @(Get-Content $file -Encoding UTF8) }
@@ -211,9 +256,7 @@ if ($Action -eq 'Initialize') {
     }
 } else {
     if (!$Snapshot) { throw 'Specify snapshot directory' }
-    $Snapshot = (Resolve-Path $Snapshot).Path
-    if (@(Get-Content "$Snapshot\manifest").Count -ne 7) { throw 'Incomplete snapshot' }
-    Require-Image alpine:3.21.5
+    $legacy = Test-StoppedLegacyStack
 }
 $id = [guid]::NewGuid().ToString('N')
 $db = "geomine-db-$id"
@@ -221,12 +264,18 @@ $objects = "geomine-objects-$id"
 $prior = Join-Path $vault "prior-$id"
 $hadConfig = Test-Path -LiteralPath $file
 if ($hadConfig) { [IO.File]::WriteAllBytes($prior,[IO.File]::ReadAllBytes($file)) }
-$state = @{id=$id; hadConfig=$hadConfig; legacy=$legacy; startup=$PendingStartup.IsPresent}
+$restore = $Action -eq 'Restore'
+$state = @{id=$id; hadConfig=$hadConfig; legacy=$legacy; startup=($restore -or $PendingStartup); restore=$restore}
 [IO.File]::WriteAllText($journal,($state | ConvertTo-Json -Compress),$utf8)
 try {
+    if ($restore) {
+        $Snapshot = (Resolve-Path -LiteralPath $Snapshot).Path
+        if (@(Get-Content -LiteralPath "$Snapshot\manifest").Count -ne 7) { throw 'Incomplete snapshot' }
+        Test-Dependencies
+    }
     if ($legacy) {
-        $Snapshot = New-Snapshot
-        foreach ($service in 'mysql','minio','redis','app','web') {
+        if (!$restore) { $Snapshot = New-Snapshot }
+        foreach ($service in $services) {
             Invoke-Engine rename "$prefix-$service" "$prefix-$service-$id"
         }
     }
@@ -265,7 +314,8 @@ try {
     }
     $config = @($config | Where-Object { $_ -notmatch '^GEOMINE_OPERATION=' })
     Save-Config ($config + "MYSQL_VOLUME=$db","MINIO_VOLUME=$objects","GEOMINE_OPERATION=$id")
-    if (!$PendingStartup) { Remove-Item -LiteralPath $journal -Force }
+    if ($restore) { Write-Host 'Restore prepared. Run start-docker.bat rebuild or storage.ps1 Rollback.' }
+    elseif (!$PendingStartup) { Remove-Item -LiteralPath $journal -Force }
 } catch {
     Undo-Storage
     throw

@@ -13,6 +13,8 @@ if not exist "%SCRIPT%" (
 set "PS_EXE=powershell.exe"
 where powershell.exe >nul 2>&1 || set "PS_EXE=pwsh.exe"
 
+rem Let the selected shell resolve its own built-in modules (including Get-Acl).
+set "PSModulePath="
 %PS_EXE% -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" %*
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (

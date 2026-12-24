@@ -16,8 +16,15 @@ $global:mockExisting = $false
 $global:mockVolumes = @{}
 $global:mockStartup = 0
 $global:mockFail = $false
+$global:mockNames = @()
+$global:mockStatus = 'exited'
 function docker {
     $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'ps' -and $args -notcontains '--filter') { return $global:mockNames }
+    if ($args[0] -eq 'rename' -and $global:mockNames.Count) {
+        if ($args[1] -notin $global:mockNames -or $args[2] -in $global:mockNames) { throw 'Invalid rename' }
+        $global:mockNames = @($global:mockNames -ne $args[1]) + $args[2]
+    }
     if ($args[0] -eq 'volume') {
         if ($args[1] -eq 'create') { $global:mockVolumes[$args[-1]] = $args[-2] }
         if ($args[1] -eq 'rm') { $global:mockVolumes.Remove($args[-1]) }
@@ -32,6 +39,12 @@ function docker {
         return
     }
     if ($args[0] -eq 'inspect' -and $args[1] -eq '--format') { return 'healthy' }
+    if ($args[0] -eq 'inspect' -and $args.Count -eq 2) {
+        return @{ State=@{Status=$global:mockStatus}; Config=@{Labels=@{
+            'com.docker.compose.project'=$fixturePrefix
+            'com.docker.compose.service'=$args[1].Substring($fixturePrefix.Length+1)
+        }} } | ConvertTo-Json -Depth 5
+    }
     if ($args[0] -eq 'inspect') {
         @(
             @{ Image='mock'; Config=@{Env=@("MYSQL_ROOT_PASSWORD=$([guid]::NewGuid())")}; Mounts=@(@{Destination='/var/lib/mysql';Name='mockdb'}) }
@@ -54,6 +67,8 @@ if ((Get-Content $file) -match '^ADMIN_PASSWORD=') { throw 'Bootstrap still enab
 & $scriptPath Backup
 $backup = (Get-ChildItem $vault -Directory)[0].FullName
 & $scriptPath Restore -Snapshot $backup
+& $scriptPath Initialize -PendingStartup
+& $scriptPath Commit
 $restored = (Get-FileHash $file).Hash
 Set-Content "$backup\db.tar" 'changed'
 $blocked = $false
@@ -63,6 +78,35 @@ Set-Content $file 'VITE_JAVA_PROJECT_ID=7','ADMIN_USERNAME=operator','MINIO_BUCK
 $global:mockExisting = $true
 $before = (Get-FileHash $file).Hash
 $count = $global:mockVolumes.Count
+$original = @('mysql','minio','redis','app','web' | ForEach-Object { "$fixturePrefix-$_" })
+$global:mockNames = $original
+& $scriptPath Backup
+$legacyBackup = (Get-ChildItem $vault -Directory | Where-Object FullName -ne $backup)[0].FullName
+$global:mockStatus = 'running'
+$blocked = $false
+try { & $scriptPath Restore -Snapshot $legacyBackup } catch { $blocked = $true }
+if (!$blocked -or (Get-FileHash $file).Hash -ne $before) { throw 'Live restore target accepted' }
+$global:mockStatus = 'exited'
+$journal = "$vault\pending-$fixturePrefix.json"
+& $scriptPath Restore -Snapshot $legacyBackup
+$key = (Get-Content $journal -Raw | ConvertFrom-Json).id
+foreach ($name in $original) {
+    if ("$name-$key" -notin $global:mockNames) { throw 'Legacy name collision' }
+}
+$prepared = (Get-FileHash $file).Hash
+& $scriptPath Initialize -PendingStartup
+if ((Get-FileHash $file).Hash -ne $prepared -or !(Test-Path $journal)) { throw 'Restore lost before probes' }
+& $scriptPath Finalize
+& $scriptPath Rollback
+if ((Compare-Object $original $global:mockNames) -or $global:mockVolumes.Count -ne $count -or
+    (Get-FileHash $file).Hash -ne $before -or (Test-Path $journal)) { throw 'Restore rollback failed' }
+& $scriptPath Restore -Snapshot $legacyBackup
+Set-Content $file (Get-Content $file | Where-Object { $_ -notmatch '^MYSQL_VOLUME=' })
+$blocked = $false
+try { & $scriptPath Initialize -PendingStartup } catch { $blocked = $true }
+if (!$blocked -or (Compare-Object $original $global:mockNames) -or $global:mockVolumes.Count -ne $count -or
+    (Get-FileHash $file).Hash -ne $before -or (Test-Path $journal)) { throw 'Invalid restore binding accepted' }
+$global:mockNames = @()
 $starts = $global:mockStartup
 $global:mockFail = $true
 $blocked = $false
