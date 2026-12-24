@@ -53,26 +53,12 @@ function Assert-DockerEngine {
 }
 
 function Resolve-EnvFile {
-    $backendEnv = Join-Path $BackendDir '.env'
-    $rootEnv = Join-Path $Root '.env'
-    if (Test-Path $backendEnv) { return $backendEnv }
-    if (Test-Path $rootEnv) { return $rootEnv }
-
-    $javaLocal = Join-Path $Root 'GeoMine3D\.env.java.local'
-    if (Test-Path $javaLocal) {
-        Copy-Item -LiteralPath $javaLocal -Destination $backendEnv
-        Add-Content -Path $backendEnv -Value "`n# 由 start-docker 脚本从 GeoMine3D/.env.java.local 生成`nAPP_PORT=18080`nWEB_PORT=80" -Encoding UTF8
-        Write-Info "已根据 GeoMine3D/.env.java.local 生成本地配置: $backendEnv（未入库）"
-        return $backendEnv
+    $file = Join-Path $BackendDir '.env'
+    if ($cmdName -in 'up','start','rebuild','restart') {
+        & "$PSScriptRoot\storage.ps1" Initialize
     }
-
-    $template = Join-Path $BackendDir '.env.docker.example'
-    if (Test-Path $template) {
-        Copy-Item -LiteralPath $template -Destination $backendEnv
-        Write-WarnMsg "已复制模板到 $backendEnv，请填入 VITE_JAVA_PASSWORD / ADMIN_PASSWORD 后重试。"
-        return $backendEnv
-    }
-    throw "缺少本地配置文件: $backendEnv。请参考 backend-java/.env.docker.example 创建。"
+    if (!(Test-Path $file)) { throw 'Initialize with rebuild' }
+    return $file
 }
 
 function Read-EnvMap {
@@ -121,7 +107,7 @@ function Get-LanIps {
 function Get-Ports {
     param([hashtable]$EnvMap)
     $webPort = if ($EnvMap.ContainsKey('WEB_PORT') -and $EnvMap['WEB_PORT']) { $EnvMap['WEB_PORT'] } else { '80' }
-    $appPort = if ($EnvMap.ContainsKey('APP_PORT') -and $EnvMap['APP_PORT']) { $EnvMap['APP_PORT'] } else { '8080' }
+    $appPort = if ($EnvMap.ContainsKey('APP_PORT') -and $EnvMap['APP_PORT']) { $EnvMap['APP_PORT'] } else { '18080' }
     return @{ WebPort = $webPort; AppPort = $appPort }
 }
 
@@ -175,6 +161,11 @@ function Invoke-Up {
     $healthUrl = "http://127.0.0.1:$($ports.AppPort)/actuator/health/readiness"
     $appStatus = Get-HttpStatus -Url $healthUrl
     if ($appStatus -ne 200) { Write-WarnMsg "Java 健康探针 $healthUrl 返回 $appStatus（经前端 /java-api 代理仍可用）。" }
+    if ($appStatus -ne 200) { throw 'Readiness failed' }
+    if ($EnvMap['ADMIN_BOOTSTRAP_ENABLED'] -eq 'true') {
+        & "$PSScriptRoot\storage.ps1" Finalize
+        Invoke-Compose -ComposeArgs @('up','-d','--wait','app','web')
+    }
     Show-Banner -EnvMap $EnvMap
 }
 
@@ -200,18 +191,11 @@ function Invoke-Seed {
     $arguments = @($seedScript, '--base-url', $baseUrl)
     if ($SeedArgs) { $arguments += $SeedArgs }
 
-    # 默认管理员密码从 .env 读取（ADMIN_PASSWORD 优先，其次 VITE_JAVA_PASSWORD）；
-    # 命令行附加的 --password 会覆盖它。
+    $env:MYSQL_PWD = $EnvMap['MYSQL_PASSWORD']
     $seedPassword = ''
-    if ($EnvMap.ContainsKey('ADMIN_PASSWORD') -and $EnvMap['ADMIN_PASSWORD']) {
-        $seedPassword = $EnvMap['ADMIN_PASSWORD']
-    } elseif ($EnvMap.ContainsKey('VITE_JAVA_PASSWORD') -and $EnvMap['VITE_JAVA_PASSWORD']) {
-        $seedPassword = $EnvMap['VITE_JAVA_PASSWORD']
-    }
     $previousPassword = $env:DEMO_ADMIN_PASSWORD
-    if ($seedPassword) { $env:DEMO_ADMIN_PASSWORD = $seedPassword }
     try {
-        Write-Info "执行部署数据种子: $pythonExe $($arguments -join ' ')"
+        Write-Info "执行部署数据种子"
         & $pythonExe @arguments
         if ($LASTEXITCODE -ne 0) {
             throw "部署数据种子失败（exit=$LASTEXITCODE）。请检查上方错误；可用 start-docker.bat seed --sql-only 查看 SQL。"

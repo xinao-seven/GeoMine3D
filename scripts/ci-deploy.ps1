@@ -64,26 +64,6 @@ function Read-LogText {
     }
 }
 
-function Show-LogTail {
-    param(
-        [string]$Path,
-        [string]$Label,
-        [int]$MaxLines = 80
-    )
-    $text = Read-LogText -Path $Path
-    if ([string]::IsNullOrWhiteSpace($text)) { return }
-    $text = $text.TrimEnd([char[]]@("`r", "`n"))
-    if ([string]::IsNullOrWhiteSpace($text)) { return }
-    $lines = @($text -split "`r?`n")
-    $start = [Math]::Max(0, $lines.Count - $MaxLines)
-    $count = $lines.Count - $start
-    Write-Host "----- $Label（末尾 $count 行） -----"
-    for ($i = $start; $i -lt $lines.Count; $i++) {
-        Write-Host $lines[$i]
-    }
-    Write-Host '----- 结束 -----'
-}
-
 function Show-ComposeDiagnostics {
     param([string]$RepoDir)
     $dockerCmd = Get-Command docker -ErrorAction SilentlyContinue
@@ -110,10 +90,7 @@ function Show-ComposeDiagnostics {
     try {
         Write-Host '----- docker compose ps -----'
         & $dockerExe @composeArgs ps
-        Write-Host '----- docker compose logs --tail=60 app web -----'
-        & $dockerExe @composeArgs logs --tail=60 app web
     } catch {
-        Write-Host "[ci-deploy] 收集 compose 诊断信息失败: $($_.Exception.Message)"
     } finally {
         $ErrorActionPreference = $previousEap
     }
@@ -158,6 +135,7 @@ $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 $targetSha = ''
 $result = 'failed'
 $exitCode = 1
+$stage = 'preflight'
 $errorText = $null
 $readinessStatus = 0
 $rootStatus = 0
@@ -211,10 +189,10 @@ try {
     if ($head -ne $targetSha) {
         throw "仓库 HEAD ($head) 与期望提交 ($targetSha) 不一致；请先更新仓库到目标提交再部署。"
     }
-    Write-Info "仓库 $resolvedRepo 已在目标提交 $head"
+    Write-Info "仓库已在目标提交 $head"
 
     $dockerStart = Join-Path $resolvedRepo 'scripts\docker-start.ps1'
-    Write-Info "执行全栈重建: $dockerStart rebuild"
+    $stage = 'rebuild'
 
     $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ('geomine3d-ci-deploy-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
@@ -242,18 +220,14 @@ exit $LASTEXITCODE
     $rebuildExit = $proc.ExitCode
 
     if ($rebuildExit -ne 0) {
-        Write-ErrMsg "scripts/docker-start.ps1 rebuild 失败（exit=$rebuildExit）。最近输出："
-        Show-LogTail -Path $stdoutLog -Label 'rebuild stdout' -MaxLines 80
-        Show-LogTail -Path $stderrLog -Label 'rebuild stderr' -MaxLines 80
         Show-ComposeDiagnostics -RepoDir $resolvedRepo
         throw "docker-start.ps1 rebuild 失败（exit=$rebuildExit）。"
     }
 
-    Show-LogTail -Path $stdoutLog -Label 'rebuild stdout' -MaxLines 15
     if ((Read-LogText -Path $stderrLog).Trim().Length -gt 0) {
-        Show-LogTail -Path $stderrLog -Label 'rebuild stderr' -MaxLines 20
     }
 
+    $stage = 'probe'
     Write-Info '等待健康检查（readiness: 18080，前端: /；最长约 180s，2s 间隔）...'
     $readinessUrl = 'http://127.0.0.1:18080/actuator/health/readiness'
     $rootUrl = 'http://127.0.0.1/'
@@ -284,7 +258,7 @@ exit $LASTEXITCODE
     $result = 'success'
     $exitCode = 0
 } catch {
-    $errorText = $_.Exception.Message
+    $errorText = "Deployment failed at $stage (HTTP $readinessStatus / $rootStatus)"
     $result = 'failed'
     $exitCode = 1
     Write-ErrMsg $errorText
@@ -311,7 +285,6 @@ exit $LASTEXITCODE
             $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
             [System.IO.File]::WriteAllText($recordPath, $json + "`n", $utf8NoBom)
         } catch {
-            Write-ErrMsg "写入部署记录失败: $($_.Exception.Message)"
             if ($exitCode -eq 0) { $exitCode = 1 }
         }
     }
@@ -321,6 +294,6 @@ exit $LASTEXITCODE
 }
 
 $durationMs = [long]$stopwatch.ElapsedMilliseconds
-$recordDisplay = if ($recordPath) { $recordPath } else { '(none)' }
+$recordDisplay = if ($recordPath) { "ci-deploy.json" } else { '(none)' }
 Write-Host "[ci-deploy] 摘要: result=$result targetSha=$targetSha readinessStatus=$readinessStatus rootStatus=$rootStatus durationMs=$durationMs record=$recordDisplay"
 exit $exitCode

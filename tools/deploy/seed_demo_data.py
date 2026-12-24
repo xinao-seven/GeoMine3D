@@ -613,7 +613,7 @@ def execute_seed_sql(args: argparse.Namespace, sql: str) -> dict[str, Any]:
         "exec",
         "-i",
         "-e",
-        f"MYSQL_PWD={args.mysql_password}",
+        "MYSQL_PWD" if not args.mysql_password else f"MYSQL_PWD={args.mysql_password}",
         container,
         "mysql",
         f"-u{args.mysql_user}",
@@ -962,7 +962,7 @@ def default_password() -> str:
     return (
         os.environ.get("DEMO_ADMIN_PASSWORD")
         or os.environ.get("ADMIN_PASSWORD")
-        or "Admin@12345"
+        or ""
     )
 
 
@@ -984,7 +984,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mysql-container", default="geomine3d-java-mysql",
                         help="执行 SQL 的 MySQL 容器名；none 表示打印 SQL 到 stdout 后退出（非零）")
     parser.add_argument("--mysql-user", default="geomine3d", help="MySQL 用户名")
-    parser.add_argument("--mysql-password", default="geomine3d", help="MySQL 密码（通过 MYSQL_PWD 传入）")
+    parser.add_argument("--mysql-password", default=None, help="MySQL 密码（通过 MYSQL_PWD 传入）")
     parser.add_argument("--mysql-db", default="geomine3d", help="MySQL 数据库名")
     parser.add_argument("--data-dir", default=str(ROOT / "deploy-data"),
                         help="deploy-data 目录（默认仓库根下 deploy-data）")

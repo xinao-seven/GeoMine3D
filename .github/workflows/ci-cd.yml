@@ -95,7 +95,7 @@ jobs:
           }
           $dir = $dir.Trim().TrimEnd('\', '/')
           if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
-            throw "DEPLOY_REPO_DIR directory does not exist: $dir"
+            throw "DEPLOY_REPO_DIR directory does not exist"
           }
           $dir = (Resolve-Path -LiteralPath $dir).Path
 
@@ -113,14 +113,13 @@ jobs:
 
           function Invoke-Git {
             param([string[]]$GitArgs)
-            & git -C $dir -c "safe.directory=$dir" @GitArgs
+            & git -C $dir -c "safe.directory=$dir" @GitArgs *> $null
             if ($LASTEXITCODE -ne 0) {
               throw "git $($GitArgs -join ' ') failed (exit=$LASTEXITCODE)."
             }
           }
 
           Write-Host "[deploy] target commit: $expected"
-          Write-Host "[deploy] deploy repo: $dir"
 
           Invoke-Git @('fetch', 'origin', 'dev')
 
@@ -173,12 +172,12 @@ jobs:
           }
           $record = Join-Path ($dir.Trim()) 'logs\ci-deploy.json'
           if (Test-Path -LiteralPath $record) {
-            $content = Get-Content -LiteralPath $record -Raw -Encoding UTF8
+            $content = Get-Content -LiteralPath $record -Raw -Encoding UTF8 | ConvertFrom-Json | Select-Object timeUtc,targetSha,result,readinessStatus,rootStatus,durationMs | ConvertTo-Json
             Write-Host $content
             if ($env:GITHUB_STEP_SUMMARY) {
               $fence = '```'
               Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "### Deploy record`n$fence.json`n$content`n$fence" -Encoding UTF8
             }
           } else {
-            Write-Host "Deploy record not found: $record"
+            Write-Host "Deploy record not found"
           }

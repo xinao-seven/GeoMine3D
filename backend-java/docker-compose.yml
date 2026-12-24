@@ -1,31 +1,18 @@
 name: geomine3d-java
 
-# W1 依赖一键启动：MySQL 8 / Redis 7 / MinIO
-#   docker compose up -d
-# 全栈一键启动（MySQL/Redis/MinIO/Java app/前端 Nginx web，含健康等待）：
-#   仓库根目录：start-docker.bat（或 scripts/docker-start.ps1 up）
-#   或：docker compose -f backend-java/docker-compose.yml --env-file backend-java/.env --profile app up -d --wait
-# 前端构建参数 VITE_JAVA_* 从 backend-java/.env（未入库，模板 .env.docker.example）读取。
-#
-# 并行验证时可用 GEOMINE_PREFIX / *_PORT 覆盖容器名与宿主机端口，避免与其它工作区冲突：
-#   GEOMINE_PREFIX=geomine3d-w7 MYSQL_PORT=13306 REDIS_PORT=16379 \
-#   MINIO_PORT=19000 MINIO_CONSOLE_PORT=19001 APP_PORT=18080 \
-#   docker compose -p w7-verify --profile app up -d --build --wait
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.0.44
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
       MYSQL_DATABASE: geomine3d
       MYSQL_USER: geomine3d
-      MYSQL_PASSWORD: geomine3d
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
       TZ: UTC
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
-    ports:
-      - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -36,29 +23,24 @@ services:
       start_period: 20s
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.7-alpine
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-redis
-    command: ["redis-server", "--appendonly", "no"]
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?required}
+    command: ["sh", "-ec", 'exec redis-server --appendonly no --requirepass "$$REDISCLI_AUTH"']
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   minio:
-    # 官方 minio/minio Docker Hub 仓库在本环境不可拉取；使用同源 MinIO 发行版的社区镜像。
-    # 接口与 S3/MinIO SDK 完全兼容，应用侧无需改动。
-    image: elestio/minio:latest
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    ports:
-      - "${MINIO_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
     volumes:
       - minio-data:/data
     healthcheck:
@@ -69,6 +51,30 @@ services:
       retries: 20
       start_period: 10s
 
+  storage-init:
+    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      ROOT_USER: ${MINIO_ROOT_USER:?required}
+      ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
+      APP_USER: ${MINIO_ACCESS_KEY:?required}
+      APP_PASSWORD: ${MINIO_SECRET_KEY:?required}
+    volumes:
+      - ./bucket-policy.json:/policy.json:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        exec >/dev/null 2>&1
+        mc alias set localstore http://minio:9000 "$$ROOT_USER" "$$ROOT_PASSWORD"
+        mc mb --ignore-existing localstore/geomine3d
+        mc anonymous set none localstore/geomine3d
+        mc admin policy create localstore geomine-app /policy.json
+        mc admin user add localstore "$$APP_USER" "$$APP_PASSWORD"
+        mc admin policy attach localstore geomine-app --user "$$APP_USER" ||
+          mc admin user info localstore "$$APP_USER" | grep -w geomine-app
+
   app:
     profiles: ["app"]
     build:
@@ -76,6 +82,8 @@ services:
       dockerfile: Dockerfile
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-app
     depends_on:
+      storage-init:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       redis:
@@ -85,14 +93,19 @@ services:
     environment:
       DB_URL: jdbc:mysql://mysql:3306/geomine3d?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
       DB_USERNAME: geomine3d
-      DB_PASSWORD: geomine3d
+      DB_PASSWORD: ${MYSQL_PASSWORD:?required}
+      SPRING_PROFILES_ACTIVE: prod
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?required}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?required}
       REDIS_HOST: redis
       MINIO_ENDPOINT: http://minio:9000
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
       JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75}
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "127.0.0.1:18080:8080"
     healthcheck:
       # readiness = MySQL + Redis + MinIO 桶 + Flyway 全部就绪；--wait 会等到这里变 healthy
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health/readiness > /dev/null || exit 1"]
@@ -112,15 +125,12 @@ services:
         VITE_JAVA_API_BASE: ${VITE_JAVA_API_BASE:-/java-api/v1}
         VITE_JAVA_PROJECT_ID: ${VITE_JAVA_PROJECT_ID:-}
         VITE_JAVA_VERSION_ID: ${VITE_JAVA_VERSION_ID:-}
-        VITE_JAVA_USERNAME: ${VITE_JAVA_USERNAME:-admin}
-        VITE_JAVA_PASSWORD: ${VITE_JAVA_PASSWORD:-}
-        VITE_JAVA_TOKEN: ${VITE_JAVA_TOKEN:-}
     container_name: ${GEOMINE_PREFIX:-geomine3d-java}-web
     depends_on:
       app:
         condition: service_healthy
     ports:
-      - "0.0.0.0:${WEB_PORT:-80}:80"
+      - "0.0.0.0:80:80"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
@@ -131,4 +141,8 @@ services:
 
 volumes:
   mysql-data:
+    name: ${MYSQL_VOLUME:?required}
+    external: true
   minio-data:
+    name: ${MINIO_VOLUME:?required}
+    external: true

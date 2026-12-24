@@ -92,14 +92,14 @@ export default defineConfig(({ mode }) => {
             },
         },
         server: {
-            host: true,
+            host: '127.0.0.1',
             port: 5173,
             proxy: {
                 '/java-api': javaApiProxy,
             },
         },
         preview: {
-            host: true,
+            host: '127.0.0.1',
             proxy: {
                 '/java-api': javaApiProxy,
             },
