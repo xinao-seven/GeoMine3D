@@ -111,9 +111,12 @@ function Ensure-GeoMineDependencies {
     $compose = Join-Path $ProjectRoot 'docker-compose.yml'
     if (-not (Test-Path $compose)) { throw "找不到 docker-compose.yml：$compose" }
     Write-Host "[deps] docker compose up -d ($compose)"
-    & $DockerExe compose -f $compose up -d
+    & (Join-Path $ProjectRoot '..\scripts\storage.ps1') Initialize
+    & $DockerExe compose -f $compose -f (Join-Path $ProjectRoot 'compose.dev.yml') up -d --wait
     if ($LASTEXITCODE -ne 0) { throw "docker compose up 失败（exit=$LASTEXITCODE）" }
 
+    & $DockerExe compose -f $compose -f (Join-Path $ProjectRoot 'compose.dev.yml') run --rm --no-deps storage-init
+    if ($LASTEXITCODE -ne 0) { throw 'MinIO initialization failed' }
     $names = Get-GeoMineDockerContainerNames
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     while ((Get-Date) -lt $deadline) {
@@ -202,6 +205,13 @@ function Start-GeoMineJava {
     Import-GeoMineLocalEnv -ProjectRoot $ProjectRoot
     $logDir = Join-Path $ProjectRoot 'logs'
     if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
+    foreach ($line in Get-Content (Join-Path $ProjectRoot '.env') -Encoding UTF8) {
+        if ($line -match '^(MYSQL_PASSWORD|REDIS_PASSWORD|MINIO_ACCESS_KEY|MINIO_SECRET_KEY|JWT_SECRET|ADMIN_PASSWORD|ADMIN_BOOTSTRAP_ENABLED)=(.+)$') {
+            $name = if ($Matches[1] -eq 'MYSQL_PASSWORD') { 'DB_PASSWORD' } else { $Matches[1] }
+            [Environment]::SetEnvironmentVariable($name,$Matches[2],'Process')
+        }
+    }
+    $env:SERVER_ADDRESS = '127.0.0.1'
     $env:SERVER_PORT = [string]$Port
     $outLog = Join-Path $logDir 'backend-stdout.log'
     $errLog = Join-Path $logDir 'backend-stderr.log'

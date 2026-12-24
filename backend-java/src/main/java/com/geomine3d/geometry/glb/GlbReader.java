@@ -782,7 +782,7 @@ public final class GlbReader {
     private static JsonNode parseJson(byte[] bytes, GlbSource source) {
         try {
             String text = new String(bytes, StandardCharsets.UTF_8);
-            JsonNode node = JSON.readTree(text);
+            JsonNode node = JSON.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text);
             if (node == null || !node.isObject()) {
                 throw parseError(source, "GLB JSON chunk 不是对象");
             }

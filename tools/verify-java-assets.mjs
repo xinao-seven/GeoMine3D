@@ -17,7 +17,7 @@ const JAVA_BASE = process.env.W6_JAVA_BASE || 'http://127.0.0.1:18080/api/v1'
 const PROJECT_ID = process.env.W6_PROJECT_ID || '7'
 const VERSION_ID = process.env.W6_VERSION_ID || '7'
 const ADMIN_USER = process.env.W6_ADMIN_USER || 'admin'
-const ADMIN_PASSWORD = process.env.W6_ADMIN_PASSWORD || 'Admin@12345'
+const ADMIN_PASSWORD = process.env.W6_ADMIN_PASSWORD || process.env.DEMO_ADMIN_PASSWORD
 const PAGE = `${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = process.env.P5B_OUT_DIR || path.join(ROOT, 'docs', 'v2-p5b-fix')

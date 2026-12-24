@@ -217,7 +217,7 @@ class Mysql:
         env["MYSQL_PWD"] = self.password  # never echoed or logged
         cmd = [
             "docker", "exec", "-i",
-            "-e", f"MYSQL_PWD={self.password}",
+            "-e", "MYSQL_PWD",
             self.container,
             "mysql", f"-u{self.user}", "--default-character-set=utf8mb4",
             "--batch", "--raw", "-N", self.db,
@@ -740,8 +740,8 @@ class S3:
     def __init__(self):
         self.endpoint = os.environ.get("MINIO_ENDPOINT", "http://localhost:9000").rstrip("/")
         self.bucket = os.environ.get("MINIO_BUCKET", "geomine3d")
-        self.access = os.environ.get("MINIO_ACCESS_KEY", "minioadmin")
-        self.secret = os.environ.get("MINIO_SECRET_KEY", "minioadmin")
+        self.access = os.environ.get("MINIO_ACCESS_KEY", "")
+        self.secret = os.environ.get("MINIO_SECRET_KEY", "")
         self.host = urllib.parse.urlparse(self.endpoint).netloc
 
     def _headers(self, method: str, canonical_uri: str, query: str, payload_hash: str):
@@ -822,7 +822,7 @@ def main() -> int:
         return 2
 
     password = (os.environ.get("MYSQL_PWD") or os.environ.get("MYSQL_ROOT_PASSWORD")
-                or os.environ.get("DB_PASSWORD") or "root")
+                or os.environ.get("DB_PASSWORD") or "")
     mysql = Mysql(args.mysql_container, db, args.mysql_user, password)
 
     result = {

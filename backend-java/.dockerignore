@@ -3,6 +3,8 @@ target/
 .git/
 .gitignore
 .env
+.env.*
+.recovery/
 *.log
 logs/
 .idea/

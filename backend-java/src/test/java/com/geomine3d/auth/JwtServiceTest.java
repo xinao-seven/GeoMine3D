@@ -28,13 +28,13 @@ class JwtServiceTest {
     }
 
     @Test
-    void issuesBearerTokenWith24HourTtlAndParsesClaims() {
-        JwtService service = new JwtService(SECRET, Duration.ofHours(24), Clock.fixed(T0, ZoneOffset.UTC));
+    void issuesBearerTokenWith45MinuteTtlAndParsesClaims() {
+        JwtService service = new JwtService(SECRET, Duration.ofMinutes(45), Clock.fixed(T0, ZoneOffset.UTC));
 
         JwtService.IssuedToken issued = service.issue(user());
 
         assertThat(issued.tokenType()).isEqualTo("Bearer");
-        assertThat(issued.expiresInSeconds()).isEqualTo(86_400);
+        assertThat(issued.expiresInSeconds()).isEqualTo(2700);
         JwtClaims claims = service.parse(issued.accessToken());
         assertThat(claims.userId()).isEqualTo(7L);
         assertThat(claims.username()).isEqualTo("alice");
@@ -56,9 +56,9 @@ class JwtServiceTest {
 
     @Test
     void rejectsTokenSignedWithAnotherKey() {
-        String token = new JwtService(SECRET, Duration.ofHours(24), Clock.fixed(T0, ZoneOffset.UTC))
+        String token = new JwtService(SECRET, Duration.ofMinutes(45), Clock.fixed(T0, ZoneOffset.UTC))
                 .issue(user()).accessToken();
-        JwtService verifier = new JwtService(OTHER_SECRET, Duration.ofHours(24),
+        JwtService verifier = new JwtService(OTHER_SECRET, Duration.ofMinutes(45),
                 Clock.fixed(T0, ZoneOffset.UTC));
 
         assertThatThrownBy(() -> verifier.parse(token))
@@ -68,7 +68,7 @@ class JwtServiceTest {
 
     @Test
     void rejectsSecretShorterThan32Bytes() {
-        assertThatThrownBy(() -> new JwtService("too-short", Duration.ofHours(24),
+        assertThatThrownBy(() -> new JwtService("too-short", Duration.ofMinutes(45),
                 Clock.fixed(T0, ZoneOffset.UTC)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("32");

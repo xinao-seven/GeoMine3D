@@ -344,9 +344,6 @@ class ModelingTaskApiTest extends AbstractWebTest {
         assertThat(done.path("projectRevision").asLong()).isEqualTo(revision(admin, projectId));
 
         // 发布权限沿用既有 PUBLISH：ADMIN 可发布建模产出的 READY 版本
-        String editorName = unique("modeling-editor");
-        createUser(admin, editorName, "Password123", "EDITOR");
-        String editor = login(editorName, "Password123");
         publish(admin, projectId, versionId, revision(admin, projectId));
 
         JsonNode published = getJson("/api/v1/projects/{p}/modeling-tasks/{id}",

@@ -45,8 +45,6 @@
 | `VITE_JAVA_API_BASE` | `/java-api/v1` | 浏览器侧接口前缀 |
 | `VITE_JAVA_PROJECT_ID` | 空 | 必填；12-04 正式项目 ID |
 | `VITE_JAVA_VERSION_ID` | 空 | 留空时取项目 `activeVersionId` |
-| `VITE_JAVA_USERNAME` / `VITE_JAVA_PASSWORD` | `admin` / 空 | 登录换取 JWT |
-| `VITE_JAVA_TOKEN` | 空 | 已有 JWT 时优先使用，不再登录 |
 
 本机实际配置（`.env.java` + 不提交的 `.env.java.local`）：
 
@@ -55,8 +53,6 @@ VITE_SECTION_SOURCE=java
 VITE_JAVA_API_BASE=/java-api/v1
 VITE_JAVA_PROJECT_ID=7
 VITE_JAVA_VERSION_ID=7
-VITE_JAVA_USERNAME=admin
-VITE_JAVA_PASSWORD=******        # 仅本机 .env.java.local
 ```
 
 ### 1.2 请求与鉴权

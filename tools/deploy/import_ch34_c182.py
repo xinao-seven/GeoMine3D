@@ -1481,21 +1481,21 @@ def default_password() -> str:
     return (
         os.environ.get("DEMO_ADMIN_PASSWORD")
         or os.environ.get("ADMIN_PASSWORD")
-        or "Admin@12345"
+        or ""
     )
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="导入 ch34 C182 核对版 hybrid_V2 并建 READY 新版本（默认不发布、幂等）",
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        formatter_class=argparse.HelpFormatter,
     )
     parser.add_argument("--base-url", default="http://127.0.0.1:18080/api/v1",
                         help="Java API 根地址（含 /api/v1）")
     parser.add_argument("--username", default=os.environ.get("DEMO_ADMIN") or "admin",
                         help="管理员用户名（默认环境变量 DEMO_ADMIN 或 admin）")
     parser.add_argument("--password", default=default_password(),
-                        help="管理员密码（默认环境变量 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD 或 Admin@12345）")
+                        help="管理员密码（默认环境变量 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD）")
     parser.add_argument("--project-id", default=None,
                         help="目标项目 ID（必须已存在；省略时按「锦界煤矿三维地质模型」或唯一项目探测）")
     parser.add_argument("--data-dir", default=str(ROOT / "deploy-data"),
@@ -1507,7 +1507,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mysql-container", default="geomine3d-java-mysql",
                         help="执行 SQL 的 MySQL 容器名")
     parser.add_argument("--mysql-user", default="geomine3d", help="MySQL 用户名")
-    parser.add_argument("--mysql-password", default="geomine3d",
+    parser.add_argument("--mysql-password", default=os.environ.get("MYSQL_PWD", ""),
                         help="MySQL 密码（通过 MYSQL_PWD 环境变量传入 docker exec）")
     parser.add_argument("--mysql-db", default="geomine3d", help="MySQL 数据库名")
     parser.add_argument("--skip-resource", action="store_true",

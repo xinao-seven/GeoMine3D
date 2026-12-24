@@ -177,7 +177,7 @@ docker compose -p delivery-verify --profile app up -d --build --wait
 ```
 
 首次启动自动完成 Flyway V1/V2 迁移、MinIO 桶创建与 ADMIN 初始化
-（`admin` / `Admin@12345`，可用 `.env` 覆盖）。
+（`admin` / `<已废弃>`，可用 `.env` 覆盖）。
 
 ### 4.2 前端（Vue3 + Vite）
 
@@ -191,7 +191,6 @@ npm run dev                               # fixture 模式，http://localhost:51
 cp .env.java.example .env.java.local      # 本地覆盖，已被 .gitignore 的 *.local 忽略
 #   VITE_JAVA_PROJECT_ID=7
 #   VITE_JAVA_VERSION_ID=7
-#   VITE_JAVA_PASSWORD=<ADMIN 密码>
 npm run dev:java -- --port 5178 --strictPort
 ```
 

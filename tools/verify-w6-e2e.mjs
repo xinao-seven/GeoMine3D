@@ -655,7 +655,7 @@ try {
     // ADMIN 审计视角可读全部（含 EDITOR 的书签）
     const adminLogin = await apiLogin({
         username: process.env.W6_ADMIN_USERNAME || 'admin',
-        password: process.env.W6_ADMIN_PASSWORD || 'Admin@12345',
+        password: process.env.W6_ADMIN_PASSWORD || process.env.DEMO_ADMIN_PASSWORD,
     })
     if (adminLogin.token) {
         const adminList = await apiCall(adminLogin.token, 'GET', `/projects/${PROJECT}/section-bookmarks`)

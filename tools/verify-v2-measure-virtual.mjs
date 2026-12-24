@@ -26,7 +26,7 @@ const PROJECT_ID = process.env.V2_PROJECT_ID || '7'
 const VERSION_ID = process.env.V2_VERSION_ID || '7'
 const JAVA_BASE = process.env.V2_JAVA_BASE || 'http://127.0.0.1:18080/api/v1'
 const ADMIN_USER = process.env.V2_ADMIN_USER || 'admin'
-const ADMIN_PASSWORD = process.env.V2_ADMIN_PASSWORD || 'Admin@12345'
+const ADMIN_PASSWORD = process.env.V2_ADMIN_PASSWORD || process.env.DEMO_ADMIN_PASSWORD
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, 'docs', 'v2-p2')
 const PAGE = `${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}&remote=1`

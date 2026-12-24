@@ -58,6 +58,10 @@ jobs:
         working-directory: GeoMine3D
         run: npm ci
 
+      - name: Check login and role handling
+        working-directory: GeoMine3D
+        run: node tests/auth.cjs
+
       - name: Type-check and build
         working-directory: GeoMine3D
         run: npm run build

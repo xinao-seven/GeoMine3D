@@ -91,7 +91,7 @@
                     </div>
 
                     <!-- 说明文字 -->
-                    <p v-else-if="c.kind === 'note'" class="tb-note" :class="{ warn: c.warn }" v-html="c.text"></p>
+                    <p v-else-if="c.kind === 'note'" class="tb-note" :class="{ warn: c.warn }">{{ c.text }}</p>
                 </template>
             </div>
         </section>

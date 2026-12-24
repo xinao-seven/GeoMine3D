@@ -35,7 +35,7 @@ runtime-config.js
 | `/fixtures/section-bb-prime` / `section-bb-prime` 字符串 | 0 |
 | `v2-mock` 字符串 | 0 |
 | 调试桥 `startRemoteBridgeClient` / `new WebSocket(` | 0 |
-| 明文口令 `Admin@12345` | 0（构建不加载 `.env.java.local`；运行时由 `runtime-config.js` 注入） |
+| 明文口令 `<已废弃>` | 0（构建不加载 `.env.java.local`；运行时个人登录） |
 | 静态服务禁止入口：`?remote=1` | `remote` 被路由剥离，`window.__geomine === undefined` |
 | 静态服务禁止入口：`/workspace/local` | 重定向 `/workspace/7?version=7` |
 | 静态服务禁止入口：`?source=python` | query 被剥离，来源为 Java |

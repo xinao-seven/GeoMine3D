@@ -115,7 +115,7 @@ public class DockerModelingEngineRunner implements ModelingEngineRunner {
         try {
             process = processStarter.start(command);
         } catch (IOException e) {
-            log.warn("建模任务 {} 无法启动 docker：{}", request.taskId(), e.getMessage());
+            log.warn("建模任务 {} 无法启动 docker：{}", request.taskId(), e.getClass().getSimpleName());
             return failure(started, -2, "无法启动 docker：" + e.getMessage(), image);
         }
 

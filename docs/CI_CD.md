@@ -4,7 +4,7 @@
 
 - 所有代码变更先经过 GitHub-hosted runner 的 CI（后端测试 + 前端构建）；
 - CI 通过后，dev 分支上的提交由部署机上的 self-hosted runner 自动拉取并重建全栈 Docker 服务；
-- 部署只更新**代码与容器镜像**，不导入/发布任何模型包，不删除 MySQL / MinIO 数据卷，也不改动部署机本地未跟踪的 `backend-java/.env` 等文件。
+- 部署只更新**代码与容器镜像**，不导入/发布任何模型包，不删除 MySQL / MinIO 数据卷，首次升级自动备份并切换到新卷，初始化受限配置。部署前阅读[安全操作说明](LAN_SECURITY.md)。
 
 > 模型包（目录包/交付包）的新增、导入与发布仍然走现有网页或脚本人工流程，见仓库 README 与 `tools/deploy/` 下脚本。
 
@@ -81,7 +81,7 @@ Testcontainers 使用 MySQL / Redis 容器，GitHub-hosted `ubuntu-latest` runne
 行为：
 
 1. 校验仓库完整性（存在 `start-docker.bat`、`scripts/docker-start.ps1`，以及 `backend-java/`、`GeoMine3D/` 目录）；
-2. 通过子进程执行 `scripts/docker-start.ps1 rebuild`（等价 `start-docker.bat rebuild`）：重建 app 与 web 镜像并启动/等待容器 healthy；捕获输出与退出码，失败时打印末尾约 80 行、`docker compose ps` 与 `docker compose logs --tail=60 app web`，并以非 0 退出；
+2. 通过子进程执行 `scripts/docker-start.ps1 rebuild`（等价 `start-docker.bat rebuild`）：重建 app 与 web 镜像并启动/等待容器 healthy；仅记录阶段及服务状态，失败以非 0 退出；
 3. 重建后主动轮询（2 秒间隔，最长约 180 秒）：
    - `http://127.0.0.1:18080/actuator/health/readiness` 返回 HTTP 200，且响应体包含 `"status":"UP"`；
    - `http://127.0.0.1/` 返回 HTTP 200；
@@ -100,7 +100,7 @@ Testcontainers 使用 MySQL / Redis 容器，GitHub-hosted `ubuntu-latest` runne
 
 失败时 `result` 为 `failed`，并额外包含 `error` 字段（错误信息）。成功与失败都会写记录（仓库目录校验通过后）。
 
-脚本兼容 Windows PowerShell 5.1 与 PowerShell 7，输出 UTF-8，不包含任何明文密钥或 token；`docker-start.ps1 rebuild` 本身不会停止/删除数据卷，也不会清理未跟踪文件。
+脚本兼容 Windows PowerShell 5.1 与 PowerShell 7，输出 UTF-8，不包含任何明文密钥或 token；`docker-start.ps1 rebuild` 首次升级会停写、备份和切换新卷，保留原卷。
 
 ## 2. 部署机 self-hosted runner 安装（给部署机维护人）
 
@@ -252,8 +252,8 @@ start-docker.bat rebuild
 | 未安装/未启动 runner 且 `CD_ENABLED=true` | `deploy` 作业排队等待，`backend`/`frontend` 仍正常执行与汇报 | 启动 runner 或临时将 `CD_ENABLED` 改为 `false`；可取消该 run 的 deploy job |
 | `DEPLOY_REPO_DIR` 为空或路径错误 | `deploy` 步骤报明确错误 | 修正仓库变量，确认部署机路径存在 |
 | 目标提交没有 `scripts/ci-deploy.ps1` | 步骤输出清晰的 fallback 错误 | 先推送包含该脚本的提交；或在部署机手动 `git reset --hard <sha>` + `start-docker.bat rebuild` |
-| 重建失败或健康检查超时 | `deploy` 失败，日志附带最后 80 行输出、compose 状态/日志；`logs/ci-deploy.json` 中 `result=failed` | 按日志修复；`gh run rerun <run-id>` 重试或推送修复提交 |
-| 部署机本地有未跟踪文件（`backend-java/.env` 等） | 不受影响 | workflow 仅 `reset --hard`，不执行 `git clean`；数据卷不删除 |
+| 重建失败或健康检查超时 | `deploy` 失败，仅报告阶段、HTTP 状态与服务状态；`logs/ci-deploy.json` 中 `result=failed` | 按日志修复；`gh run rerun <run-id>` 重试或推送修复提交 |
+| 部署机本地有未跟踪文件（`backend-java/.env` 等） | 首次初始化会备份并替换受限配置 | workflow 仅 `reset --hard`，不执行 `git clean`；数据卷不删除 |
 | 需要完全停用自动部署 | CI 仍继续做测试与构建 | 将 `CD_ENABLED` 设为 `false` 或删除该变量 |
 
 ### 安全与数据

@@ -36,7 +36,7 @@ const JAVA_BASE = process.env.FIG5_JAVA_BASE || 'http://127.0.0.1:18080/api/v1'
 const PROJECT_ID = process.env.FIG5_PROJECT_ID || '7'
 const VERSION_ID = process.env.FIG5_VERSION_ID || '7'
 const ADMIN_USER = process.env.FIG5_ADMIN_USER || 'admin'
-const ADMIN_PASSWORD = process.env.FIG5_ADMIN_PASSWORD || 'Admin@12345'
+const ADMIN_PASSWORD = process.env.FIG5_ADMIN_PASSWORD || process.env.DEMO_ADMIN_PASSWORD
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, 'docs', 'java-backend', 'captures')
 

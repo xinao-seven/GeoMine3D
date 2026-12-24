@@ -38,7 +38,7 @@ public class MybatisAnalysisResultStore implements AnalysisResultStore {
                     .eq(SectionResultDO::getFingerprint, BlobKeys.fromHex(fingerprint)));
             return Optional.ofNullable(row).map(SectionResultDO::getResultPayload);
         } catch (DataAccessException e) {
-            log.warn("读取 section_results 冷层失败，按未命中处理：{}", e.getMessage());
+            log.warn("读取 section_results 冷层失败，按未命中处理：{}", e.getClass().getSimpleName());
             return Optional.empty();
         }
     }

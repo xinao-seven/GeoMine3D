@@ -1,0 +1,24 @@
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+app:
+  redact-errors: true
+logging:
+  pattern:
+    console: "%d %-5level [%X{traceId:-}] %logger{40} %msg%n%nopex"

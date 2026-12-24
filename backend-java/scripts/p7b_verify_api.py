@@ -8,7 +8,7 @@ B—B' section 8 objects/27 rings, corridor, virtual borehole, auxiliary models,
 settlement field files, formal bookmark, publications/imports/audits/modeling
 task/visual preferences, and 404s for removed projects/versions/bookmarks.
 No credentials are printed or written; it logs in with the local demo admin
-(default Admin@12345, override with P7B_ADMIN_PASSWORD).
+(set P7B_ADMIN_PASSWORD).
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p7b_cleanup as p7b  # noqa: E402
 
 BASE = os.environ.get("P7B_API_BASE", "http://127.0.0.1:18080").rstrip("/")
-ADMIN_PASSWORD = os.environ.get("P7B_ADMIN_PASSWORD", "Admin@12345")
+ADMIN_PASSWORD = os.environ.get("P7B_ADMIN_PASSWORD", "")
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/v2-p7/p7b/api-verify-planb-result.json"
 
 checks: list[dict] = []

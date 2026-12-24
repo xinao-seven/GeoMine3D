@@ -168,7 +168,7 @@ const out = await window.geomineCapture.exportPng({ revision: info.revision })
   - 导入成功后刷新项目与版本列表，并自动将 URL `?version=` 与当前视图切到新导入版本（同内容复用版本也切到返回的 versionId）。导入只登记模型包版本，不自动登记 182 孔资源、巷道 / 工作面或沉陷场，仍按现有脚本流程处理。
 - **设为活动版本**：版本下拉中非活动 READY 版本提供「设为活动」，调用 `POST /api/v1/projects/{p}/versions/{v}/publish`（body `{expectedRevision}`，使用最新项目 revision）；成功后刷新项目/版本列表并更新 `activeVersionId`，当前查看的版本不变。
 - **删除历史版本**：版本下拉中非活动版本提供红色「删除」（确认框提示删除后资源/书签/设置等不可恢复），调用 `DELETE /api/v1/projects/{p}/versions/{v}`；成功后刷新版本列表，若当前正在查看被删版本则回到活动版本并同步 `?version=`。活动版本不提供可点击的删除（提示活动版本不可删）；最后一个版本、被其他版本引用为钻孔资源源的版本等由后端 `409 CONFLICT` 兜底并展示服务端 message。
-- **后端删除语义**：`DELETE /api/v1/projects/{p}/versions/{v}` 需 `VERSION_WRITE`（ADMIN/EDITOR；VIEWER 403），成功 `204`；项目/版本不存在或跨项目返回 `404 NOT_FOUND`。同事务内清理版本级依赖（剖面任务/结果、建模任务与导入记录、发布履历、书签、视觉偏好、附属模型、沉陷场、钻孔资源源绑定与日志、钻孔与层段、审计外键置空等），仅回收无剩余引用的 `file_blobs` 与 MinIO 对象，并写入 `VERSION_DELETE` 审计事件、自增项目 revision；共享对象保留，清理规则详见 [`backend-java/README.md`](./backend-java/README.md)。
+- **后端删除语义**：`DELETE /api/v1/projects/{p}/versions/{v}` 需 `VERSION_DELETE`（仅 ADMIN），成功 `204`；项目/版本不存在或跨项目返回 `404 NOT_FOUND`。同事务内清理版本级依赖（剖面任务/结果、建模任务与导入记录、发布履历、书签、视觉偏好、附属模型、沉陷场、钻孔资源源绑定与日志、钻孔与层段、审计外键置空等），仅回收无剩余引用的 `file_blobs` 与 MinIO 对象，并写入 `VERSION_DELETE` 审计事件、自增项目 revision；共享对象保留，清理规则详见 [`backend-java/README.md`](./backend-java/README.md)。
 
 ---
 
@@ -206,8 +206,8 @@ const out = await window.geomineCapture.exportPng({ revision: info.revision })
 ### 架构要点
 
 - **唯一业务入口**：浏览器只调用 Java `/api/v1`；开发模式经 Vite `/java-api` 代理到 `http://127.0.0.1:18080/api`，静态分发由 Nginx 等反向代理 `/java-api/`。
-- **统一响应包**：成功返回 `{ data }`（列表附加 `meta`），错误返回 `{ code, message, details, requestId }`，响应头包含 `X-Trace-Id`。
-- **鉴权**：`POST /api/v1/auth/login` 获取 24 小时有效 JWT，请求携带 `Authorization: Bearer <token>`；支持 ADMIN / EDITOR / VIEWER 角色。
+- **统一响应包**：成功返回 `{ data }`（列表附加 `meta`），错误返回 `{ code, message, details, traceId }`，响应头包含 `X-Trace-Id`。
+- **鉴权**：`POST /api/v1/auth/login` 获取默认 45 分钟有效的 JWT，请求携带 `Authorization: Bearer <token>`；支持 ADMIN / EDITOR / VIEWER 角色。
 - **分析缓存**：剖面 / 走廊 / 虚拟孔按“版本 + 有序端点 + 走廊半宽 + 算法名 + 实现版本”生成缓存键，依次查询 Redis 热层与 `section_results` 冷层；Redis 不可用时降级直算。
 - **交付包导入**：支持同步与异步导入（`/package-imports`、`/package-imports/async` 与 SSE 事件），上限 10 GB / 500 文件；仅登记 8 个对象的渲染轨与闭合壳，VTU / `z20/` / 合并场景等辅助文件计入包清单并给出提示。
 - **版本发布**：READY 版本不可变；发布 / 回滚使用 `expectedRevision` 乐观锁，保留发布履历与审计事件。
@@ -284,42 +284,9 @@ GeoMine3D/                              # 仓库根目录（主项目）
 - **JDK 21 + Maven**（`backend-java/target/geomine3d-backend-*.jar` 缺失时脚本会自动执行 `mvn -q -DskipTests package`）；
 - **Node.js 18+ / npm**（`GeoMine3D/node_modules` 缺失时脚本会执行 `npm install`）。
 
-### 全 Docker 一键启动（推荐：MySQL / Redis / MinIO / Java / 前端 Nginx 全套容器）
+### 全 Docker 一键启动
 
-只需 Docker Desktop，无需本机 JDK/Maven/Node：
-
-1. 准备未入库的本地配置 **`backend-java/.env`**（模板见 `backend-java/.env.docker.example`，已被 `.gitignore` 忽略，**不要提交**）：
-   ```dotenv
-   VITE_SECTION_SOURCE=java
-   VITE_JAVA_API_BASE=/java-api/v1
-   VITE_JAVA_PROJECT_ID=7
-   VITE_JAVA_VERSION_ID=7
-   VITE_JAVA_USERNAME=admin
-   VITE_JAVA_PASSWORD=<本机演示账号密码>
-   WEB_PORT=80
-   APP_PORT=18080
-   ```
-   这些 `VITE_*` 通过 docker compose build args 在**构建镜像时**注入前端静态包；`ADMIN_PASSWORD` 等 Java 初始管理员配置也可写在同一文件。也可直接从本机 `GeoMine3D/.env.java.local` 复制并补上 `APP_PORT=18080`。
-2. 在仓库根目录双击 `start-docker.bat`，或执行：
-   ```bat
-   start-docker.bat            :: 默认 up：启动全套容器并等待全部 healthy
-   start-docker.bat rebuild    :: 强制重建前端/后端镜像后启动（改了前端代码或 VITE_* 配置后使用）
-   start-docker.bat status     :: 查看容器状态 + 前端/后端探针
-   start-docker.bat logs       :: 跟踪 web / app 日志
-   start-docker.bat down       :: 停止并删除容器（保留 MySQL/MinIO 数据卷）
-   start-docker.bat restart    :: 先 down 再 up（保留数据卷）
-   ```
-   Git Bash 可用 `./start-docker.sh [命令]`。
-3. 等价的原始 Compose 命令（脚本内部就是执行这条，并显式带上未入库 env 文件）：
-   ```bash
-   docker compose -f backend-java/docker-compose.yml --env-file backend-java/.env --profile app up -d --wait
-   # 或先 cd backend-java（会自动读取同目录 .env）：
-   docker compose --profile app up -d --wait
-   # 首次构建或更新镜像时加 --build
-   ```
-   如果仓库根目录也有 `.env`，连 `--env-file` 都可省略：`docker compose -f backend-java/docker-compose.yml --profile app up -d --wait`。
-
-启动后访问 **`http://127.0.0.1/`**（前端 Nginx，80 端口，SPA history fallback，`/java-api/` 反代到同一网络内的 `app:8080/api/`，配置见 `GeoMine3D/nginx.conf`），Java 后端仍在 `http://127.0.0.1:18080`；局域网用 `http://<本机 IPv4>/`。容器名：`geomine3d-java-{mysql,redis,minio,app,web}`，数据卷在 `down` 后保留。
+首次升级先阅读[内网部署与恢复](docs/LAN_SECURITY.md)。部署机需先配置防火墙。在仓库根目录运行 start-docker.bat rebuild，由受限账户管理本机配置与备份。浏览器通过 HTTP 80 访问，Java 探针仅可在本机 127.0.0.1:18080 访问。HTTP 明文传输，限受控网段使用。
 
 ### 一键启动（旧：本机 Java jar + Vite 开发服 5185）
 
@@ -338,10 +305,10 @@ start.bat help             :: 显示帮助
 
 `start` 的执行顺序（幂等，可重复运行）：
 
-1. 校验 Docker 引擎，执行 `docker compose -f backend-java/docker-compose.yml up -d`，等待 `geomine3d-java-mysql`、`geomine3d-java-redis`、`geomine3d-java-minio` 全部 `healthy`；
+1. 校验 Docker 引擎，执行 `docker compose -f backend-java/docker-compose.yml -f backend-java/compose.dev.yml up -d`，等待 `geomine3d-java-mysql`、`geomine3d-java-redis`、`geomine3d-java-minio` 全部 `healthy`；
 2. 校验后端 jar，缺失时自动构建；
 3. 以 `SERVER_PORT=18080` 启动 `java -jar`，同端口已有健康实例时复用；等待 `/actuator/health/readiness` 返回 200；
-4. 在 `GeoMine3D/` 后台启动 `npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort`，日志写入 `logs/frontend-5185.log`；
+4. 在 `GeoMine3D/` 后台启动 `npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort`，日志写入 `logs/frontend-5185.log`；
 5. 确认 `http://127.0.0.1:18080/actuator/health/readiness` 与 `http://127.0.0.1:5185/` 均返回 200，并恢复已安装的守护。
 
 Git Bash 或 Windows 命令行也可使用：
@@ -358,7 +325,7 @@ Git Bash 或 Windows 命令行也可使用：
 | 前端工作台（旧 Vite 开发服） | `http://127.0.0.1:5185/`（仅 `start.bat` / `npm run dev:java` 使用） |
 | Java 业务后端 | `http://127.0.0.1:18080` |
 | 健康探针 | `http://127.0.0.1:18080/actuator/health/readiness`、`/actuator/health/liveness` |
-| 接口文档 | `http://127.0.0.1:18080/swagger-ui.html`、`/v3/api-docs` |
+| 接口文档（仅开发） | `http://127.0.0.1:18080/swagger-ui.html`、`/v3/api-docs` |
 | 演示项目 | 项目 `7`「锦界煤矿三维地质模型」 |
 | 演示版本 | 版本 `7`（活动版本，正式融合包：8 对象 / 12 孔 / 268 段）；版本 `8`（资源源：8 对象 / 182 孔 / 765 段快照）；工作台全量资源 `scope=RESOURCE` 为 182 孔 / 3268 层段（来源版本 `8`） |
 | 示例书签 | 书签 `91`「B—B′ 主剖面」（项目 `7` / 版本 `7`） |
@@ -366,23 +333,9 @@ Git Bash 或 Windows 命令行也可使用：
 | 前端代理 | 生产 Nginx `/java-api/*` → `http://app:8080/api/*`（容器内）；开发 Vite `/java-api/*` → `http://127.0.0.1:18080/api/*` |
 | 静态预览（可选） | `http://127.0.0.1:5190`（`npm run build` 后 `npm run preview -- --host 127.0.0.1 --port 5190 --strictPort`） |
 
-### 本地凭据配置（`.env.java.local`）
+### 登录与本地配置
 
-前端开发态登录 Java 使用 `GeoMine3D/` 下的 Vite 环境变量：
-
-- 仓库跟踪的 `GeoMine3D/.env.java` 提供非敏感默认值：`VITE_SECTION_SOURCE=java`、`VITE_JAVA_API_BASE=/java-api/v1`、`VITE_JAVA_USERNAME=admin`，项目 / 版本与密码留空；
-- 本机开发凭据放在 **`GeoMine3D/.env.java.local`**（已被 `*.local` 忽略，不入库），常用键：
-  ```dotenv
-  VITE_JAVA_USERNAME=admin
-  VITE_JAVA_PASSWORD=<本机演示账号密码>
-  # 或使用已签发的静态令牌
-  # VITE_JAVA_TOKEN=<JWT>
-  # 需要固定首屏项目 / 版本时填写；留空则由项目 activeVersionId 解析
-  VITE_JAVA_PROJECT_ID=7
-  VITE_JAVA_VERSION_ID=7
-  ```
-- 首次启动时 Java 会按 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 创建初始 ADMIN 账户；生产环境请通过环境变量或未入库的本地文件替换默认凭据，**不要把任何密码、密钥或令牌提交到仓库**。
-- 静态分发时由部署方覆盖 `dist/runtime-config.js` 中的 `window.__GEOMINE_RUNTIME_CONFIG__`（构建期不烘焙口令），运行时配置优先于构建期 `VITE_*` 变量。
+所有用户独立登录。令牌只驻留内存，刷新后重新登录并保留原深链。管理员首次登录强制改密。前端只配置公开 API 路径及首屏项目和版本。开发服与预览只监听本机。人工导入需为当前进程提供改密后的 DEMO_ADMIN_PASSWORD 和数据库应用口令 MYSQL_PWD。
 
 ### 部署数据与一键登记
 
@@ -417,7 +370,7 @@ python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
 
 - **已有项目 7 / 版本 7（12 孔 / 268 段）的部署机**：复用已有项目与版本，补齐资源源版本（182 孔 / 765 段）、层段绑定（`scope=RESOURCE` 182 孔 / 3268 段）、巷道 / 工作面 / 配准、沉陷场 `formal_8obj_pim_v1` 与示例书签。
 - **全新空库**：脚本自动创建项目「锦界煤矿三维地质模型」，导入 12-04 正式包生成目标版本并在项目尚无活动版本时发布，再导入 v8 资源源版本并完成其余登记。空库下项目 / 版本 ID 通常不再是 `7`，摘要 JSON 的 `projectId` / `nextSteps` 会给出实际 ID：请把 `backend-java/.env` 的 `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` 改为输出值后执行 `start-docker.bat rebuild`（`VITE_*` 为前端镜像构建期注入）。
-- 常用参数：`--project-id` / `--version-id` 可显式指定项目或目标版本；`--username` / `--password`（默认环境变量 `DEMO_ADMIN_PASSWORD` / `ADMIN_PASSWORD` 或 `Admin@12345`，`start-docker.bat seed` 会自动读取 `.env`）；`--mysql-container`（默认 `geomine3d-java-mysql`，`none` 时把完整 SQL 打印到 stdout 并以非零退出，`--sql-only` 只生成/打印 SQL 不执行数据库和后续登记）；`--skip-bookmark` 跳过示例书签；`--data-dir` 覆盖 `deploy-data` 位置。
+- 常用参数：`--project-id` / `--version-id` 可显式指定项目或目标版本；`--username` / `--password`（默认环境变量 `DEMO_ADMIN_PASSWORD` / `ADMIN_PASSWORD`，数据库口令由本机受限配置提供）；`--mysql-container`（默认 `geomine3d-java-mysql`，`none` 时把完整 SQL 打印到 stdout 并以非零退出，`--sql-only` 只生成/打印 SQL 不执行数据库和后续登记）；`--skip-bookmark` 跳过示例书签；`--data-dir` 覆盖 `deploy-data` 位置。
 - 最终验收断言：目标版本 12 孔 / 268 段；资源源版本 182 孔 / 765 段；`scope=RESOURCE` 182 孔 / 3268 段；附属模型 2 条（`roadway` / `workingFace`，`shiftM=0.321506`、`shiftApplied=true`）；沉陷场 `formal_8obj_pim_v1`（4 阶段 / 8 对象 / 344047 顶点，`dataKind=simulated`）；示例书签存在。
 
 ### 12-20 ch34 两套 hybrid 包导入（新版本，暂不发布）
@@ -430,11 +383,9 @@ python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
 ```bash
 python tools/deploy/import_ch34_packages.py \
     --base-url http://127.0.0.1:18080/api/v1
-# 必要时显式指定管理员密码（默认取 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD 或 Admin@12345）：
-# python tools/deploy/import_ch34_packages.py --password '<管理员密码>'
 ```
 
-- 默认目标项目 `--project-id 7` 必须已存在（不新建项目；省略时按项目名「锦界煤矿三维地质模型」或唯一项目自动探测）；`--data-dir` 默认仓库根 `deploy-data`；MySQL 默认 `--mysql-container geomine3d-java-mysql`、`--mysql-user geomine3d`、`--mysql-password geomine3d`、`--mysql-db geomine3d`（密码通过 `MYSQL_PWD` 传入 `docker exec`）。
+- 默认目标项目 `--project-id 7` 必须已存在（不新建项目；省略时按项目名「锦界煤矿三维地质模型」或唯一项目自动探测）；`--data-dir` 默认仓库根 `deploy-data`；MySQL 默认 `--mysql-container geomine3d-java-mysql`、`--mysql-user geomine3d`、`--mysql-db geomine3d`（密码通过 `MYSQL_PWD` 传入 `docker exec`）。
 - 每个包按 `catalogSha256` + `boreholeSnapshotSha256=6dbd…` 复用或上传 ZIP 原件（`archive`）与 `attachments/snapshot.json`；断言导入 `status=SUCCESS`、版本 `state=READY`、8 个资产（`L01,L02,U04F1,U04F2,U04F3,C22,L06,L07`）。
 - 随后为该版本幂等补齐 182 孔 / 3268 层段资源（绑定资源源版本 8，新版本 `scope=RESOURCE` 为 182 孔 / 3268 段，快照仍 12 孔 / 268 段）、登记巷道 / 工作面 / 配准附属模型 2 条（`shiftM=0.321506`、`shiftApplied=true`），并登记该版本专属模拟沉陷场 `formal_8obj_pim_v1`（`deploy-data/settlement/ch34_hybrid_V2` / `ch34_hybrid_safe`，4 阶段 / 8 对象，顶点数分别为 634529 / 616981；回读 manifest/data 强 ETag 与 304）。
 - 脚本默认**不调用 publish**，执行前后校验 `activeVersionId` 不变且无新增发布记录；仅在显式传入 `--publish` 时才发布（本次不启用）。可选 `--skip-resource` / `--skip-aux` / `--skip-settlement` 跳过对应步骤。
@@ -478,7 +429,7 @@ cd GeoMine3D
 npm run build
 
 # 前端开发服（交付模式，仅代理 Java 后端）
-npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort
+npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort
 
 # 后端测试（需要 Docker；Windows + Docker Desktop 如报 Docker 环境错误可透传 npipe）
 cd ..\backend-java
@@ -513,8 +464,8 @@ location / { try_files $uri $uri/ /index.html; }
 | | `DB_USERNAME` / `DB_PASSWORD` | MySQL 账号与密码（由部署环境提供） |
 | | `DB_POOL_SIZE` | 连接池大小，默认 `10` |
 | Redis | `REDIS_HOST` / `REDIS_PORT` | 默认 `localhost` / `6379` |
-| 安全 | `JWT_SECRET` | HS256 密钥，至少 32 字节；生产必须覆盖 |
-| | `ADMIN_BOOTSTRAP_ENABLED` | 默认 `true`，首次启动创建初始 ADMIN |
+| 安全 | `JWT_SECRET` | JWT 签名密钥，至少 32 字节；生产必须覆盖 |
+| | `ADMIN_BOOTSTRAP_ENABLED` | 默认关闭，首次部署由脚本临时启用 |
 | | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 初始管理员账号与密码（生产必须覆盖） |
 | 对象存储 | `OBJECT_STORE_TYPE` | `minio`（默认）或 `memory`（测试） |
 | | `MINIO_ENDPOINT` | 默认 `http://localhost:9000` |
@@ -539,7 +490,7 @@ location / { try_files $uri $uri/ /index.html; }
 | | `MODELING_TIMEOUT` / `MODELING_WORK_ROOT` / `MODELING_KEEP_WORK` | 单任务超时 `30m`、工作目录（默认系统临时目录）、默认不保留工作目录 |
 | | `MODELING_NETWORK` | 默认 `none` |
 
-Docker Compose 还使用 `APP_PORT`（默认 `8080`）、`MYSQL_PORT`（`3306`）、`REDIS_PORT`（`6379`）、`MINIO_PORT`（`9000`）、`MINIO_CONSOLE_PORT`（`9001`）与 `GEOMINE_PREFIX`（容器名前缀）等变量。启动 / 守护脚本的本地覆盖放在未入库的 `backend-java/.env.guard.local`（`KEY=VALUE`）。
+生产只发布 HTTP 80 与本机 Java 回环 18080。开发依赖端口见 backend-java/compose.dev.yml。
 
 ### 前端（`GeoMine3D/`）
 
@@ -549,8 +500,6 @@ Docker Compose 还使用 `APP_PORT`（默认 `8080`）、`MYSQL_PORT`（`3306`�
 | `VITE_JAVA_BACKEND_URL` | Vite 代理目标，默认 `http://127.0.0.1:18080`（可在 shell 环境变量中覆盖） |
 | `VITE_SECTION_SOURCE` | 默认 `java`；仅开发 / 验收集使用 `fixture` 切换到冻结剖面夹具 |
 | `VITE_JAVA_PROJECT_ID` / `VITE_JAVA_VERSION_ID` | 首屏默认项目与固定版本；留空时由项目 `activeVersionId` 解析 |
-| `VITE_JAVA_USERNAME` / `VITE_JAVA_PASSWORD` | 登录凭据（放 `.env.java.local`，不入库） |
-| `VITE_JAVA_TOKEN` | 静态 JWT（优先于用户名 / 密码登录） |
 | `VITE_DEBUG_UI` | 开启调试界面（默认关闭；静态构建不启用调试桥） |
 | `window.__GEOMINE_RUNTIME_CONFIG__` | 静态分发运行期配置（`dist/runtime-config.js`），优先于构建期环境变量 |
 
@@ -600,13 +549,14 @@ Docker Compose 还使用 `APP_PORT`（默认 `8080`）、`MYSQL_PORT`（`3306`�
 
 ## API 概览
 
-Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功响应为 `{ data }`（列表附加 `meta`），错误为 `{ code, message, details, requestId }`，响应头返回 `X-Trace-Id`。除登录外均需 `Authorization: Bearer <JWT>`。
+Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功响应为 `{ data }`（列表附加 `meta`），错误为 `{ code, message, details, traceId }`，响应头返回 `X-Trace-Id`。除登录外均需 `Authorization: Bearer <JWT>`。
 
 ### 认证与账户
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/api/v1/auth/login` | 登录获取 JWT（`username` / `password` → `data.accessToken`） |
+| POST | /api/v1/auth/logout、/api/v1/auth/password | 撤销全部登录、修改本人密码 |
 | GET | `/api/v1/auth/me` | 当前登录账户 |
 | GET / POST | `/api/v1/users` | 账户列表 / 创建 |
 | PATCH | `/api/v1/users/{id}` | 启用、停用或调整角色（ADMIN） |
@@ -619,7 +569,7 @@ Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功�
 | GET / PATCH / DELETE | `/api/v1/projects/{projectId}` | 项目详情 / 更新 / 归档 |
 | GET / POST | `/api/v1/projects/{projectId}/versions` | 版本列表 / 创建草稿 |
 | GET | `/api/v1/projects/{projectId}/versions/{versionId}` | 版本详情（标签、展示倍率、原点、资产等） |
-| DELETE | `/api/v1/projects/{projectId}/versions/{versionId}` | 删除非活动历史版本（清理版本级依赖并回收无引用 blob；活动/资源源/最后版本 `409`；`VERSION_WRITE`） |
+| DELETE | `/api/v1/projects/{projectId}/versions/{versionId}` | 删除非活动历史版本（清理版本级依赖并回收无引用 blob；活动/资源源/最后版本 `409`；`VERSION_DELETE`） |
 | POST | `/api/v1/projects/{projectId}/versions/{versionId}/publish` | 发布版本（READY，乐观锁） |
 | POST | `/api/v1/projects/{projectId}/versions/{versionId}/rollback` | 回滚活动版本 |
 | GET | `/api/v1/projects/{projectId}/version-publications` | 发布 / 回滚履历 |
@@ -665,12 +615,12 @@ Java 后端统一前缀 `/api/v1`；前端经 `/java-api` 代理访问。成功�
 | POST | `/api/v1/projects/{p}/modeling-tasks/{taskId}/retry` | 失败任务重试（同输入可重跑） |
 | GET | `/api/v1/projects/{p}/modeling-tasks/{taskId}/events` | 任务进度 SSE |
 | GET | `/actuator/health/readiness` / `/actuator/health/liveness` | 就绪 / 存活探针（MySQL、Redis、MinIO、Flyway 校验） |
-| GET | `/v3/api-docs`、`/swagger-ui.html` | OpenAPI 文档与 Swagger UI |
+| GET | `/v3/api-docs`、`/swagger-ui.html` | 仅开发环境的 OpenAPI 文档与 Swagger UI |
 
 ### 权限摘要
 
 - `ADMIN`：全部接口（含用户管理、沉陷场登记、建模任务与审计）。
-- `EDITOR`：项目 / 版本 / 资产 / 包导入 / 书签读写等业务操作。
+- `EDITOR`：管理本人书签、导入、创建草稿、编辑草稿资源及提交建模。项目写入、发布、回滚、删除版本、沉陷与附属登记、账户及审计仅 ADMIN。
 - `VIEWER`：只读查询；书签仅可读自己名下记录，写操作返回 `403`。
 - 未认证返回 `401`；跨项目 / 版本 / 对象访问返回 `404`；版本非 READY 或已密封返回 `409`。
 

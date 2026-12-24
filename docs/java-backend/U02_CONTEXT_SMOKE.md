@@ -127,7 +127,6 @@ F3 关键结果：拖动取消 4 次旧请求、0 次过期回填；保留侧/�
 - `?clean=1` 下控制条与图注都不存在，画布背景为 `rgb(255,255,255)`；
 - 未知路径回到 `/projects`。
 
-Java 部分（mock 18081 + `npm run dev -- --port 5178`，环境变量 `VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 VITE_JAVA_TOKEN=u02-mock-token`）全部 PASS：
 
 - `/workspace/7?source=java` 无版本参数时解析活动版本并回写为 `?version=7`；
 - 版本条显示 `v7 · READY · 活动`；

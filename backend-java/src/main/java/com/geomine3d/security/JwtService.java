@@ -42,9 +42,6 @@ public class JwtService implements TokenIssuer {
     @Autowired
     public JwtService(AppProperties properties, Clock clock) {
         this(properties.security().jwt().secret(), properties.security().jwt().ttl(), clock);
-        if (ttl.compareTo(Duration.ofMinutes(30)) < 0 || ttl.compareTo(Duration.ofHours(1)) > 0) {
-            throw new IllegalStateException("JWT_TTL must be 30..60 minutes");
-        }
     }
 
     /** 便于单元测试注入固定时钟或不同密钥。 */
@@ -54,6 +51,9 @@ public class JwtService implements TokenIssuer {
         }
         if (ttl == null || ttl.isNegative() || ttl.isZero()) {
             throw new IllegalStateException("app.security.jwt.ttl 必须为正时长");
+        }
+        if (ttl.compareTo(Duration.ofMinutes(30)) < 0 || ttl.compareTo(Duration.ofHours(1)) > 0) {
+            throw new IllegalStateException("JWT_TTL must be 30..60 minutes");
         }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.ttl = ttl;

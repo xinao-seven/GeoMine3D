@@ -35,7 +35,8 @@ export function readEnv(key: string): string {
 }
 
 /** Java 接口根路径：开发环境走 Vite 代理 `/java-api` → `http://127.0.0.1:18080/api` */
-export const JAVA_API_BASE = (readEnv('VITE_JAVA_API_BASE') || '/java-api/v1').replace(/\/+$/, '')
+const apiPath = readEnv('VITE_JAVA_API_BASE').replace(/\/+$/, '')
+export const JAVA_API_BASE = /^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(apiPath) ? apiPath : '/java-api/v1'
 
 /**
  * 默认数据源：交付版唯一业务来源是 Java。

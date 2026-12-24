@@ -99,7 +99,7 @@ public class VersionDeletionService {
                 objectStore.delete(key);
             } catch (RuntimeException e) {
                 // 数据库删除已提交，对象删除失败只留下孤儿对象，不回滚/不报错
-                log.warn("版本删除后回收对象失败（key={}）：{}", key, e.getMessage());
+                log.warn("版本删除后回收对象失败（key={}）：{}", key, e.getClass().getSimpleName());
             }
         }
     }

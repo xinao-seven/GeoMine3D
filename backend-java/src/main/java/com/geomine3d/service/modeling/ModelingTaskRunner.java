@@ -160,7 +160,7 @@ public class ModelingTaskRunner {
                             codec.encode(profile));
                 } catch (RuntimeException e) {
                     // 元数据回写失败不应抹掉已经成功登记的 READY 版本；日志保留可追查
-                    log.warn("建模任务 {} 写入版本 engineProfile 失败：{}", taskId, e.getMessage());
+                    log.warn("建模任务 {} 写入版本 engineProfile 失败：{}", taskId, e.getClass().getSimpleName());
                 }
             }
 
@@ -432,7 +432,7 @@ public class ModelingTaskRunner {
             }
         } catch (RuntimeException e) {
             // 审计不是业务闸门：失败不改变任务终态
-            log.warn("建模任务 {} 审计写入失败：{}", task.id(), e.getMessage());
+            log.warn("建模任务 {} 审计写入失败：{}", task.id(), e.getClass().getSimpleName());
         }
     }
 

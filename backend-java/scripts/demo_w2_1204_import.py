@@ -101,7 +101,7 @@ def main() -> int:
     parser.add_argument("--package", default=DEFAULT_PACKAGE)
     parser.add_argument("--snapshot", default=DEFAULT_SNAPSHOT)
     parser.add_argument("--username", default="admin")
-    parser.add_argument("--password", default="Admin@12345")
+    parser.add_argument("--password", default=os.environ.get("DEMO_ADMIN_PASSWORD"))
     args = parser.parse_args()
 
     base = args.base_url.rstrip("/")

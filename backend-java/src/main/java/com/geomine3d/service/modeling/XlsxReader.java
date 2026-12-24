@@ -584,6 +584,10 @@ final class XlsxReader {
             byte[] buffer = new byte[8192];
             int read;
             while ((read = input.read(buffer)) != -1) {
+                if (output.size() + read > (64L << 20)
+                        || output.size() + read > Math.max(1L << 20, 250L * entry.getCompressedSize())) {
+                    throw tooLarge("工作簿单项或压缩比超限");
+                }
                 budget.consume(read);
                 output.write(buffer, 0, read);
             }

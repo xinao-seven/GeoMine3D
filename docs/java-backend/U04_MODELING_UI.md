@@ -106,7 +106,6 @@
 ```bash
 cd GeoMine3D
 VITE_MODELING_MOCK=1 VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 \
-VITE_JAVA_TOKEN=u04-mock-token npm run dev -- --port 5179
 node tools/verify-u04-modeling.mjs
 ```
 

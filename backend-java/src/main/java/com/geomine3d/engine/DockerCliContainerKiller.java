@@ -35,7 +35,7 @@ public class DockerCliContainerKiller implements ContainerKiller {
                 process.destroyForcibly();
             }
         } catch (IOException e) {
-            log.warn("超时清理容器 {} 失败：{}", containerName, e.getMessage());
+            log.warn("超时清理容器 {} 失败：{}", containerName, e.getClass().getSimpleName());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

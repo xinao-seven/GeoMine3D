@@ -131,18 +131,18 @@ public class ImportJobService {
                     prepared.traceId(), jobId, listener);
         } catch (DomainException e) {
             // 校验失败属于可预期的业务结果，诊断已写入任务行；只记一行摘要避免刷栈。
-            log.warn("异步导入任务 {} 失败：{}", jobId, e.getMessage());
+            log.warn("异步导入任务 {} 失败：{}", jobId, e.errorCode());
             if (claimed) {
                 try {
                     importRunRepository.completeFailure(jobId, List.of(new FieldIssue(null,
-                            null, null, null, e.getMessage(), "JOB_FAILED")),
+                            null, null, null, null, "JOB_FAILED")),
                             Instant.now(clock));
                 } catch (RuntimeException ignored) {
                     // 终态写入失败时保持 RUNNING，由下次启动补偿扫描收敛。
                 }
             }
         } catch (RuntimeException e) {
-            log.error("异步导入任务 {} 异常", jobId, e);
+            log.error("异步导入任务 {} 异常", jobId);
             if (claimed) {
                 // importStaged 通常已把可定位诊断写入任务行；这里兜底保证终态可达。
                 try {

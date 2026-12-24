@@ -44,7 +44,7 @@ public class JacksonBoreholeSnapshotReader implements com.geomine3d.service.pack
     public BoreholeSnapshot read(byte[] bytes) {
         JsonNode root;
         try {
-            root = objectMapper.readTree(bytes);
+            root = objectMapper.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
         } catch (IOException e) {
             throw error(null, "boreholeSnapshot", "JSON 可解析", null, "JSON_PARSE_ERROR",
                     "钻孔快照解析失败：" + e.getMessage());

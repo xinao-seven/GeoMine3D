@@ -16,7 +16,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql -h 127.0.0.1 -uroot -e 'SELECT 1' > /dev/null"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -52,6 +52,7 @@ services:
       start_period: 10s
 
   storage-init:
+    profiles: ["app"]
     image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
     depends_on:
       minio:
@@ -100,6 +101,7 @@ services:
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?required}
       REDIS_HOST: redis
       MINIO_ENDPOINT: http://minio:9000
+      JWT_TTL: ${JWT_TTL:-45m}
       JWT_SECRET: ${JWT_SECRET:?required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}

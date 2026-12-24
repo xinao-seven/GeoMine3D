@@ -134,7 +134,7 @@ public class MinioObjectStore implements ObjectStore {
     }
 
     private DomainException unavailable(String message, Exception cause) {
-        log.warn("{} ({})", message, cause.toString());
+        log.warn("{} ({})", message, cause.getClass().getSimpleName());
         return new DomainException(ErrorCode.DEPENDENCY_UNAVAILABLE, message
                 + "（MinIO 不可用，请检查 readiness）");
     }

@@ -40,15 +40,29 @@ public final class NpyReader {
         }
         String entryName = ("positions_" + layerCode.toUpperCase() + ".npy").toLowerCase();
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(npzBytes))) {
+            int count = 0;
+            long expanded = 0;
+            long started = System.nanoTime();
+            byte[] buffer = new byte[65536];
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                String name = entry.getName().toLowerCase();
-                if (!name.equals(entryName) && !name.endsWith("/" + entryName)) {
-                    continue;
+                if (++count > 500) return null;
+                String name = entry.getName().toLowerCase(java.util.Locale.ROOT);
+                boolean target = name.equals(entryName) || name.endsWith("/" + entryName);
+                var bytes = target ? new java.io.ByteArrayOutputStream() : null;
+                int n;
+                while ((n = zip.read(buffer)) != -1) {
+                    expanded += n;
+                    if (expanded > (512L << 20) || expanded > Math.max(1L << 20, 250L * npzBytes.length)
+                            || System.nanoTime() - started > 30_000_000_000L) return null;
+                    if (target) {
+                        if (bytes.size() + n > 120_065_548) return null;
+                        bytes.write(buffer, 0, n);
+                    }
                 }
-                return parse(zip.readAllBytes());
+                if (target) return parse(bytes.toByteArray());
             }
-        } catch (IOException ignored) {
+        } catch (IOException | IllegalArgumentException ignored) {
             return null;
         }
         return null;
@@ -69,12 +83,13 @@ public final class NpyReader {
             headerLength = headerLenBuffer.getShort(8) & 0xFFFF;
             dataOffset = 10;
         } else if (major == 2 || major == 3) {
+            if (npy.length < 12) return null;
             headerLength = headerLenBuffer.getInt(8);
             dataOffset = 12;
         } else {
             return null;
         }
-        if (headerLength <= 0 || dataOffset + headerLength > npy.length) {
+        if (headerLength <= 0 || headerLength > 65536 || dataOffset + headerLength > npy.length) {
             return null;
         }
         String header = new String(npy, dataOffset, headerLength, StandardCharsets.ISO_8859_1);
@@ -89,8 +104,8 @@ public final class NpyReader {
         if (!"False".equals(fortran.group(1)) || dtype.startsWith(">") || !dtype.startsWith("<")) {
             return null;
         }
-        boolean single = dtype.endsWith("f4");
-        boolean doublePrecision = dtype.endsWith("f8");
+        boolean single = dtype.equals("<f4");
+        boolean doublePrecision = dtype.equals("<f8");
         if (!single && !doublePrecision) {
             return null;
         }
@@ -98,7 +113,7 @@ public final class NpyReader {
         int rows;
         int cols = 1;
         try {
-            if (dims.length == 0 || dims[0].isBlank()) {
+            if (dims.length != 2 || dims[0].isBlank()) {
                 return null;
             }
             rows = Integer.parseInt(dims[0].trim());
@@ -114,7 +129,7 @@ public final class NpyReader {
         int elementSize = single ? 4 : 8;
         long expectedBytes = (long) rows * cols * elementSize;
         long available = (long) npy.length - dataOffset - headerLength;
-        if (available < expectedBytes) {
+        if (available != expectedBytes) {
             return null;
         }
         ByteBuffer data = ByteBuffer.wrap(npy, dataOffset + headerLength, (int) expectedBytes)

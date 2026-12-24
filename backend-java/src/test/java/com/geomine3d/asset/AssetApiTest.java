@@ -421,7 +421,8 @@ class AssetApiTest extends AbstractApiTest {
     }
 
     private static byte[] bytes(String value) {
-        return value.getBytes(StandardCharsets.UTF_8);
+        int seed = value.hashCode();
+        return com.geomine3d.support.GlbFixtures.valid((byte) seed, (byte) (seed >>> 8), (byte) (seed >>> 16));
     }
 
     private record Fixture(String projectId, String versionId) {

@@ -3747,7 +3747,7 @@ const allToolGroups = computed<ToolGroup[]>(() => [
                 primary: true, disabled: isLoading.value
             },
             { kind: 'action', label: '重置视角', icon: 'RefreshRight', event: 'reset-camera' },
-            { kind: 'note', text: '也可以把 <b>.glb</b> 直接拖进场景加载。' },
+            { kind: 'note', text: '也可以把 .glb 直接拖进场景加载。' },
         ],
     },
     {
@@ -3797,8 +3797,8 @@ const allToolGroups = computed<ToolGroup[]>(() => [
             },
             {
                 kind: 'note', text: '只拉高竖向，X/Y 不受影响。' +
-                    '分层、钻孔、井巷与<b>沉陷位移</b>会同步缩放（位移作用在几何空间，' +
-                    '跟随父节点比例）。设回 <b>' + baseVerticalScale.value + '×</b> 即为数据推荐值。'
+                    '分层、钻孔、井巷与沉陷位移会同步缩放（位移作用在几何空间，' +
+                    '跟随父节点比例）。设回 ' + baseVerticalScale.value + '× 即为数据推荐值。'
             },
         ],
     },
@@ -3838,7 +3838,7 @@ const allToolGroups = computed<ToolGroup[]>(() => [
             },
             {
                 kind: 'note',
-                text: '轴向剖切在<b>剖切平面处实时生成封口面</b>，剖开后看到的是实体断面；' +
+                text: '轴向剖切在剖切平面处实时生成封口面，剖开后看到的是实体断面；' +
                     '与「剖面填充面」互斥，开启本剖切会自动关闭填充面。',
             },
         ],
@@ -3892,7 +3892,7 @@ const allToolGroups = computed<ToolGroup[]>(() => [
                 kind: 'note',
                 text: sectionStore.canEditLine
                     ? '拖动三维端点：剖面线、保留侧裁剪与二维剖面同步更新；过期响应会被 AbortController 取消。'
-                    : '冻结夹具只有 B—B′ 一条线；拖动需 Java 数据源（<b>npm run dev:java</b>）。',
+                    : '冻结夹具只有 B—B′ 一条线；拖动需 Java 数据源（npm run dev:java）。',
             },
             {
                 kind: 'note',
@@ -3904,7 +3904,7 @@ const allToolGroups = computed<ToolGroup[]>(() => [
             },
             {
                 kind: 'note',
-                text: '剖面填充面用于<b>任意剖面线</b>读图（环→填充网格）；与轴向三轴剖切互斥，' +
+                text: '剖面填充面用于任意剖面线读图（环→填充网格）；与轴向三轴剖切互斥，' +
                     '开启填充面会自动关闭轴向剖切。轴向剖切的实体断面由「剖切平面封口面」提供。',
             },
             ...(sectionStore.loadError

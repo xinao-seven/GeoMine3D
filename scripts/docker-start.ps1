@@ -151,7 +151,7 @@ function Show-Banner {
 function Invoke-Up {
     param([hashtable]$EnvMap, [bool]$Rebuild)
     $composeArgs = @('up', '-d', '--wait')
-    if ($Rebuild) { $composeArgs += '--build' }
+    if ($Rebuild -or $EnvMap['ADMIN_BOOTSTRAP_ENABLED'] -eq 'true') { $composeArgs += '--build' }
     Write-Info "执行: docker compose -f backend-java/docker-compose.yml --env-file $([IO.Path]::GetFileName($script:EnvFile)) --profile app $($composeArgs -join ' ')"
     Invoke-Compose -ComposeArgs $composeArgs
     $ports = Get-Ports -EnvMap $EnvMap
@@ -160,11 +160,12 @@ function Invoke-Up {
     if ($webStatus -ne 200) { throw "前端 $webUrl 返回 $webStatus（预期 200）。请执行 start-docker.bat logs 查看日志。" }
     $healthUrl = "http://127.0.0.1:$($ports.AppPort)/actuator/health/readiness"
     $appStatus = Get-HttpStatus -Url $healthUrl
-    if ($appStatus -ne 200) { Write-WarnMsg "Java 健康探针 $healthUrl 返回 $appStatus（经前端 /java-api 代理仍可用）。" }
     if ($appStatus -ne 200) { throw 'Readiness failed' }
     if ($EnvMap['ADMIN_BOOTSTRAP_ENABLED'] -eq 'true') {
         & "$PSScriptRoot\storage.ps1" Finalize
-        Invoke-Compose -ComposeArgs @('up','-d','--wait','app','web')
+        $env:ADMIN_PASSWORD = $null
+        $env:ADMIN_BOOTSTRAP_ENABLED = 'false'
+        Invoke-Compose -ComposeArgs @('up','-d','--wait','--no-deps','--force-recreate','app','web')
     }
     Show-Banner -EnvMap $EnvMap
 }
@@ -191,9 +192,8 @@ function Invoke-Seed {
     $arguments = @($seedScript, '--base-url', $baseUrl)
     if ($SeedArgs) { $arguments += $SeedArgs }
 
+    $previousPassword = $env:MYSQL_PWD
     $env:MYSQL_PWD = $EnvMap['MYSQL_PASSWORD']
-    $seedPassword = ''
-    $previousPassword = $env:DEMO_ADMIN_PASSWORD
     try {
         Write-Info "执行部署数据种子"
         & $pythonExe @arguments
@@ -202,9 +202,9 @@ function Invoke-Seed {
         }
     } finally {
         if ($null -eq $previousPassword) {
-            Remove-Item Env:DEMO_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+            Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue
         } else {
-            $env:DEMO_ADMIN_PASSWORD = $previousPassword
+            $env:MYSQL_PWD = $previousPassword
         }
     }
 }
@@ -271,6 +271,14 @@ try {
 
     $script:EnvFile = Resolve-EnvFile
     $envMap = Read-EnvMap -Path $script:EnvFile
+    if ($cmdName -in 'up','start','rebuild','restart') {
+        foreach ($name in $envMap.Keys) {
+            if ($name -match '^(ADMIN_|MYSQL_|MINIO_|JWT_|REDIS_)') {
+                [Environment]::SetEnvironmentVariable($name, $envMap[$name], 'Process')
+            }
+        }
+        if ($envMap['ADMIN_BOOTSTRAP_ENABLED'] -ne 'true') { $env:ADMIN_PASSWORD = $null }
+    }
 
     switch ($cmdName) {
         'up' { Invoke-Up -EnvMap $envMap -Rebuild:$Build.IsPresent; exit 0 }

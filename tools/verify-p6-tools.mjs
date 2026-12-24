@@ -18,7 +18,7 @@ const JAVA = process.env.P6E_JAVA_BASE || 'http://127.0.0.1:18080/api/v1'
 const PROJECT_ID = process.env.P6E_PROJECT_ID || '7'
 const VERSION_ID = process.env.P6E_VERSION_ID || '7'
 const ADMIN_USER = process.env.P6E_ADMIN_USER || 'admin'
-const ADMIN_PASSWORD = process.env.P6E_ADMIN_PASSWORD || 'Admin@12345'
+const ADMIN_PASSWORD = process.env.P6E_ADMIN_PASSWORD || process.env.DEMO_ADMIN_PASSWORD
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, 'docs', 'v2-p6-redesign', 'p6e')
 const PAGE = mode => `${BASE}/workspace/${PROJECT_ID}?version=${VERSION_ID}${mode ? `&mode=${mode}` : ''}&remote=1`

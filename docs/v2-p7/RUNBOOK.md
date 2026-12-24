@@ -28,7 +28,7 @@ start.bat uninstall-guard  :: 卸载守护（默认保留运行中的后端；�
 | 组件 | 地址 | 说明 |
 |---|---|---|
 | Java 业务后端 | `http://127.0.0.1:18080` | `SERVER_PORT=18080`；健康探针 `/actuator/health/readiness`、`/actuator/health/liveness` |
-| 交付前端开发服 | `http://127.0.0.1:5185` | `npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort` |
+| 交付前端开发服 | `http://127.0.0.1:5185` | `npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort` |
 | 静态前端（可选） | `http://127.0.0.1:5190` | `npm run build` 后用 `npm run preview -- --host 127.0.0.1 --port 5190 --strictPort` 或 Nginx 托管 `GeoMine3D/dist/` |
 | MySQL / Redis / MinIO | 3306 / 6379 / 9000（控制台 9001） | `backend-java/docker-compose.yml`，容器名 `geomine3d-java-{mysql,redis,minio}` |
 
@@ -93,7 +93,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/deliver
 
 ```powershell
 cd GeoMine3D
-npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort
+npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort
 ```
 
 `--mode java` 为交付模式：Vite 只代理 `/java-api → http://127.0.0.1:18080/api`；`/api`、`/static`、`/data`、`/v2-mock`、`/fixtures` 等旧路径直接返回 404，不再接通 Python 8000。
@@ -108,15 +108,13 @@ npm run preview -- --host 127.0.0.1 --port 5190 --strictPort
 ```
 
 - 交付构建**不烘焙**管理员口令；`dist/runtime-config.js` 默认只有占位对象。
-- 部署时由部署方在运行目录覆盖 `runtime-config.js`（或反向代理注入），提供 Java 凭据/项目 ID，例如：
+- 部署时由部署方在运行目录覆盖 `runtime-config.js`（或反向代理注入），仅提供公开项目 ID，例如：
   ```js
   window.__GEOMINE_RUNTIME_CONFIG__ = {
-    VITE_JAVA_USERNAME: 'admin',
-    VITE_JAVA_PASSWORD: '<部署方提供>',
     VITE_JAVA_PROJECT_ID: '7',
   }
   ```
-  运行时配置优先于构建期 `VITE_*` 变量；含密钥的文件不要提交仓库。
+  运行时配置优先于构建期 `VITE_*` 变量；前端文件禁止包含密钥。
 - Nginx 反代参考（只转发 Java 业务服务）：
   ```nginx
   location /java-api/ { proxy_pass http://127.0.0.1:18080/api/; }

@@ -99,7 +99,7 @@ let token = ''
 async function login() {
     const response = await fetch(`${JAVA}/auth/login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'Admin@12345' }),
+        body: JSON.stringify({ username: 'admin', password: process.env.DEMO_ADMIN_PASSWORD }),
     })
     const body = await response.json()
     token = body.data.accessToken
@@ -1025,7 +1025,7 @@ try {
             && requests.some(item => item.method === 'GET' && item.path === `/api/v1/projects/${PROJECT_ID}/versions/${VERSION_ID}/assets`)
             && requests.some(item => item.method === 'POST' && item.path === `/api/v1/projects/${PROJECT_ID}/analysis/section`)
             && requests.some(item => item.path === '/api/v1/auth/login' && item.params?.redacted === true)
-            && !provText.includes('Bearer ') && !provText.includes('Admin@12345')
+            && !provText.includes('Bearer ') && (!process.env.DEMO_ADMIN_PASSWORD || !provText.includes(process.env.DEMO_ADMIN_PASSWORD))
             && !provText.includes('accessToken') && !/authorization"\s*:\s*"Bearer/i.test(provText)
             && typeof requestSection.algorithmVersion === 'string' && /^[0-9a-f]{64}$/.test(String(requestSection.responseSha256 || ''))
             && requestSection.resultSummary?.objectCount === 8 && requestSection.resultSummary?.ringCount === 27

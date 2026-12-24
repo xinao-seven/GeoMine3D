@@ -42,7 +42,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 && authException.getMessage() != null && !authException.getMessage().isBlank()
                 ? authException.getMessage()
                 : "需要登录认证";
-        log.warn("[{}] 401 {} {} - {}", traceId, request.getMethod(), request.getRequestURI(), message);
+        log.warn("[{}] 401 {} {} - {}", traceId, request.getMethod(), "API", message);
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

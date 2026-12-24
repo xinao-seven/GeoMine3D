@@ -457,7 +457,7 @@ for (const fig of expectedFigures) {
         && Array.isArray(prov.requests) && prov.requests.length > 0
         && prov.requests.every(r => String(r.path || '').startsWith('/api/v1/'))
         && String(prov.requests[0].clientPath || '').startsWith('/java-api/v1/')
-        && !/Admin@12345|Bearer\s+[A-Za-z0-9._-]+/.test(provText)
+        && !/Bearer\s+[A-Za-z0-9._-]+/.test(provText)
     check(`导出 ${fig.id}：3840×2160 RGBA 不透明白底 PNG，SHA-256 与 provenance 一致且不含凭据`,
         ok, JSON.stringify({ sha256: fileHash.slice(0, 16), bytes: statSync(pngPath).size, alphaMin: info.alphaMin, corners: info.corners, buildCommit: prov.buildCommit?.slice(0, 12) }))
     hashes.exports.push({

@@ -32,7 +32,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
         String traceId = TraceIdFilter.currentTraceId();
-        log.warn("[{}] 403 {} {} - 权限不足", traceId, request.getMethod(), request.getRequestURI());
+        log.warn("[{}] 403 {} {} - 权限不足", traceId, request.getMethod(), "API");
 
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

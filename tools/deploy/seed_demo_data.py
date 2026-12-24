@@ -23,7 +23,7 @@
     python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
     python tools/deploy/seed_demo_data.py --sql-only > borehole_seed.sql
     python tools/deploy/seed_demo_data.py --mysql-container geomine3d-java-mysql \
-        --username admin --password 'Admin@12345'
+        --username admin
 
 仅依赖 Python 3 标准库与 requests；不依赖 numpy，也不读取仓库以外的文件。
 """
@@ -613,7 +613,7 @@ def execute_seed_sql(args: argparse.Namespace, sql: str) -> dict[str, Any]:
         "exec",
         "-i",
         "-e",
-        "MYSQL_PWD" if not args.mysql_password else f"MYSQL_PWD={args.mysql_password}",
+        "MYSQL_PWD",
         container,
         "mysql",
         f"-u{args.mysql_user}",
@@ -627,6 +627,7 @@ def execute_seed_sql(args: argparse.Namespace, sql: str) -> dict[str, Any]:
     try:
         completed = subprocess.run(
             command,
+            env={**os.environ, "MYSQL_PWD": args.mysql_password or os.environ.get("MYSQL_PWD", "")},
             input=sql.encode("utf-8"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -969,14 +970,14 @@ def default_password() -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="把 deploy-data/ 完整数据幂等登记到 GeoMine3D Java 后端",
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        formatter_class=argparse.HelpFormatter,
     )
     parser.add_argument("--base-url", default="http://127.0.0.1:18080/api/v1",
                         help="Java API 根地址（含 /api/v1）")
     parser.add_argument("--username", default=os.environ.get("DEMO_ADMIN", "admin"),
                         help="管理员用户名（默认环境变量 DEMO_ADMIN 或 admin）")
     parser.add_argument("--password", default=default_password(),
-                        help="管理员密码（默认环境变量 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD 或 Admin@12345）")
+                        help="管理员密码（默认环境变量 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD）")
     parser.add_argument("--project-id", default=None,
                         help="目标项目 ID；省略时按项目名「锦界煤矿三维地质模型」或唯一项目探测，无则新建")
     parser.add_argument("--version-id", default=None,

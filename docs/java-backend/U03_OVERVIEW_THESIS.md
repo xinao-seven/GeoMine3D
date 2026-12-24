@@ -136,7 +136,6 @@ Java 项目/版本为本轮 E2E 实机导入的 project 1 / version 1（12-04 �
 
 ```text
 node tools/u03-mock-java.mjs
-VITE_SECTION_SOURCE=java VITE_JAVA_PROJECT_ID=7 VITE_JAVA_TOKEN=u03-mock-token \
 VITE_JAVA_BACKEND_URL=http://127.0.0.1:18082 npm run dev -- --port 5180 --strictPort
 U03_BASE=http://localhost:5180 node tools/verify-u03-overview-thesis.mjs
 ```

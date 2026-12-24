@@ -1,0 +1,8 @@
+# Explicit opt-in for running the JVM outside Compose.
+services:
+  mysql:
+    ports: ["127.0.0.1:3306:3306"]
+  redis:
+    ports: ["127.0.0.1:6379:6379"]
+  minio:
+    ports: ["127.0.0.1:9000:9000"]

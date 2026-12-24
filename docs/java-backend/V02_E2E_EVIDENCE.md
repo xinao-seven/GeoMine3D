@@ -62,7 +62,7 @@ mvn -B spring-boot:run
 ```
 
 - `/actuator/health/readiness` 200，schema v3（Flyway V1→V3），MinIO 桶自动创建。
-- 初始管理员 `admin` / `Admin@12345`（本地测试库）。
+- 初始管理员 `admin` / `<已废弃>`（本地测试库）。
 - `MODELING_KEEP_WORK=true` 仅用于取证：保留每个任务的 `task/`、`out/engine/manifest.json`、`out/*/catalog.json`。
 
 ### 1.3 前端（java 模式）
@@ -71,7 +71,6 @@ mvn -B spring-boot:run
 cd GeoMine3D
 npm ci
 # .env.java.local（*.local 不入库）
-#   VITE_JAVA_PASSWORD=Admin@12345
 #   VITE_JAVA_PROJECT_ID=
 #   VITE_JAVA_VERSION_ID=
 npm run dev:java -- --port 5185 --strictPort

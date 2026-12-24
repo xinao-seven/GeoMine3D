@@ -85,7 +85,7 @@ function auditDist() {
         strings.fixture += (text.match(/section-bb-prime/g) || []).length
         strings.v2mock += (text.match(/v2-mock/g) || []).length
         strings.remoteBridge += (text.match(/startRemoteBridgeClient|new WebSocket\(/g) || []).length
-        if (/\.(js|html)$/.test(rel)) strings.bakedPassword += (text.match(/Admin@12345/g) || []).length
+        if (/\.(js|html)$/.test(rel)) strings.bakedPassword += (text.match(/VITE_JAVA_(?:PASSWORD|TOKEN)/g) || []).length
     }
     return {
         ok: forbiddenPaths.length === 0 && strings.remoteWs === 0 && strings.staticModels === 0

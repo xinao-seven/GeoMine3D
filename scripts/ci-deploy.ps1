@@ -54,16 +54,6 @@ function Write-ErrMsg {
     Write-Host "[ci-deploy] 错误: $Message" -ForegroundColor Red
 }
 
-function Read-LogText {
-    param([string]$Path)
-    if (-not (Test-Path -LiteralPath $Path)) { return '' }
-    try {
-        return [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
-    } catch {
-        return ''
-    }
-}
-
 function Show-ComposeDiagnostics {
     param([string]$RepoDir)
     $dockerCmd = Get-Command docker -ErrorAction SilentlyContinue
@@ -89,7 +79,7 @@ function Show-ComposeDiagnostics {
     $ErrorActionPreference = 'Continue'
     try {
         Write-Host '----- docker compose ps -----'
-        & $dockerExe @composeArgs ps
+        & $dockerExe @composeArgs ps --format "{{.Service}} {{.State}} {{.Health}}" 2>$null
     } catch {
     } finally {
         $ErrorActionPreference = $previousEap
@@ -204,7 +194,7 @@ try {
     $escapedDockerStart = $dockerStart.Replace("'", "''")
     $wrapperContent = @'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-& '__DOCKER_START__' rebuild
+& '__DOCKER_START__' rebuild *> $null
 exit $LASTEXITCODE
 '@
     $wrapperContent = $wrapperContent.Replace('__DOCKER_START__', $escapedDockerStart)
@@ -224,8 +214,6 @@ exit $LASTEXITCODE
         throw "docker-start.ps1 rebuild 失败（exit=$rebuildExit）。"
     }
 
-    if ((Read-LogText -Path $stderrLog).Trim().Length -gt 0) {
-    }
 
     $stage = 'probe'
     Write-Info '等待健康检查（readiness: 18080，前端: /；最长约 180s，2s 间隔）...'
@@ -249,9 +237,7 @@ exit $LASTEXITCODE
     }
 
     if (-not $healthy) {
-        $bodySnippet = ($lastReadinessBody -replace '\s+', ' ').Trim()
-        if ($bodySnippet.Length -gt 200) { $bodySnippet = $bodySnippet.Substring(0, 200) }
-        throw "健康检查未通过（约 180s 内）：readiness HTTP $readinessStatus（响应体: $bodySnippet），前端 / HTTP $rootStatus（预期 200）。"
+        throw "HTTP probe failed ($readinessStatus / $rootStatus)"
     }
 
     Write-Info "健康检查通过：readiness HTTP $readinessStatus 含 status UP，前端 / HTTP $rootStatus。"

@@ -48,7 +48,7 @@ let javaToken = ''
 async function javaLogin() {
     const res = await fetch(`${JAVA}/auth/login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'Admin@12345' }),
+        body: JSON.stringify({ username: 'admin', password: process.env.DEMO_ADMIN_PASSWORD }),
     })
     const body = await res.json()
     if (!res.ok || !body?.data?.accessToken) throw new Error(`Java 登录失败 HTTP ${res.status}`)

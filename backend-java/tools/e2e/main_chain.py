@@ -180,7 +180,7 @@ def main() -> int:
     parser.add_argument("--package", default=DEFAULT_PACKAGE)
     parser.add_argument("--snapshot", default=str(DEFAULT_SNAPSHOT))
     parser.add_argument("--username", default="admin")
-    parser.add_argument("--password", default="Admin@12345")
+    parser.add_argument("--password", default=os.environ.get("DEMO_ADMIN_PASSWORD"))
     parser.add_argument("--project-name", default=f"w7-e2e-{os.getpid()}")
     parser.add_argument("--bench", action="store_true", help="测量剖面/走廊/虚拟孔延迟")
     parser.add_argument("--warmup", type=int, default=5)

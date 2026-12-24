@@ -52,7 +52,7 @@ def main() -> int:
     parser.add_argument("--field-name", default="formal_8obj_pim_v1")
     parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
     parser.add_argument("--username", default=os.environ.get("P4_ADMIN", "admin"))
-    parser.add_argument("--password", default=os.environ.get("P4_ADMIN_PASSWORD", "Admin@12345"))
+    parser.add_argument("--password", default=os.environ.get("P4_ADMIN_PASSWORD", ""))
     parser.add_argument("--json-out", default="", help="把登记与 ETag 结果写入 JSON（证据用）")
     args = parser.parse_args()
 

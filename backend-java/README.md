@@ -28,7 +28,7 @@ Python 后端仍是数据核验参照；两套后端的项目 ID 相互独立，
 |---|---|
 | 语言 / 框架 | Java 21、Spring Boot 3.3.5 |
 | 持久化 | MyBatis-Plus 3.5.7、MySQL 8、Flyway 10（`flyway-mysql`） |
-| 认证 | Spring Security + JJWT 0.12.6（HS256，24h，不续期） |
+| 认证 | Spring Security + JJWT 0.12.6（默认 45 分钟，不续期） |
 | 对象存储 | MinIO 8.5.12，内容寻址 `sha256/<前两位>/<64位十六进制>` |
 | 可观测 | Actuator liveness/readiness、traceId（Filter + MDC）、springdoc OpenAPI |
 | 测试 | JUnit 5、Testcontainers 1.21.4（MySQL 8）、MockMvc |
@@ -37,62 +37,9 @@ Python 后端仍是数据核验参照；两套后端的项目 ID 相互独立，
 
 ## 2. 快速开始
 
-### 2.1 一键启动全栈（推荐）
+### 2.1 全栈与本地开发
 
-```bash
-cd backend-java
-# 构建应用镜像并启动 db/redis/minio/app；--wait 会等 app readiness 变 healthy 才返回
-docker compose --profile app up -d --build --wait
-
-curl -fsS http://localhost:8080/actuator/health/readiness   # 200 {"status":"UP"}
-curl -fsS http://localhost:8080/v3/api-docs > /dev/null     # OpenAPI 200
-curl -fsS http://localhost:8080/actuator/health/liveness    # 200
-```
-
-首次启动会自动完成：MySQL 空库 Flyway 迁移（V1/V2）、MinIO 桶惰性创建、
-初始 ADMIN（`admin` / `Admin@12345`，可用 `.env` 覆盖）。停止并清空：
-
-```bash
-docker compose --profile app down          # 保留数据卷
-docker compose --profile app down -v       # 连数据卷一起删除
-```
-
-> 与其它工作区并行验证时，用独立的 Compose 项目和端口前缀，避免共享容器名/数据卷：
->
-> ```bash
-> GEOMINE_PREFIX=geomine3d-w7 MYSQL_PORT=13306 REDIS_PORT=16379 \
-> MINIO_PORT=19000 MINIO_CONSOLE_PORT=19001 APP_PORT=18080 \
-> docker compose -p w7-verify --profile app up -d --build --wait
-> ```
-
-仅启动依赖（本地 `mvn spring-boot:run` 时）：
-
-```bash
-docker compose up -d          # MySQL 8 :3306 / Redis 7 :6379 / MinIO :9000（控制台 :9001）
-docker compose ps             # 三个容器应为 healthy
-```
-
-> 说明：正式环境请使用官方 `minio/minio` 镜像；本机 Docker Hub 已无法拉取该仓库，
-> Compose 改用同源 MinIO 发行版的社区镜像 `elestio/minio`（MinIO RELEASE 2025-09-07），
-> 应用使用标准 MinIO Java SDK，镜像替换不影响代码。
-
-### 2.2 本地启动应用
-
-```bash
-export JWT_SECRET='please-change-me-at-least-32-bytes-long-secret'
-export ADMIN_PASSWORD='ChangeMe@123'
-mvn spring-boot:run
-```
-
-默认地址 `http://localhost:8080`：
-
-- Swagger UI：`http://localhost:8080/swagger-ui.html`
-- OpenAPI JSON：`http://localhost:8080/v3/api-docs`（`info.version=W7`）
-- 存活探针：`GET /actuator/health/liveness`
-- 就绪探针：`GET /actuator/health/readiness`（MySQL + Redis + Flyway + MinIO 桶）
-
-首次启动会由 `AdminBootstrapRunner` 按 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 创建 ADMIN；
-同名账户已存在时不会重置密码或提权。
+见[内网部署与恢复](../docs/LAN_SECURITY.md)。在仓库根目录使用 start-docker.bat rebuild 启动，HTTP 80 为工作台入口，Java 仅在 127.0.0.1:18080 提供维护访问。start.bat 通过 compose.dev.yml 把依赖端口映射到回环并启动本机 JVM。生产禁用 Swagger 与 OpenAPI。
 
 ### 2.3 测试
 
@@ -117,9 +64,9 @@ mvn test
 ### 2.4 E2E 主链与性能实测脚本
 
 ```bash
-# 对已启动的全栈（默认 http://localhost:8080）跑主链并做论文硬指标断言
+# 对已启动的全栈（默认 http://127.0.0.1:18080）跑主链并做论文硬指标断言
 python tools/e2e/main_chain.py \
-  --base-url http://localhost:8080 \
+  --base-url http://127.0.0.1:18080 \
   --package src/test/resources/packages/hybrid_five_unit_gpr_engineering_20261204/hybrid \
   --bench --iterations 30
 
@@ -169,7 +116,7 @@ python tools/deploy/seed_demo_data.py --base-url http://127.0.0.1:18080/api/v1
 ```powershell
 # 仓库根目录；Java 后端运行在 18080，Python 3 + requests，且可 docker exec 访问 MySQL 容器
 python tools/deploy/import_ch34_packages.py --base-url http://127.0.0.1:18080/api/v1
-# 密码默认取 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD 或 Admin@12345，也可显式 --password
+# 密码默认取 DEMO_ADMIN_PASSWORD / ADMIN_PASSWORD，也可显式 --password
 ```
 
 脚本默认 `--project-id 7`（必须已存在，不新建；省略时按项目名「锦界煤矿三维地质模型」或唯一项目探测）、`--data-dir deploy-data`、MySQL `geomine3d-java-mysql / geomine3d / geomine3d / geomine3d`；对每个包按 `catalogSha256` + `boreholeSnapshotSha256=6dbd…` 复用或上传 ZIP 原件 + `attachments/snapshot.json`，断言 8 个资产、导入 `status=SUCCESS`、`state=READY`（`hybrid_V2` 0 条 shared 警告，`hybrid_safe` 8 条 `shared_geometry=true` 警告），再幂等补齐 182 孔 / 3268 层段资源（绑定资源源版本 8、基线层段版本 7）、2 条附属模型（`roadway` / `workingFace`，`shiftM=0.321506`）与版本专属模拟沉陷场 `formal_8obj_pim_v1`（4 阶段 / 8 对象，顶点数 `hybrid_V2` 634529、`hybrid_safe` 616981；manifest/data 强 ETag 与 304）。脚本只读/只加不删，`--skip-resource` / `--skip-aux` / `--skip-settlement` 可跳过对应步骤；`--publish` 仅显式启用，本次不使用。`QaEngineeringSource.requireTarget` 的允许清单同时包含 12-04 与 12-20 两套包的 `catalogSha256 + packageManifestSha256`，配准与 QA 文件指纹不变。
@@ -200,10 +147,8 @@ python tools/deploy/import_ch34_c182.py --base-url http://127.0.0.1:18080/api/v1
 | `SERVER_PORT` | `8080` | 应用 HTTP 端口（本地可用 `SERVER_PORT=18080` 避开占用） |
 | `APP_PORT` | `8080` | `docker compose --profile app` 时映射到宿主机的端口 |
 | `GEOMINE_PREFIX` | `geomine3d-java` | Compose 容器名前缀（app 为 `<prefix>-app`）；并行验证时改掉可避免冲突 |
-| `MYSQL_PORT` / `REDIS_PORT` | `3306` / `6379` | Compose 依赖的宿主机端口 |
-| `MINIO_PORT` / `MINIO_CONSOLE_PORT` | `9000` / `9001` | MinIO API / 控制台宿主机端口 |
 | `DB_URL` | `jdbc:mysql://localhost:3306/geomine3d?...serverTimezone=UTC` | MySQL 连接 |
-| `DB_USERNAME` / `DB_PASSWORD` | `geomine3d` / `geomine3d` | 数据库账号 |
+| `DB_USERNAME` / `DB_PASSWORD` | 由本机受限配置提供 | 数据库账号 |
 | `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis（W4-04 分析缓存、W7-02 任务状态查询与健康探针） |
 | `ANALYSIS_CACHE_ENABLED` / `ANALYSIS_CACHE_DB_ENABLED` | `true` / `true` | 分析结果 Redis 热层 / `section_results` 冷层开关；关闭后直算 |
 | `ANALYSIS_CACHE_TTL` / `ANALYSIS_CACHE_FAILURE_BACKOFF` | `1h` / `10s` | Redis 结果 TTL；Redis 故障后的重试抑制窗口 |
@@ -212,11 +157,11 @@ python tools/deploy/import_ch34_c182.py --base-url http://127.0.0.1:18080/api/v1
 | `IMPORT_SSE_TIMEOUT` / `IMPORT_SSE_POLL` | `3m` / `300ms` | SSE 连接最长存活时间与数据库轮询间隔 |
 | `IMPORT_JOB_STALE_TIMEOUT` | `10m` | 启动补偿阈值：超时仍 PENDING/RUNNING 的任务标记 FAILED |
 | `MINIO_ENDPOINT` | `http://localhost:9000` | MinIO 地址 |
-| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `minioadmin` / `minioadmin` | MinIO 凭据 |
+| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | 由本机受限配置提供 | MinIO 凭据 |
 | `MINIO_BUCKET` | `geomine3d` | 桶名，首次使用时惰性创建 |
-| `JWT_SECRET` | 开发默认值 | **生产必须覆盖**，至少 32 字节 |
-| `ADMIN_BOOTSTRAP_ENABLED` | `true` | 是否创建初始 ADMIN |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / `Admin@12345` | 初始 ADMIN；密码至少 8 位 |
+| `JWT_SECRET` | 无默认值 | **生产必须覆盖**，至少 32 字节 |
+| `ADMIN_BOOTSTRAP_ENABLED` |  false | 是否创建初始 ADMIN |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 由本机受限配置提供 | 初始 ADMIN；脚本随机生成并强制改密 |
 | `OBJECT_STORE_TYPE` | `minio` | `minio` 或 `memory`（测试） |
 | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75` | 容器内 JVM 堆上限按容器内存自适应 |
 
@@ -353,14 +298,14 @@ backend-java/
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | GET | `/api/v1/projects` | 登录 | 分页；`includeArchived` 默认 false |
-| POST | `/api/v1/projects` | EDITOR/ADMIN | `{name,description?,crsKey}` → 201 |
+| POST | `/api/v1/projects` | ADMIN | `{name,description?,crsKey}` → 201 |
 | GET | `/api/v1/projects/{p}` | 登录 | 项目详情（归档项目仍可读） |
-| PATCH | `/api/v1/projects/{p}` | EDITOR/ADMIN | `{name?,description?,expectedRevision}` |
-| DELETE | `/api/v1/projects/{p}` | EDITOR/ADMIN | 归档；`If-Match: "修订号"` → 204 |
+| PATCH | `/api/v1/projects/{p}` | ADMIN | `{name?,description?,expectedRevision}` |
+| DELETE | `/api/v1/projects/{p}` | ADMIN | 归档；`If-Match: "修订号"` → 204 |
 | GET | `/api/v1/projects/{p}/versions` | 登录 | 版本列表（版本号倒序） |
 | GET | `/api/v1/projects/{p}/versions/{v}` | 登录 | 版本详情 |
 | POST | `/api/v1/projects/{p}/versions` | EDITOR/ADMIN | 创建草稿 `{label}` → 201 |
-| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_WRITE`（EDITOR/ADMIN） | 删除非活动历史版本 → `204`；活动/资源源/最后版本等冲突 `409`（详见 §6.5） |
+| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_DELETE`（仅 ADMIN） | 删除非活动历史版本 → `204`；活动/资源源/最后版本等冲突 `409`（详见 §6.5） |
 
 ### 6.3 资产与文件
 
@@ -376,7 +321,7 @@ backend-java/
 上传示例：
 
 ```bash
-curl -X POST "http://localhost:8080/api/v1/projects/1/versions/1/assets" \
+curl -X POST "http://127.0.0.1:18080/api/v1/projects/1/versions/1/assets" \
   -H "Authorization: Bearer $TOKEN" \
   -F 'metadata={"code":"L01","layerIndex":1,"name":"风积砂层","kind":"layer","colorHex":"#aabbcc"};type=application/json' \
   -F 'renderGlb=@L01.glb;type=model/gltf-binary' \
@@ -390,7 +335,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/versions/1/assets" \
 下载示例：
 
 ```bash
-curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?variant=render" \
+curl -i "http://127.0.0.1:18080/api/v1/projects/1/versions/1/assets/1/file?variant=render" \
   -H "Authorization: Bearer $TOKEN"
 # HTTP/1.1 200
 # ETag: "c3ab8f..."
@@ -416,7 +361,7 @@ curl -i "http://localhost:8080/api/v1/projects/1/versions/1/assets/1/file?varian
 - 可选 `label`：版本标签，缺省用 catalog 的 `variant`。
 
 ```bash
-curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports" \
+curl -X POST "http://127.0.0.1:18080/api/v1/projects/1/package-imports" \
   -H "Authorization: Bearer $TOKEN" \
   -F 'label=12-04 正式融合包' \
   -F 'files=@catalog.json;filename=catalog.json' \
@@ -460,18 +405,18 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports" \
 
 ```bash
 # 提交：上传成功后立即返回 202 与 PENDING 任务
-curl -X POST "http://localhost:8080/api/v1/projects/1/package-imports/async" \
+curl -X POST "http://127.0.0.1:18080/api/v1/projects/1/package-imports/async" \
   -H "Authorization: Bearer $TOKEN" \
   -F 'files=@catalog.json;filename=catalog.json' \
   -F 'files=@L01.glb;filename=L01.glb' \
   -F 'files=@L01_shell.glb;filename=shells/L01_shell.glb'
 
 # 详情（断线后也能查）：status/progress/stage/errors/version
-curl -s "http://localhost:8080/api/v1/projects/1/package-imports/12" \
+curl -s "http://127.0.0.1:18080/api/v1/projects/1/package-imports/12" \
   -H "Authorization: Bearer $TOKEN"
 
 # SSE：先发当前快照，终态发 done/failed 后关闭；断线重连同一 URL 即可
-curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
+curl -N "http://127.0.0.1:18080/api/v1/projects/1/package-imports/12/events" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -487,7 +432,7 @@ curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
 |---|---|---|---|
 | POST | `/api/v1/projects/{p}/versions/{v}/publish` | `PUBLISH` | `{expectedRevision}` → `200 Publication` |
 | POST | `/api/v1/projects/{p}/versions/{v}/rollback` | `ROLLBACK` | `{expectedRevision}` → `200 Publication` |
-| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_WRITE`（EDITOR/ADMIN） | 删除非活动历史版本 → `204`；失败沿用统一错误信封 + traceId |
+| DELETE | `/api/v1/projects/{p}/versions/{v}` | `VERSION_DELETE`（仅 ADMIN） | 删除非活动历史版本 → `204`；失败沿用统一错误信封 + traceId |
 | GET | `/api/v1/projects/{p}/version-publications` | `PROJECT_READ` | 发布/回滚履历，按时间倒序 |
 
 - 目标版本必须属于项目且为 `READY`；回滚目标还必须在既往发布履历中出现过。
@@ -500,7 +445,7 @@ curl -N "http://localhost:8080/api/v1/projects/1/package-imports/12/events" \
 **历史版本删除语义（`DELETE /api/v1/projects/{p}/versions/{v}`）**
 
 前端入口：工作台版本下拉中非活动版本的「删除」（红色危险样式，确认后调用）；活动版本不提供可点击的删除。
-权限：`VERSION_WRITE`（ADMIN/EDITOR；VIEWER 返回 `403 FORBIDDEN`）；成功返回 `204` 无响应体。
+权限：`VERSION_DELETE`（仅 ADMIN）；成功返回 `204` 无响应体。
 
 拒绝规则（均在事务内、锁定项目行后校验，返回统一错误信封与 traceId）：
 
@@ -591,7 +536,7 @@ OpenAPI 由 springdoc 自动收录全部控制器；W7 起 `info.version=W7`，�
 | POST | `/api/v1/projects/{p}/analysis/virtual-borehole` | `PROJECT_READ` | 虚拟孔：最近 8 孔、IDW power=2，保留来源追溯 |
 
 ```bash
-curl -s -X POST "http://localhost:8080/api/v1/projects/1/analysis/section" \
+curl -s -X POST "http://127.0.0.1:18080/api/v1/projects/1/analysis/section" \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"modelVersionId":"1",
        "a":{"x":37421672.485,"y":4300144.085},
@@ -657,7 +602,7 @@ VIEWER 只读，不能新增、修改或删除书签（写操作在鉴权入口�
 ```
 
 ```bash
-curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
+curl -X POST "http://127.0.0.1:18080/api/v1/projects/1/section-bookmarks" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"modelVersionId":"3","name":"B—B′ 主剖面",
        "a":{"x":37428000.0,"y":4300000.0},"b":{"x":37428100.0,"y":4300040.0},
@@ -692,9 +637,10 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 | 权限点 | ADMIN | EDITOR | VIEWER |
 |---|:---:|:---:|:---:|
-| 读项目/版本/资产/文件/钻孔/审计 | ✓ | ✓ | ✓ |
-| 项目与草稿编辑、资产写 | ✓ | ✓ | — |
-| 导入（`VERSION_WRITE`）/ 发布 / 回滚 / 删除历史版本 | ✓ | ✓ | — |
+| 读项目/版本/资产/文件/钻孔 | ✓ | ✓ | ✓ |
+| 草稿编辑、草稿资产写 | ✓ | ✓ | — |
+| 导入（`VERSION_WRITE`）| ✓ | ✓ | — |
+| 项目写 / 发布 / 回滚 / 删除历史版本 / 审计 | ✓ | — | — |
 | 书签（仅自己的；ADMIN 可读全部） | ✓ | ✓ | — |
 | 归档项目（`PROJECT_ARCHIVE`） | ✓ | — | — |
 | 账户管理 | ✓ | — | — |
@@ -782,7 +728,7 @@ curl -X POST "http://localhost:8080/api/v1/projects/1/section-bookmarks" \
 
 | 测试类 | 覆盖 |
 |---|---|
-| `JwtServiceTest` | 签发/解析、24h、过期、错误签名、弱密钥 |
+| `JwtServiceTest` | 签发/解析、45 分钟、过期、错误签名、弱密钥 |
 | `RolePermissionTest` | ADMIN/EDITOR/VIEWER 权限矩阵（含归档仅 ADMIN） |
 | `SchemaHealthIndicatorTest` | Flyway 无迁移/待迁移 → DOWN；正常 → UP |
 | `FlywayMigrationTest` | 空库迁移 12 个版本、重启不重复、validate、19 张表齐全 |

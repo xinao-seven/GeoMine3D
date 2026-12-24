@@ -36,13 +36,16 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @org.springframework.beans.factory.annotation.Value("${app.redact-errors:false}")
+    private boolean redact;
+
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ApiError> handleDomain(DomainException exception) {
         HttpStatus status = statusOf(exception.errorCode());
         if (status.is5xxServerError()) {
-            log.error("[{}] {}: {}", TraceIdFilter.currentTraceId(), exception.errorCode(), exception.getMessage());
+            log.error("[{}] {}: {}", TraceIdFilter.currentTraceId(), exception.errorCode(), status.value());
         }
         return build(status, exception.errorCode().name(), exception.getMessage(), exception.details());
     }
@@ -137,7 +140,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception exception) {
-        log.error("[{}] 未预期错误", TraceIdFilter.currentTraceId(), exception);
+        log.error("[{}] 未预期错误 {}", TraceIdFilter.currentTraceId(), exception.getClass().getSimpleName());
         return build(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_ERROR.name(),
                 "服务器内部错误", List.of());
     }
@@ -154,12 +157,24 @@ public class GlobalExceptionHandler {
                 violation.getMessage());
     }
 
-    private static ResponseEntity<ApiError> build(HttpStatus status, String code, String message,
+    private ResponseEntity<ApiError> build(HttpStatus status, String code, String message,
                                                  List<FieldIssue> issues) {
         String traceId = TraceIdFilter.currentTraceId();
         if (status.is4xxClientError()) {
             // 4xx 也落一条带 traceId 的日志，便于与响应体/响应头对应
-            log.warn("[{}] {} {} - {}", traceId, status.value(), code, message);
+            log.warn("[{}] {} {}", traceId, status.value(), code);
+        }
+        if (redact || status.is5xxServerError()) {
+            message = switch (status.value()) {
+                case 401 -> "认证失败，请重新登录或稍后重试";
+                case 403 -> "权限不足";
+                case 404 -> "资源不存在";
+                case 409 -> "资源状态冲突，请刷新后重试";
+                case 413 -> "上传内容超过限制";
+                case 422 -> "文件格式或内容不符合要求";
+                default -> status.is5xxServerError() ? "服务暂不可用" : "请求参数不合法";
+            };
+            issues = List.of();
         }
         List<ErrorDetail> details = issues == null ? List.of() : issues.stream()
                 .map(issue -> new ErrorDetail(issue.objectCode(), issue.field(), issue.path(),

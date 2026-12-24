@@ -93,7 +93,7 @@ async function shot(name) {
 async function javaData(pathname) {
     const login = await (await fetch(`${JAVA}/auth/login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'Admin@12345' }),
+        body: JSON.stringify({ username: 'admin', password: process.env.DEMO_ADMIN_PASSWORD }),
     })).json()
     const token = login.data.accessToken
     const response = await fetch(`${JAVA}${pathname}`, { headers: { Authorization: `Bearer ${token}` } })

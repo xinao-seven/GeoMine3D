@@ -11,6 +11,8 @@
  * - `JAVA_PROJECT_ID` / `JAVA_VERSION_ID` 仍导出为环境变量默认值，
  *   旧组件/脚本可以继续 import；
  */
+import { computed, shallowRef } from 'vue'
+import { ElMessage } from 'element-plus'
 import {
     ENV_JAVA_PROJECT_ID,
     ENV_JAVA_VERSION_ID,
@@ -25,10 +27,6 @@ import { recordJavaRequest } from '@/capture/requestLog'
 export { JAVA_API_BASE, readEnv }
 export const JAVA_PROJECT_ID = ENV_JAVA_PROJECT_ID
 export const JAVA_VERSION_ID = ENV_JAVA_VERSION_ID
-
-
-import { computed, shallowRef } from 'vue'
-import { ElMessage } from 'element-plus'
 
 interface Account { username: string; role: 'ADMIN' | 'EDITOR' | 'VIEWER'; mustChangePassword: boolean }
 export const changing = shallowRef(false)
@@ -90,7 +88,7 @@ export async function changePassword(currentPassword: string, newPassword: strin
  * 带 JWT 的 Java 原始 fetch：只负责鉴权、401 退出与上下文取消，不解析响应体。
  *
  * 抽出来的原因：剖面/书签读 JSON，而资产 GLB 是二进制（`variant=render`），
- * 两条路径共用同一份登录态与重登逻辑。`init.signal` 与上下文信号合并后透传，
+ * 两条路径共用同一份登录态与过期处理。`init.signal` 与上下文信号合并后透传，
  * 资产加载离开页面或切换版本时可以用它取消下载。
  */
 export async function javaFetch(path: string, init: RequestInit = {}): Promise<Response> {

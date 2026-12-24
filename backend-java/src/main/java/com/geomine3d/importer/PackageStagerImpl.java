@@ -45,6 +45,17 @@ public class PackageStagerImpl implements PackageStager {
     private static final long DEFAULT_MAX_BYTES = 10L * 1024 * 1024 * 1024; // 10 GB
     private static final int DEFAULT_MAX_FILES = 500;
 
+    // 保留名额直到异步导入结束，避免排队任务占满临时磁盘。
+    private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(2);
+    private final Set<Path> active = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final long FILE_LIMIT = 4L << 30;
+    private static final long TIME_LIMIT = java.time.Duration.ofMinutes(20).toNanos();
+
+    private static final class ArchiveStream extends ZipInputStream {
+        ArchiveStream(InputStream raw) { super(raw); }
+        long compressed() { return inf.getBytesRead(); }
+    }
+
     private final long maxBytes;
     private final int maxFiles;
 
@@ -58,26 +69,31 @@ public class PackageStagerImpl implements PackageStager {
 
     @Override
     public StagedPackage stage(List<PackageUpload> folderFiles, PendingUpload archive) {
+        if (!slots.tryAcquire()) throw new DomainException(ErrorCode.CONFLICT, "导入繁忙，请稍后重试");
+        long started = System.nanoTime();
         Path root;
         try {
             root = Files.createTempDirectory("geomine3d-package-");
-        } catch (IOException e) {
-            throw new DomainException(ErrorCode.INTERNAL_ERROR, "创建交付包临时目录失败：" + e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            slots.release();
+            throw new DomainException(ErrorCode.INTERNAL_ERROR, "创建交付包临时目录失败");
         }
         try {
             List<StagedPackageFile> files;
             if (isZipMode(folderFiles, archive)) {
                 PendingUpload zip = archive != null ? archive : folderFiles.get(0).content();
-                files = stageZip(root, zip);
+                files = stageZip(root, zip, started);
             } else {
-                files = stageFolder(root, folderFiles);
+                files = stageFolder(root, folderFiles, started);
             }
             if (files.isEmpty()) {
                 throw invalid("交付包为空", "files", "至少一个文件", null, "EMPTY_PACKAGE");
             }
             files.sort((a, b) -> a.path().compareTo(b.path()));
+            active.add(root);
             return new StagedPackage(root, files);
         } catch (RuntimeException e) {
+            slots.release();
             deleteRecursively(root);
             throw e;
         }
@@ -85,8 +101,8 @@ public class PackageStagerImpl implements PackageStager {
 
     @Override
     public void cleanup(StagedPackage stagedPackage) {
-        if (stagedPackage != null && stagedPackage.root() != null) {
-            deleteRecursively(stagedPackage.root());
+        if (stagedPackage != null && stagedPackage.root() != null && active.remove(stagedPackage.root())) {
+            try { deleteRecursively(stagedPackage.root()); } finally { slots.release(); }
         }
     }
 
@@ -106,7 +122,7 @@ public class PackageStagerImpl implements PackageStager {
         return name != null && name.toLowerCase(Locale.ROOT).endsWith(".zip");
     }
 
-    private List<StagedPackageFile> stageFolder(Path root, List<PackageUpload> uploads) {
+    private List<StagedPackageFile> stageFolder(Path root, List<PackageUpload> uploads, long started) {
         if (uploads == null || uploads.isEmpty()) {
             throw invalid("缺少 files 部分", "files", "至少一个文件", null, "FILES_MISSING");
         }
@@ -138,7 +154,7 @@ public class PackageStagerImpl implements PackageStager {
             String path = PackagePaths.normalize(raw);
             requireUnique(seen, path);
             Path target = resolveInside(root, path);
-            StagedWrite write = openAndWrite(upload.content(), target, maxBytes - total, path);
+            StagedWrite write = openAndWrite(upload.content(), target, maxBytes - total, path, started);
             total = safeAdd(total, write.size);
             if (total > maxBytes) {
                 throw tooLarge(total);
@@ -148,36 +164,38 @@ public class PackageStagerImpl implements PackageStager {
         return files;
     }
 
-    private List<StagedPackageFile> stageZip(Path root, PendingUpload archive) {
+    private List<StagedPackageFile> stageZip(Path root, PendingUpload archive, long started) {
         if (archive == null || archive.size() <= 0) {
             throw invalid("ZIP 交付包为空", "archive", "非空 ZIP", null, "EMPTY_ARCHIVE");
         }
+        if (archive.size() > maxBytes) throw tooLarge(archive.size());
         List<StagedPackageFile> files = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         long total = 0;
         try (InputStream raw = archive.open();
-             ZipInputStream zip = new ZipInputStream(raw, java.nio.charset.StandardCharsets.UTF_8)) {
+             ArchiveStream zip = new ArchiveStream(raw)) {
+            int entries = 0;
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                try {
-                    if (entry.isDirectory()) {
-                        continue;
-                    }
-                    if (files.size() >= maxFiles) {
-                        throw tooManyFiles(files.size() + 1);
-                    }
-                    String path = PackagePaths.normalize(entry.getName());
-                    requireUnique(seen, path);
-                    Path target = resolveInside(root, path);
-                    StagedWrite write = write(zip, target, maxBytes - total, path);
-                    total = safeAdd(total, write.size);
-                    if (total > maxBytes) {
-                        throw tooLarge(total);
-                    }
-                    files.add(new StagedPackageFile(path, target, write.size, write.sha256));
-                } finally {
-                    zip.closeEntry();
+                if (++entries > maxFiles * 2 || System.nanoTime() - started > TIME_LIMIT) {
+                    throw tooManyFiles(entries);
                 }
+                if (entry.isDirectory()) {
+                    if (zip.read() != -1) throw tooLarge(maxBytes);
+                    continue;
+                }
+                if (files.size() >= maxFiles) {
+                    throw tooManyFiles(files.size() + 1);
+                }
+                String path = PackagePaths.normalize(entry.getName());
+                requireUnique(seen, path);
+                Path target = resolveInside(root, path);
+                StagedWrite write = write(zip, target, maxBytes - total, path, started);
+                total = safeAdd(total, write.size);
+                if (total > maxBytes) {
+                    throw tooLarge(total);
+                }
+                files.add(new StagedPackageFile(path, target, write.size, write.sha256));
             }
         } catch (IOException e) {
             throw invalid("ZIP 交付包读取失败：" + e.getMessage(), "archive", "可读取的 ZIP",
@@ -193,16 +211,16 @@ public class PackageStagerImpl implements PackageStager {
     private record StagedWrite(long size, byte[] sha256) {
     }
 
-    private StagedWrite openAndWrite(PendingUpload upload, Path target, long remaining, String path) {
+    private StagedWrite openAndWrite(PendingUpload upload, Path target, long remaining, String path, long started) {
         try (InputStream in = upload.open()) {
-            return write(in, target, remaining, path);
+            return write(in, target, remaining, path, started);
         } catch (IOException e) {
             throw new DomainException(ErrorCode.INTERNAL_ERROR,
                     "读取上传文件失败：" + path + "：" + e.getMessage());
         }
     }
 
-    private StagedWrite write(InputStream in, Path target, long remaining, String path) {
+    private StagedWrite write(InputStream in, Path target, long remaining, String path, long started) {
         if (remaining < 0) {
             throw tooLarge(maxBytes);
         }
@@ -218,7 +236,11 @@ public class PackageStagerImpl implements PackageStager {
                         continue;
                     }
                     total += read;
-                    if (total > remaining) {
+                    if (System.nanoTime() - started > TIME_LIMIT || total > FILE_LIMIT
+                            || (path.toLowerCase(Locale.ROOT).endsWith(".json") && total > (64L << 20))
+                            || (in instanceof ArchiveStream zip && total > (1L << 20)
+                                && total > 250L * Math.max(1, zip.compressed()))
+                            || total > remaining) {
                         throw tooLarge(safeAdd(maxBytes - remaining, total));
                     }
                     digest.update(buffer, 0, read);
@@ -300,7 +322,7 @@ public class PackageStagerImpl implements PackageStager {
                 }
             });
         } catch (IOException e) {
-            log.warn("清理交付包临时目录失败: {} ({})", root, e.toString());
+            log.warn("清理交付包临时目录失败");
         }
     }
 }

@@ -40,4 +40,23 @@ class AccountSecurityTest {
         assertThat(Role.EDITOR.allows(Permission.VERSION_DELETE)).isFalse();
         assertThat(Role.EDITOR.allows(Permission.AUDIT_READ)).isFalse();
     }
+    @Test void firstLoginBlockedUntilPasswordChangedAndOldVersionRejected() throws Exception {
+        var users = mock(UserRepository.class);
+        var jwt = new JwtService(UUID.randomUUID().toString(), Duration.ofMinutes(45), Clock.systemUTC());
+        var entry = mock(com.geomine3d.security.RestAuthenticationEntryPoint.class);
+        var filter = new com.geomine3d.security.JwtAuthenticationFilter(jwt, users, entry);
+        var user = new AppUser(1, "admin", "hash", Role.ADMIN, true, Instant.now(), 1, true);
+        var request = new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/projects");
+        request.addHeader("Authorization", "Bearer " + jwt.issue(user).accessToken());
+        var response = new org.springframework.mock.web.MockHttpServletResponse();
+        var chain = mock(jakarta.servlet.FilterChain.class);
+        when(users.findById(1)).thenReturn(Optional.of(user));
+        filter.doFilter(request, response, chain);
+        verifyNoInteractions(chain);
+        when(users.findById(1)).thenReturn(Optional.of(new AppUser(1, "admin", "new",
+                Role.ADMIN, true, user.createdAt(), 2, false)));
+        filter.doFilter(request, response, chain);
+        verifyNoInteractions(chain);
+        verify(entry, times(2)).commence(eq(request), eq(response), any());
+    }
 }

@@ -73,8 +73,6 @@ npm run dev:java -- --port 5174 --strictPort
 ```ini
 VITE_JAVA_PROJECT_ID=7
 VITE_JAVA_VERSION_ID=7
-VITE_JAVA_USERNAME=editor-e2e
-VITE_JAVA_PASSWORD=******
 ```
 
 Vite 实测 5174 就绪；`POST http://127.0.0.1:5174/java-api/v1/auth/login` 经代理返回 **200**。

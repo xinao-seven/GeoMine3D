@@ -14,7 +14,7 @@
 - 交付构建禁用：静态构建 `/workspace/local` → `/workspace/7`；`?source=python`、`?remote=1` 剥离；`installRemoteControl` 仅 `import.meta.env.DEV`；`/v2-mock`、`/fixtures` 等不发布且 `--mode java` 开发服直接 404。
 - 删除旧页面/组件/API：`ProjectCenterView.vue`、`ModelingTaskView.vue`、`AnalysisDock.vue`、`BoreholeChart.vue`、`CapabilityPanel.vue`、`components/modeling/*`、`api/modeling*`、`stores/modelingStore.ts`、`types/modeling.ts`、`utils/modeling*`、`StatusChip.vue`、`api/workspace.ts`、`BasemapOverlay/BoundaryOverlay/ContourOverlay`、`AnnotationTool`、`remoteBridgeClient.ts`；`SceneCanvas.vue` 移除标注/边界/等值线/底图/旧虚拟孔卡片与 Python 调用。
 - 配置：`vite.config.ts` 按模式分流——交付模式只代理 `/java-api → 18080/api` 并拦截 `/api`、`/static`、`/data`；构建后剔除 `public/` 中 `v2-mock/fixtures/samples/templates/settlement-prototype.html`。`src/api/section.ts` 在非 DEV 构建拒绝 fixture 数据源。
-- 静态分发凭据：新增 `public/runtime-config.js`（占位，无密钥）+ `readEnv` 运行时配置优先，`npm run build` 不烘焙 `Admin@12345`；部署方在运行目录覆盖该文件注入 Java 凭据。
+- 静态分发凭据：新增 `public/runtime-config.js`（占位，无密钥）+ `readEnv` 运行时配置优先，`npm run build` 不烘焙 `<已废弃>`；访问工作台时使用个人账号登录。
 - 明细见 `legacy-paths.md`、`build-cleanliness.md`，运行/排障见 `RUNBOOK.md`。
 
 ### 1.2 后端自启/守护
@@ -100,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/deliver
 powershell -NoProfile -ExecutionPolicy Bypass -File backend-java/scripts/delivery/status-guard.ps1
 
 # 交付前端 5185
-cd GeoMine3D; npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort
+cd GeoMine3D; npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort
 
 # P7 深链/网络/两尺寸
 cd ..

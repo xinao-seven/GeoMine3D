@@ -33,7 +33,8 @@ public class AuthService {
     public LoginResult login(String username, String password) {
         AppUser user = userRepository.findByUsername(username == null ? "" : username.trim())
                 .orElse(null);
-        boolean matches = password != null && passwordEncoder.matches(password,
+        boolean matches = password != null && password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72
+                && passwordEncoder.matches(password,
                 user == null ? dummyHash : user.passwordHash());
         if (user == null || !user.enabled() || !matches) {
             throw new DomainException(ErrorCode.INVALID_CREDENTIALS, "用户名或密码错误");
@@ -55,7 +56,8 @@ public class AuthService {
 
     public void changePassword(long id, String current, String next) {
         AppUser user = me(id);
-        if (current == null || !passwordEncoder.matches(current, user.passwordHash())) {
+        if (current == null || current.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(current, user.passwordHash())) {
             throw new DomainException(ErrorCode.INVALID_CREDENTIALS, "原密码错误");
         }
         if (next == null || next.isBlank() || next.length() < 12

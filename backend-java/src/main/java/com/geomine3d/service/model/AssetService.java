@@ -111,8 +111,8 @@ public class AssetService {
         StagedFile shell = null;
         StagedFile vtuFile = null;
         try {
-            render = stage(renderGlb);
-            shell = stage(shellGlb);
+            render = stageGlb(renderGlb);
+            shell = stageGlb(shellGlb);
             vtuFile = vtu == null ? null : stage(vtu);
             store(render);
             store(shell);
@@ -195,8 +195,8 @@ public class AssetService {
         StagedFile vtuFile = null;
         Set<String> replacedHashes = new LinkedHashSet<>();
         try {
-            render = renderGlb == null ? null : stage(renderGlb);
-            shell = shellGlb == null ? null : stage(shellGlb);
+            render = renderGlb == null ? null : stageGlb(renderGlb);
+            shell = shellGlb == null ? null : stageGlb(shellGlb);
             vtuFile = vtu == null ? null : stage(vtu);
             if (render != null) {
                 store(render);
@@ -338,6 +338,18 @@ public class AssetService {
                 Validators.requireColorHex(metadata.colorHex()));
     }
 
+    private StagedFile stageGlb(PendingUpload upload) {
+        StagedFile staged = stage(upload);
+        try {
+            com.geomine3d.geometry.glb.GlbReader.validate(staged.path(),
+                    new com.geomine3d.geometry.glb.GlbSource("draft", "asset.glb"));
+            return staged;
+        } catch (RuntimeException failure) {
+            staged.close();
+            throw failure;
+        }
+    }
+
     /** 把上传流落到临时文件并计算 SHA-256（流式，不整包进内存）。 */
     StagedFile stage(PendingUpload upload) {
         if (upload.size() <= 0) {
@@ -352,7 +364,16 @@ public class AssetService {
             try (InputStream in = upload.open();
                  DigestInputStream digestIn = new DigestInputStream(in, digest);
                  OutputStream out = Files.newOutputStream(temp)) {
-                total = digestIn.transferTo(out);
+                total = 0;
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = digestIn.read(buffer)) >= 0) {
+                    total += n;
+                    if (total > upload.size() || total > (1L << 30)) {
+                        throw new DomainException(ErrorCode.PACKAGE_TOO_LARGE, "资产文件超限");
+                    }
+                    out.write(buffer, 0, n);
+                }
             }
             if (total <= 0) {
                 deleteQuietly(new StagedFile(temp, null, 0));
@@ -360,6 +381,9 @@ public class AssetService {
                         List.of(FieldIssue.of("file", upload.originalFilename(), 0, "EMPTY_FILE")));
             }
             return new StagedFile(temp, digest.digest(), total);
+        } catch (RuntimeException e) {
+            deleteQuietly(temp == null ? null : new StagedFile(temp, null, 0));
+            throw e;
         } catch (IOException e) {
             deleteQuietly(temp == null ? null : new StagedFile(temp, null, 0));
             throw new DomainException(ErrorCode.INTERNAL_ERROR, "读取上传文件失败");

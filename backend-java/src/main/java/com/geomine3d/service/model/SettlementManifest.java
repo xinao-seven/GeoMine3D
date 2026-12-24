@@ -243,7 +243,7 @@ public final class SettlementManifest {
 
     static JsonNode readJson(byte[] bytes) {
         try {
-            JsonNode root = MAPPER.readTree(bytes);
+            JsonNode root = MAPPER.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
             if (root == null || !root.isObject()) {
                 throw invalid("manifest 必须是 JSON 对象");
             }

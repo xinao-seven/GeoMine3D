@@ -63,7 +63,7 @@
 ```bash
 # Java 18080 + 前端 5185
 cd GeoMine3D
-VITE_DEBUG_UI=1 npm run dev:java -- --host 0.0.0.0 --port 5185 --strictPort
+VITE_DEBUG_UI=1 npm run dev:java -- --host 127.0.0.1 --port 5185 --strictPort
 
 # V2 三条脚本（在仓库根目录）
 node tools/verify-v2-workbench.mjs

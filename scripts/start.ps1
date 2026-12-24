@@ -7,7 +7,7 @@
     - start（默认）：检查 Docker 引擎 → 拉起 backend-java/docker-compose.yml 的
       MySQL/Redis/MinIO 并等待 healthy → 以 SERVER_PORT=18080 启动 Java 后端
       （已健康则跳过；jar 缺失时自动 mvn -DskipTests package）→ 后台启动前端
-      dev:java（0.0.0.0:5185，日志写 logs/）→ 等待 18080 readiness 与 5185 页面 200。
+      dev:java（127.0.0.1:5185，日志写 logs/）→ 等待 18080 readiness 与 5185 页面 200。
     - stop：停止前端 5185、本项目的守护进程与后端 18080；默认保留 Docker 容器。
     - stop-all：在 stop 基础上额外停止 Docker 依赖容器（保留数据卷）。
     - restart：stop 后重新 start（已安装守护会恢复运行）。
@@ -211,9 +211,9 @@ function Start-Frontend {
     $errLog = Join-Path $LogsDir 'frontend-5185.err.log'
     $pidFile = Join-Path $LogsDir 'frontend-5185.pid'
 
-    $inner = '"' + $npmExe + '" run dev:java -- --host 0.0.0.0 --port ' + $FrontendPort + ' --strictPort'
+    $inner = '"' + $npmExe + '" run dev:java -- --host 127.0.0.1 --port ' + $FrontendPort + ' --strictPort'
     $argLine = '/d /s /c "' + $inner + '"'
-    Write-Info "启动前端: npm run dev:java -- --host 0.0.0.0 --port $FrontendPort --strictPort"
+    Write-Info "启动前端: npm run dev:java -- --host 127.0.0.1 --port $FrontendPort --strictPort"
     $proc = Start-Process -FilePath 'cmd.exe' -ArgumentList $argLine -WorkingDirectory $FrontendDir `
         -WindowStyle Hidden -PassThru -RedirectStandardOutput $outLog -RedirectStandardError $errLog
     Set-Content -Path $pidFile -Value ([string]$proc.Id) -Encoding ASCII

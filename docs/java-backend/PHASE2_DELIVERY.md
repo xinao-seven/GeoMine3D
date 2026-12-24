@@ -1,3 +1,5 @@
+> 本文为历史交付记录。现行登录、权限与部署流程见[内网部署与恢复](../LAN_SECURITY.md)，所有前端配置均禁止写入凭据。
+
 # GeoMine3D 二期总集成交付说明（PHASE 2 DELIVERY · 最终版）
 
 > 本文记录二期 8 条分支 + V02 修复线并入 `xinao-seven/gemine3d-phase2-delivery` 的
@@ -202,7 +204,7 @@ curl -fsS http://localhost:8080/actuator/health/readiness   # 200
 ```
 
 首次启动自动完成 Flyway V1/V2/V3、MinIO 桶创建和 ADMIN 初始化
-（`admin` / `Admin@12345`，可用 `ADMIN_PASSWORD` 覆盖）。
+（`admin` / `<已废弃>`，可用 `ADMIN_PASSWORD` 覆盖）。
 本机联调账号：`editor-e2e` / `Editor@12345`、`viewer-e2e` / `Viewer@12345`
 （仅本地测试库，不是生产凭据）。
 
@@ -234,8 +236,6 @@ npm run dev          # fixture 模式，http://localhost:5173
 # .env.java.local（*.local 不入库）：
 #   VITE_JAVA_PROJECT_ID=7
 #   VITE_JAVA_VERSION_ID=7
-#   VITE_JAVA_USERNAME=admin
-#   VITE_JAVA_PASSWORD=Admin@12345   # 或 VITE_JAVA_TOKEN
 npm run dev:java -- --port 5185 --strictPort
 ```
 
@@ -283,9 +283,9 @@ CDP 端口；同一时间只跑一个脚本。
    （已有该镜像可跳过）。
 3. **后端**：`cd backend-java`，按 §4.1 的命令启动 18080，等待
    `curl http://127.0.0.1:18080/actuator/health/readiness` 返回 200。
-4. **前端**：`cd GeoMine3D`，配置 `.env.java.local`（项目 7 / 版本 7 / admin 密码），
+4. **前端**：`cd GeoMine3D`，配置 `.env.java.local`（项目 7 / 版本 7），
    `npm run dev:java -- --port 5185 --strictPort`，打开 `http://localhost:5185`。
-5. **登录**：本机 ADMIN 账号 `admin` / `Admin@12345`（首次启动自动创建；本地测试凭据）。
+5. **登录**：本机 ADMIN 账号 `admin` / `<已废弃>`（首次启动自动创建；本地测试凭据）。
 
 ### 5.2 准备两份样例文件
 
@@ -433,7 +433,7 @@ python -I tools/v02/prepare-canonical.py
     不可拉取；应用使用标准 MinIO SDK，不影响代码。
 22. **`mvn test` 的 Testcontainers 用例需要 Docker**；Windows + Docker Desktop 找不到
     Docker 时需设置 `DOCKER_HOST='npipe:////./pipe/dockerDesktopLinuxEngine'`。
-23. **`.env.java.local` 不入库**：本地需自行填写项目/版本与凭据，否则 java 模式登录或
+23. **`.env.java.local` 不入库**：本地需自行填写项目/版本，否则 java 模式登录或
     project 选择失败（脚本默认 project 7 / version 7）。
 
 ### 7.5 V02 剩余问题（本轮未修复/仅部分修复）

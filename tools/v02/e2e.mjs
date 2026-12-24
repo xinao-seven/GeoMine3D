@@ -193,7 +193,7 @@ async function login() {
     const response = await fetch(`${API}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'Admin@12345' }),
+        body: JSON.stringify({ username: 'admin', password: process.env.DEMO_ADMIN_PASSWORD }),
     })
     const body = await response.json()
     if (!response.ok) throw new Error(`login failed ${response.status}`)

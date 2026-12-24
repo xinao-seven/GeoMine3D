@@ -300,7 +300,7 @@ public class ModelingTaskService {
                 auditService.recordSuccess(projectId, null, actorId, action, traceId, detail);
             }
         } catch (RuntimeException e) {
-            log.warn("建模任务 {} 审计写入失败：{}", task.id(), e.getMessage());
+            log.warn("建模任务 {} 审计写入失败：{}", task.id(), e.getClass().getSimpleName());
         }
     }
 
